@@ -63,7 +63,7 @@
 
 ## Dopolnilo 2 (večjezičnost, glej konec SPEC.md) – stanje
 
-- [ ] Jaka mora določiti tretji jezik (poleg slovenščine in angleščine).
+- [x] Jeziki: slovenščina (sl), angleščina (en), hindijščina (hi) – Jaka, 9. 12. 2026.
 - [ ] Izbira jezika v nastavitvah uporabnika; vmesnik iz `src/lib/besedila.ts` (že pripravljeno za več jezikov).
 - [ ] Prevodi vsebine receptov (sestavine/surovine, koraki, KKT, pripomočki) z ročnim popravkom; samodejni prevod ob shranjevanju potrebuje prevajalsko storitev (ključ nastavi programer).
 
