@@ -43,9 +43,15 @@
   - Osveževanje vsakih 10 s (ko bo Supabase, se lahko zamenja z Realtime).
   - Moje naloge: izvedbe v teku + moje prevzete naloge.
 
+- [x] 5. Odpisi
+  - »Nov odpis«: izdelek ali surovina (predlogi iz receptov in sestavin ali prosto besedilo), količina v g ali kos, razlog, opomba (obvezna pri »drugo«). Datum in oseba samodejno.
+  - Seznam po mesecih (puščici za prejšnji/naslednji mesec) s seštevkom. Uporabnik vidi svoje odpise, admin vse.
+  - Admin: »Izvoz CSV« (odpre se v Excelu s šumniki, ločilo »;«, decimalna vejica).
+  - Odpis med receptom uporablja isti obrazec in je viden v seznamu z oznako recepta.
+
 ## Naslednji korak
 
-Gradnja 5: Odpisi – odpis izven recepta, seznam po mesecih, izvoz CSV za admina.
+Gradnja 6: urejevalnik receptov za admine + zgodovina verzij.
 (`PREDAJA.md` za programerja kasneje, ko Jaka reče.)
 
 ## Uporabni ukazi

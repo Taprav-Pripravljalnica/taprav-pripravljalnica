@@ -132,6 +132,12 @@ export interface Odpis {
   opomba: string | null;
 }
 
+/** Odpis za seznam: z imenom osebe in recepta (če je bil med receptom). */
+export interface OdpisPrikaz extends Odpis {
+  uporabnikIme: string;
+  receptIme: string | null;
+}
+
 // --- Plan dela --------------------------------------------------------------
 
 export type StatusNaloge = "odprto" | "prevzeto" | "v_delu" | "na_cakanju" | "koncano";

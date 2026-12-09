@@ -14,3 +14,14 @@ it("datumi po slovenskem času", () => {
   expect(veljavenDatum("2026-12-09")).toBe(true);
   expect(veljavenDatum("9.12.2026")).toBe(false);
 });
+
+it("meje meseca po slovenskem času", async () => {
+  const { obmocjeMeseca, polnocLjubljana, dodajMesece, imeMeseca, taMesec } = await import("./datum");
+  expect(polnocLjubljana("2026-12-01")).toBe("2026-11-30T23:00:00.000Z"); // zima +1 h
+  expect(polnocLjubljana("2026-07-01")).toBe("2026-06-30T22:00:00.000Z"); // poletje +2 h
+  expect(obmocjeMeseca("2026-12")).toEqual({ od: "2026-11-30T23:00:00.000Z", do_: "2026-12-31T23:00:00.000Z" });
+  expect(dodajMesece("2026-12", 1)).toBe("2027-01");
+  expect(dodajMesece("2026-01", -1)).toBe("2025-12");
+  expect(imeMeseca("2026-12")).toBe("december 2026");
+  expect(taMesec(new Date("2026-11-30T23:30:00Z"))).toBe("2026-12");
+});

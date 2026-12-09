@@ -21,6 +21,7 @@ import type {
   Faza,
   IzvedbaPodatki,
   Odpis,
+  OdpisPrikaz,
   ShranjenDogodek,
   Recept,
   ReceptPovzetek,
@@ -520,6 +521,21 @@ export class LokalniPodatki implements Podatki {
       )
       .run(o.id, o.datum, o.uporabnikId, o.izvedbaId, o.izdelekAliSurovina, o.kolicina, o.enota, o.razlog, o.opomba);
     return o;
+  }
+
+  async odpisiObdobja(od: string, do_: string, uporabnikId: string | null): Promise<OdpisPrikaz[]> {
+    const pogoj = uporabnikId ? "and o.uporabnik_id = ?" : "";
+    return (
+      this.db
+        .prepare(
+          `select o.*, u.ime as uporabnik_ime, r.ime as recept_ime from odpisi o
+           join uporabniki u on u.id = o.uporabnik_id
+           left join izvedbe i on i.id = o.izvedba_id
+           left join recepti r on r.id = i.recept_id
+           where o.datum >= ? and o.datum < ? ${pogoj} order by o.datum desc`,
+        )
+        .all(...[new Date(od).toISOString(), new Date(do_).toISOString(), ...(uporabnikId ? [uporabnikId] : [])]) as Vrstica[]
+    ).map((v) => ({ ...vOdpis(v), uporabnikIme: v.uporabnik_ime as string, receptIme: (v.recept_ime as string | null) ?? null }));
   }
 
   async odpisiIzvedbe(izvedbaId: string): Promise<Odpis[]> {

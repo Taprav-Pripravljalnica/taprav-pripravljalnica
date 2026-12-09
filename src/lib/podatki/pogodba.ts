@@ -206,6 +206,26 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
         opomba: null,
       });
       expect(await p.odpisiIzvedbe(id)).toEqual([o]);
+
+      // Odpis izven recepta druge osebe + filter po obdobju in osebi
+      const drugi = (await p.seznamUporabnikov())[1];
+      await p.dodajOdpis({
+        uporabnikId: drugi.id,
+        izvedbaId: null,
+        izdelekAliSurovina: "Grški jogurt",
+        kolicina: 2,
+        enota: "kos",
+        razlog: "pretecen_rok",
+        opomba: null,
+      });
+      const od = new Date(Date.now() - 60_000).toISOString();
+      const do_ = new Date(Date.now() + 60_000).toISOString();
+      const vsi = await p.odpisiObdobja(od, do_, null);
+      expect(vsi.map((x) => x.izdelekAliSurovina).sort()).toEqual(["Grški jogurt", "Majoneza"]);
+      expect(vsi.find((x) => x.izvedbaId === id)).toMatchObject({ receptIme: "Smetanova omaka z zelišči", uporabnikIme: u.ime });
+      expect(vsi.find((x) => x.izvedbaId === null)).toMatchObject({ receptIme: null, uporabnikIme: drugi.ime, kolicina: 2 });
+      expect((await p.odpisiObdobja(od, do_, drugi.id)).map((x) => x.izdelekAliSurovina)).toEqual(["Grški jogurt"]);
+      expect(await p.odpisiObdobja("2020-01-01T00:00:00Z", "2020-02-01T00:00:00Z", null)).toEqual([]);
     });
   });
 }

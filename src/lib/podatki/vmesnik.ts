@@ -6,6 +6,7 @@ import type {
   IzvedbaPodatki,
   NarociloKolicine,
   Odpis,
+  OdpisPrikaz,
   ShranjenDogodek,
   Recept,
   ReceptPovzetek,
@@ -72,6 +73,8 @@ export interface Podatki {
   // --- Odpisi ---------------------------------------------------------------
   dodajOdpis(v: Omit<Odpis, "id" | "datum">): Promise<Odpis>;
   odpisiIzvedbe(izvedbaId: string): Promise<Odpis[]>;
+  /** Odpisi med dvema časoma (ISO, [od, do)), po želji samo ene osebe; najnovejši prvi. */
+  odpisiObdobja(od: string, do_: string, uporabnikId: string | null): Promise<OdpisPrikaz[]>;
 }
 
 export interface NovaIzvedba {

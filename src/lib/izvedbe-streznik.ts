@@ -200,6 +200,14 @@ export async function dodajOdpisIzvedbe(
   return dodajOdpisPreverjeno(p, u, izvedbaId, v);
 }
 
+/** Odpis izven recepta (zavihek Odpisi). */
+export async function dodajOdpisIzvenRecepta(
+  u: Uporabnik,
+  v: { izdelekAliSurovina: string; kolicina: number; enota: "g" | "kos"; razlog: string; opomba: string },
+) {
+  return dodajOdpisPreverjeno(await podatki(), u, null, v);
+}
+
 export const RAZLOGI = ["pokvarjeno", "pretecen_rok", "napaka", "test", "degustacija", "drugo"] as const;
 
 async function dodajOdpisPreverjeno(

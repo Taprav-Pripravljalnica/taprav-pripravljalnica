@@ -40,3 +40,57 @@ export function imeDneva(datum: string, kratko = false): string {
     timeZone: "UTC",
   }).format(new Date(`${datum}T12:00:00Z`));
 }
+
+/** Zamik Ljubljane od UTC v ms ob danem trenutku (zima +1 h, poletje +2 h). */
+function zamikLjubljane(trenutek: number): number {
+  const deli = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: CAS_PAS,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    })
+      .formatToParts(new Date(trenutek))
+      .map((p) => [p.type, p.value]),
+  );
+  const lokalno = Date.UTC(+deli.year, +deli.month - 1, +deli.day, +deli.hour, +deli.minute, +deli.second);
+  return lokalno - Math.floor(trenutek / 1000) * 1000;
+}
+
+/** Trenutek, ko je v Ljubljani polnoč na ta dan (ISO, UTC). */
+export function polnocLjubljana(datum: string): string {
+  const [y, m, d] = datum.split("-").map(Number);
+  const ugib = Date.UTC(y, m - 1, d);
+  return new Date(ugib - zamikLjubljane(ugib)).toISOString();
+}
+
+/** Trenutni mesec kot YYYY-MM. */
+export function taMesec(zdaj = new Date()): string {
+  return danes(zdaj).slice(0, 7);
+}
+
+export function veljavenMesec(m: unknown): m is string {
+  return typeof m === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(m);
+}
+
+export function dodajMesece(mesec: string, n: number): string {
+  const [y, m] = mesec.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return d.toISOString().slice(0, 7);
+}
+
+/** Meje meseca [od, do) kot ISO časa. */
+export function obmocjeMeseca(mesec: string): { od: string; do_: string } {
+  return { od: polnocLjubljana(`${mesec}-01`), do_: polnocLjubljana(`${dodajMesece(mesec, 1)}-01`) };
+}
+
+/** "december 2026" */
+export function imeMeseca(mesec: string): string {
+  return new Intl.DateTimeFormat("sl-SI", { month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${mesec}-15T12:00:00Z`),
+  );
+}
