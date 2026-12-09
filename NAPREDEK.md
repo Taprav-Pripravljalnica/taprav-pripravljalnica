@@ -11,7 +11,7 @@
   - podatkovna plast: `src/lib/podatki/` (lokalno: SQLite baza v mapi `lokalni-podatki/`)
   - testni podatki: 2 admina, 3 uporabniki, recept Smetanova omaka z zelišči
   - testni PIN-i so v `src/lib/podatki/testni-podatki.ts`
-- [ ] 6. Test na računalniku (in telefonu v istem Wi-Fi)
+- [x] 6. Test na računalniku in telefonu v istem Wi-Fi (Jaka, 9. 12. 2026: deluje)
 - [ ] 7. Predaja programerju (`PREDAJA.md`)
 
 ## Gradnja (vrstni red iz SPEC.md, poglavje 12)
@@ -36,7 +36,7 @@
 
 ## Naslednji korak
 
-Faza 0, korak 6: skupaj preizkusiva prijavo in en cel recept na računalniku in telefonu. Nato `PREDAJA.md` za programerja.
+Faza 0, korak 7: `PREDAJA.md` za programerja (Supabase, Vercel, okoljske spremenljivke) in dostop do repozitorija.
 
 ## Uporabni ukazi
 
