@@ -1,0 +1,116 @@
+// SQLite različica sheme iz supabase/migrations (iste tabele in stolpci).
+// Razlike: id-ji in časi so besedilo, JSON in seznami so besedilo (JSON).
+
+export const SQLITE_SHEMA = `
+pragma foreign_keys = on;
+
+create table if not exists uporabniki (
+  id text primary key, ime text not null, pin_hash text not null,
+  vloga text not null check (vloga in ('admin','uporabnik')),
+  aktiven integer not null default 1, ustvarjen text not null
+);
+
+create table if not exists prijava_poskusi (
+  kljuc text primary key, napacni integer not null default 0, zaklenjeno_do text
+);
+
+create table if not exists recepti (
+  id text primary key, stevilka integer, ime text not null, kategorija text,
+  osnovna_sarza_g integer not null, izgube_pct real not null default 0,
+  rok_uporabe_dni integer, shranjevanje text, alergeni text not null default '[]',
+  std_cas_priprava_min real not null default 0, std_cas_delo_min real not null default 0,
+  std_cas_pospravljanje_min real not null default 0,
+  aktiven integer not null default 1, trenutna_verzija integer not null default 1
+);
+
+create table if not exists recept_verzije (
+  id text primary key, recept_id text not null references recepti(id) on delete cascade,
+  verzija integer not null, vsebina text not null, spremenil_id text references uporabniki(id),
+  cas text not null, unique (recept_id, verzija)
+);
+
+create table if not exists sestavine (
+  id text primary key, recept_id text not null references recepti(id) on delete cascade,
+  kljuc text not null, ime text not null, kolicina_g real not null,
+  vrstni_red integer not null default 0, unique (recept_id, kljuc)
+);
+
+create table if not exists pripomocki (
+  id text primary key, recept_id text not null references recepti(id) on delete cascade,
+  ime text not null, vrstni_red integer not null default 0
+);
+
+create table if not exists kkt_pred_zacetkom (
+  id text primary key, recept_id text not null references recepti(id) on delete cascade,
+  besedilo text not null, vrstni_red integer not null default 0
+);
+
+create table if not exists embalaza (
+  id text primary key, recept_id text not null references recepti(id) on delete cascade,
+  kljuc text not null, ime text not null, vsebina_g real not null, kupec text not null,
+  prioriteta integer not null default 0, nalepka integer not null default 1,
+  unique (recept_id, kljuc)
+);
+
+create table if not exists koraki (
+  id text primary key, recept_id text not null references recepti(id) on delete cascade,
+  vrstni_red integer not null default 0,
+  faza text not null check (faza in ('priprava','delo','pospravljanje')),
+  besedilo text not null, pogoj text, timer_min real, video_url text, std_cas_min real
+);
+
+create table if not exists koraki_kkt (
+  id text primary key, korak_id text not null references koraki(id) on delete cascade,
+  besedilo text not null, vrstni_red integer not null default 0
+);
+
+create table if not exists fiksne_naloge (
+  id text primary key, dan_v_tednu integer not null check (dan_v_tednu between 1 and 7),
+  recept_id text references recepti(id), besedilo text, kolicina real, razdelitev text,
+  aktivna integer not null default 1
+);
+
+create table if not exists plan_naloge (
+  id text primary key, datum text not null, vrstni_red integer not null default 0,
+  recept_id text references recepti(id), besedilo text, kolicina real, razdelitev text,
+  opomba text, status text not null default 'odprto'
+    check (status in ('odprto','prevzeto','v_delu','na_cakanju','koncano')),
+  prevzel_id text references uporabniki(id), prevzel_cas text,
+  koncal_id text references uporabniki(id), koncal_cas text,
+  fiksna_naloga_id text references fiksne_naloge(id)
+);
+create index if not exists plan_naloge_datum_idx on plan_naloge (datum, vrstni_red);
+
+create table if not exists izvedbe (
+  id text primary key, plan_naloga_id text references plan_naloge(id),
+  uporabnik_id text not null references uporabniki(id),
+  recept_id text not null references recepti(id), recept_verzija integer not null,
+  faktor_sarze real not null, razdelitev text,
+  status text not null default 'priprava'
+    check (status in ('priprava','delo','na_cakanju','zakljucek','koncano','preklicano')),
+  zacetek text not null, konec text, izplen_kosi text, izplen_g real, izplen_pct real, komentar text
+);
+
+create table if not exists izvedbe_koraki (
+  id text primary key, izvedba_id text not null references izvedbe(id) on delete cascade,
+  korak_id text references koraki(id) on delete set null,
+  faza text not null check (faza in ('priprava','delo','pospravljanje')),
+  zacetek text not null, konec text, kkt_potrjeno text
+);
+
+create table if not exists pavze (
+  id text primary key, uporabnik_id text not null references uporabniki(id),
+  izvedba_id text references izvedbe(id) on delete cascade,
+  vrsta text not null check (vrsta in ('malica','pavza','cakanje','drugo')),
+  opomba text, zacetek text not null, konec text
+);
+
+create table if not exists odpisi (
+  id text primary key, datum text not null, uporabnik_id text not null references uporabniki(id),
+  izvedba_id text references izvedbe(id), izdelek_ali_surovina text not null,
+  kolicina real not null, enota text not null check (enota in ('g','kos')),
+  razlog text not null
+    check (razlog in ('pokvarjeno','pretecen_rok','napaka','test','degustacija','drugo')),
+  opomba text
+);
+`;
