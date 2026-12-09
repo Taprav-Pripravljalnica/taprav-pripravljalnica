@@ -54,6 +54,21 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect((await p.uporabnikPoPinu("8080"))?.id).toBe(novi.id);
     });
 
+    it("uredi uporabnika, zamenja PIN, arhiv onemogoči prijavo", async () => {
+      const p = await nova();
+      const ana = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[2].pin))!;
+      expect(await p.posodobiUporabnika(ana.id, { ime: " Ana K. ", vloga: "admin" })).toMatchObject({ ime: "Ana K.", vloga: "admin", aktiven: true });
+      await expect(p.nastaviPin(ana.id, TESTNI_UPORABNIKI[0].pin)).rejects.toThrow(/že uporablja/);
+      await expect(p.nastaviPin(ana.id, "12a4")).rejects.toThrow();
+      await p.nastaviPin(ana.id, TESTNI_UPORABNIKI[2].pin); // isti kot prej je dovoljen
+      await p.nastaviPin(ana.id, "7070");
+      expect(await p.uporabnikPoPinu(TESTNI_UPORABNIKI[2].pin)).toBeNull();
+      expect((await p.uporabnikPoPinu("7070"))?.id).toBe(ana.id);
+      await p.posodobiUporabnika(ana.id, { aktiven: false });
+      expect(await p.uporabnikPoPinu("7070")).toBeNull();
+      expect((await p.uporabnikPoId(ana.id))?.aktiven).toBe(false);
+    });
+
     it("po 5 napačnih poskusih zaklene prijavo", async () => {
       const p = await nova();
       for (let i = 0; i < MAKS_NAPACNIH_PRIJAV - 1; i++) await p.zabeleziNapacnoPrijavo("naprava-1");

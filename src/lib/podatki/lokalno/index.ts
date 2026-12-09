@@ -165,6 +165,27 @@ export class LokalniPodatki implements Podatki {
     return (await this.uporabnikPoId(id))!;
   }
 
+  async posodobiUporabnika(id: string, v: { ime?: string; vloga?: Vloga; aktiven?: boolean }) {
+    const o = await this.uporabnikPoId(id);
+    if (!o) throw new Error("Uporabnik ne obstaja.");
+    const ime = (v.ime ?? o.ime).trim();
+    if (!ime) throw new Error("Ime je obvezno.");
+    this.db
+      .prepare("update uporabniki set ime = ?, vloga = ?, aktiven = ? where id = ?")
+      .run(ime, v.vloga ?? o.vloga, (v.aktiven ?? o.aktiven) ? 1 : 0, id);
+    return (await this.uporabnikPoId(id))!;
+  }
+
+  async nastaviPin(id: string, pin: string) {
+    preveriPin(pin);
+    if (!(await this.uporabnikPoId(id))) throw new Error("Uporabnik ne obstaja.");
+    const drugi = this.db.prepare("select pin_hash from uporabniki where id <> ?").all(id) as Vrstica[];
+    for (const v of drugi) {
+      if (await bcrypt.compare(pin, v.pin_hash as string)) throw new Error("Ta PIN že uporablja nekdo drug.");
+    }
+    this.db.prepare("update uporabniki set pin_hash = ? where id = ?").run(await bcrypt.hash(pin, BCRYPT_KROGI), id);
+  }
+
   // --- Omejitev poskusov prijave -------------------------------------------
 
   async prijavaZaklenjenaDo(kljuc: string) {

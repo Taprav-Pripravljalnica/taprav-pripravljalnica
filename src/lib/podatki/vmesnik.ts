@@ -35,6 +35,10 @@ export interface Podatki {
   uporabnikPoPinu(pin: string): Promise<Uporabnik | null>;
   /** Vrže napako, če PIN ni 4 števke ali ga že ima drug uporabnik. */
   ustvariUporabnika(v: { ime: string; vloga: Vloga; pin: string }): Promise<Uporabnik>;
+  /** Spremeni ime, vlogo ali aktivnost (arhiv namesto brisanja). */
+  posodobiUporabnika(id: string, v: { ime?: string; vloga?: Vloga; aktiven?: boolean }): Promise<Uporabnik>;
+  /** Nov PIN; vrže napako, če ni 4 števke ali ga ima že nekdo drug. */
+  nastaviPin(id: string, pin: string): Promise<void>;
 
   // --- Omejitev poskusov prijave -------------------------------------------
   /** Vrne čas (ISO), do kdaj je prijava zaklenjena, ali null. */

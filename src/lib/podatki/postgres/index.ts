@@ -168,6 +168,29 @@ export class PostgresPodatki implements Podatki {
     return vUporabnika(v);
   }
 
+  async posodobiUporabnika(id: string, v: { ime?: string; vloga?: Vloga; aktiven?: boolean }) {
+    const o = await this.uporabnikPoId(id);
+    if (!o) throw new Error("Uporabnik ne obstaja.");
+    const ime = (v.ime ?? o.ime).trim();
+    if (!ime) throw new Error("Ime je obvezno.");
+    const [r] = await this.db.q("update uporabniki set ime = $1, vloga = $2, aktiven = $3 where id = $4 returning *", [
+      ime,
+      v.vloga ?? o.vloga,
+      v.aktiven ?? o.aktiven,
+      id,
+    ]);
+    return vUporabnika(r);
+  }
+
+  async nastaviPin(id: string, pin: string) {
+    if (!/^\d{4}$/.test(pin)) throw new Error("PIN mora imeti točno 4 števke.");
+    if (!(await this.uporabnikPoId(id))) throw new Error("Uporabnik ne obstaja.");
+    for (const v of await this.db.q("select pin_hash from uporabniki where id <> $1", [id])) {
+      if (await bcrypt.compare(pin, v.pin_hash as string)) throw new Error("Ta PIN že uporablja nekdo drug.");
+    }
+    await this.db.q("update uporabniki set pin_hash = $1 where id = $2", [await bcrypt.hash(pin, BCRYPT_KROGI), id]);
+  }
+
   // --- Omejitev poskusov prijave -------------------------------------------
 
   async prijavaZaklenjenaDo(kljuc: string) {

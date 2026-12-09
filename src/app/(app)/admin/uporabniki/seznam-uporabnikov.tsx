@@ -1,0 +1,217 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Archive, CheckCircle2, KeyRound, Pencil, Plus, RotateCcw, Shuffle } from "lucide-react";
+import { B } from "@/lib/besedila";
+import type { Uporabnik, Vloga } from "@/lib/podatki/tipi";
+import {
+  aktivnostUporabnikaAkcija,
+  dodajUporabnikaAkcija,
+  urediUporabnikaAkcija,
+  zamenjajPinAkcija,
+  type Rezultat,
+} from "./akcije";
+
+const polje = "h-14 min-w-0 rounded-xl border-2 border-gray-400 px-3 text-lg";
+const gumb = "flex min-h-14 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold";
+const izbira = (a: boolean) => `min-h-14 flex-1 rounded-xl px-3 text-lg font-semibold ${a ? "bg-green-800 text-white" : "bg-gray-200"}`;
+
+/** Naključen 4-mestni PIN (strežnik preveri, da ga nima nihče drug). */
+const nakljucenPin = () => String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, "0");
+
+type Odprto = { vrsta: "nov" } | { vrsta: "uredi"; id: string } | { vrsta: "pin"; id: string } | null;
+
+export function SeznamUporabnikov({ uporabniki, jazId }: { uporabniki: Uporabnik[]; jazId: string }) {
+  const router = useRouter();
+  const [odprto, setOdprto] = useState<Odprto>(null);
+  const [ime, setIme] = useState("");
+  const [vloga, setVloga] = useState<Vloga>("uporabnik");
+  const [pin, setPin] = useState("");
+  const [arhiv, setArhiv] = useState(false);
+  const [napaka, setNapaka] = useState<string | null>(null);
+  const [sporocilo, setSporocilo] = useState<string | null>(null);
+  const [poteka, zacni] = useTransition();
+
+  const odpri = (o: Odprto, u?: Uporabnik) => {
+    setOdprto(o);
+    setNapaka(null);
+    setSporocilo(null);
+    setIme(u?.ime ?? "");
+    setVloga(u?.vloga ?? "uporabnik");
+    setPin("");
+  };
+
+  const izvedi = (fn: () => Promise<Rezultat>, uspeh?: string) =>
+    zacni(async () => {
+      const r = await fn();
+      if (!r.ok) return setNapaka(r.napaka);
+      setNapaka(null);
+      setOdprto(null);
+      setSporocilo(uspeh ?? null);
+      router.refresh();
+    });
+
+  const pinPolje = (
+    <div className="flex gap-2">
+      <input
+        value={pin}
+        onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+        inputMode="numeric"
+        autoComplete="off"
+        placeholder={B.uporabniki.pin}
+        aria-label={B.uporabniki.pin}
+        className={`${polje} w-40 text-center font-mono text-2xl tracking-widest`}
+      />
+      <button type="button" onClick={() => setPin(nakljucenPin())} className={`${gumb} bg-gray-200`}>
+        <Shuffle size={22} /> {B.uporabniki.nakljucen}
+      </button>
+    </div>
+  );
+
+  const napakaBlok = napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>;
+
+  const obrazecImeVloga = (
+    <>
+      <input value={ime} onChange={(e) => setIme(e.target.value)} placeholder={B.uporabniki.ime} aria-label={B.uporabniki.ime} className={polje} />
+      <div className="flex gap-2" role="radiogroup" aria-label={B.uporabniki.vloga}>
+        {(["uporabnik", "admin"] as const).map((v) => (
+          <button key={v} type="button" role="radio" aria-checked={vloga === v} onClick={() => setVloga(v)} className={izbira(vloga === v)}>
+            {B.uporabniki.vloge[v]}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+
+  const prikaz = uporabniki.filter((u) => arhiv || u.aktiven);
+
+  return (
+    <div className="flex flex-col gap-4">
+      {sporocilo && (
+        <p className="flex items-center gap-2 rounded-xl bg-green-100 p-3 text-lg font-semibold text-green-900">
+          <CheckCircle2 size={24} /> {sporocilo}
+        </p>
+      )}
+
+      {odprto?.vrsta === "nov" ? (
+        <section className="flex flex-col gap-3 rounded-xl border-2 border-green-900 p-4">
+          <h2 className="text-2xl font-bold">{B.uporabniki.nov}</h2>
+          {obrazecImeVloga}
+          {pinPolje}
+          <p className="text-gray-700">{B.uporabniki.pinNamig}</p>
+          {napakaBlok}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={poteka}
+              onClick={() => izvedi(() => dodajUporabnikaAkcija({ ime, vloga, pin }), B.uporabniki.dodano)}
+              className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}
+            >
+              {B.uporabniki.shrani}
+            </button>
+            <button type="button" onClick={() => setOdprto(null)} className={`${gumb} bg-gray-200`}>
+              {B.uporabniki.preklici}
+            </button>
+          </div>
+        </section>
+      ) : (
+        <button type="button" onClick={() => odpri({ vrsta: "nov" })} className={`${gumb} self-start bg-green-800 text-white`}>
+          <Plus size={24} /> {B.uporabniki.nov}
+        </button>
+      )}
+
+      <label className="flex min-h-14 items-center gap-2 text-lg">
+        <input type="checkbox" checked={arhiv} onChange={(e) => setArhiv(e.target.checked)} className="h-7 w-7" />
+        {B.uporabniki.prikaziArhiv}
+      </label>
+
+      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {prikaz.map((u) => {
+          const urejam = odprto && "id" in odprto && odprto.id === u.id;
+          return (
+            <li key={u.id} className={`flex flex-col gap-3 rounded-xl border-2 p-4 ${u.aktiven ? "border-gray-300" : "border-gray-200 opacity-60"}`}>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-xl font-bold">
+                  {u.ime} {u.id === jazId && <span className="text-base font-normal text-gray-600">({B.uporabniki.ti})</span>}
+                </span>
+                <span className={`rounded-full px-3 py-1 text-sm font-bold ${u.vloga === "admin" ? "bg-green-100 text-green-900" : "bg-gray-100"}`}>
+                  {B.uporabniki.vloge[u.vloga]}
+                </span>
+              </div>
+              {!u.aktiven && <span className="text-gray-700">{B.uporabniki.vArhivu}</span>}
+
+              {urejam && odprto.vrsta === "uredi" && (
+                <div className="flex flex-col gap-3">
+                  {obrazecImeVloga}
+                  {napakaBlok}
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={poteka}
+                      onClick={() => izvedi(() => urediUporabnikaAkcija(u.id, { ime, vloga }))}
+                      className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}
+                    >
+                      {B.uporabniki.shrani}
+                    </button>
+                    <button type="button" onClick={() => setOdprto(null)} className={`${gumb} bg-gray-200`}>
+                      {B.uporabniki.preklici}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {urejam && odprto.vrsta === "pin" && (
+                <div className="flex flex-col gap-3">
+                  {pinPolje}
+                  <p className="text-gray-700">{B.uporabniki.pinNamig}</p>
+                  {napakaBlok}
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={poteka || pin.length !== 4}
+                      onClick={() => izvedi(() => zamenjajPinAkcija(u.id, pin), B.uporabniki.pinZamenjan)}
+                      className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}
+                    >
+                      {B.uporabniki.shraniPin}
+                    </button>
+                    <button type="button" onClick={() => setOdprto(null)} className={`${gumb} bg-gray-200`}>
+                      {B.uporabniki.preklici}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {!urejam && (
+                <div className="flex flex-wrap gap-2">
+                  {u.aktiven && (
+                    <>
+                      <button type="button" onClick={() => odpri({ vrsta: "uredi", id: u.id }, u)} className={`${gumb} bg-gray-200`}>
+                        <Pencil size={20} /> {B.uporabniki.uredi}
+                      </button>
+                      <button type="button" onClick={() => odpri({ vrsta: "pin", id: u.id }, u)} className={`${gumb} bg-gray-200`}>
+                        <KeyRound size={20} /> {B.uporabniki.novPin}
+                      </button>
+                    </>
+                  )}
+                  {u.id !== jazId && (
+                    <button
+                      type="button"
+                      disabled={poteka}
+                      onClick={() => izvedi(() => aktivnostUporabnikaAkcija(u.id, !u.aktiven))}
+                      className={`${gumb} bg-gray-200 disabled:opacity-40`}
+                    >
+                      {u.aktiven ? <Archive size={20} /> : <RotateCcw size={20} />}
+                      {u.aktiven ? B.uporabniki.arhiviraj : B.uporabniki.obnovi}
+                    </button>
+                  )}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {odprto === null && napakaBlok}
+    </div>
+  );
+}

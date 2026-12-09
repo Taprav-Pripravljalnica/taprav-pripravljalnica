@@ -90,6 +90,11 @@
 
 **Vseh 9 korakov gradnje iz SPEC.md je narejenih.**
 
+- [x] Admin → Uporabniki in PIN-i
+  - Nov uporabnik (ime, vloga, PIN – vpiši ali »Naključen PIN«), Uredi (ime, vloga), Nov PIN, V arhiv / Obnovi.
+  - PIN je unikaten in zakodiran (ni ga mogoče prebrati, le zamenjati). Arhiviran uporabnik se ne more prijaviti (tudi obstoječa prijava neha veljati).
+  - Sebe ne moreš dati v arhiv; vedno ostane vsaj en aktiven admin.
+
 ## Dopolnilo 2 (večjezičnost, glej konec SPEC.md) – stanje
 
 - [x] Jeziki: slovenščina (sl), angleščina (en), hindijščina (hi) – Jaka, 9. 12. 2026.
@@ -100,7 +105,6 @@
 
 Možnosti (Jaka izbere):
 - Dopolnilo 2: večjezičnost (izbira jezika v nastavitvah, angleščina in hindijščina za vmesnik in recepte).
-- Admin: uporabniki in PIN-i (dodajanje, menjava PIN-a, arhiv).
 - Faza 0, korak 7: `PREDAJA.md` za programerja (Supabase, Vercel).
 (`PREDAJA.md` za programerja kasneje, ko Jaka reče.)
 
