@@ -15,6 +15,8 @@ import {
   type Podatki,
 } from "../vmesnik";
 import type {
+  FilterRezultatov,
+  IzvedbaZaRezultate,
   FiksnaNaloga,
   NovaFiksnaNaloga,
   PodatkiSurovine,
@@ -642,6 +644,50 @@ export class LokalniPodatki implements Podatki {
         datum,
       );
     return Number(r.changes) === 1;
+  }
+
+  async koncaneIzvedbe(f: FilterRezultatov): Promise<IzvedbaZaRezultate[]> {
+    const pogoji = ["i.status = 'koncano'", "i.konec >= ?", "i.konec < ?"];
+    const vrednosti: string[] = [new Date(f.od).toISOString(), new Date(f.do_).toISOString()];
+    if (f.uporabnikId) {
+      pogoji.push("i.uporabnik_id = ?");
+      vrednosti.push(f.uporabnikId);
+    }
+    if (f.receptId) {
+      pogoji.push("i.recept_id = ?");
+      vrednosti.push(f.receptId);
+    }
+    const vrstice = this.db
+      .prepare(
+        `select i.*, u.ime as uporabnik_ime, r.ime as recept_ime from izvedbe i
+         join uporabniki u on u.id = i.uporabnik_id join recepti r on r.id = i.recept_id
+         where ${pogoji.join(" and ")} order by i.konec desc limit 2000`,
+      )
+      .all(...vrednosti) as Vrstica[];
+    const ms = (x: unknown) => (x ? Date.parse(x as string) : null);
+    const koraki = this.db.prepare("select faza, zacetek, konec from izvedbe_koraki where izvedba_id = ?");
+    const pavze = this.db.prepare("select vrsta, zacetek, konec from pavze where izvedba_id = ?");
+    const odpisi = this.db.prepare("select enota, sum(kolicina) as s from odpisi where izvedba_id = ? group by enota");
+    return vrstice.map((v) => {
+      const o = odpisi.all(v.id as string) as { enota: string; s: number }[];
+      return {
+        izvedba: vIzvedbo(v),
+        uporabnikIme: v.uporabnik_ime as string,
+        receptIme: v.recept_ime as string,
+        koraki: (koraki.all(v.id as string) as Vrstica[]).map((k) => ({
+          faza: k.faza as Faza,
+          zacetek: ms(k.zacetek)!,
+          konec: ms(k.konec),
+        })),
+        pavze: (pavze.all(v.id as string) as Vrstica[]).map((k) => ({
+          vrsta: k.vrsta as string,
+          zacetek: ms(k.zacetek)!,
+          konec: ms(k.konec),
+        })),
+        odpisG: o.find((x) => x.enota === "g")?.s ?? 0,
+        odpisKos: o.find((x) => x.enota === "kos")?.s ?? 0,
+      };
+    });
   }
 
   // --- Odpisi ---------------------------------------------------------------

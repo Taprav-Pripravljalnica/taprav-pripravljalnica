@@ -81,6 +81,14 @@
   - Naloga v planu sledi: v delu ↔ na čakanju.
   - Malica: ustavi čas aktivne naloge; naloge na čakanju že tako niso delo, njihov timer (npr. hlajenje) teče naprej.
   - Omejitev: opozorilo deluje, ko je aplikacija odprta (tudi v ozadju zavihka); ko je zaprta, bi rabili potisna obvestila.
+- [x] 9. Rezultati in izvoz CSV
+  - Uporabnik vidi svoje končane izvedbe, admin vse. Filtri: od–do (privzeto zadnjih 30 dni), oseba (admin), recept.
+  - Za vsako izvedbo: šarža, čas po fazah, skupaj proti standardu (iz verzije recepta, po kateri je bila narejena), odstopanje %, izplen %, odpis. Čakanje in pavze niso všteti v čas.
+  - Povprečja po receptu in osebi ter za vse skupaj.
+  - Računalnik: široka tabela; telefon: kartice. Admin: »Izvoz CSV« z istimi filtri.
+  - Grafi: kasneje (spec, poglavje 14).
+
+**Vseh 9 korakov gradnje iz SPEC.md je narejenih.**
 
 ## Dopolnilo 2 (večjezičnost, glej konec SPEC.md) – stanje
 
@@ -90,7 +98,10 @@
 
 ## Naslednji korak
 
-Gradnja 9: Rezultati in izvoz CSV (uporabnik svoje, admin vse s filtri; široka tabela na računalniku).
+Možnosti (Jaka izbere):
+- Dopolnilo 2: večjezičnost (izbira jezika v nastavitvah, angleščina in hindijščina za vmesnik in recepte).
+- Admin: uporabniki in PIN-i (dodajanje, menjava PIN-a, arhiv).
+- Faza 0, korak 7: `PREDAJA.md` za programerja (Supabase, Vercel).
 (`PREDAJA.md` za programerja kasneje, ko Jaka reče.)
 
 ## Uporabni ukazi

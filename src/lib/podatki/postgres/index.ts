@@ -11,6 +11,8 @@ import {
   type Podatki,
 } from "../vmesnik";
 import type {
+  FilterRezultatov,
+  IzvedbaZaRezultate,
   FiksnaNaloga,
   NovaFiksnaNaloga,
   PodatkiSurovine,
@@ -596,6 +598,42 @@ export class PostgresPodatki implements Podatki {
       [datum, f.receptId, f.besedilo, js(f.narocilo), f.opomba, f.id],
     );
     return r.length === 1;
+  }
+
+  async koncaneIzvedbe(f: FilterRezultatov): Promise<IzvedbaZaRezultate[]> {
+    const vrstice = await this.db.q(
+      `select i.*, u.ime as uporabnik_ime, r.ime as recept_ime from izvedbe i
+       join uporabniki u on u.id = i.uporabnik_id join recepti r on r.id = i.recept_id
+       where i.status = 'koncano' and i.konec >= $1::timestamptz and i.konec < $2::timestamptz
+         and ($3::uuid is null or i.uporabnik_id = $3::uuid)
+         and ($4::uuid is null or i.recept_id = $4::uuid)
+       order by i.konec desc limit 2000`,
+      [f.od, f.do_, f.uporabnikId, f.receptId],
+    );
+    if (!vrstice.length) return [];
+    const ids = JSON.stringify(vrstice.map((v) => v.id));
+    const vIds = "(select (jsonb_array_elements_text($1::jsonb))::uuid)";
+    const [koraki, pavze, odpisi] = await Promise.all([
+      this.db.q(`select izvedba_id, faza, zacetek, konec from izvedbe_koraki where izvedba_id in ${vIds}`, [ids]),
+      this.db.q(`select izvedba_id, vrsta, zacetek, konec from pavze where izvedba_id in ${vIds}`, [ids]),
+      this.db.q(
+        `select izvedba_id, enota, sum(kolicina) as s from odpisi where izvedba_id in ${vIds} group by izvedba_id, enota`,
+        [ids],
+      ),
+    ]);
+    return vrstice.map((v) => ({
+      izvedba: vIzvedbo(v),
+      uporabnikIme: v.uporabnik_ime as string,
+      receptIme: v.recept_ime as string,
+      koraki: koraki
+        .filter((k) => k.izvedba_id === v.id)
+        .map((k) => ({ faza: k.faza as Faza, zacetek: ms(k.zacetek)!, konec: ms(k.konec) })),
+      pavze: pavze
+        .filter((k) => k.izvedba_id === v.id)
+        .map((k) => ({ vrsta: k.vrsta as string, zacetek: ms(k.zacetek)!, konec: ms(k.konec) })),
+      odpisG: Number(odpisi.find((x) => x.izvedba_id === v.id && x.enota === "g")?.s ?? 0),
+      odpisKos: Number(odpisi.find((x) => x.izvedba_id === v.id && x.enota === "kos")?.s ?? 0),
+    }));
   }
 
   // --- Odpisi ---------------------------------------------------------------

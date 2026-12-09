@@ -310,6 +310,16 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect(vsi.find((x) => x.izvedbaId === null)).toMatchObject({ receptIme: null, uporabnikIme: drugi.ime, kolicina: 2 });
       expect((await p.odpisiObdobja(od, do_, drugi.id)).map((x) => x.izdelekAliSurovina)).toEqual(["Grški jogurt"]);
       expect(await p.odpisiObdobja("2020-01-01T00:00:00Z", "2020-02-01T00:00:00Z", null)).toEqual([]);
+
+      // Rezultati: končana izvedba s koraki, pavzami in odpisi
+      const okno = { od: new Date(zacetek - 1).toISOString(), do_: new Date(zacetek + 3_600_000).toISOString() };
+      const rez = await p.koncaneIzvedbe({ ...okno, uporabnikId: null, receptId: null });
+      expect(rez).toHaveLength(1);
+      expect(rez[0]).toMatchObject({ uporabnikIme: u.ime, receptIme: "Smetanova omaka z zelišči", odpisG: 120, odpisKos: 0 });
+      expect(rez[0].koraki).toEqual([{ faza: "priprava", zacetek, konec: zacetek + 60_000 }]);
+      expect(rez[0].pavze).toEqual([{ vrsta: "malica", zacetek: zacetek + 60_000, konec: zacetek + 120_000 }]);
+      expect(await p.koncaneIzvedbe({ ...okno, uporabnikId: drugi.id, receptId: null })).toEqual([]);
+      expect(await p.koncaneIzvedbe({ ...okno, uporabnikId: null, receptId })).toHaveLength(1);
     });
   });
 }

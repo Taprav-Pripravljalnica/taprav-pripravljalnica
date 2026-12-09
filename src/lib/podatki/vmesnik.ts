@@ -1,4 +1,6 @@
 import type {
+  FilterRezultatov,
+  IzvedbaZaRezultate,
   FiksnaNaloga,
   NovaFiksnaNaloga,
   PodatkiSurovine,
@@ -70,6 +72,8 @@ export interface Podatki {
   zadnjaIzvedbaRecepta(receptId: string): Promise<IzvedbaPodatki | null>;
   /** Izvedbe uporabnika, ki še niso končane ali preklicane. */
   odprteIzvedbeUporabnika(uporabnikId: string): Promise<IzvedbaPodatki[]>;
+  /** Končane izvedbe (po času konca, najnovejše prve) s koraki, pavzami in odpisi. */
+  koncaneIzvedbe(f: FilterRezultatov): Promise<IzvedbaZaRezultate[]>;
 
   // --- Plan dela -----------------------------------------------------------
   /** Nearhivirane naloge od datuma do datuma (vključno), urejene po dnevu in vrstnem redu. */

@@ -5,8 +5,10 @@ export type Celica = string | number | null | undefined;
 
 function celica(v: Celica): string {
   if (v === null || v === undefined) return "";
-  const s = typeof v === "number" ? String(v).replace(".", ",") : v;
-  return /[";\r\n]/.test(s) || /^[=+\-@]/.test(s) ? `"${(/^[=+\-@]/.test(s) ? "'" : "") + s.replace(/"/g, '""')}"` : s;
+  if (typeof v === "number") return Number.isFinite(v) ? String(v).replace(".", ",") : "";
+  // Besedilo, ki se začne z =, +, -, @, bi Excel prebral kot formulo – dodamo '
+  const varno = /^[=+\-@]/.test(v) ? `'${v}` : v;
+  return /[";\r\n]/.test(varno) || varno !== v ? `"${varno.replace(/"/g, '""')}"` : varno;
 }
 
 export function vCsv(glava: string[], vrstice: Celica[][]): string {

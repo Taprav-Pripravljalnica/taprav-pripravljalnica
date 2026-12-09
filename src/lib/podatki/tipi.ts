@@ -207,3 +207,23 @@ export interface SpremembaNaloge {
   prevzelId?: string | null;
   koncalId?: string | null;
 }
+
+// --- Rezultati ---------------------------------------------------------------
+
+/** Končana izvedba z vsem, kar rabimo za rezultate (časi iz korakov in pavz). */
+export interface IzvedbaZaRezultate {
+  izvedba: IzvedbaPodatki;
+  uporabnikIme: string;
+  receptIme: string;
+  koraki: { faza: Faza; zacetek: number; konec: number | null }[];
+  pavze: { vrsta: string; zacetek: number; konec: number | null }[];
+  odpisG: number;
+  odpisKos: number;
+}
+
+export interface FilterRezultatov {
+  od: string; // ISO (vključno)
+  do_: string; // ISO (izključno)
+  uporabnikId: string | null;
+  receptId: string | null;
+}
