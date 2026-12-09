@@ -3,7 +3,7 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { CheckCircle2, WifiOff } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import type { Dogodek } from "@/lib/izvedba";
 import type { IzvedbaPodatki, Odpis, ReceptVsebina } from "@/lib/podatki/tipi";
 import { pogojVelja, preracunaj } from "@/lib/preracun";
@@ -34,6 +34,7 @@ function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, casStreznika
   dnevnik: Dogodek[];
   casStreznika: number;
 }) {
+  const B = useB();
   const iz = useIzvedba(izvedba.id, izvedba.zacetek, dnevnik, casStreznika);
   const [odpisi, setOdpisi] = useState(zacetniOdpisi);
   const preracun = useMemo(() => preracunaj(recept, izvedba.narocilo), [recept, izvedba.narocilo]);

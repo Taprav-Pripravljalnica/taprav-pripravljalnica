@@ -20,7 +20,7 @@ import {
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { BookOpen, GripVertical, Plus, Repeat } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import type { StatusNaloge } from "@/lib/podatki/tipi";
 import { razporediNaloge } from "../plan-akcije";
 
@@ -54,6 +54,7 @@ const BARVE: Record<StatusNaloge, string> = {
 const premakljiva = (n: NalogaVTednu) => n.status === "odprto" || n.status === "prevzeto";
 
 function Kartica({ n, rocaj }: { n: NalogaVTednu; rocaj?: React.ReactNode }) {
+  const B = useB();
   return (
     <div className={`flex gap-2 rounded-xl border-2 p-3 ${BARVE[n.status]}`}>
       {rocaj}
@@ -79,6 +80,7 @@ function Kartica({ n, rocaj }: { n: NalogaVTednu; rocaj?: React.ReactNode }) {
 }
 
 function PremakljivaKartica({ n, onemogoceno }: { n: NalogaVTednu; onemogoceno: boolean }) {
+  const B = useB();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: n.id, disabled: onemogoceno });
   return (
     <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={isDragging ? "opacity-30" : ""}>
@@ -90,7 +92,7 @@ function PremakljivaKartica({ n, onemogoceno }: { n: NalogaVTednu; onemogoceno: 
               type="button"
               {...attributes}
               {...listeners}
-              aria-label={`Premakni: ${n.ime}`}
+              aria-label={`${B.splosno.premakni}: ${n.ime}`}
               className="flex w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg bg-black/5 active:cursor-grabbing"
             >
               <GripVertical size={22} />
@@ -103,6 +105,7 @@ function PremakljivaKartica({ n, onemogoceno }: { n: NalogaVTednu; onemogoceno: 
 }
 
 function Stolpec({ dan, ids, naloge, admin }: { dan: Dan; ids: string[]; naloge: Map<string, NalogaVTednu>; admin: boolean }) {
+  const B = useB();
   const { setNodeRef, isOver } = useDroppable({ id: dan.datum, disabled: !admin || dan.preteklo });
   return (
     <section
@@ -131,6 +134,7 @@ function Stolpec({ dan, ids, naloge, admin }: { dan: Dan; ids: string[]; naloge:
 
 /** Teden v 7 stolpcih (računalnik/tablica) ali dan pod dnevom (telefon). */
 export function TedenPlan({ dnevi, admin }: { dnevi: Dan[]; admin: boolean }) {
+  const B = useB();
   const router = useRouter();
   const naloge = new Map(dnevi.flatMap((d) => d.naloge.map((n) => [n.id, n] as const)));
   const zacetno = Object.fromEntries(dnevi.map((d) => [d.datum, d.naloge.map((n) => n.id)]));

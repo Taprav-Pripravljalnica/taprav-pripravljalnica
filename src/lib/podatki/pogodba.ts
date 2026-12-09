@@ -64,6 +64,9 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       await p.nastaviPin(ana.id, "7070");
       expect(await p.uporabnikPoPinu(TESTNI_UPORABNIKI[2].pin)).toBeNull();
       expect((await p.uporabnikPoPinu("7070"))?.id).toBe(ana.id);
+      expect(ana.jezik).toBe("sl");
+      await p.nastaviJezik(ana.id, "hi");
+      expect((await p.uporabnikPoId(ana.id))?.jezik).toBe("hi");
       await p.posodobiUporabnika(ana.id, { aktiven: false });
       expect(await p.uporabnikPoPinu("7070")).toBeNull();
       expect((await p.uporabnikPoId(ana.id))?.aktiven).toBe(false);
@@ -97,6 +100,16 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect(verzije[1].vsebina.izgubePct).toBe(0);
       expect(verzije[0].spremenilId).toBe(jaka.id);
       expect((await p.receptVerzija(id, 1))?.izgubePct).toBe(0);
+
+      // prevodi so del recepta in verzije
+      const sPrevodi = await p.shraniRecept(
+        { ...spremenjen, prevodi: { en: { ime: "Herb sour cream sauce", koraki: [{ besedilo: "Weigh {kisla_smetana}." }] } } },
+        jaka.id,
+        id,
+      );
+      expect(sPrevodi.prevodi?.en?.ime).toBe("Herb sour cream sauce");
+      expect((await p.receptVerzija(id, 3))?.prevodi?.en?.koraki?.[0].besedilo).toBe("Weigh {kisla_smetana}.");
+      expect((await p.receptVerzija(id, 1))?.prevodi ?? {}).toEqual({});
     });
   });
 

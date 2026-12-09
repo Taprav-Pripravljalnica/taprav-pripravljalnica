@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BellRing, Coffee, Hourglass, ListTodo, Play } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import { formatCas, type VrstaPavze } from "@/lib/izvedba";
 import { Stevec } from "@/components/stevec";
 import { alarm } from "@/lib/alarm";
@@ -16,6 +16,7 @@ const HITRE_MINUTE = [10, 15, 30, 60];
 
 /** Izbira: pavza (malica, pavza, drugo) ali »Na čakanje« s timerjem. */
 export function IzbiraPavze({ s, zapri }: { s: Skupno; zapri: () => void }) {
+  const B = useB();
   const korak = s.koraki.find((k) => k.korakSt === s.iz.stanje.trenutniKorakSt);
   const [cakanje, setCakanje] = useState(false);
   const [minut, setMinut] = useState(korak?.timerMin ?? 30);
@@ -93,6 +94,7 @@ export function IzbiraPavze({ s, zapri }: { s: Skupno; zapri: () => void }) {
 
 /** Med pavzo: čez cel zaslon, en velik gumb za nadaljevanje. */
 export function PavzaPrekrivalo({ iz }: { iz: ReturnType<typeof useIzvedba> }) {
+  const B = useB();
   const p = iz.stanje.vPavzi!;
   if (p.vrsta === "cakanje") return <CakanjePrekrivalo iz={iz} />;
   return (
@@ -115,6 +117,7 @@ export function PavzaPrekrivalo({ iz }: { iz: ReturnType<typeof useIzvedba> }) {
 
 /** Na čakanju: odštevanje, ob koncu zvok in vibracija; vmes lahko greš na drugo nalogo. */
 function CakanjePrekrivalo({ iz }: { iz: ReturnType<typeof useIzvedba> }) {
+  const B = useB();
   const c = iz.stanje.vPavzi!;
   const preostalo = (c.do ?? c.zacetek) - iz.zdaj;
   const poteklo = preostalo <= 0;

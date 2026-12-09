@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Plus } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import { OdpisObrazec } from "@/components/odpis-obrazec";
 import { shraniOdpis } from "./akcije";
 
 export function NovOdpis({ moznosti }: { moznosti: string[] }) {
+  const B = useB();
   const router = useRouter();
   const [odprt, setOdprt] = useState(false);
   const [shranjeno, setShranjeno] = useState(false);

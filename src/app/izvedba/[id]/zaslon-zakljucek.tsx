@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
 import { fmt } from "@/lib/preracun";
 import { Stevec } from "@/components/stevec";
@@ -11,6 +11,7 @@ import { GlavniGumb, Glava, SpodnjaVrstica } from "./deli";
 
 // Zaslon 4: zaključek. Izplen, odpis, komentar in čas proti standardu.
 export function ZaslonZakljucek(s: Skupno) {
+  const B = useB();
   const { recept, preracun, iz, odpisi } = s;
   const imaEmbalazo = recept.embalaza.length > 0;
   const [kosi, setKosi] = useState<Record<string, number>>(() =>

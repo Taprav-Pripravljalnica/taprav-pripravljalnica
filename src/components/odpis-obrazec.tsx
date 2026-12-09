@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import type { Odpis, RazlogOdpisa } from "@/lib/podatki/tipi";
 
 export const RAZLOGI_ODPISA: RazlogOdpisa[] = ["pokvarjeno", "pretecen_rok", "napaka", "test", "degustacija", "drugo"];
@@ -28,6 +28,7 @@ export function OdpisObrazec({
   shrani: (v: VnosOdpisa) => Promise<Rezultat>;
   poShranjevanju: (o: Odpis) => void;
 }) {
+  const B = useB();
   const [kaj, setKaj] = useState(privzeto);
   const [kolicina, setKolicina] = useState("");
   const [enota, setEnota] = useState<"g" | "kos">("g");

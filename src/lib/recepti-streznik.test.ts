@@ -48,6 +48,29 @@ describe("urejanje receptov in surovin", () => {
     await expect(r.shraniRecept(jaka, id, { ...stari, koraki: [] })).rejects.toThrow(/vsaj en korak/);
   });
 
+  it("prevodi: shranijo se kot nova verzija, urejanje slovenščine jih ohrani", async () => {
+    const p = await podatki();
+    const [{ id }] = await p.seznamReceptov();
+    await expect(r.shraniPrevode(ana, id, "en", {})).rejects.toThrow(/admin/);
+    await expect(
+      r.shraniPrevode(jaka, id, "en", { koraki: [{ besedilo: "Weigh everything." }] }),
+    ).rejects.toThrow(/Korak 1: manjka/);
+    await r.shraniPrevode(jaka, id, "en", { ime: "Herb sauce", koraki: [{}, { besedilo: "Mix." }] });
+    let rec = (await p.receptPoId(id))!;
+    expect(rec.prevodi?.en?.ime).toBe("Herb sauce");
+    const v = rec.trenutnaVerzija;
+    await r.shraniRecept(jaka, id, { ...rec, prevodi: undefined, stdCasDeloMin: 31 });
+    rec = (await p.receptPoId(id))!;
+    expect(rec.trenutnaVerzija).toBe(v + 1);
+    expect(rec.prevodi?.en?.koraki?.[1].besedilo).toBe("Mix.");
+
+    const sol = (await p.seznamSurovin()).find((x) => x.ime === "Sol")!;
+    expect((await r.posodobiSurovino(jaka, sol.id, { ime: "Sol", enota: "g", prevodi: { en: "Salt", hi: "नमक", xx: "?" } })).prevodi).toEqual({
+      en: "Salt",
+      hi: "नमक",
+    });
+  });
+
   it("nov recept", async () => {
     const p = await podatki();
     const sol = (await p.seznamSurovin()).find((s) => s.ime === "Sol")!;

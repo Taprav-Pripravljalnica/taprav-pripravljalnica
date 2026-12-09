@@ -32,8 +32,8 @@ export function konecTedna(datum: string): string {
 }
 
 /** "sreda, 9. december" */
-export function imeDneva(datum: string, kratko = false): string {
-  return new Intl.DateTimeFormat("sl-SI", {
+export function imeDneva(datum: string, kratko = false, locale = "sl-SI"): string {
+  return new Intl.DateTimeFormat(locale, {
     weekday: kratko ? "short" : "long",
     day: "numeric",
     month: kratko ? "numeric" : "long",
@@ -89,8 +89,8 @@ export function obmocjeMeseca(mesec: string): { od: string; do_: string } {
 }
 
 /** "december 2026" */
-export function imeMeseca(mesec: string): string {
-  return new Intl.DateTimeFormat("sl-SI", { month: "long", year: "numeric", timeZone: "UTC" }).format(
+export function imeMeseca(mesec: string, locale = "sl-SI"): string {
+  return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(`${mesec}-15T12:00:00Z`),
   );
 }

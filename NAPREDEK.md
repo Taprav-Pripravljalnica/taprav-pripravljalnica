@@ -98,13 +98,19 @@
 ## Dopolnilo 2 (večjezičnost, glej konec SPEC.md) – stanje
 
 - [x] Jeziki: slovenščina (sl), angleščina (en), hindijščina (hi) – Jaka, 9. 12. 2026.
-- [ ] Izbira jezika v nastavitvah uporabnika; vmesnik iz `src/lib/besedila.ts` (že pripravljeno za več jezikov).
-- [ ] Prevodi vsebine receptov (sestavine/surovine, koraki, KKT, pripomočki) z ročnim popravkom; samodejni prevod ob shranjevanju potrebuje prevajalsko storitev (ključ nastavi programer).
+- [x] Izbira jezika v glavi (SL / EN / HI) – shrani se osebi (in napravi, tudi za goste). Stran za prijavo ima izbiro jezika.
+- [x] Vmesnik: `src/lib/besedila.ts` (sl), `besedila-en.ts`, `besedila-hi.ts`. Kar manjka, je slovensko. Hindijski prevod naj pregleda govorec hindijščine.
+- [x] Prevodi receptov: na receptu »Prevodi« (admin) – ime, kategorija, shranjevanje, pripomočki, KKT, embalaža, koraki in KKT v korakih; slovenski izvirnik ob strani. Preverjanje: prevedeni korak mora imeti iste {spremenljivke}. Shrani se kot nova verzija; urejanje slovenščine prevode ohrani.
+- [x] Imena sestavin: Admin → Surovine → polji »Ime (EN)« in »Ime (HI)«.
+- [x] Prikaz: recepti, izvedba (vsi zasloni), plan/teden/moje naloge v jeziku osebe; številke in količine ostanejo.
+- [ ] Samodejni prevod ob shranjevanju (potrebuje prevajalsko storitev s ključem – nastavi programer).
+- [ ] Sporočila o napakah s strežnika so še samo v slovenščini; izvozi CSV ostanejo v slovenščini.
+- [ ] Opomba: če admin pozneje doda/premakne korake, preveri prevode (vezani so na vrstni red korakov).
 
 ## Naslednji korak
 
 Možnosti (Jaka izbere):
-- Dopolnilo 2: večjezičnost (izbira jezika v nastavitvah, angleščina in hindijščina za vmesnik in recepte).
+- Samodejni prevod receptov ob shranjevanju (ko programer nastavi ključ prevajalske storitve).
 - Faza 0, korak 7: `PREDAJA.md` za programerja (Supabase, Vercel).
 (`PREDAJA.md` za programerja kasneje, ko Jaka reče.)
 

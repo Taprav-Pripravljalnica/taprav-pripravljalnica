@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BellRing } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import { alarm } from "@/lib/alarm";
 
 export interface Cakajoca {
@@ -21,6 +21,7 @@ export interface Cakajoca {
  * zahtevalo potisna obvestila.)
  */
 export function Opozorilnik({ cakajoce, casStreznika }: { cakajoce: Cakajoca[]; casStreznika: number }) {
+  const B = useB();
   const pot = usePathname();
   const [zamik] = useState(() => casStreznika - Date.now());
   const [zdaj, setZdaj] = useState(() => Date.now() + zamik);

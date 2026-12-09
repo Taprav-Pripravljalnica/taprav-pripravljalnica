@@ -12,21 +12,22 @@ import {
   Trash2,
   type LucideIcon,
 } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 
-type Zavihek = { pot: string; ime: string; ikona: LucideIcon; samoAdmin?: boolean };
+type Zavihek = { pot: string; ime: keyof ReturnType<typeof useB>["zavihki"]; ikona: LucideIcon; samoAdmin?: boolean };
 
 const ZAVIHKI: Zavihek[] = [
-  { pot: "/", ime: B.zavihki.plan, ikona: CalendarDays },
-  { pot: "/moje-naloge", ime: B.zavihki.mojeNaloge, ikona: ClipboardList },
-  { pot: "/recepti", ime: B.zavihki.recepti, ikona: BookOpen },
-  { pot: "/odpisi", ime: B.zavihki.odpisi, ikona: Trash2 },
-  { pot: "/rezultati", ime: B.zavihki.rezultati, ikona: BarChart3 },
-  { pot: "/admin", ime: B.zavihki.admin, ikona: Settings, samoAdmin: true },
+  { pot: "/", ime: "plan", ikona: CalendarDays },
+  { pot: "/moje-naloge", ime: "mojeNaloge", ikona: ClipboardList },
+  { pot: "/recepti", ime: "recepti", ikona: BookOpen },
+  { pot: "/odpisi", ime: "odpisi", ikona: Trash2 },
+  { pot: "/rezultati", ime: "rezultati", ikona: BarChart3 },
+  { pot: "/admin", ime: "admin", ikona: Settings, samoAdmin: true },
 ];
 
 /** Spodnja vrstica na telefonu, stranski meni na tablici/računalniku. */
 export function Navigacija({ vloga }: { vloga: "admin" | "uporabnik" | null }) {
+  const B = useB();
   const pot = usePathname();
   const zavihki = ZAVIHKI.filter((z) => !z.samoAdmin || vloga === "admin");
 
@@ -47,7 +48,7 @@ export function Navigacija({ vloga }: { vloga: "admin" | "uporabnik" | null }) {
               ${aktiven ? "bg-green-100 text-green-900" : "text-gray-700"} ${zaklenjen ? "opacity-50" : ""}`}
           >
             <Ikona size={30} strokeWidth={aktiven ? 2.5 : 2} />
-            <span>{ime}</span>
+            <span>{B.zavihki[ime]}</span>
             {zaklenjen && <Lock size={14} className="absolute top-2 right-2" aria-label="zahteva prijavo" />}
           </Link>
         );

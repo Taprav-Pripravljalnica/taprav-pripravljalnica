@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { JezikPonudnik } from "@/components/jezik";
+import { trenutniJezik } from "@/lib/jezik";
 
 export const metadata: Metadata = {
   title: "Taprav Pripravljalnica",
@@ -13,10 +15,13 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const jezik = await trenutniJezik();
   return (
-    <html lang="sl" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang={jezik} className="h-full antialiased">
+      <body className="min-h-full flex flex-col">
+        <JezikPonudnik jezik={jezik}>{children}</JezikPonudnik>
+      </body>
     </html>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import type { ReceptVsebina } from "@/lib/podatki/tipi";
 import { fmt, ostanekKljuc, poPrioriteti, type Narocilo, type Preracun } from "@/lib/preracun";
 import { Stevec } from "./stevec";
@@ -17,6 +17,7 @@ export function IzbiraKolicine({
   onChange: (n: Narocilo) => void;
   preracun: Preracun;
 }) {
+  const B = useB();
   const ostanek = ostanekKljuc(recept);
   const nacini = (["sarze", "kg", "embalaza"] as const).filter(
     (n) => n !== "embalaza" || recept.embalaza.length > 0,
@@ -98,7 +99,7 @@ export function IzbiraKolicine({
       <p className="text-2xl font-bold">
         {B.recepti.skupaj}: {fmt(preracun.skupajG / 1000, 2)} kg
         <span className="ml-2 text-lg font-normal text-gray-600">
-          ({fmt(preracun.faktor, 2)} × šarža)
+          ({fmt(preracun.faktor, 2)} × {B.splosno.sarza})
         </span>
       </p>
       {preracun.premalo && (

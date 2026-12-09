@@ -15,6 +15,7 @@ import {
   type Podatki,
 } from "../vmesnik";
 import type {
+  Jezik,
   FilterRezultatov,
   IzvedbaZaRezultate,
   FiksnaNaloga,
@@ -47,6 +48,7 @@ function vUporabnika(v: Vrstica): Uporabnik {
     ime: v.ime as string,
     vloga: v.vloga as Vloga,
     aktiven: v.aktiven === 1,
+    jezik: ((v.jezik as Jezik) ?? "sl") as Jezik,
   };
 }
 
@@ -176,6 +178,10 @@ export class LokalniPodatki implements Podatki {
     return (await this.uporabnikPoId(id))!;
   }
 
+  async nastaviJezik(id: string, jezik: Jezik) {
+    this.db.prepare("update uporabniki set jezik = ? where id = ?").run(jezik, id);
+  }
+
   async nastaviPin(id: string, pin: string) {
     preveriPin(pin);
     if (!(await this.uporabnikPoId(id))) throw new Error("Uporabnik ne obstaja.");
@@ -265,6 +271,7 @@ export class LokalniPodatki implements Podatki {
       stdCasDeloMin: r.std_cas_delo_min as number,
       stdCasPospravljanjeMin: r.std_cas_pospravljanje_min as number,
       aktiven: r.aktiven === 1,
+      prevodi: JSON.parse((r.prevodi as string) || "{}"),
       sestavine: vse("sestavine").map((s) => ({
         kljuc: s.kljuc as string,
         surovinaId: (s.surovina_id as string | null) ?? null,
@@ -313,7 +320,7 @@ export class LokalniPodatki implements Podatki {
       const polja = [
         v.stevilka, v.ime.trim(), v.kategorija, v.osnovnaSarzaG, v.izgubePct, v.rokUporabeDni,
         v.shranjevanje, JSON.stringify(v.alergeni), v.stdCasPripravaMin, v.stdCasDeloMin,
-        v.stdCasPospravljanjeMin, v.aktiven ? 1 : 0,
+        v.stdCasPospravljanjeMin, v.aktiven ? 1 : 0, JSON.stringify(v.prevodi ?? {}),
       ] as const;
 
       if (rid) {
@@ -326,7 +333,7 @@ export class LokalniPodatki implements Podatki {
           .prepare(
             `update recepti set stevilka=?, ime=?, kategorija=?, osnovna_sarza_g=?, izgube_pct=?,
              rok_uporabe_dni=?, shranjevanje=?, alergeni=?, std_cas_priprava_min=?, std_cas_delo_min=?,
-             std_cas_pospravljanje_min=?, aktiven=?, trenutna_verzija=? where id=?`,
+             std_cas_pospravljanje_min=?, aktiven=?, prevodi=?, trenutna_verzija=? where id=?`,
           )
           .run(...polja, verzija, rid);
         for (const t of ["sestavine", "pripomocki", "kkt_pred_zacetkom", "embalaza", "koraki"]) {
@@ -338,8 +345,8 @@ export class LokalniPodatki implements Podatki {
           .prepare(
             `insert into recepti (stevilka, ime, kategorija, osnovna_sarza_g, izgube_pct,
              rok_uporabe_dni, shranjevanje, alergeni, std_cas_priprava_min, std_cas_delo_min,
-             std_cas_pospravljanje_min, aktiven, trenutna_verzija, id)
-             values (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+             std_cas_pospravljanje_min, aktiven, prevodi, trenutna_verzija, id)
+             values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
           )
           .run(...polja, verzija, rid);
       }

@@ -34,3 +34,10 @@ export async function posodobiSurovinoAkcija(id: string, v: unknown): Promise<Re
 export async function aktivnostSurovineAkcija(id: string, aktivna: boolean): Promise<Rezultat<Surovina>> {
   return izvedi((u) => r.nastaviAktivnostSurovine(u, id, aktivna));
 }
+
+export async function shraniPrevodeAkcija(id: string, jezik: "en" | "hi", prevod: unknown): Promise<Rezultat<null>> {
+  return izvedi(async (u) => {
+    await r.shraniPrevode(u, id, jezik, prevod);
+    return null;
+  });
+}

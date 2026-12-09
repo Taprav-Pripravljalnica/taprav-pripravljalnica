@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, Coffee, Trash2 } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
 import type { Skupno } from "./izvedba-zaslon";
 import { IzbiraPavze } from "./pavza";
@@ -44,6 +44,7 @@ export function Kljukica({
 
 /** Glava: ime recepta, faza in štoparica (čas brez pavz). */
 export function Glava({ s, faza, desno }: { s: Skupno; faza: string; desno?: React.ReactNode }) {
+  const B = useB();
   const casi = casiPoFazah(s.iz.stanje, s.iz.zdaj);
   return (
     <header className="flex items-center justify-between gap-3 bg-green-900 px-4 py-2 text-white">
@@ -54,7 +55,7 @@ export function Glava({ s, faza, desno }: { s: Skupno; faza: string; desno?: Rea
           {desno}
         </span>
       </div>
-      <span className="font-mono text-4xl font-bold tabular-nums" aria-label="Štoparica">
+      <span className="font-mono text-4xl font-bold tabular-nums" aria-label={B.splosno.stoparica}>
         {formatCas(casi.skupaj)}
       </span>
     </header>
@@ -63,6 +64,7 @@ export function Glava({ s, faza, desno }: { s: Skupno; faza: string; desno?: Rea
 
 /** Gumbi, ki so vedno vidni: Pavza, Odpis (+ glavni gumb). */
 export function SpodnjaVrstica({ s, children }: { s: Skupno; children: React.ReactNode }) {
+  const B = useB();
   const [dialog, setDialog] = useState<"pavza" | "odpis" | null>(null);
   return (
     <>
@@ -112,6 +114,7 @@ export function GlavniGumb({
 
 /** Prekrivni dialog (spodaj na telefonu). */
 export function Dialog({ naslov, zapri, children }: { naslov: string; zapri: () => void; children: React.ReactNode }) {
+  const B = useB();
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 md:items-center" onClick={zapri}>
       <div

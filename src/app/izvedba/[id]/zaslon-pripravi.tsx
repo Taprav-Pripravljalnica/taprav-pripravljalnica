@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Play } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import { fmt } from "@/lib/preracun";
 import type { Skupno } from "./izvedba-zaslon";
 import { Dialog, GlavniGumb, Glava, Kljukica, SpodnjaVrstica } from "./deli";
@@ -10,6 +10,7 @@ import { useBudenZaslon } from "./use-izvedba";
 
 // Zaslon 2: priprava. Štoparica že teče; ko je vse obkljukano, se odklene »Začni delo«.
 export function ZaslonPripravi(s: Skupno) {
+  const B = useB();
   useBudenZaslon(true);
   const { recept, preracun, iz } = s;
   const [preklic, setPreklic] = useState(false);
@@ -46,7 +47,7 @@ export function ZaslonPripravi(s: Skupno) {
   );
   const embalazaBesedilo = [
     ...embalaza.map((e) => `${fmt(e.kosi)} × ${e.ime}`),
-    `${fmt(preracun.nalepke)} nalepk`,
+    `${fmt(preracun.nalepke)} ${B.splosno.nalepk}`,
   ].join(", ");
   if (embalaza.length)
     ostale.push({

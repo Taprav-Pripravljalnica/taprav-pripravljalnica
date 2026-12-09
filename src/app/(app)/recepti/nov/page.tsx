@@ -1,9 +1,10 @@
-import { B } from "@/lib/besedila";
+import { besedila } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
 import { zahtevajAdmina } from "@/lib/seja";
 import { Urejevalnik } from "../urejevalnik";
 
 export default async function NovRecept() {
+  const B = await besedila();
   await zahtevajAdmina();
   const surovine = await (await podatki()).seznamSurovin();
   return (

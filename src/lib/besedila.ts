@@ -1,8 +1,36 @@
-// Vsa besedila vmesnika na enem mestu. Za angleščino se kasneje doda `en`
-// z istimi ključi in izbira jezika.
+// Vsa besedila vmesnika na enem mestu. Slovenščina je osnova; angleščina in
+// hindijščina sta v besedila-en.ts in besedila-hi.ts. Kar v prevodu manjka,
+// se prikaže v slovenščini (Dopolnilo 2).
 
-const sl = {
+export const sl = {
   aplikacija: "Pripravljalnica",
+  locale: "sl-SI",
+
+  jezik: {
+    izbira: "Jezik",
+    imena: { sl: "Slovenščina", en: "English", hi: "हिन्दी" },
+  },
+
+  prevodi: {
+    gumb: "Prevodi",
+    naslov: "Prevodi recepta",
+    jezik: "Jezik prevoda",
+    izvirnik: "Slovensko",
+    namig:
+      "Spremenljivke v zavitih oklepajih, npr. {kisla_smetana}, pusti nespremenjene – vanje se vstavijo količine. Kar pustiš prazno, se prikaže v slovenščini.",
+    imeRecepta: "Ime recepta",
+    kategorija: "Kategorija",
+    shranjevanje: "Shranjevanje",
+    pripomocki: "Pripomočki",
+    kktPred: "KKT pred začetkom",
+    embalaza: "Embalaža",
+    korak: (i: number) => `Korak ${i}`,
+    kkt: "KKT",
+    sestavineNamig: "Imena sestavin prevedeš pri surovinah (Admin → Surovine).",
+    shrani: "Shrani prevode (nova verzija)",
+    shranjeno: "Prevodi so shranjeni.",
+    imeV: (jezik: string) => `Ime (${jezik})`,
+  },
 
   zavihki: {
     plan: "Plan dela",
@@ -357,10 +385,35 @@ const sl = {
     ],
   },
 
+  splosno: { manj: "manj", vec: "več", sarza: "šarža", pogledPlana: "Pogled plana", stoparica: "Štoparica", premakni: "Premakni", nalepk: "nalepk" },
   kmalu: "Ta zavihek bo kmalu na voljo.",
 };
 
-export type Besedila = typeof sl;
+type Siroko<T> = T extends string
+  ? string
+  : T extends (...a: infer A) => string
+    ? (...a: A) => string
+    : T extends readonly string[]
+      ? string[]
+      : { [K in keyof T]: Siroko<T[K]> };
 
-/** Trenutni jezik vmesnika. */
+export type Besedila = Siroko<typeof sl>;
+export type DelniPrevod<T = Besedila> = { [K in keyof T]?: T[K] extends object ? (T[K] extends (...a: never[]) => unknown ? T[K] : T[K] extends unknown[] ? T[K] : DelniPrevod<T[K]>) : T[K] };
+
+/** Prevod čez slovenščino: kar v prevodu manjka, ostane slovensko. */
+export function zdruzi(osnova: Besedila, prevod: DelniPrevod): Besedila {
+  const r: Record<string, unknown> = { ...osnova };
+  for (const [k, v] of Object.entries(prevod)) {
+    if (v === undefined) continue;
+    const o = (osnova as Record<string, unknown>)[k];
+    r[k] = o && typeof o === "object" && !Array.isArray(o) && typeof v === "object" && !Array.isArray(v)
+      ? zdruzi(o as Besedila, v as DelniPrevod)
+      : v;
+  }
+  return r as Besedila;
+}
+
+/** Slovenska besedila (za izvoze CSV in strežniška sporočila). */
+export const SL: Besedila = sl;
+/** @deprecated – uporabi besedila() na strežniku ali useB() v brskalniku. */
 export const B: Besedila = sl;

@@ -1,4 +1,4 @@
-import { B } from "@/lib/besedila";
+import { SL as B } from "@/lib/besedila";
 import { vCsv } from "@/lib/csv";
 import { preberiFilter, rezultati } from "@/lib/rezultati-streznik";
 import { trenutniUporabnik } from "@/lib/seja";

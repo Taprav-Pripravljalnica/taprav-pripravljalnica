@@ -1,6 +1,7 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
+import { useB } from "./jezik";
 
 /** Vnos števila z velikima gumboma − in + (deluje z rokavicami). */
 export function Stevec({
@@ -16,13 +17,14 @@ export function Stevec({
   min?: number;
   oznaka: string;
 }) {
+  const B = useB();
   const nastavi = (v: number) => onChange(Math.max(min, Math.round(v * 1000) / 1000));
   return (
     <div className="flex items-stretch gap-2">
       <button
         type="button"
         onClick={() => nastavi(vrednost - korak)}
-        aria-label={`${oznaka}: manj`}
+        aria-label={`${oznaka}: ${B.splosno.manj}`}
         className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300"
       >
         <Minus size={28} />
@@ -41,7 +43,7 @@ export function Stevec({
       <button
         type="button"
         onClick={() => nastavi(vrednost + korak)}
-        aria-label={`${oznaka}: več`}
+        aria-label={`${oznaka}: ${B.splosno.vec}`}
         className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300"
       >
         <Plus size={28} />

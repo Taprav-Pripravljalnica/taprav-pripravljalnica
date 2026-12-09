@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, Pencil, Plus, RotateCcw } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import type { Surovina } from "@/lib/podatki/tipi";
 import {
   aktivnostSurovineAkcija,
@@ -12,22 +12,25 @@ import {
   type Rezultat,
 } from "../../recepti/akcije";
 
-type Osnutek = { ime: string; enota: "g" | "kos"; kategorija: string; alergeni: string; opomba: string };
-const prazen: Osnutek = { ime: "", enota: "g", kategorija: "", alergeni: "", opomba: "" };
+type Osnutek = { ime: string; enota: "g" | "kos"; kategorija: string; alergeni: string; opomba: string; en: string; hi: string };
+const prazen: Osnutek = { ime: "", enota: "g", kategorija: "", alergeni: "", opomba: "", en: "", hi: "" };
 const vOsnutek = (s: Surovina): Osnutek => ({
   ime: s.ime,
   enota: s.enota,
   kategorija: s.kategorija ?? "",
   alergeni: s.alergeni.join(", "),
   opomba: s.opomba ?? "",
+  en: s.prevodi.en ?? "",
+  hi: s.prevodi.hi ?? "",
 });
-const vPodatke = (o: Osnutek) => ({ ...o, alergeni: o.alergeni.split(",") });
+const vPodatke = ({ en, hi, ...o }: Osnutek) => ({ ...o, alergeni: o.alergeni.split(","), prevodi: { en, hi } });
 
 const polje = "h-14 min-w-0 rounded-xl border-2 border-gray-400 px-3 text-lg";
 const gumb = "flex min-h-14 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold";
 
 /** Šifrant surovin: na telefonu kartice, na računalniku tabela. */
 export function SeznamSurovin({ surovine }: { surovine: Surovina[] }) {
+  const B = useB();
   const router = useRouter();
   const [iskanje, setIskanje] = useState("");
   const [arhiv, setArhiv] = useState(false);
@@ -77,6 +80,22 @@ export function SeznamSurovin({ surovine }: { surovine: Surovina[] }) {
           onChange={(e) => setOsnutek({ ...osnutek, kategorija: e.target.value })}
           placeholder={B.surovine.kategorija}
           aria-label={B.surovine.kategorija}
+          className={polje}
+        />
+      </div>
+      <div className="grid gap-3 md:grid-cols-2">
+        <input
+          value={osnutek.en}
+          onChange={(e) => setOsnutek({ ...osnutek, en: e.target.value })}
+          placeholder={B.prevodi.imeV("EN")}
+          aria-label={B.prevodi.imeV("EN")}
+          className={polje}
+        />
+        <input
+          value={osnutek.hi}
+          onChange={(e) => setOsnutek({ ...osnutek, hi: e.target.value })}
+          placeholder={B.prevodi.imeV("HI")}
+          aria-label={B.prevodi.imeV("HI")}
           className={polje}
         />
       </div>
@@ -174,6 +193,11 @@ export function SeznamSurovin({ surovine }: { surovine: Surovina[] }) {
               <tr key={s.id} className={`border-b border-gray-200 ${s.aktivna ? "" : "text-gray-400"}`}>
                 <td className="py-2 font-semibold">
                   {s.ime} {!s.aktivna && <span className="text-sm">({B.surovine.vArhivu})</span>}
+                  {(s.prevodi.en || s.prevodi.hi) && (
+                    <span className="block text-sm font-normal text-gray-600">
+                      {[s.prevodi.en, s.prevodi.hi].filter(Boolean).join(" · ")}
+                    </span>
+                  )}
                 </td>
                 <td className="py-2">{s.enota}</td>
                 <td className="py-2">{s.kategorija}</td>

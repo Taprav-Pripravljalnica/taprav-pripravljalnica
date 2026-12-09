@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BookOpen, Check, Hand, Play, Trash2, Undo2, UserCheck } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import type { PlanNaloga } from "@/lib/podatki/tipi";
 import {
   dodeliNalogo,
@@ -36,6 +36,7 @@ export function NalogaKartica({
   jaz: { id: string; vloga: "admin" | "uporabnik" } | null;
   uporabniki: { id: string; ime: string }[];
 }) {
+  const B = useB();
   const router = useRouter();
   const [napaka, setNapaka] = useState<string | null>(null);
   const [poteka, zacni] = useTransition();

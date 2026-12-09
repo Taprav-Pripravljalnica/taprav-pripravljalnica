@@ -1,9 +1,10 @@
-import { B } from "@/lib/besedila";
+import { besedila } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
 import { zahtevajAdmina } from "@/lib/seja";
 import { SeznamUporabnikov } from "./seznam-uporabnikov";
 
 export default async function Uporabniki() {
+  const B = await besedila();
   const u = await zahtevajAdmina();
   const uporabniki = await (await podatki()).seznamUporabnikov();
   return (

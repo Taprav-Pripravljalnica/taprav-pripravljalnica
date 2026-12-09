@@ -1,7 +1,8 @@
 import "server-only";
 import { podatki } from "@/lib/podatki";
-import type { PodatkiSurovine, Uporabnik } from "@/lib/podatki/tipi";
+import type { Jezik, PodatkiSurovine, Uporabnik } from "@/lib/podatki/tipi";
 import { NapakaRecepta, preveriRecept } from "@/lib/recept-urejanje";
+import { preveriPrevod } from "@/lib/prevod-recepta";
 
 // Urejanje receptov in surovin – samo admin. Vse se preveri na strežniku.
 
@@ -13,9 +14,26 @@ function samoAdmin(u: Uporabnik) {
 export async function shraniRecept(u: Uporabnik, id: string | null, vhod: unknown) {
   samoAdmin(u);
   const p = await podatki();
-  if (id && !(await p.receptPoId(id))) throw new NapakaRecepta(["Recept ne obstaja."]);
+  const obstojec = id ? await p.receptPoId(id) : null;
+  if (id && !obstojec) throw new NapakaRecepta(["Recept ne obstaja."]);
   const v = preveriRecept(vhod, await p.seznamSurovin());
-  return (await p.shraniRecept(v, u.id, id ?? undefined)).id;
+  // Urejevalnik ureja slovensko vsebino; prevodi ostanejo, kot so bili.
+  return (await p.shraniRecept({ ...v, prevodi: obstojec?.prevodi ?? {} }, u.id, id ?? undefined)).id;
+}
+
+/** Shrani prevod recepta v en jezik (nova verzija). */
+export async function shraniPrevode(u: Uporabnik, id: string, jezik: Jezik, vhod: unknown) {
+  samoAdmin(u);
+  if (jezik === "sl") throw new NapakaRecepta(["Slovenščina je izvirnik – uredi jo v urejevalniku."]);
+  const p = await podatki();
+  const r = await p.receptPoId(id);
+  if (!r) throw new NapakaRecepta(["Recept ne obstaja."]);
+  const { prevod, napake } = preveriPrevod(r, vhod);
+  if (napake.length) throw new NapakaRecepta(napake);
+  const { id: _id, trenutnaVerzija: _v, ...vsebina } = r;
+  void _id;
+  void _v;
+  await p.shraniRecept({ ...vsebina, prevodi: { ...(r.prevodi ?? {}), [jezik]: prevod } }, u.id, id);
 }
 
 const ENOTE = ["g", "kos"] as const;
@@ -30,7 +48,13 @@ function preveriSurovino(vhod: unknown): PodatkiSurovine {
     .map((x) => String(x).trim().toLocaleLowerCase("sl").slice(0, 40))
     .filter(Boolean);
   const opomba = typeof v.opomba === "string" && v.opomba.trim() ? v.opomba.trim().slice(0, 500) : null;
-  return { ime, enota, kategorija, alergeni: [...new Set(alergeni)], opomba, prevodi: {} };
+  const pv = (v.prevodi ?? {}) as Record<string, unknown>;
+  const prevodi: PodatkiSurovine["prevodi"] = {};
+  for (const j of ["en", "hi"] as const) {
+    const t = typeof pv[j] === "string" ? (pv[j] as string).trim().slice(0, 120) : "";
+    if (t) prevodi[j] = t;
+  }
+  return { ime, enota, kategorija, alergeni: [...new Set(alergeni)], opomba, prevodi };
 }
 
 async function zNapako<T>(fn: () => Promise<T>) {
@@ -52,9 +76,7 @@ export async function dodajSurovino(u: Uporabnik, vhod: unknown) {
 export async function posodobiSurovino(u: Uporabnik, id: string, vhod: unknown) {
   samoAdmin(u);
   const p = await podatki();
-  const { prevodi: _prevodi, ...v } = preveriSurovino(vhod);
-  void _prevodi; // prevodi se urejajo posebej (Dopolnilo 2)
-  return zNapako(() => p.posodobiSurovino(id, v));
+  return zNapako(() => p.posodobiSurovino(id, preveriSurovino(vhod)));
 }
 
 /** Arhiv namesto brisanja: neaktivne surovine ni več za nove recepte. */

@@ -145,6 +145,8 @@ export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: st
   ["fiksne_naloge", "opomba", "text"],
   ["fiksne_naloge", "ustvarjeno", "text"],
   ["plan_naloge", "fiksna_datum", "text"],
+  ["uporabniki", "jezik", "text not null default 'sl'"],
+  ["recepti", "prevodi", "text not null default '{}'"],
 ];
 
 /** Indeksi, ki se ustvarijo po dopolnitvah. */

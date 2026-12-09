@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { podatki } from "@/lib/podatki";
 import { zahtevajPrijavo } from "@/lib/seja";
+import { vJeziku } from "@/lib/prevod-streznik";
 import { IzberiKolicino } from "./izberi-kolicino";
 
 // Zaslon 1: količina. Če je količina vpisana v planu, velja ta;
@@ -12,8 +13,9 @@ export default async function NovaIzvedba({ params, searchParams }: PageProps<"/
   const { naloga: nalogaId } = await searchParams;
   await zahtevajPrijavo(`/izvedba/nova/${receptId}`);
   const p = await podatki();
-  const recept = await p.receptPoId(receptId);
-  if (!recept || !recept.aktiven) notFound();
+  const izvirnik = await p.receptPoId(receptId);
+  if (!izvirnik || !izvirnik.aktiven) notFound();
+  const recept = await vJeziku(izvirnik);
 
   const naloga =
     typeof nalogaId === "string" ? await p.planNalogaPoId(nalogaId) : null;

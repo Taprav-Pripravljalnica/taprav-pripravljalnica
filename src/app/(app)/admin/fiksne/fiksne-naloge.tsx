@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, BookOpen, Plus, RotateCcw } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import type { FiksnaNaloga, Recept } from "@/lib/podatki/tipi";
 import { preracunaj, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
@@ -19,6 +19,7 @@ export function FiksneNaloge({
   fiksne: (FiksnaNaloga & { kolicina: string | null })[];
   recepti: Recept[];
 }) {
+  const B = useB();
   const router = useRouter();
   const [odprto, setOdprto] = useState(false);
   const [dan, setDan] = useState(1);

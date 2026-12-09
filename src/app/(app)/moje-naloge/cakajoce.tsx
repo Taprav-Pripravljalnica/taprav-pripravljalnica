@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BellRing, ChevronRight, Hourglass } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import { formatCas } from "@/lib/izvedba";
 import type { Cakajoca } from "@/components/opozorilnik";
 
 /** Naloge na čakanju z odštevanjem; potekle so na vrhu in rdeče. */
 export function Cakajoce({ cakajoce, casStreznika }: { cakajoce: Cakajoca[]; casStreznika: number }) {
+  const B = useB();
   const [zamik] = useState(() => casStreznika - Date.now());
   const [zdaj, setZdaj] = useState(() => Date.now() + zamik);
   useEffect(() => {

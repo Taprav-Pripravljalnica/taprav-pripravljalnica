@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ChevronRight, Repeat, Users, Wheat } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { besedila } from "@/lib/jezik";
 import { zahtevajAdmina } from "@/lib/seja";
 
 export default async function Admin() {
+  const B = await besedila();
   await zahtevajAdmina();
   return (
     <section className="flex flex-col gap-4">

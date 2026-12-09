@@ -9,7 +9,7 @@ import {
   type DogodekVsebina,
 } from "@/lib/izvedba";
 import { preracunaj, type Narocilo } from "@/lib/preracun";
-import { B } from "@/lib/besedila";
+import { SL as B } from "@/lib/besedila";
 
 // Strežniški del izvedbe: preveri lastništvo, zapiše dogodke s časom
 // strežnika in iz dnevnika izračuna korake, pavze in izplen.

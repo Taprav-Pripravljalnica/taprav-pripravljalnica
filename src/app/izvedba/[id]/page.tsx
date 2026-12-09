@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { NapakaIzvedbe, naloziIzvedbo } from "@/lib/izvedbe-streznik";
 import { zahtevajPrijavo } from "@/lib/seja";
+import { vJeziku } from "@/lib/prevod-streznik";
 import { IzvedbaZaslon } from "./izvedba-zaslon";
 
 export default async function Izvedba({ params }: PageProps<"/izvedba/[id]">) {
@@ -18,7 +19,7 @@ export default async function Izvedba({ params }: PageProps<"/izvedba/[id]">) {
   return (
     <IzvedbaZaslon
       izvedba={izvedba}
-      recept={recept}
+      recept={await vJeziku(recept)}
       dnevnik={dnevnik}
       odpisi={odpisi}
       casStreznika={casStreznika}

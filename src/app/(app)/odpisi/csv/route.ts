@@ -1,4 +1,4 @@
-import { B } from "@/lib/besedila";
+import { SL as B } from "@/lib/besedila";
 import { vCsv } from "@/lib/csv";
 import { obmocjeMeseca, taMesec, veljavenMesec } from "@/lib/datum";
 import { podatki } from "@/lib/podatki";

@@ -1,6 +1,7 @@
+import { vJeziku } from "@/lib/prevod-streznik";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { besedila } from "@/lib/jezik";
 import { danes, imeDneva, konecTedna } from "@/lib/datum";
 import { podatki } from "@/lib/podatki";
 import { povzetekKolicine } from "@/lib/povzetek-kolicine";
@@ -13,6 +14,7 @@ import { Cakajoce } from "./cakajoce";
 // Moje naloge: naloge na čakanju (s timerji, potekle na vrhu), aktivna naloga
 // in naloge iz plana, ki sem jih prevzel.
 export default async function MojeNaloge() {
+  const B = await besedila();
   const u = await zahtevajPrijavo("/moje-naloge");
   const p = await podatki();
   const vseIzvedbe = await p.odprteIzvedbeUporabnika(u.id);
@@ -26,7 +28,10 @@ export default async function MojeNaloge() {
   const polniRecepti = new Map(
     await Promise.all(
       [...new Set(moje.map((n) => n.receptId).filter((x): x is string => !!x))].map(
-        async (id) => [id, await p.receptPoId(id)] as const,
+        async (id) => {
+          const r = await p.receptPoId(id);
+          return [id, r ? await vJeziku(r) : null] as const;
+        },
       ),
     ),
   );
@@ -61,7 +66,7 @@ export default async function MojeNaloge() {
               className="flex min-h-[72px] items-center gap-4 rounded-xl border-2 border-green-800 bg-green-50 p-4 active:bg-green-100"
             >
               <span className="flex flex-1 flex-col">
-                <span className="text-xl font-bold">{recepti.get(i.receptId) ?? "Recept"}</span>
+                <span className="text-xl font-bold">{polniRecepti.get(i.receptId)?.ime ?? recepti.get(i.receptId) ?? "Recept"}</span>
                 <span className="text-gray-700">
                   {ura.format(i.zacetek)} · {B.izvedba.status[i.status as keyof typeof B.izvedba.status] ?? i.status}
                 </span>
@@ -80,10 +85,11 @@ export default async function MojeNaloge() {
           const r = n.receptId ? polniRecepti.get(n.receptId) : null;
           return (
             <li key={n.id} className="flex flex-col gap-1">
-              {n.datum !== dan && <span className="text-lg font-semibold text-gray-600 first-letter:uppercase">{imeDneva(n.datum)}</span>}
+              {n.datum !== dan && <span className="text-lg font-semibold text-gray-600 first-letter:uppercase">{imeDneva(n.datum, false, B.locale)}</span>}
               <NalogaKartica
                 naloga={{
                   ...n,
+                  receptIme: r?.ime ?? n.receptIme,
                   kolicina: r && n.narocilo ? povzetekKolicine(r, n.narocilo) : null,
                   izvedbaId: izvedbaNaloge.get(n.id) ?? null,
                 }}

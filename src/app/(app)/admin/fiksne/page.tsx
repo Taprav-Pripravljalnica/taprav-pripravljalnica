@@ -1,10 +1,11 @@
-import { B } from "@/lib/besedila";
+import { besedila } from "@/lib/jezik";
 import { podatki, type Recept } from "@/lib/podatki";
 import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { zahtevajAdmina } from "@/lib/seja";
 import { FiksneNaloge } from "./fiksne-naloge";
 
 export default async function Fiksne() {
+  const B = await besedila();
   await zahtevajAdmina();
   const p = await podatki();
   const recepti = (

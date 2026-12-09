@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Check, ChevronRight, PlayCircle, Timer } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import { formatCas } from "@/lib/izvedba";
 import { besediloKoraka } from "@/lib/preracun";
 import { alarm } from "@/lib/alarm";
@@ -13,6 +13,7 @@ import { useBudenZaslon } from "./use-izvedba";
 // Zaslon 3: delovni način. Trenutni korak čez večino zaslona, prejšnji zgoraj
 // zatemnjeni, naslednja dva spodaj bleda. Zaslon ne ugasne.
 export function ZaslonDelo(s: Skupno) {
+  const B = useB();
   useBudenZaslon(true);
   const { iz, koraki, recept, preracun } = s;
   const i = Math.max(0, koraki.findIndex((k) => k.korakSt === iz.stanje.trenutniKorakSt));
@@ -107,6 +108,7 @@ export function ZaslonDelo(s: Skupno) {
 
 /** Timer koraka (npr. hlajenje 30 min): ob koncu zvok in vibracija. */
 function KorakTimer({ s, korakSt, minut }: { s: Skupno; korakSt: number; minut: number }) {
+  const B = useB();
   const kljuc = `timer:${korakSt}`;
   const zacetek = s.iz.timerji[kljuc];
   const preostalo = zacetek ? zacetek + minut * 60_000 - s.iz.zdaj : null;

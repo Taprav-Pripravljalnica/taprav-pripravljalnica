@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { Play } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import type { NarociloKolicine, Recept } from "@/lib/podatki/tipi";
 import { fmt, preracunaj, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
@@ -21,6 +21,7 @@ export function IzberiKolicino({
   planNalogaId: string | null;
   opomba: string | null;
 }) {
+  const B = useB();
   const [narocilo, setNarocilo] = useState<Narocilo>(predlog ?? { nacin: "sarze", sarze: 1, kosi: {} });
   const p = useMemo(() => preracunaj(recept, narocilo), [recept, narocilo]);
   const [napaka, setNapaka] = useState<string | null>(null);

@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { besedila } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
 import { razlikeVerzij } from "@/lib/recept-urejanje";
 import { zahtevajAdmina } from "@/lib/seja";
 
 // Zgodovina sprememb recepta: vsaka verzija – kdo, kdaj, kaj (HACCP).
 export default async function Zgodovina({ params }: PageProps<"/recepti/[id]/zgodovina">) {
+  const B = await besedila();
   await zahtevajAdmina();
   const { id } = await params;
   const p = await podatki();

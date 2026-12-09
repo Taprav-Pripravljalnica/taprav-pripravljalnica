@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, History, Pencil, Play } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { ChevronLeft, History, Languages, Pencil, Play } from "lucide-react";
+import { vJeziku } from "@/lib/prevod-streznik";
+import { besedila } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
 import { zahtevajPrijavo } from "@/lib/seja";
 import { PregledRecepta } from "./pregled-recepta";
 
 export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
+  const B = await besedila();
   const { id } = await params;
   const u = await zahtevajPrijavo(`/recepti/${id}`);
   const r = await (await podatki()).receptPoId(id);
@@ -19,12 +21,18 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
           <ChevronLeft size={28} /> {B.recepti.nazaj}
         </Link>
         {u.vloga === "admin" && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Link
               href={`/recepti/${r.id}/zgodovina`}
               className="flex min-h-14 items-center gap-2 rounded-xl bg-gray-200 px-4 text-lg font-bold"
             >
               <History size={22} /> {B.urejevalnik.zgodovina}
+            </Link>
+            <Link
+              href={`/recepti/${r.id}/prevodi`}
+              className="flex min-h-14 items-center gap-2 rounded-xl bg-gray-200 px-4 text-lg font-bold"
+            >
+              <Languages size={22} /> {B.prevodi.gumb}
             </Link>
             <Link
               href={`/recepti/${r.id}/uredi`}
@@ -43,7 +51,7 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
           <Play size={30} /> {B.izvedba.zacniIzvedbo}
         </Link>
       )}
-      <PregledRecepta recept={r} />
+      <PregledRecepta recept={await vJeziku(r)} />
     </section>
   );
 }

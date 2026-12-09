@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import type { Recept } from "@/lib/podatki/tipi";
 import { preracunaj, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
@@ -13,6 +13,7 @@ const izbira = (aktivna: boolean) =>
   `min-h-14 rounded-xl px-4 text-lg font-semibold text-left ${aktivna ? "bg-green-800 text-white" : "bg-gray-200"}`;
 
 export function ObrazecNaloge({ recepti, zacetniDatum }: { recepti: Recept[]; zacetniDatum: string }) {
+  const B = useB();
   const router = useRouter();
   const [datum, setDatum] = useState(zacetniDatum);
   const [vrsta, setVrsta] = useState<"recept" | "prosta">(recepti.length ? "recept" : "prosta");

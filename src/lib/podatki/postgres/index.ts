@@ -11,6 +11,7 @@ import {
   type Podatki,
 } from "../vmesnik";
 import type {
+  Jezik,
   FilterRezultatov,
   IzvedbaZaRezultate,
   FiksnaNaloga,
@@ -48,7 +49,13 @@ const iso = (x: number | null) => (x === null ? null : new Date(x).toISOString()
 const js = (x: unknown) => (x === null || x === undefined ? null : JSON.stringify(x));
 
 function vUporabnika(v: Vrstica): Uporabnik {
-  return { id: v.id as string, ime: v.ime as string, vloga: v.vloga as Vloga, aktiven: v.aktiven === true };
+  return {
+    id: v.id as string,
+    ime: v.ime as string,
+    vloga: v.vloga as Vloga,
+    aktiven: v.aktiven === true,
+    jezik: ((v.jezik as Jezik) ?? "sl") as Jezik,
+  };
 }
 
 function vIzvedbo(v: Vrstica): IzvedbaPodatki {
@@ -182,6 +189,10 @@ export class PostgresPodatki implements Podatki {
     return vUporabnika(r);
   }
 
+  async nastaviJezik(id: string, jezik: Jezik) {
+    await this.db.q("update uporabniki set jezik = $1 where id = $2", [jezik, id]);
+  }
+
   async nastaviPin(id: string, pin: string) {
     if (!/^\d{4}$/.test(pin)) throw new Error("PIN mora imeti točno 4 števke.");
     if (!(await this.uporabnikPoId(id))) throw new Error("Uporabnik ne obstaja.");
@@ -267,6 +278,7 @@ export class PostgresPodatki implements Podatki {
       stdCasDeloMin: Number(r.std_cas_delo_min),
       stdCasPospravljanjeMin: Number(r.std_cas_pospravljanje_min),
       aktiven: r.aktiven === true,
+      prevodi: (r.prevodi as Recept["prevodi"]) ?? {},
       sestavine: sestavine.map((s) => ({
         kljuc: s.kljuc as string,
         surovinaId: (s.surovina_id as string | null) ?? null,
@@ -303,7 +315,7 @@ export class PostgresPodatki implements Podatki {
       const polja = [
         v.stevilka, v.ime.trim(), v.kategorija, v.osnovnaSarzaG, v.izgubePct, v.rokUporabeDni,
         v.shranjevanje, JSON.stringify(v.alergeni), v.stdCasPripravaMin, v.stdCasDeloMin,
-        v.stdCasPospravljanjeMin, v.aktiven,
+        v.stdCasPospravljanjeMin, v.aktiven, JSON.stringify(v.prevodi ?? {}),
       ];
       let rid = id;
       let verzija = 1;
@@ -315,7 +327,7 @@ export class PostgresPodatki implements Podatki {
           `update recepti set stevilka=$1, ime=$2, kategorija=$3, osnovna_sarza_g=$4, izgube_pct=$5,
            rok_uporabe_dni=$6, shranjevanje=$7, alergeni=array(select jsonb_array_elements_text($8::jsonb)),
            std_cas_priprava_min=$9, std_cas_delo_min=$10, std_cas_pospravljanje_min=$11, aktiven=$12,
-           trenutna_verzija=$13 where id=$14`,
+           prevodi=$13::jsonb, trenutna_verzija=$14 where id=$15`,
           [...polja, verzija, rid],
         );
         for (const tab of ["sestavine", "pripomocki", "kkt_pred_zacetkom", "embalaza", "koraki"]) {
@@ -326,8 +338,8 @@ export class PostgresPodatki implements Podatki {
         await t.q(
           `insert into recepti (stevilka, ime, kategorija, osnovna_sarza_g, izgube_pct, rok_uporabe_dni,
            shranjevanje, alergeni, std_cas_priprava_min, std_cas_delo_min, std_cas_pospravljanje_min,
-           aktiven, trenutna_verzija, id)
-           values ($1,$2,$3,$4,$5,$6,$7,array(select jsonb_array_elements_text($8::jsonb)),$9,$10,$11,$12,$13,$14)`,
+           aktiven, prevodi, trenutna_verzija, id)
+           values ($1,$2,$3,$4,$5,$6,$7,array(select jsonb_array_elements_text($8::jsonb)),$9,$10,$11,$12,$13::jsonb,$14,$15)`,
           [...polja, verzija, rid],
         );
       }

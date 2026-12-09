@@ -2,12 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { CheckCircle2, Clock, PlayCircle } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import type { Recept } from "@/lib/podatki/tipi";
 import { aktivniKoraki, besediloKoraka, fmt, preracunaj, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
 
 export function PregledRecepta({ recept: r }: { recept: Recept }) {
+  const B = useB();
   // Kasneje: privzeto zadnja narejena šarža tega recepta.
   const [narocilo, setNarocilo] = useState<Narocilo>({ nacin: "sarze", sarze: 1, kosi: {} });
   const p = useMemo(() => preracunaj(r, narocilo), [r, narocilo]);

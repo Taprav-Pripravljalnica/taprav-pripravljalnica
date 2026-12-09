@@ -1,5 +1,5 @@
 import { Download } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { besedila } from "@/lib/jezik";
 import { formatCas } from "@/lib/izvedba";
 import { podatki } from "@/lib/podatki";
 import { fmt } from "@/lib/preracun";
@@ -9,6 +9,7 @@ import { zahtevajPrijavo } from "@/lib/seja";
 // Rezultati: uporabnik vidi svoje izvedbe, admin vse s filtri, povprečji in izvozom CSV.
 // Na računalniku široka tabela, na telefonu kartice.
 export default async function Rezultati({ searchParams }: PageProps<"/rezultati">) {
+  const B = await besedila();
   const u = await zahtevajPrijavo("/rezultati");
   const admin = u.vloga === "admin";
   const f = preberiFilter(await searchParams);

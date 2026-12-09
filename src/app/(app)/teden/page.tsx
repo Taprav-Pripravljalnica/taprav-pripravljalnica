@@ -1,6 +1,7 @@
+import { vJeziku } from "@/lib/prevod-streznik";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { besedila } from "@/lib/jezik";
 import { danes, dodajDni, imeDneva, veljavenDatum, zacetekTedna } from "@/lib/datum";
 import { podatki } from "@/lib/podatki";
 import { zagotoviFiksne } from "@/lib/plan-streznik";
@@ -13,6 +14,7 @@ import { TedenPlan, type NalogaVTednu } from "./teden-plan";
 // Tedenski plan (pon–ned). Viden vsem; admin naloge premika z »drag and drop«.
 // Pretekli tedni so na voljo za pregled (Dopolnilo 1 – nič se ne briše).
 export default async function Teden({ searchParams }: PageProps<"/teden">) {
+  const B = await besedila();
   const u = await trenutniUporabnik();
   const { od } = await searchParams;
   const dan = danes();
@@ -25,14 +27,17 @@ export default async function Teden({ searchParams }: PageProps<"/teden">) {
   const recepti = new Map(
     await Promise.all(
       [...new Set(naloge.map((n) => n.receptId).filter((x): x is string => !!x))].map(
-        async (id) => [id, await p.receptPoId(id)] as const,
+        async (id) => {
+          const r = await p.receptPoId(id);
+          return [id, r ? await vJeziku(r) : null] as const;
+        },
       ),
     ),
   );
 
   const dnevi = Array.from({ length: 7 }, (_, i) => dodajDni(pon, i)).map((datum) => ({
     datum,
-    ime: imeDneva(datum, true),
+    ime: imeDneva(datum, true, B.locale),
     preteklo: datum < dan,
     danes: datum === dan,
     naloge: naloge
@@ -40,7 +45,7 @@ export default async function Teden({ searchParams }: PageProps<"/teden">) {
       .map(
         (n): NalogaVTednu => ({
           id: n.id,
-          ime: n.receptIme ?? n.besedilo ?? "",
+          ime: (n.receptId ? recepti.get(n.receptId)?.ime : null) ?? n.receptIme ?? n.besedilo ?? "",
           recept: !!n.receptId,
           kolicina: n.receptId && n.narocilo && recepti.get(n.receptId) ? povzetekKolicine(recepti.get(n.receptId)!, n.narocilo) : null,
           opomba: n.opomba,

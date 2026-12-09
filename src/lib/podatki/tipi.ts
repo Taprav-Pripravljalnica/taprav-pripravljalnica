@@ -3,11 +3,30 @@
 
 export type Vloga = "admin" | "uporabnik";
 
+export type Jezik = "sl" | "en" | "hi";
+export const JEZIKI: Jezik[] = ["sl", "en", "hi"];
+
 export interface Uporabnik {
   id: string;
   ime: string;
   vloga: Vloga;
   aktiven: boolean;
+  jezik: Jezik;
+}
+
+/**
+ * Prevod vsebine recepta v en jezik (Dopolnilo 2). Seznami so po vrstnem redu
+ * kot v slovenskem receptu. Kar manjka, se prikaže v slovenščini.
+ * Imena sestavin so v šifrantu surovin (Surovina.prevodi).
+ */
+export interface PrevodRecepta {
+  ime?: string;
+  kategorija?: string;
+  shranjevanje?: string;
+  pripomocki?: string[];
+  kktPredZacetkom?: string[];
+  embalaza?: string[]; // imena embalaže
+  koraki?: { besedilo?: string; kkt?: string[] }[];
 }
 
 export type Faza = "priprava" | "delo" | "pospravljanje";
@@ -58,6 +77,7 @@ export interface ReceptVsebina {
   kktPredZacetkom: string[];
   embalaza: Embalaza[];
   koraki: Korak[];
+  prevodi?: Partial<Record<Jezik, PrevodRecepta>>;
 }
 
 export interface Recept extends ReceptVsebina {
@@ -81,8 +101,6 @@ export interface ReceptVerzija {
 }
 
 // --- Surovine (šifrant) -----------------------------------------------------
-
-export type Jezik = "sl" | "en" | "hi";
 
 export interface Surovina {
   id: string;

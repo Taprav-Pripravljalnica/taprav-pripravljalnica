@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { besedila } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
 import { zahtevajAdmina } from "@/lib/seja";
 import { Urejevalnik } from "../../urejevalnik";
 
 export default async function UrediRecept({ params }: PageProps<"/recepti/[id]/uredi">) {
+  const B = await besedila();
   await zahtevajAdmina();
   const { id } = await params;
   const p = await podatki();

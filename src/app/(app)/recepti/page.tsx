@@ -1,13 +1,24 @@
+import { vJeziku } from "@/lib/prevod-streznik";
 import Link from "next/link";
 import { ChevronRight, Plus } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { besedila } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
 import { zahtevajPrijavo } from "@/lib/seja";
 
 export default async function Recepti() {
+  const B = await besedila();
   const u = await zahtevajPrijavo("/recepti");
   const vsi = await (await podatki()).seznamReceptov();
-  const recepti = u.vloga === "admin" ? vsi : vsi.filter((r) => r.aktiven);
+  const vidni = u.vloga === "admin" ? vsi : vsi.filter((r) => r.aktiven);
+  // Imena v jeziku osebe
+  const p = await podatki();
+  const recepti = await Promise.all(
+    vidni.map(async (r) => {
+      const polni = await p.receptPoId(r.id);
+      const v = polni ? await vJeziku(polni) : null;
+      return { ...r, ime: v?.ime ?? r.ime, kategorija: v?.kategorija ?? r.kategorija };
+    }),
+  );
 
   return (
     <section className="flex flex-col gap-4">

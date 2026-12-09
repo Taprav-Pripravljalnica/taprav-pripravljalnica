@@ -2,12 +2,13 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { Delete } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import { prijava, type StanjePrijave } from "./akcije";
 
 const TIPKE = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "brisi"] as const;
 
 export function PinTipkovnica({ nazaj }: { nazaj: string }) {
+  const B = useB();
   const [pin, setPin] = useState("");
   const [stanje, setStanje] = useState<StanjePrijave>({ napaka: null });
   const [preverjam, zacni] = useTransition();

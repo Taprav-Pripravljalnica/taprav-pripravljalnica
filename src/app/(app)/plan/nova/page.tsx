@@ -1,10 +1,11 @@
-import { B } from "@/lib/besedila";
+import { besedila } from "@/lib/jezik";
 import { danes, veljavenDatum } from "@/lib/datum";
 import { podatki, type Recept } from "@/lib/podatki";
 import { zahtevajAdmina } from "@/lib/seja";
 import { ObrazecNaloge } from "./obrazec-naloge";
 
 export default async function NovaNaloga({ searchParams }: PageProps<"/plan/nova">) {
+  const B = await besedila();
   await zahtevajAdmina();
   const { datum } = await searchParams;
   const p = await podatki();

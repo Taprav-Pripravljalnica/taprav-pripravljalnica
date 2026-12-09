@@ -1,4 +1,5 @@
 import type {
+  Jezik,
   FilterRezultatov,
   IzvedbaZaRezultate,
   FiksnaNaloga,
@@ -39,6 +40,7 @@ export interface Podatki {
   posodobiUporabnika(id: string, v: { ime?: string; vloga?: Vloga; aktiven?: boolean }): Promise<Uporabnik>;
   /** Nov PIN; vrže napako, če ni 4 števke ali ga ima že nekdo drug. */
   nastaviPin(id: string, pin: string): Promise<void>;
+  nastaviJezik(id: string, jezik: Jezik): Promise<void>;
 
   // --- Omejitev poskusov prijave -------------------------------------------
   /** Vrne čas (ISO), do kdaj je prijava zaklenjena, ali null. */

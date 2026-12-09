@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import type { Faza, Recept, ReceptVsebina, Surovina } from "@/lib/podatki/tipi";
 import { besediloKoraka, fmt, preracunaj, razpolozljiveSpremenljivke } from "@/lib/preracun";
 import { NapakaRecepta, kljucIzImena, preveriRecept } from "@/lib/recept-urejanje";
@@ -169,6 +169,7 @@ function Razdelek({ naslov, children }: { naslov: string; children: React.ReactN
 }
 
 function Premikanje({ i, n, premakni, odstrani }: { i: number; n: number; premakni: (d: -1 | 1) => void; odstrani: () => void }) {
+  const B = useB();
   return (
     <div className="flex gap-1">
       <button type="button" aria-label={B.urejevalnik.gor} disabled={i === 0} onClick={() => premakni(-1)} className={majhenGumb}>
@@ -186,6 +187,7 @@ function Premikanje({ i, n, premakni, odstrani }: { i: number; n: number; premak
 
 /** Seznam kratkih besedil (pripomočki, KKT). */
 function SeznamBesedil({ vrednost, onChange, oznaka }: { vrednost: Vrsta[]; onChange: (v: Vrsta[]) => void; oznaka: string }) {
+  const B = useB();
   return (
     <div className="flex flex-col gap-2">
       {vrednost.map((x, i) => (
@@ -214,6 +216,7 @@ function SeznamBesedil({ vrednost, onChange, oznaka }: { vrednost: Vrsta[]; onCh
 // --- Urejevalnik --------------------------------------------------------------
 
 export function Urejevalnik({ recept, surovine: zacetneSurovine }: { recept: Recept | null; surovine: Surovina[] }) {
+  const B = useB();
   const router = useRouter();
   const [s, setS] = useState<Stanje>(() => zacetnoStanje(recept));
   const [surovine, setSurovine] = useState(zacetneSurovine);

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { besedila } from "@/lib/jezik";
 import { dodajMesece, imeMeseca, obmocjeMeseca, taMesec, veljavenMesec } from "@/lib/datum";
 import { podatki } from "@/lib/podatki";
 import { fmt } from "@/lib/preracun";
@@ -10,6 +10,7 @@ import { NovOdpis } from "./nov-odpis";
 // Odpisi: vnos izven recepta + seznam po mesecih.
 // Uporabnik vidi svoje odpise, admin vse (in jih lahko izvozi v CSV).
 export default async function Odpisi({ searchParams }: PageProps<"/odpisi">) {
+  const B = await besedila();
   const u = await zahtevajPrijavo("/odpisi");
   const { mesec: m } = await searchParams;
   const mesec = veljavenMesec(m) ? m : taMesec();
@@ -46,7 +47,7 @@ export default async function Odpisi({ searchParams }: PageProps<"/odpisi">) {
           <ChevronLeft size={30} />
         </Link>
         <h2 className="text-center text-2xl font-bold first-letter:uppercase">
-          {admin ? B.odpis.vsi : B.odpis.moji} · {imeMeseca(mesec)}
+          {admin ? B.odpis.vsi : B.odpis.moji} · {imeMeseca(mesec, B.locale)}
         </h2>
         {jeTaMesec ? (
           <span className="h-14 w-14" />

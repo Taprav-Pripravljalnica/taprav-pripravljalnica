@@ -1,6 +1,7 @@
+import { vJeziku } from "@/lib/prevod-streznik";
 import Link from "next/link";
 import { Eye, Plus } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { besedila } from "@/lib/jezik";
 import { danes, dodajDni, imeDneva, konecTedna } from "@/lib/datum";
 import { podatki, type PlanNaloga } from "@/lib/podatki";
 import { povzetekKolicine } from "@/lib/povzetek-kolicine";
@@ -13,6 +14,7 @@ import { Osvezevalec } from "./osvezevalec";
 // Plan dela: viden vsem, tudi brez prijave (samo ogled).
 // Prevzem nalog in ostali gumbi so na voljo samo prijavljenim.
 export default async function PlanDela() {
+  const B = await besedila();
   const u = await trenutniUporabnik();
   const p = await podatki();
   const dan = danes();
@@ -23,7 +25,10 @@ export default async function PlanDela() {
   const recepti = new Map(
     await Promise.all(
       [...new Set(naloge.map((n) => n.receptId).filter((x): x is string => !!x))].map(
-        async (id) => [id, await p.receptPoId(id)] as const,
+        async (id) => {
+          const r = await p.receptPoId(id);
+          return [id, r ? await vJeziku(r) : null] as const;
+        },
       ),
     ),
   );
@@ -36,6 +41,7 @@ export default async function PlanDela() {
     const r = n.receptId ? recepti.get(n.receptId) : null;
     return {
       ...n,
+      receptIme: r?.ime ?? n.receptIme,
       kolicina: r && n.narocilo ? povzetekKolicine(r, n.narocilo) : null,
       izvedbaId: izvedbaNaloge.get(n.id) ?? null,
     };
@@ -75,7 +81,7 @@ export default async function PlanDela() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">{B.zavihki.plan}</h1>
-          <p className="text-xl text-gray-600 first-letter:uppercase">{imeDneva(dan)}</p>
+          <p className="text-xl text-gray-600 first-letter:uppercase">{imeDneva(dan, false, B.locale)}</p>
         </div>
         {u?.vloga === "admin" && (
           <Link
@@ -106,7 +112,7 @@ export default async function PlanDela() {
         {dnevi.map((d) => (
           <div key={d} className="flex flex-col gap-2">
             <h3 className="flex items-center justify-between text-xl font-semibold text-gray-700 first-letter:uppercase">
-              {imeDneva(d)}
+              {imeDneva(d, false, B.locale)}
               {u?.vloga === "admin" && (
                 <Link href={`/plan/nova?datum=${d}`} className="flex min-h-12 items-center gap-1 px-2 text-base text-green-900">
                   <Plus size={22} /> {B.plan.dodaj}

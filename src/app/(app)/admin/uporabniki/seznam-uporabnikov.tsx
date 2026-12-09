@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, CheckCircle2, KeyRound, Pencil, Plus, RotateCcw, Shuffle } from "lucide-react";
-import { B } from "@/lib/besedila";
+import { useB } from "@/components/jezik";
 import type { Uporabnik, Vloga } from "@/lib/podatki/tipi";
 import {
   aktivnostUporabnikaAkcija,
@@ -23,6 +23,7 @@ const nakljucenPin = () => String(crypto.getRandomValues(new Uint16Array(1))[0] 
 type Odprto = { vrsta: "nov" } | { vrsta: "uredi"; id: string } | { vrsta: "pin"; id: string } | null;
 
 export function SeznamUporabnikov({ uporabniki, jazId }: { uporabniki: Uporabnik[]; jazId: string }) {
+  const B = useB();
   const router = useRouter();
   const [odprto, setOdprto] = useState<Odprto>(null);
   const [ime, setIme] = useState("");
