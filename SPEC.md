@@ -1,0 +1,205 @@
+# Taprav Pripravljalnica – aplikacija za delo (SPEC za Claude Code)
+
+Datum: 2026-12-09 · Lastnik: Jaka (vodja pripravljalnice Taprav) · Status: spec za MVP v1
+
+Ta dokument v celoti prilepi v Claude Code kot prvo sporočilo. Najprej je navodilo za Claude Code (del A), nato spec aplikacije (del B).
+
+---
+
+## DEL A – Navodilo za Claude Code (preberi najprej)
+
+Si moj razvijalec in mentor za to aplikacijo. Nisem programer. Imam ADHD, zato:
+
+- Vodi me **en korak naenkrat**. Vsak korak: kaj bova naredila (1 stavek), zakaj (1 stavek), točno kaj kliknem ali vpišem. Nato **počakaj, da napišem »OK« ali »narejeno«**, šele nato naslednji korak.
+- Piši v **slovenščini**, kratko, brez žargona. Ko uporabiš tehnično besedo, jo prvič razloži v pol stavka.
+- Kar lahko narediš sam (koda, ukazi v terminalu, datoteke), naredi sam. Od mene zahtevaj samo to, kar moram narediti jaz (računi, gesla, klikanje v brskalniku).
+- Gesel, ključev in PIN-ov **nikoli ne zahtevaj v klepetu** – povej mi, kam jih prilepim (npr. v datoteko `.env.local` ali v nastavitve Vercela).
+- Na začetku vsake seje na kratko povej, kje sva ostala in kaj je naslednji korak. Vodi seznam opravljenega v datoteki `NAPREDEK.md` v repozitoriju.
+- Če moraš izbirati med dvema rešitvama, izberi preprostejšo in mi to povej v enem stavku.
+
+### Faza 0 – Postavitev (vodi me korak za korakom)
+
+Preveri, kaj že imam, in preskoči, kar je narejeno. Imam že aplikacijo za nabavo, zato imam verjetno že GitHub račun – najprej me vprašaj.
+
+**Supabase (baza) in Vercel (spletno gostovanje) poveže naš programer, ne jaz.** Moja naloga je samo izdelava aplikacije. Zato aplikacijo do takrat gradi tako, da teče na mojem računalniku s testnimi podatki, preklop na Supabase pa je kasneje samo nastavitev.
+
+1. **GitHub račun** – preveri, ali ga imam; če ne, me vodi skozi registracijo.
+2. **Orodja na računalniku** – preveri Git in Node.js (LTS); če manjkata, me vodi skozi namestitev za moj sistem (najprej vprašaj, ali imam Windows ali Mac).
+3. **Nov repozitorij** `taprav-pripravljalnica` (zasebni) na GitHubu in povezava z mapo na računalniku.
+4. **Ogrodje aplikacije** (to narediš ti): Next.js (App Router) + TypeScript + Tailwind, PWA (da se doda na domači zaslon telefona/tablice).
+5. **Podatki lokalno** (to narediš ti): shemo baze iz dela B napiši kot Postgres/Supabase migracije v repozitoriju, da jih programer samo zažene. Dokler baza ni povezana, naj aplikacija dostopa do podatkov prek ene podatkovne plasti z lokalno izvedbo (npr. SQLite ali lokalna datoteka), ki jo kasneje zamenja Supabase brez spreminjanja zaslonov. Vnesi testne podatke: 2 admina, 3 uporabnike in recept Smetanova omaka z zelišči. Ne zahtevaj od mene nobenih računov za Supabase ali Vercel.
+6. **Test na računalniku** – pokaži mi, kako aplikacijo zaženem in odprem v brskalniku (po možnosti tudi na telefonu v istem Wi-Fi omrežju). Skupaj preveriva prijavo s PIN-om in en celoten recept od začetka do konca.
+7. **Predaja programerju** – napiši datoteko `PREDAJA.md`: kaj aplikacija rabi (Supabase projekt v EU, migracije, seznam okoljskih spremenljivk, kako se preklopi s testnih podatkov na Supabase, nastavitev Vercela). Povej mi, kako programerju dam dostop do repozitorija na GitHubu.
+8. Šele nato gradiva naprej po vrstnem redu iz dela B, poglavje »Vrstni red gradnje«.
+
+Po vsaki večji spremembi: commit z opisom v slovenščini in push na GitHub. Ko programer poveže Vercel, se bo spletna verzija po vsakem pushu posodobila sama; takrat mi povej, ko je nova verzija na voljo.
+
+---
+
+## DEL B – Spec aplikacije
+
+### 1. Namen
+
+Ena aplikacija, ki v pripravljalnici nadomesti liste na papirju: knjigo receptur, merilne liste (čas, izplen), checkliste KKT, plan dela in odpisni list. Zaposleni na svojem telefonu ali tablici vidi plan dela, prevzame nalogo, gre skozi recept po korakih, aplikacija pa sama beleži čase, izplen in odpis po osebi. Vodja dobi podatke brez ročnih analiz, zaposleni takoj vidi, kje je.
+
+**Ločena aplikacija** (ni del nabavne aplikacije). Povezava z nabavo morda kasneje.
+
+### 2. Uporabniki in prijava
+
+- Vsak dela na **svoji napravi** (telefon ali tablica), več ljudi dela več stvari hkrati.
+- Prijava **samo s PIN kodo** (4 števke), brez uporabniškega imena in gesla. PIN je unikaten na uporabnika, shranjen kot hash (bcrypt/argon2). Seja ostane prijavljena na napravi (npr. 30 dni), odjava z enim gumbom. Omeji poskuse (npr. 5 napačnih → 1 minuta čakanja).
+- Vlogi:
+  - **Admin** (Jaka, vodja izmene): ureja recepte, postopke, plan dela, uporabnike, fiksne naloge; vidi rezultate vseh.
+  - **Uporabnik**: vidi plan, recepte, prevzame in izvaja naloge, vpisuje odpis; vidi svoje rezultate.
+- Jezik vmesnika: slovenščina. Besedila vmesnika naj bodo v eni datoteki s prevodi, da se kasneje doda angleščina (del ekipe so tujci).
+
+### 3. Zavihki (MVP ima vse zavihke, nekateri so lahko še skoraj prazni)
+
+1. **Plan dela** (domači zaslon, vidijo ga vsi)
+2. **Moje naloge** (aktivna naloga, naloge na čakanju s timerji)
+3. **Recepti** (pregled vseh; admin ureja)
+4. **Odpisi** (odpis izven recepta + seznam)
+5. **Rezultati** (časi, izplen, odpis; uporabnik svoje, admin vse) – v MVP dovolj preprosta tabela
+6. **Admin** (uporabniki in PIN-i, fiksne naloge, standardni časi) – samo za admine
+
+Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stranski meni.
+
+### 4. Plan dela (domači zaslon)
+
+- Tedenski pogled (pon–ned) in dnevni pogled (danes). Na telefonu privzeto **danes**.
+- Naloga v planu: recept (ali prosta naloga z besedilom, npr. »čiščenje hladilnice«), **količina** (vpisana vnaprej, lahko prazna), kupec ali razdelitev (npr. Taprav / KT), opomba, status (odprto / prevzeto / v delu / na čakanju / končano), kdo je prevzel.
+- **Fiksne naloge**: admin nastavi predloge, ki se ponavljajo (npr. vsak ponedeljek Smetanova omaka 1 šarža). Sistem jih samodejno doda v plan za nov teden.
+- Admin naloge **prestavlja z drag and drop** med dnevi in po vrstnem redu, dodaja, briše.
+- Vsak uporabnik pri nalogi pritisne **»Prevzemi«** → naloga je njegova (ime se vidi vsem). Sledljivost: kdo je prevzel, kdaj, kdo je končal. Admin lahko nalogo dodeli ali prevzem prekliče.
+- Razdelki na domačem zaslonu: Danes – odprto, Danes – v delu (kdo dela kaj), Končano danes, Ta teden.
+
+### 5. Izvedba recepta – potek
+
+#### Zaslon 1: Količina
+- **Predlagana šarža = zadnja narejena šarža** tega recepta (faktor in razdelitev). Če je količina vpisana v planu, uporabi to.
+- Možnost vpisa, koliko potrebuješ, v enotah, ki imajo smisel za recept: skupna teža (kg) ali po embalaži in kupcu (npr. »KT: 5 vrečk po 1 kg, Taprav: ostalo v omačnice« ali »Taprav: 200 omačnic«).
+- Vse količine sestavin, embalaže in nalepk se preračunajo samodejno (zaokroženo na cel gram). Recept ima polje »izgube %« (privzeto 0, admin nastavi), ki se prišteje pri preračunu iz embalaže v težo.
+
+#### Zaslon 2: Pripravi (štoparica že teče)
+- Gumb **»Začni pripravo«** zažene štoparico (faza PRIPRAVA).
+- **Seznam sestavin s pravimi težami** za izbrano šaržo, vsaka s kljukico. Brez lokacij.
+- **Seznam pripomočkov**, potrjen z **eno kljukico** »Postaja pripravljena«.
+- Posebej s svojo kljukico samo: **KKT pred začetkom** (npr. »posoda, metlica, polnilka čiste«, »smetana in jogurt iz hladilnice«) in **embalaža z izračunano količino** (npr. »290 omačnic, 5 vrečk, 295 nalepk«).
+- Gumb »Začni delo« se odklene, ko je vse obkljukano.
+
+#### Zaslon 3: Delovni način
+- Lasten celozaslonski način, ki **ves čas ostane odprt med delom**. Zaslon ne ugasne (Screen Wake Lock API).
+- **Trenutni korak čez večino zaslona, velika pisava**, z natančnimi količinami za to šaržo. Prejšnji koraki zgoraj zatemnjeni in odkljukani, naslednji 1–2 koraka spodaj manjša in bleda, da se lahko pripravi naprej. Brez scrollanja in iskanja.
+- **Čim manj korakov** – en korak = ena logična enota dela (npr. »Natehtaj in zmešaj …«), ne vsaka sestavina posebej.
+- Korak ima lahko **KKT preverjanja** (kljukice v koraku, ne ločeni koraki). »Naprej« je mogoč, ko so KKT odkljukane.
+- **Pogojni koraki**: korak se prikaže samo, če velja pogoj (npr. »vrečke za KT« samo, če je količina za KT > 0). Pakiranje po logiki naročila: **najprej količina za kupca z naročilom (vrečke KT), ostanek v omačnice**.
+- Korak ima lahko **timer** (npr. hlajenje 30 min) in **video ali sliko** postopka (povezava, neobvezno).
+- Ob vsakem »Naprej« se zabeleži **čas koraka** (začetek, konec).
+- Gumbi vedno vidni: **Pavza** (razlog: malica / pavza / drugo), **Na čakanje** (naloga gre na čakanje s timerjem, uporabnik lahko začne drugo nalogo), **Odpis** (hiter vnos odpisa med receptom).
+- Faza POSPRAVLJANJE: zadnji korak(i) recepta so označeni kot pospravljanje, njihov čas se beleži posebej.
+
+#### Zaslon 4: Zaključek
+- **Izplen**: vpis števila kosov po embalaži (npr. 290 omačnic, 5 vrečk) → izračun kg in % izplena glede na plan. Če recept nima embalaže, vpis teže.
+- **Odpis** v tej izvedbi (če je bil).
+- **Komentar** (prosto besedilo).
+- Prikaz: **tvoj čas proti standardnemu času** (skupaj in po fazah: priprava, delo, pospravljanje).
+- Gumb »Končaj« → naloga v planu je končana.
+
+### 6. Več nalog hkrati (predlog, Jaka potrdi)
+- Uporabnik ima **eno aktivno nalogo**, ki ji teče čas dela.
+- Druge naloge so lahko **na čakanju** s timerjem (hlajenje, vzhajanje). Čas čakanja se beleži posebej, ne kot delo.
+- Ko timer poteče: zvok, vibracija, naloga na vrh zaslona »Moje naloge«.
+- Pavza za malico ustavi čas vseh njegovih aktivnih nalog.
+
+### 7. Recepti in urejanje (samo admin)
+- Urejevalnik v aplikaciji: osnovni podatki, sestavine, pripomočki, KKT pred začetkom, embalaža, koraki (dodaj, briši, premakni z drag and drop), standardni časi po fazah.
+- Besedilo koraka uporablja **spremenljivke**, ki se preračunajo: npr. `Zmešaj {kisla_smetana} in {majoneza} z metlico.` → »Zmešaj 10.000 g kisle smetane in 5.000 g majoneze z metlico.« Plus izračunane vrednosti: `{st_omacnic}`, `{st_vreck_kt}`, `{st_nalepk}`, `{skupaj_kg}`.
+- **Zgodovina sprememb**: vsaka shranjena sprememba je nova verzija recepta (kdo, kdaj, kaj). Izvedba si zapomni verzijo, po kateri je bila narejena (HACCP sledljivost).
+- Uporabniki vidijo vse recepte v načinu za branje (tudi izven izvedbe, z možnostjo izbire količine).
+
+### 8. Odpisi
+- Odpis izven recepta: datum (samodejno), izdelek ali surovina, količina (g ali kos), razlog (izbira: pokvarjeno, pretečen rok, napaka, test, degustacija, drugo + besedilo), oseba (samodejno).
+- Odpis med receptom se poveže z izvedbo.
+- Pravilo iz pripravljalnice: najprej stehtaj, nato zavrzi; vpisuje se tudi majhne količine.
+- Seznam odpisov s filtrom po mesecu; admin izvoz v CSV.
+
+### 9. Rezultati (MVP preprosto)
+- Uporabnik: svoje zadnje izvedbe – recept, šarža, čas proti standardu, izplen %, odpis.
+- Admin: vse izvedbe s filtri (oseba, recept, obdobje), povprečni čas na recept in osebo, izvoz v CSV.
+- Grafi kasneje.
+
+### 10. Podatkovni model (izhodišče, Claude Code lahko prilagodi)
+- `uporabniki` – id, ime, pin_hash, vloga (admin/uporabnik), aktiven
+- `recepti` – id, stevilka, ime, kategorija, osnovna_sarza_g, izgube_pct, rok_uporabe_dni, shranjevanje, alergeni, std_cas_priprava_min, std_cas_delo_min, std_cas_pospravljanje_min, aktiven, trenutna_verzija
+- `recept_verzije` – id, recept_id, verzija, celoten recept kot JSON, spremenil_id, cas
+- `sestavine` – id, recept_id, kljuc (za spremenljivko), ime, kolicina_g, vrstni_red
+- `pripomocki` – id, recept_id, ime, vrstni_red
+- `kkt_pred_zacetkom` – id, recept_id, besedilo, vrstni_red
+- `embalaza` – id, recept_id, kljuc, ime, vsebina_g, kupec (npr. Taprav/KT), prioriteta (vrstni red polnjenja), nalepka (da/ne)
+- `koraki` – id, recept_id, vrstni_red, faza (priprava/delo/pospravljanje), besedilo, pogoj (neobvezno), timer_min, video_url, std_cas_min
+- `koraki_kkt` – id, korak_id, besedilo
+- `fiksne_naloge` – id, dan_v_tednu, recept_id ali besedilo, kolicina, razdelitev, aktivna
+- `plan_naloge` – id, datum, vrstni_red, recept_id ali besedilo, kolicina, razdelitev (JSON po kupcih), opomba, status, prevzel_id, prevzel_cas, fiksna_naloga_id
+- `izvedbe` – id, plan_naloga_id, uporabnik_id, recept_id, recept_verzija, faktor_sarze, razdelitev, status, zacetek, konec, izplen_kosi (JSON), izplen_g, izplen_pct, komentar
+- `izvedbe_koraki` – id, izvedba_id, korak_id, faza, zacetek, konec, kkt_potrjeno (JSON)
+- `pavze` – id, uporabnik_id, izvedba_id, vrsta (malica/pavza/cakanje/drugo), zacetek, konec
+- `odpisi` – id, datum, uporabnik_id, izvedba_id (neobvezno), izdelek_ali_surovina, kolicina, enota, razlog, opomba
+
+Varnost: Row Level Security v Supabase ali vsi dostopi prek strežniških funkcij aplikacije; uporabnik lahko piše samo svoje izvedbe in odpise, recepte in plan ureja samo admin.
+
+### 11. Tehnika
+- Next.js (App Router) + TypeScript + Tailwind, PWA (namestitev na domači zaslon, ikona).
+- Supabase (Postgres, regija EU) za bazo; realni čas (Realtime), da vsi takoj vidijo, kdo je kaj prevzel.
+- Gostovanje na Vercelu, koda na GitHubu (zasebni repozitorij). Supabase in Vercel nastavi in poveže programer Taprava; do takrat aplikacija teče lokalno s testnimi podatki.
+- Velik, kontrasten vmesnik za kuhinjo: gumbi vsaj 56 px, pisava v delovnem načinu vsaj 32 px, deluje tudi z rokavicami (veliki dotiki, brez drobnih elementov).
+- Deluje na telefonu in tablici (pokončno in ležeče).
+- Čas se beleži na strežniku (ne zanašaj se samo na uro naprave); če povezava pade, naj izvedba teče naprej in se sinhronizira, ko se povezava vrne (vsaj za tekočo izvedbo).
+
+### 12. Vrstni red gradnje
+1. Prijava s PIN-om, vloge, spodnja navigacija z vsemi 6 zavihki (prazni zasloni z naslovom).
+2. Recepti: podatkovni model + vnos Smetanove omake (spodaj) + pregled recepta.
+3. Izvedba recepta: zasloni 1–4, štoparica po korakih, pavza, izplen.
+4. Plan dela: dnevni pogled, prevzem naloge, status v realnem času.
+5. Odpisi.
+6. Urejevalnik receptov za admine + zgodovina verzij.
+7. Tedenski plan z drag and drop + fiksne naloge.
+8. Več nalog hkrati (na čakanju, timerji, obvestila).
+9. Rezultati in izvoz CSV.
+
+Po vsakem koraku: test z Jako (lokalno, po povezavi programerja na spletni verziji na telefonu).
+
+### 13. Testni recept – št. 2 Smetanova omaka z zelišči
+
+Osnovna šarža: 17.220 g (cca 17,2 kg). Rok uporabe 14 dni, hladilnica. Alergeni: mleko, jajca, gorčica. Standardni čas skupaj cca 40 min (priprava 5, delo 28, pospravljanje 7 – razdelitev je ocena, Jaka popravi). 1 oseba.
+
+Sestavine (ključ – ime – količina za osnovno šaržo):
+- kisla_smetana – Kisla smetana – 10.000 g
+- majoneza – Majoneza – 5.000 g
+- grski_jogurt – Grški jogurt – 2.000 g
+- drobnjak – Drobnjak suh – 30 g
+- persilj – Peteršilj suh – 30 g
+- koper – Koper suh – 15 g
+- cesen – Česen v prahu – 15 g
+- sol – Sol – 120 g
+- poper – Poper – 10 g
+
+Pripomočki: velika posoda, metlica, polnilka, tehtnica, vakuumirka.
+
+KKT pred začetkom: posoda, metlica in polnilka čiste · smetana in jogurt iz hladilnice.
+
+Embalaža (vrstni red polnjenja):
+1. vrecka_kt – vakuum vrečka 1 kg (20x30 cm) – 1.000 g – kupec KT – nalepka da
+2. omacnica – omačnica 50 g s pokrovom – 50 g – kupec Taprav – nalepka da (ostanek gre v omačnice)
+
+Koraki:
+1. (delo) V veliko posodo natehtaj {kisla_smetana}, {majoneza}, {grski_jogurt}, {drobnjak}, {persilj}, {koper}, {cesen}, {sol} in {poper}. Drobnjak po potrebi zdrobi v rokah.
+2. (delo) Zmešaj z metlico. KKT: homogeno, brez grudic, zelišča enakomerno razporejena · okus OK.
+3. (delo, pogoj: st_vreck_kt > 0) Za KT napolni {st_vreck_kt} vrečk po 1 kg in jih vakuumiraj. KKT: vrečke dobro zavarjene.
+4. (delo) Ostanek s polnilko napolni po 50 g v omačnice (cca {st_omacnic}), zapri in zloži v sivo košaro.
+5. (delo) Nalepi nalepke z deklaracijo. Omačnice takoj odnesi v hladilnico, vrečke za KT v hladilnik v pripravljalnici. KKT: nalepke na vseh · takoj v hladilnico.
+6. (pospravljanje) Počisti posodo, metlico, polnilko in prostor.
+
+Primer preračuna: če je naročilo »KT 5 vrečk, ostalo omačnice« pri 1 šarži: 5 vrečk = 5.000 g, ostanek 12.220 g = cca 244 omačnic, nalepk 249.
+
+### 14. Izven MVP (kasneje)
+Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surovin in marže, deklaracije in tisk nalepk, mentorski listi in ocena delovne uspešnosti, grafi, angleški jezik, slike in videi postopkov, temperature in HACCP evidence.
