@@ -1,0 +1,21 @@
+import { B } from "@/lib/besedila";
+import { danes, veljavenDatum } from "@/lib/datum";
+import { podatki, type Recept } from "@/lib/podatki";
+import { zahtevajAdmina } from "@/lib/seja";
+import { ObrazecNaloge } from "./obrazec-naloge";
+
+export default async function NovaNaloga({ searchParams }: PageProps<"/plan/nova">) {
+  await zahtevajAdmina();
+  const { datum } = await searchParams;
+  const p = await podatki();
+  const recepti = (
+    await Promise.all((await p.seznamReceptov()).filter((r) => r.aktiven).map((r) => p.receptPoId(r.id)))
+  ).filter((r): r is Recept => !!r);
+
+  return (
+    <section className="flex flex-col gap-4">
+      <h1 className="text-3xl font-bold">{B.plan.novaNaslov}</h1>
+      <ObrazecNaloge recepti={recepti} zacetniDatum={veljavenDatum(datum) ? datum : danes()} />
+    </section>
+  );
+}

@@ -1,0 +1,44 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { trenutniUporabnik } from "@/lib/seja";
+import * as plan from "@/lib/plan-streznik";
+
+export type RezultatPlana = { ok: true } | { ok: false; napaka: string };
+
+async function izvedi(fn: (u: NonNullable<Awaited<ReturnType<typeof trenutniUporabnik>>>) => Promise<unknown>) {
+  const u = await trenutniUporabnik();
+  if (!u) redirect("/prijava");
+  try {
+    await fn(u);
+    return { ok: true } as RezultatPlana;
+  } catch (e) {
+    if (e instanceof plan.NapakaPlana) return { ok: false, napaka: e.message } as RezultatPlana;
+    throw e;
+  }
+}
+
+export async function prevzemiNalogo(id: string) {
+  return izvedi((u) => plan.prevzemi(u, id));
+}
+export async function sprostiNalogo(id: string) {
+  return izvedi((u) => plan.sprosti(u, id));
+}
+export async function koncajNalogo(id: string) {
+  return izvedi((u) => plan.koncaj(u, id));
+}
+export async function dodeliNalogo(id: string, komu: string) {
+  return izvedi((u) => plan.dodeli(u, id, komu));
+}
+export async function izbrisiNalogo(id: string) {
+  return izvedi((u) => plan.izbrisi(u, id));
+}
+export async function dodajNalogo(v: {
+  datum: string;
+  receptId: string | null;
+  besedilo: string;
+  narocilo: unknown;
+  opomba: string;
+}) {
+  return izvedi((u) => plan.dodaj(u, v));
+}

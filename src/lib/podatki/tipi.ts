@@ -131,3 +131,39 @@ export interface Odpis {
   razlog: RazlogOdpisa;
   opomba: string | null;
 }
+
+// --- Plan dela --------------------------------------------------------------
+
+export type StatusNaloge = "odprto" | "prevzeto" | "v_delu" | "na_cakanju" | "koncano";
+
+export interface PlanNaloga {
+  id: string;
+  datum: string; // YYYY-MM-DD (Europe/Ljubljana)
+  vrstniRed: number;
+  receptId: string | null;
+  receptIme: string | null;
+  besedilo: string | null;
+  narocilo: NarociloKolicine | null; // vnaprej vpisana količina (lahko prazna)
+  opomba: string | null;
+  status: StatusNaloge;
+  prevzelId: string | null;
+  prevzelIme: string | null;
+  prevzelCas: number | null;
+  koncalId: string | null;
+  koncalIme: string | null;
+  koncalCas: number | null;
+}
+
+export interface NovaPlanNaloga {
+  datum: string;
+  receptId: string | null;
+  besedilo: string | null;
+  narocilo: NarociloKolicine | null;
+  opomba: string | null;
+}
+
+export interface SpremembaNaloge {
+  status?: StatusNaloge;
+  prevzelId?: string | null;
+  koncalId?: string | null;
+}

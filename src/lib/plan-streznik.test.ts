@@ -1,0 +1,90 @@
+import { randomUUID } from "node:crypto";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+process.env.LOKALNA_BAZA = ":memory:";
+
+const { podatki } = await import("@/lib/podatki");
+const plan = await import("./plan-streznik");
+const izv = await import("./izvedbe-streznik");
+
+type U = NonNullable<Awaited<ReturnType<Awaited<ReturnType<typeof podatki>>["uporabnikPoId"]>>>;
+let jaka: U, ana: U, marko: U, receptId: string;
+const D = "2026-12-09";
+
+beforeAll(async () => {
+  const p = await podatki();
+  const u = await p.seznamUporabnikov();
+  jaka = u.find((x) => x.ime === "Jaka")!;
+  ana = u.find((x) => x.ime === "Ana")!;
+  marko = u.find((x) => x.ime === "Marko")!;
+  receptId = (await p.seznamReceptov())[0].id;
+});
+
+const nova = (v: Partial<{ receptId: string | null; besedilo: string; narocilo: unknown }>) =>
+  plan.dodaj(jaka, { datum: D, receptId: v.receptId ?? null, besedilo: v.besedilo ?? "", narocilo: v.narocilo, opomba: "" });
+
+describe("plan dela – pravila", () => {
+  it("samo admin dodaja in briše", async () => {
+    await expect(plan.dodaj(ana, { datum: D, receptId, besedilo: "", narocilo: null, opomba: "" })).rejects.toThrow(
+      /admin/,
+    );
+    await expect(nova({})).rejects.toThrow(/recept ali vpiši/);
+    await expect(plan.dodaj(jaka, { datum: "jutri", receptId, besedilo: "", narocilo: null, opomba: "" })).rejects.toThrow(
+      /datum/,
+    );
+    const id = await nova({ besedilo: "Čiščenje" });
+    await expect(plan.izbrisi(ana, id)).rejects.toThrow(/admin/);
+    await plan.izbrisi(jaka, id);
+  });
+
+  it("prevzem: samo prvi uspe, drugi izve kdo", async () => {
+    const id = await nova({ besedilo: "Čiščenje hladilnice" });
+    await plan.prevzemi(ana, id);
+    await expect(plan.prevzemi(marko, id)).rejects.toThrow(/Ana/);
+    await expect(plan.sprosti(marko, id)).rejects.toThrow(/tvoja/);
+    await plan.sprosti(ana, id);
+    await plan.prevzemi(marko, id);
+    await expect(plan.koncaj(ana, id)).rejects.toThrow(/tvoja/);
+    await plan.koncaj(marko, id);
+    expect(await (await podatki()).planNalogaPoId(id)).toMatchObject({ status: "koncano", koncalIme: "Marko" });
+  });
+
+  it("admin dodeli in prekliče prevzem", async () => {
+    const id = await nova({ besedilo: "Inventura" });
+    await expect(plan.dodeli(ana, id, marko.id)).rejects.toThrow(/admin/);
+    await plan.dodeli(jaka, id, ana.id);
+    expect(await (await podatki()).planNalogaPoId(id)).toMatchObject({ status: "prevzeto", prevzelIme: "Ana" });
+    await plan.sprosti(jaka, id);
+    expect((await (await podatki()).planNalogaPoId(id))?.status).toBe("odprto");
+  });
+
+  it("naloga z receptom: izvedba jo da v delo, konec izvedbe jo konča", async () => {
+    const id = await nova({ receptId, narocilo: { nacin: "sarze", sarze: 1, kosi: { vrecka_kt: 5 } } });
+    const p = await podatki();
+    await expect(plan.koncaj(ana, id)).rejects.toThrow();
+
+    const izvedbaId = await izv.zacniIzvedbo(ana, receptId, { nacin: "sarze", sarze: 1, kosi: {} }, id);
+    expect(await p.planNalogaPoId(id)).toMatchObject({ status: "v_delu", prevzelIme: "Ana" });
+    await expect(izv.zacniIzvedbo(marko, receptId, { nacin: "sarze", sarze: 1, kosi: {} }, id)).rejects.toThrow(
+      /nekdo drug/,
+    );
+    await expect(plan.sprosti(ana, id)).rejects.toThrow(/v delu/);
+
+    let zap = 0;
+    const d = (v: Record<string, unknown>) => ({ id: randomUUID(), zapSt: ++zap, cas: Date.now(), ...v });
+    await izv.zapisiDogodke(ana, izvedbaId, [
+      d({ vrsta: "zacni_delo" }),
+      d({ vrsta: "zakljucek" }),
+      d({ vrsta: "koncaj", izplenKosi: { omacnica: 300 }, izplenG: null, komentar: "" }),
+    ]);
+    expect(await p.planNalogaPoId(id)).toMatchObject({ status: "koncano", koncalIme: "Ana" });
+  });
+
+  it("preklicana izvedba vrne nalogo med prevzete", async () => {
+    const id = await nova({ receptId });
+    const izvedbaId = await izv.zacniIzvedbo(marko, receptId, { nacin: "sarze", sarze: 1, kosi: {} }, id);
+    await izv.zapisiDogodke(marko, izvedbaId, [{ id: randomUUID(), zapSt: 1, cas: Date.now(), vrsta: "preklici" }]);
+    expect(await (await podatki()).planNalogaPoId(id)).toMatchObject({ status: "prevzeto", prevzelIme: "Marko" });
+  });
+});

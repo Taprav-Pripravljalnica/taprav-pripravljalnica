@@ -15,6 +15,9 @@ import {
   type Podatki,
 } from "../vmesnik";
 import type {
+  NovaPlanNaloga,
+  PlanNaloga,
+  SpremembaNaloge,
   Faza,
   IzvedbaPodatki,
   Odpis,
@@ -444,6 +447,68 @@ export class LokalniPodatki implements Podatki {
     ).map(vIzvedbo);
   }
 
+  // --- Plan dela -----------------------------------------------------------
+
+  private static PLAN_SELECT = `select pn.*, r.ime as recept_ime, u1.ime as prevzel_ime, u2.ime as koncal_ime
+    from plan_naloge pn
+    left join recepti r on r.id = pn.recept_id
+    left join uporabniki u1 on u1.id = pn.prevzel_id
+    left join uporabniki u2 on u2.id = pn.koncal_id`;
+
+  async planNaloge(od: string, do_: string) {
+    return (
+      this.db
+        .prepare(`${LokalniPodatki.PLAN_SELECT} where pn.datum between ? and ? order by pn.datum, pn.vrstni_red`)
+        .all(od, do_) as Vrstica[]
+    ).map(vNalogo);
+  }
+
+  async planNalogaPoId(id: string) {
+    const v = this.db.prepare(`${LokalniPodatki.PLAN_SELECT} where pn.id = ?`).get(id) as Vrstica | undefined;
+    return v ? vNalogo(v) : null;
+  }
+
+  async dodajPlanNalogo(v: NovaPlanNaloga) {
+    const id = randomUUID();
+    const { n } = this.db
+      .prepare("select coalesce(max(vrstni_red), -1) + 1 as n from plan_naloge where datum = ?")
+      .get(v.datum) as { n: number };
+    this.db
+      .prepare(
+        `insert into plan_naloge (id, datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status)
+         values (?,?,?,?,?,?,?,'odprto')`,
+      )
+      .run(id, v.datum, n, v.receptId, v.besedilo, v.narocilo ? JSON.stringify(v.narocilo) : null, v.opomba);
+    return id;
+  }
+
+  async izbrisiPlanNalogo(id: string) {
+    this.transakcija(() => {
+      this.db.prepare("update izvedbe set plan_naloga_id = null where plan_naloga_id = ?").run(id);
+      this.db.prepare("delete from plan_naloge where id = ?").run(id);
+    });
+  }
+
+  async prevzemiNalogo(id: string, uporabnikId: string) {
+    const r = this.db
+      .prepare("update plan_naloge set status='prevzeto', prevzel_id=?, prevzel_cas=? where id=? and status='odprto'")
+      .run(uporabnikId, new Date().toISOString(), id);
+    return Number(r.changes) === 1;
+  }
+
+  async posodobiNalogo(id: string, s: SpremembaNaloge) {
+    const zdaj = new Date().toISOString();
+    if (s.status !== undefined) this.db.prepare("update plan_naloge set status=? where id=?").run(s.status, id);
+    if (s.prevzelId !== undefined)
+      this.db
+        .prepare("update plan_naloge set prevzel_id=?, prevzel_cas=? where id=?")
+        .run(s.prevzelId, s.prevzelId ? zdaj : null, id);
+    if (s.koncalId !== undefined)
+      this.db
+        .prepare("update plan_naloge set koncal_id=?, koncal_cas=? where id=?")
+        .run(s.koncalId, s.koncalId ? zdaj : null, id);
+  }
+
   // --- Odpisi ---------------------------------------------------------------
 
   async dodajOdpis(v: Omit<Odpis, "id" | "datum">): Promise<Odpis> {
@@ -482,6 +547,27 @@ function vIzvedbo(v: Vrstica): IzvedbaPodatki {
     izplenG: (v.izplen_g as number | null) ?? null,
     izplenPct: (v.izplen_pct as number | null) ?? null,
     komentar: (v.komentar as string | null) ?? null,
+  };
+}
+
+function vNalogo(v: Vrstica): PlanNaloga {
+  const ms = (x: unknown) => (x ? Date.parse(x as string) : null);
+  return {
+    id: v.id as string,
+    datum: v.datum as string,
+    vrstniRed: v.vrstni_red as number,
+    receptId: (v.recept_id as string | null) ?? null,
+    receptIme: (v.recept_ime as string | null) ?? null,
+    besedilo: (v.besedilo as string | null) ?? null,
+    narocilo: v.razdelitev ? JSON.parse(v.razdelitev as string) : null,
+    opomba: (v.opomba as string | null) ?? null,
+    status: v.status as PlanNaloga["status"],
+    prevzelId: (v.prevzel_id as string | null) ?? null,
+    prevzelIme: (v.prevzel_ime as string | null) ?? null,
+    prevzelCas: ms(v.prevzel_cas),
+    koncalId: (v.koncal_id as string | null) ?? null,
+    koncalIme: (v.koncal_ime as string | null) ?? null,
+    koncalCas: ms(v.koncal_cas),
   };
 }
 

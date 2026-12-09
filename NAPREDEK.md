@@ -35,11 +35,18 @@
   - Čas beleži strežnik. Vsak klik je dogodek, ki se najprej shrani v napravo; brez povezave izvedba teče naprej in se pošlje, ko se povezava vrne.
   - Izvedba si zapomni verzijo recepta (HACCP). Nedokončane izvedbe so v zavihku Moje naloge.
   - Še ni: »Na čakanje« (gradnja 8).
-- [ ] 4. Plan dela: dnevni pogled, prevzem naloge, status v realnem času
+- [x] 4. Plan dela: dnevni pogled, prevzem naloge, status v realnem času
+  - Domači zaslon: Danes – odprto / v delu / končano danes, Ta teden (do nedelje). Gost vidi vse brez gumbov.
+  - Admin: »Dodaj nalogo« (recept s količino ali prosta naloga, opomba), Dodeli, Sprosti, Izbriši.
+  - Uporabnik: Prevzemi (dva hkrati → samo prvi), Sprosti, Končano (prosta naloga).
+  - Naloga z receptom: »Začni recept« prenese količino in opombo iz plana; naloga gre »V delu«, ob koncu izvedbe »Končano«, ob preklicu nazaj na »Prevzeto«.
+  - Osveževanje vsakih 10 s (ko bo Supabase, se lahko zamenja z Realtime).
+  - Moje naloge: izvedbe v teku + moje prevzete naloge.
 
 ## Naslednji korak
 
-Faza 0, korak 7: `PREDAJA.md` za programerja (Supabase, Vercel, okoljske spremenljivke) in dostop do repozitorija.
+Gradnja 5: Odpisi – odpis izven recepta, seznam po mesecih, izvoz CSV za admina.
+(`PREDAJA.md` za programerja kasneje, ko Jaka reče.)
 
 ## Uporabni ukazi
 

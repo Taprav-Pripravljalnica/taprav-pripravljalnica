@@ -11,6 +11,9 @@ import {
   type Podatki,
 } from "../vmesnik";
 import type {
+  NovaPlanNaloga,
+  PlanNaloga,
+  SpremembaNaloge,
   Faza,
   IzvedbaPodatki,
   Odpis,
@@ -58,6 +61,26 @@ function vIzvedbo(v: Vrstica): IzvedbaPodatki {
     izplenG: st(v.izplen_g),
     izplenPct: st(v.izplen_pct),
     komentar: (v.komentar as string | null) ?? null,
+  };
+}
+
+function vNalogo(v: Vrstica): PlanNaloga {
+  return {
+    id: v.id as string,
+    datum: v.datum_besedilo as string,
+    vrstniRed: Number(v.vrstni_red),
+    receptId: (v.recept_id as string | null) ?? null,
+    receptIme: (v.recept_ime as string | null) ?? null,
+    besedilo: (v.besedilo as string | null) ?? null,
+    narocilo: (v.razdelitev as PlanNaloga["narocilo"]) ?? null,
+    opomba: (v.opomba as string | null) ?? null,
+    status: v.status as PlanNaloga["status"],
+    prevzelId: (v.prevzel_id as string | null) ?? null,
+    prevzelIme: (v.prevzel_ime as string | null) ?? null,
+    prevzelCas: ms(v.prevzel_cas),
+    koncalId: (v.koncal_id as string | null) ?? null,
+    koncalIme: (v.koncal_ime as string | null) ?? null,
+    koncalCas: ms(v.koncal_cas),
   };
 }
 
@@ -390,6 +413,68 @@ export class PostgresPodatki implements Podatki {
         [uporabnikId],
       )
     ).map(vIzvedbo);
+  }
+
+  // --- Plan dela -----------------------------------------------------------
+
+  private static PLAN_SELECT = `select pn.*, to_char(pn.datum, 'YYYY-MM-DD') as datum_besedilo,
+    r.ime as recept_ime, u1.ime as prevzel_ime, u2.ime as koncal_ime
+    from plan_naloge pn
+    left join recepti r on r.id = pn.recept_id
+    left join uporabniki u1 on u1.id = pn.prevzel_id
+    left join uporabniki u2 on u2.id = pn.koncal_id`;
+
+  async planNaloge(od: string, do_: string) {
+    return (
+      await this.db.q(
+        `${PostgresPodatki.PLAN_SELECT} where pn.datum between $1::date and $2::date order by pn.datum, pn.vrstni_red`,
+        [od, do_],
+      )
+    ).map(vNalogo);
+  }
+
+  async planNalogaPoId(id: string) {
+    const [v] = await this.db.q(`${PostgresPodatki.PLAN_SELECT} where pn.id = $1`, [id]);
+    return v ? vNalogo(v) : null;
+  }
+
+  async dodajPlanNalogo(v: NovaPlanNaloga) {
+    const [r] = await this.db.q(
+      `insert into plan_naloge (datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status)
+       values ($1::date, (select coalesce(max(vrstni_red), -1) + 1 from plan_naloge where datum = $1::date),
+               $2, $3, $4::jsonb, $5, 'odprto') returning id`,
+      [v.datum, v.receptId, v.besedilo, js(v.narocilo), v.opomba],
+    );
+    return r.id as string;
+  }
+
+  async izbrisiPlanNalogo(id: string) {
+    await this.db.transakcija(async (t) => {
+      await t.q("update izvedbe set plan_naloga_id = null where plan_naloga_id = $1", [id]);
+      await t.q("delete from plan_naloge where id = $1", [id]);
+    });
+  }
+
+  async prevzemiNalogo(id: string, uporabnikId: string) {
+    const r = await this.db.q(
+      "update plan_naloge set status='prevzeto', prevzel_id=$1, prevzel_cas=now() where id=$2 and status='odprto' returning id",
+      [uporabnikId, id],
+    );
+    return r.length === 1;
+  }
+
+  async posodobiNalogo(id: string, s: SpremembaNaloge) {
+    if (s.status !== undefined) await this.db.q("update plan_naloge set status=$1 where id=$2", [s.status, id]);
+    if (s.prevzelId !== undefined)
+      await this.db.q(
+        "update plan_naloge set prevzel_id=$1, prevzel_cas=case when $1::uuid is null then null else now() end where id=$2",
+        [s.prevzelId, id],
+      );
+    if (s.koncalId !== undefined)
+      await this.db.q(
+        "update plan_naloge set koncal_id=$1, koncal_cas=case when $1::uuid is null then null else now() end where id=$2",
+        [s.koncalId, id],
+      );
   }
 
   // --- Odpisi ---------------------------------------------------------------

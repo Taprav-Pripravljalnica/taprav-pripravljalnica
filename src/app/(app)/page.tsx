@@ -1,37 +1,123 @@
-import { Eye } from "lucide-react";
+import Link from "next/link";
+import { Eye, Plus } from "lucide-react";
 import { B } from "@/lib/besedila";
+import { danes, dodajDni, imeDneva, konecTedna } from "@/lib/datum";
+import { podatki, type PlanNaloga } from "@/lib/podatki";
+import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { trenutniUporabnik } from "@/lib/seja";
+import { NalogaKartica, type NalogaPrikaz } from "./naloga-kartica";
+import { Osvezevalec } from "./osvezevalec";
 
 // Plan dela: viden vsem, tudi brez prijave (samo ogled).
 // Prevzem nalog in ostali gumbi so na voljo samo prijavljenim.
 export default async function PlanDela() {
   const u = await trenutniUporabnik();
-  const danes = new Intl.DateTimeFormat("sl-SI", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: "Europe/Ljubljana",
-  }).format(new Date());
+  const p = await podatki();
+  const dan = danes();
+  const naloge = await p.planNaloge(dan, konecTedna(dan));
 
-  const razdelki = [B.plan.danesOdprto, B.plan.danesVDelu, B.plan.koncanoDanes, B.plan.taTeden];
+  // Količine kot besedilo (potrebujemo recepte)
+  const recepti = new Map(
+    await Promise.all(
+      [...new Set(naloge.map((n) => n.receptId).filter((x): x is string => !!x))].map(
+        async (id) => [id, await p.receptPoId(id)] as const,
+      ),
+    ),
+  );
+  // Moje izvedbe v teku -> gumb »Nadaljuj recept«
+  const mojeIzvedbe = u ? await p.odprteIzvedbeUporabnika(u.id) : [];
+  const izvedbaNaloge = new Map(mojeIzvedbe.filter((i) => i.planNalogaId).map((i) => [i.planNalogaId!, i.id]));
+  const uporabniki = u?.vloga === "admin" ? (await p.seznamUporabnikov()).filter((x) => x.aktiven) : [];
+
+  const prikaz = (n: PlanNaloga): NalogaPrikaz => {
+    const r = n.receptId ? recepti.get(n.receptId) : null;
+    return {
+      ...n,
+      kolicina: r && n.narocilo ? povzetekKolicine(r, n.narocilo) : null,
+      izvedbaId: izvedbaNaloge.get(n.id) ?? null,
+    };
+  };
+
+  const danasnje = naloge.filter((n) => n.datum === dan);
+  const razdelki: { naslov: string; naloge: PlanNaloga[] }[] = [
+    { naslov: B.plan.danesOdprto, naloge: danasnje.filter((n) => n.status === "odprto") },
+    {
+      naslov: B.plan.danesVDelu,
+      naloge: danasnje.filter((n) => n.status === "prevzeto" || n.status === "v_delu" || n.status === "na_cakanju"),
+    },
+    { naslov: B.plan.koncanoDanes, naloge: danasnje.filter((n) => n.status === "koncano") },
+  ];
+  const prihodnji = naloge.filter((n) => n.datum > dan);
+  const dnevi = [...new Set(prihodnji.map((n) => n.datum))];
+
+  const kartica = (n: PlanNaloga) => (
+    <li key={n.id}>
+      <NalogaKartica
+        naloga={prikaz(n)}
+        jaz={u ? { id: u.id, vloga: u.vloga } : null}
+        uporabniki={uporabniki.map((x) => ({ id: x.id, ime: x.ime }))}
+      />
+    </li>
+  );
 
   return (
     <section className="flex flex-col gap-5">
+      <Osvezevalec />
       {!u && (
         <p className="flex items-center gap-3 rounded-xl bg-amber-100 p-4 text-lg font-semibold text-amber-900">
           <Eye size={28} className="shrink-0" /> {B.ogled.pasica}
         </p>
       )}
-      <div>
-        <h1 className="text-3xl font-bold">{B.zavihki.plan}</h1>
-        <p className="text-xl text-gray-600 first-letter:uppercase">{danes}</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold">{B.zavihki.plan}</h1>
+          <p className="text-xl text-gray-600 first-letter:uppercase">{imeDneva(dan)}</p>
+        </div>
+        {u?.vloga === "admin" && (
+          <Link
+            href={`/plan/nova?datum=${dan}`}
+            className="flex min-h-14 items-center gap-2 rounded-xl bg-green-800 px-5 text-lg font-bold text-white active:bg-green-900"
+          >
+            <Plus size={26} /> {B.plan.dodaj}
+          </Link>
+        )}
       </div>
-      {razdelki.map((naslov) => (
-        <div key={naslov} className="rounded-xl border border-gray-300 p-4">
-          <h2 className="text-2xl font-bold">{naslov}</h2>
-          <p className="mt-2 text-lg text-gray-500">{B.plan.prazno}</p>
+
+      {razdelki.map(({ naslov, naloge: seznam }) => (
+        <div key={naslov} className="flex flex-col gap-3">
+          <h2 className="text-2xl font-bold">
+            {naslov} <span className="text-gray-500">({seznam.length})</span>
+          </h2>
+          {seznam.length === 0 ? (
+            <p className="text-lg text-gray-500">{B.plan.prazno}</p>
+          ) : (
+            <ul className="flex flex-col gap-3">{seznam.map(kartica)}</ul>
+          )}
         </div>
       ))}
+
+      <div className="flex flex-col gap-3">
+        <h2 className="text-2xl font-bold">{B.plan.taTeden}</h2>
+        {dnevi.length === 0 && <p className="text-lg text-gray-500">{B.plan.prazno}</p>}
+        {dnevi.map((d) => (
+          <div key={d} className="flex flex-col gap-2">
+            <h3 className="flex items-center justify-between text-xl font-semibold text-gray-700 first-letter:uppercase">
+              {imeDneva(d)}
+              {u?.vloga === "admin" && (
+                <Link href={`/plan/nova?datum=${d}`} className="flex min-h-12 items-center gap-1 px-2 text-base text-green-900">
+                  <Plus size={22} /> {B.plan.dodaj}
+                </Link>
+              )}
+            </h3>
+            <ul className="flex flex-col gap-3">{prihodnji.filter((n) => n.datum === d).map(kartica)}</ul>
+          </div>
+        ))}
+        {u?.vloga === "admin" && dnevi.length === 0 && dan !== konecTedna(dan) && (
+          <Link href={`/plan/nova?datum=${dodajDni(dan, 1)}`} className="text-lg text-green-900 underline">
+            {B.plan.dodaj}
+          </Link>
+        )}
+      </div>
     </section>
   );
 }

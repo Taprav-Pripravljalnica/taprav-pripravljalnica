@@ -8,7 +8,19 @@ import { fmt, preracunaj, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
 import { zacniPripravo } from "../../akcije";
 
-export function IzberiKolicino({ recept, predlog }: { recept: Recept; predlog: NarociloKolicine | null }) {
+export function IzberiKolicino({
+  recept,
+  predlog,
+  izvorPredloga,
+  planNalogaId,
+  opomba,
+}: {
+  recept: Recept;
+  predlog: NarociloKolicine | null;
+  izvorPredloga: "plan" | "zadnja" | null;
+  planNalogaId: string | null;
+  opomba: string | null;
+}) {
   const [narocilo, setNarocilo] = useState<Narocilo>(predlog ?? { nacin: "sarze", sarze: 1, kosi: {} });
   const p = useMemo(() => preracunaj(recept, narocilo), [recept, narocilo]);
   const [napaka, setNapaka] = useState<string | null>(null);
@@ -17,7 +29,12 @@ export function IzberiKolicino({ recept, predlog }: { recept: Recept; predlog: N
   return (
     <>
       <h1 className="text-3xl font-bold">{recept.ime}</h1>
-      {predlog && <p className="text-lg text-gray-600">{B.izvedba.predlogZadnja}</p>}
+      {izvorPredloga && (
+        <p className="text-lg text-gray-600">
+          {izvorPredloga === "plan" ? B.izvedba.predlogPlan : B.izvedba.predlogZadnja}
+        </p>
+      )}
+      {opomba && <p className="rounded-xl bg-amber-100 p-3 text-lg font-semibold text-amber-950">{opomba}</p>}
       <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={p} />
 
       <section className="rounded-xl border border-gray-300 p-4 text-xl">
@@ -40,7 +57,7 @@ export function IzberiKolicino({ recept, predlog }: { recept: Recept; predlog: N
           disabled={poteka || p.skupajG <= 0}
           onClick={() =>
             zacni(async () => {
-              const r = await zacniPripravo(recept.id, narocilo);
+              const r = await zacniPripravo(recept.id, narocilo, planNalogaId);
               if (r && !r.ok) setNapaka(r.napaka);
             })
           }

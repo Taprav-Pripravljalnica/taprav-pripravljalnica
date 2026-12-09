@@ -1,4 +1,7 @@
 import type {
+  NovaPlanNaloga,
+  PlanNaloga,
+  SpremembaNaloge,
   Faza,
   IzvedbaPodatki,
   NarociloKolicine,
@@ -55,6 +58,16 @@ export interface Podatki {
   zadnjaIzvedbaRecepta(receptId: string): Promise<IzvedbaPodatki | null>;
   /** Izvedbe uporabnika, ki še niso končane ali preklicane. */
   odprteIzvedbeUporabnika(uporabnikId: string): Promise<IzvedbaPodatki[]>;
+
+  // --- Plan dela -----------------------------------------------------------
+  /** Naloge od datuma do datuma (vključno), urejene po dnevu in vrstnem redu. */
+  planNaloge(od: string, do_: string): Promise<PlanNaloga[]>;
+  planNalogaPoId(id: string): Promise<PlanNaloga | null>;
+  dodajPlanNalogo(v: NovaPlanNaloga): Promise<string>;
+  izbrisiPlanNalogo(id: string): Promise<void>;
+  /** Prevzem: uspe samo, če je naloga še odprta (dva hkrati -> samo eden). */
+  prevzemiNalogo(id: string, uporabnikId: string): Promise<boolean>;
+  posodobiNalogo(id: string, s: SpremembaNaloge): Promise<void>;
 
   // --- Odpisi ---------------------------------------------------------------
   dodajOdpis(v: Omit<Odpis, "id" | "datum">): Promise<Odpis>;

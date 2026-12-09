@@ -28,9 +28,9 @@ async function varno<T>(fn: () => Promise<T>): Promise<Rezultat<T>> {
 }
 
 /** Zaslon 1 -> »Začni pripravo«: ustvari izvedbo, štoparica začne teči. */
-export async function zacniPripravo(receptId: string, narocilo: Narocilo) {
+export async function zacniPripravo(receptId: string, narocilo: Narocilo, planNalogaId: string | null = null) {
   const u = await uporabnik();
-  const r = await varno(() => zacniIzvedbo(u, receptId, narocilo));
+  const r = await varno(() => zacniIzvedbo(u, receptId, narocilo, planNalogaId));
   if (!r.ok) return r;
   redirect(`/izvedba/${r.vrednost}`);
 }

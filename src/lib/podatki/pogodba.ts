@@ -85,6 +85,62 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
     });
   });
 
+  describe(`${ime}: plan dela`, () => {
+    it("doda, prevzame (samo eden), posodobi in izbriše nalogo", async () => {
+      const p = await nova();
+      const [{ id: receptId }] = await p.seznamReceptov();
+      const [ana, jaka] = await p.seznamUporabnikov();
+      const narocilo = { nacin: "sarze" as const, sarze: 1, kosi: { vrecka_kt: 5 } };
+      const n1 = await p.dodajPlanNalogo({ datum: "2026-12-09", receptId, besedilo: null, narocilo, opomba: "KT" });
+      const n2 = await p.dodajPlanNalogo({
+        datum: "2026-12-09",
+        receptId: null,
+        besedilo: "Čiščenje hladilnice",
+        narocilo: null,
+        opomba: null,
+      });
+      await p.dodajPlanNalogo({ datum: "2026-12-11", receptId: null, besedilo: "Inventura", narocilo: null, opomba: null });
+      await p.dodajPlanNalogo({ datum: "2026-12-20", receptId: null, besedilo: "Kasneje", narocilo: null, opomba: null });
+
+      const teden = await p.planNaloge("2026-12-09", "2026-12-13");
+      expect(teden.map((n) => [n.datum, n.vrstniRed])).toEqual([
+        ["2026-12-09", 0],
+        ["2026-12-09", 1],
+        ["2026-12-11", 0],
+      ]);
+      expect(teden[0]).toMatchObject({ id: n1, receptIme: "Smetanova omaka z zelišči", status: "odprto", opomba: "KT" });
+      expect(teden[0].narocilo).toEqual(narocilo);
+      expect(teden[1]).toMatchObject({ id: n2, besedilo: "Čiščenje hladilnice", receptId: null, narocilo: null });
+
+      expect(await p.prevzemiNalogo(n1, ana.id)).toBe(true);
+      expect(await p.prevzemiNalogo(n1, jaka.id)).toBe(false);
+      const prevzeta = (await p.planNalogaPoId(n1))!;
+      expect(prevzeta).toMatchObject({ status: "prevzeto", prevzelId: ana.id, prevzelIme: ana.ime });
+      expect(prevzeta.prevzelCas).toBeTypeOf("number");
+
+      await p.posodobiNalogo(n1, { status: "koncano", koncalId: ana.id });
+      expect(await p.planNalogaPoId(n1)).toMatchObject({ status: "koncano", koncalIme: ana.ime });
+      await p.posodobiNalogo(n2, { status: "prevzeto", prevzelId: jaka.id });
+      await p.posodobiNalogo(n2, { status: "odprto", prevzelId: null });
+      expect(await p.planNalogaPoId(n2)).toMatchObject({ status: "odprto", prevzelId: null, prevzelCas: null });
+
+      const izvedba = await p.ustvariIzvedbo({
+        uporabnikId: ana.id,
+        receptId,
+        receptVerzija: 1,
+        planNalogaId: n1,
+        faktor: 1,
+        narocilo,
+        planiranoG: 17220,
+        zacetek: Date.now(),
+      });
+      expect((await p.izvedbaPoId(izvedba))?.planNalogaId).toBe(n1);
+      await p.izbrisiPlanNalogo(n1);
+      expect(await p.planNalogaPoId(n1)).toBeNull();
+      expect((await p.izvedbaPoId(izvedba))?.planNalogaId).toBeNull();
+    });
+  });
+
   describe(`${ime}: izvedbe in odpisi`, () => {
     it("shrani izvedbo, dogodke (brez podvajanja), izračun in odpis", async () => {
       const p = await nova();

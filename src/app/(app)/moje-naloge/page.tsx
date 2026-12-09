@@ -1,16 +1,32 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { B } from "@/lib/besedila";
+import { danes, imeDneva, konecTedna } from "@/lib/datum";
 import { podatki } from "@/lib/podatki";
+import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { zahtevajPrijavo } from "@/lib/seja";
+import { NalogaKartica } from "../naloga-kartica";
+import { Osvezevalec } from "../osvezevalec";
 
-// MVP: izvedbe v teku (da se lahko vrneš v recept). Naloge iz plana in
-// naloge na čakanju s timerji pridejo v korakih 4 in 8.
+// Moje naloge: izvedbe v teku in naloge iz plana, ki sem jih prevzel.
+// Naloge na čakanju s timerji pridejo v koraku »Več nalog hkrati«.
 export default async function MojeNaloge() {
   const u = await zahtevajPrijavo("/moje-naloge");
   const p = await podatki();
   const izvedbe = await p.odprteIzvedbeUporabnika(u.id);
   const recepti = new Map((await p.seznamReceptov()).map((r) => [r.id, r.ime]));
+  const dan = danes();
+  const moje = (await p.planNaloge(dan, konecTedna(dan))).filter(
+    (n) => n.prevzelId === u.id && n.status !== "koncano",
+  );
+  const polniRecepti = new Map(
+    await Promise.all(
+      [...new Set(moje.map((n) => n.receptId).filter((x): x is string => !!x))].map(
+        async (id) => [id, await p.receptPoId(id)] as const,
+      ),
+    ),
+  );
+  const izvedbaNaloge = new Map(izvedbe.filter((i) => i.planNalogaId).map((i) => [i.planNalogaId!, i.id]));
   const ura = new Intl.DateTimeFormat("sl-SI", {
     hour: "2-digit",
     minute: "2-digit",
@@ -21,7 +37,9 @@ export default async function MojeNaloge() {
 
   return (
     <section className="flex flex-col gap-4">
+      <Osvezevalec />
       <h1 className="text-3xl font-bold">{B.zavihki.mojeNaloge}</h1>
+
       <h2 className="text-2xl font-bold">{B.izvedba.odprteIzvedbe}</h2>
       {izvedbe.length === 0 && <p className="text-xl text-gray-600">{B.izvedba.niOdprtih}</p>}
       <ul className="flex flex-col gap-3">
@@ -42,6 +60,28 @@ export default async function MojeNaloge() {
             </Link>
           </li>
         ))}
+      </ul>
+
+      <h2 className="mt-4 text-2xl font-bold">{B.plan.mojeDanes}</h2>
+      {moje.length === 0 && <p className="text-xl text-gray-600">{B.plan.niMojih}</p>}
+      <ul className="flex flex-col gap-3">
+        {moje.map((n) => {
+          const r = n.receptId ? polniRecepti.get(n.receptId) : null;
+          return (
+            <li key={n.id} className="flex flex-col gap-1">
+              {n.datum !== dan && <span className="text-lg font-semibold text-gray-600 first-letter:uppercase">{imeDneva(n.datum)}</span>}
+              <NalogaKartica
+                naloga={{
+                  ...n,
+                  kolicina: r && n.narocilo ? povzetekKolicine(r, n.narocilo) : null,
+                  izvedbaId: izvedbaNaloge.get(n.id) ?? null,
+                }}
+                jaz={{ id: u.id, vloga: u.vloga }}
+                uporabniki={[]}
+              />
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

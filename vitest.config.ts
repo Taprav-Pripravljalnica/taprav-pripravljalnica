@@ -7,5 +7,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // Postgres testi (PGlite) vsakič zaženejo svojo bazo – to traja nekaj sekund.
+    testTimeout: 60_000,
   },
 });

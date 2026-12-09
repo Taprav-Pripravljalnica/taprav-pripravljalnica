@@ -72,17 +72,35 @@ function vDogodek(d: { id: string; zapSt: number; vrsta: string; podatki: Record
   return { ...d.podatki, vrsta: d.vrsta, id: d.id, zapSt: d.zapSt, cas: d.cas } as Dogodek;
 }
 
-export async function zacniIzvedbo(u: Uporabnik, receptId: string, narocilo: Narocilo) {
+export async function zacniIzvedbo(
+  u: Uporabnik,
+  receptId: string,
+  narocilo: Narocilo,
+  planNalogaId: string | null = null,
+) {
   const p = await podatki();
   const recept = await p.receptPoId(receptId);
   if (!recept || !recept.aktiven) throw new NapakaIzvedbe("Recept ne obstaja.");
   const izracun = preracunaj(recept, narocilo);
   if (izracun.skupajG <= 0) throw new NapakaIzvedbe("Količina mora biti večja od 0.");
+
+  // Izvedba iz plana dela: naloga mora biti odprta ali prevzeta od tebe.
+  if (planNalogaId) {
+    const n = await p.planNalogaPoId(planNalogaId);
+    if (!n || n.receptId !== receptId) throw new NapakaIzvedbe("Naloga v planu ne obstaja.");
+    if (n.status === "odprto") {
+      if (!(await p.prevzemiNalogo(planNalogaId, u.id))) throw new NapakaIzvedbe("Nalogo je medtem prevzel nekdo drug.");
+    } else if (n.prevzelId !== u.id || n.status !== "prevzeto") {
+      throw new NapakaIzvedbe(n.status === "koncano" ? "Naloga je že končana." : "To nalogo dela nekdo drug.");
+    }
+    await p.posodobiNalogo(planNalogaId, { status: "v_delu" });
+  }
+
   return p.ustvariIzvedbo({
     uporabnikId: u.id,
     receptId,
     receptVerzija: recept.trenutnaVerzija,
-    planNalogaId: null,
+    planNalogaId,
     faktor: izracun.faktor,
     narocilo,
     planiranoG: izracun.skupajG,
@@ -160,6 +178,16 @@ export async function zapisiDogodke(u: Uporabnik, izvedbaId: string, prejeti: un
     koraki: s.koraki,
     pavze: s.pavze,
   });
+  // Naloga v planu sledi izvedbi
+  if (izvedba.planNalogaId && (s.status === "koncano" || s.status === "preklicano")) {
+    const n = await p.planNalogaPoId(izvedba.planNalogaId);
+    if (n && n.status === "v_delu") {
+      await p.posodobiNalogo(
+        n.id,
+        s.status === "koncano" ? { status: "koncano", koncalId: u.id } : { status: "prevzeto" },
+      );
+    }
+  }
   return { stanje: s.status };
 }
 
