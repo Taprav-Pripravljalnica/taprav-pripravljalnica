@@ -85,7 +85,7 @@ create table if not exists izvedbe (
   id text primary key, plan_naloga_id text references plan_naloge(id),
   uporabnik_id text not null references uporabniki(id),
   recept_id text not null references recepti(id), recept_verzija integer not null,
-  faktor_sarze real not null, razdelitev text,
+  faktor_sarze real not null, razdelitev text, planirano_g real,
   status text not null default 'priprava'
     check (status in ('priprava','delo','na_cakanju','zakljucek','koncano','preklicano')),
   zacetek text not null, konec text, izplen_kosi text, izplen_g real, izplen_pct real, komentar text
@@ -93,10 +93,16 @@ create table if not exists izvedbe (
 
 create table if not exists izvedbe_koraki (
   id text primary key, izvedba_id text not null references izvedbe(id) on delete cascade,
-  korak_id text references koraki(id) on delete set null,
+  korak_id text references koraki(id) on delete set null, korak_st integer,
   faza text not null check (faza in ('priprava','delo','pospravljanje')),
   zacetek text not null, konec text, kkt_potrjeno text
 );
+
+create table if not exists izvedbe_dogodki (
+  id text primary key, izvedba_id text not null references izvedbe(id) on delete cascade,
+  zap_st integer not null, vrsta text not null, podatki text, cas text not null, prejeto text not null
+);
+create index if not exists izvedbe_dogodki_idx on izvedbe_dogodki (izvedba_id, zap_st);
 
 create table if not exists pavze (
   id text primary key, uporabnik_id text not null references uporabniki(id),

@@ -1,4 +1,9 @@
 import type {
+  Faza,
+  IzvedbaPodatki,
+  NarociloKolicine,
+  Odpis,
+  ShranjenDogodek,
   Recept,
   ReceptPovzetek,
   ReceptVerzija,
@@ -35,6 +40,48 @@ export interface Podatki {
   /** Shrani recept kot novo verzijo. Brez id-ja ustvari nov recept. */
   shraniRecept(vsebina: ReceptVsebina, spremenilId: string | null, id?: string): Promise<Recept>;
   verzijeRecepta(id: string): Promise<ReceptVerzija[]>;
+  /** Vsebina recepta, kot je bila v dani verziji (za izvedbo – HACCP). */
+  receptVerzija(receptId: string, verzija: number): Promise<ReceptVsebina | null>;
+
+  // --- Izvedbe --------------------------------------------------------------
+  ustvariIzvedbo(v: NovaIzvedba): Promise<string>;
+  izvedbaPoId(id: string): Promise<IzvedbaPodatki | null>;
+  dogodkiIzvedbe(izvedbaId: string): Promise<ShranjenDogodek[]>;
+  /** Doda dogodke; že shranjene (isti id) preskoči. Vrne število novih. */
+  dodajDogodke(izvedbaId: string, dogodki: ShranjenDogodek[]): Promise<number>;
+  /** Zapiše izračunane podatke izvedbe (status, izplen, koraki, pavze). */
+  shraniIzracunIzvedbe(izvedbaId: string, v: IzracunIzvedbe): Promise<void>;
+  /** Zadnja končana izvedba recepta (za predlog količine). */
+  zadnjaIzvedbaRecepta(receptId: string): Promise<IzvedbaPodatki | null>;
+  /** Izvedbe uporabnika, ki še niso končane ali preklicane. */
+  odprteIzvedbeUporabnika(uporabnikId: string): Promise<IzvedbaPodatki[]>;
+
+  // --- Odpisi ---------------------------------------------------------------
+  dodajOdpis(v: Omit<Odpis, "id" | "datum">): Promise<Odpis>;
+  odpisiIzvedbe(izvedbaId: string): Promise<Odpis[]>;
+}
+
+export interface NovaIzvedba {
+  uporabnikId: string;
+  receptId: string;
+  receptVerzija: number;
+  planNalogaId: string | null;
+  faktor: number;
+  narocilo: NarociloKolicine;
+  planiranoG: number;
+  zacetek: number; // ms
+}
+
+export interface IzracunIzvedbe {
+  uporabnikId: string;
+  status: IzvedbaPodatki["status"];
+  konec: number | null;
+  izplenKosi: Record<string, number> | null;
+  izplenG: number | null;
+  izplenPct: number | null;
+  komentar: string | null;
+  koraki: { korakSt: number | null; faza: Faza; zacetek: number; konec: number | null; kkt: string[] | null }[];
+  pavze: { vrsta: "malica" | "pavza" | "drugo"; zacetek: number; konec: number | null }[];
 }
 
 export const MAKS_NAPACNIH_PRIJAV = 5;

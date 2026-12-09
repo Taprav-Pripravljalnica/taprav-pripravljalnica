@@ -1,0 +1,55 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { trenutniUporabnik } from "@/lib/seja";
+import {
+  NapakaIzvedbe,
+  dodajOdpisIzvedbe,
+  zacniIzvedbo,
+  zapisiDogodke,
+} from "@/lib/izvedbe-streznik";
+import type { Narocilo } from "@/lib/preracun";
+
+type Rezultat<T = undefined> = { ok: true; vrednost: T; casStreznika: number } | { ok: false; napaka: string };
+
+async function uporabnik() {
+  const u = await trenutniUporabnik();
+  if (!u) redirect("/prijava");
+  return u;
+}
+
+async function varno<T>(fn: () => Promise<T>): Promise<Rezultat<T>> {
+  try {
+    return { ok: true, vrednost: await fn(), casStreznika: Date.now() };
+  } catch (e) {
+    if (e instanceof NapakaIzvedbe) return { ok: false, napaka: e.message };
+    throw e;
+  }
+}
+
+/** Zaslon 1 -> »Začni pripravo«: ustvari izvedbo, štoparica začne teči. */
+export async function zacniPripravo(receptId: string, narocilo: Narocilo) {
+  const u = await uporabnik();
+  const r = await varno(() => zacniIzvedbo(u, receptId, narocilo));
+  if (!r.ok) return r;
+  redirect(`/izvedba/${r.vrednost}`);
+}
+
+/** Pošlje dogodke iz naprave (Naprej, pavza …). Varno za ponovno pošiljanje. */
+export async function posljiDogodke(izvedbaId: string, dogodki: unknown[]) {
+  const u = await uporabnik();
+  return varno(() => zapisiDogodke(u, izvedbaId, dogodki));
+}
+
+export async function odpisMedReceptom(
+  izvedbaId: string,
+  v: { izdelekAliSurovina: string; kolicina: number; enota: "g" | "kos"; razlog: string; opomba: string },
+) {
+  const u = await uporabnik();
+  return varno(() => dodajOdpisIzvedbe(u, izvedbaId, v));
+}
+
+/** Za uro naprave: vrne čas strežnika. */
+export async function casStreznika() {
+  return Date.now();
+}

@@ -1,0 +1,156 @@
+"use client";
+
+import { useState } from "react";
+import { CheckCircle2 } from "lucide-react";
+import { B } from "@/lib/besedila";
+import { casiPoFazah, formatCas } from "@/lib/izvedba";
+import { fmt } from "@/lib/preracun";
+import { Stevec } from "@/components/stevec";
+import type { Skupno } from "./izvedba-zaslon";
+import { GlavniGumb, Glava, SpodnjaVrstica } from "./deli";
+
+// Zaslon 4: zaključek. Izplen, odpis, komentar in čas proti standardu.
+export function ZaslonZakljucek(s: Skupno) {
+  const { recept, preracun, iz, odpisi } = s;
+  const imaEmbalazo = recept.embalaza.length > 0;
+  const [kosi, setKosi] = useState<Record<string, number>>(() =>
+    Object.fromEntries(preracun.embalaza.map((e) => [e.kljuc, e.kosi])),
+  );
+  const [teza, setTeza] = useState(preracun.skupajG);
+  const [komentar, setKomentar] = useState("");
+
+  const izplenG = imaEmbalazo ? preracun.embalaza.reduce((v, e) => v + (kosi[e.kljuc] ?? 0) * e.vsebinaG, 0) : teza;
+  const pct = s.izvedba.planiranoG > 0 ? (izplenG / s.izvedba.planiranoG) * 100 : 0;
+
+  const casi = casiPoFazah(iz.stanje, iz.zdaj);
+  const std = {
+    priprava: recept.stdCasPripravaMin,
+    delo: recept.stdCasDeloMin,
+    pospravljanje: recept.stdCasPospravljanjeMin,
+  };
+  const stdSkupaj = std.priprava + std.delo + std.pospravljanje;
+
+  function koncaj() {
+    iz.dodaj({
+      vrsta: "koncaj",
+      izplenKosi: imaEmbalazo ? kosi : null,
+      izplenG: imaEmbalazo ? null : teza,
+      komentar,
+    });
+  }
+
+  return (
+    <div className="flex h-dvh flex-col">
+      <Glava s={s} faza={B.izvedba.zakljucek} />
+      <main className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
+        <section className="flex flex-col gap-3 rounded-xl border-2 border-green-900 p-4">
+          <h2 className="text-2xl font-bold">{B.izvedba.izplen}</h2>
+          {imaEmbalazo ? (
+            preracun.embalaza.map((e) => (
+              <div key={e.kljuc} className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-lg font-semibold">
+                  {e.ime} <span className="font-normal text-gray-600">· {B.izvedba.plan} {fmt(e.kosi)}</span>
+                </span>
+                <Stevec
+                  oznaka={e.ime}
+                  vrednost={kosi[e.kljuc] ?? 0}
+                  onChange={(v) => setKosi((x) => ({ ...x, [e.kljuc]: Math.floor(v) }))}
+                />
+              </div>
+            ))
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-lg font-semibold">{B.izvedba.izplenTeza}</span>
+              <Stevec oznaka={B.izvedba.izplenTeza} korak={100} vrednost={teza} onChange={setTeza} />
+            </div>
+          )}
+          <p className="text-2xl font-bold">
+            {fmt(izplenG / 1000, 2)} kg ·{" "}
+            <span className={pct < 95 ? "text-red-700" : "text-green-800"}>{fmt(pct, 1)} %</span>
+            <span className="ml-2 text-lg font-normal text-gray-600">
+              ({B.izvedba.plan} {fmt(s.izvedba.planiranoG / 1000, 2)} kg)
+            </span>
+          </p>
+        </section>
+
+        <section className="rounded-xl border border-gray-300 p-4">
+          <h2 className="mb-2 text-2xl font-bold">{B.izvedba.odpisiVIzvedbi}</h2>
+          {odpisi.length === 0 ? (
+            <p className="text-lg text-gray-600">{B.izvedba.niOdpisov}</p>
+          ) : (
+            <ul className="divide-y divide-gray-200 text-xl">
+              {odpisi.map((o) => (
+                <li key={o.id} className="flex justify-between gap-3 py-2">
+                  <span>
+                    {o.izdelekAliSurovina}{" "}
+                    <span className="text-gray-600">· {B.odpis.razlogi[o.razlog]}</span>
+                  </span>
+                  <b>
+                    {fmt(o.kolicina, 1)} {o.enota}
+                  </b>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="flex flex-col gap-2">
+          <label htmlFor="komentar" className="text-2xl font-bold">
+            {B.izvedba.komentar}
+          </label>
+          <textarea
+            id="komentar"
+            value={komentar}
+            onChange={(e) => setKomentar(e.target.value)}
+            rows={3}
+            className="rounded-xl border-2 border-gray-400 p-3 text-xl"
+          />
+        </section>
+
+        <section className="rounded-xl border border-gray-300 p-4">
+          <h2 className="mb-2 text-2xl font-bold">{B.izvedba.casi}</h2>
+          <table className="w-full text-xl">
+            <thead>
+              <tr className="text-left text-gray-600">
+                <th className="py-1 font-semibold">{B.izvedba.faza}</th>
+                <th className="py-1 text-right font-semibold">{B.izvedba.tvoj}</th>
+                <th className="py-1 text-right font-semibold">{B.izvedba.standard}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(["priprava", "delo", "pospravljanje"] as const).map((fz) => (
+                <VrsticaCasa key={fz} ime={B.recepti.faze[fz]} tvoj={casi[fz]} stdMin={std[fz]} />
+              ))}
+              <VrsticaCasa ime={B.izvedba.skupaj} tvoj={casi.skupaj} stdMin={stdSkupaj} krepko />
+            </tbody>
+          </table>
+          {casi.pavze > 0 && (
+            <p className="mt-2 text-lg text-gray-600">
+              {B.izvedba.pavzeSkupaj}: {formatCas(casi.pavze)}
+            </p>
+          )}
+        </section>
+      </main>
+
+      <SpodnjaVrstica s={s}>
+        <GlavniGumb onClick={koncaj}>
+          <CheckCircle2 size={30} /> {B.izvedba.koncaj}
+        </GlavniGumb>
+      </SpodnjaVrstica>
+    </div>
+  );
+}
+
+function VrsticaCasa({ ime, tvoj, stdMin, krepko }: { ime: string; tvoj: number; stdMin: number; krepko?: boolean }) {
+  const stdMs = stdMin * 60_000;
+  const cez = stdMs > 0 && tvoj > stdMs * 1.1;
+  return (
+    <tr className={`border-t border-gray-200 ${krepko ? "font-bold" : ""}`}>
+      <td className="py-2">{ime}</td>
+      <td className={`py-2 text-right font-mono tabular-nums ${cez ? "text-red-700" : "text-green-800"}`}>
+        {formatCas(tvoj)}
+      </td>
+      <td className="py-2 text-right font-mono tabular-nums">{stdMs > 0 ? formatCas(stdMs) : "–"}</td>
+    </tr>
+  );
+}

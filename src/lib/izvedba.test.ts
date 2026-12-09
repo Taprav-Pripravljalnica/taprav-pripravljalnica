@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import {
+  casDogodkaNaStrezniku,
+  casiPoFazah,
+  casKoraka,
+  formatCas,
+  stanjeIzDnevnika,
+  type Dogodek,
+  type DogodekVsebina,
+} from "./izvedba";
+
+const MIN = 60_000;
+let st = 0;
+const d = (minuta: number, v: DogodekVsebina): Dogodek => ({ ...v, id: `d${++st}`, zapSt: st, cas: minuta * MIN });
+
+describe("izvedba iz dnevnika", () => {
+  // Priprava 0–5, korak 0: 5–15 (pavza malica 8–10), korak 1: 15–20, pospravljanje 20–27
+  const dnevnik: Dogodek[] = [
+    d(5, { vrsta: "zacni_delo" }),
+    d(5, { vrsta: "zacni_korak", korakSt: 0, faza: "delo" }),
+    d(8, { vrsta: "pavza", tip: "malica" }),
+    d(10, { vrsta: "nadaljuj" }),
+    d(15, { vrsta: "koncaj_korak", korakSt: 0, kkt: [] }),
+    d(15, { vrsta: "zacni_korak", korakSt: 1, faza: "delo" }),
+    d(20, { vrsta: "koncaj_korak", korakSt: 1, kkt: ["Homogeno", "Okus OK"] }),
+    d(20, { vrsta: "zacni_korak", korakSt: 5, faza: "pospravljanje" }),
+    d(27, { vrsta: "koncaj_korak", korakSt: 5, kkt: [] }),
+    d(27, { vrsta: "zakljucek" }),
+    d(29, { vrsta: "koncaj", izplenKosi: { omacnica: 290 }, izplenG: 14500, komentar: "OK" }),
+  ];
+  const s = stanjeIzDnevnika(0, dnevnik);
+
+  it("zabeleži korake, KKT in zaključek", () => {
+    expect(s.status).toBe("koncano");
+    expect(s.koraki.map((k) => k.korakSt)).toEqual([null, 0, 1, 5]);
+    expect(s.koraki[2].kkt).toEqual(["Homogeno", "Okus OK"]);
+    expect(s.konec).toBe(29 * MIN);
+    expect(s.zakljucek?.izplenG).toBe(14500);
+  });
+
+  it("čas po fazah brez pavz", () => {
+    const c = casiPoFazah(s, 100 * MIN);
+    expect(c.priprava).toBe(5 * MIN);
+    expect(c.delo).toBe(13 * MIN); // 10 - 2 pavze + 5
+    expect(c.pospravljanje).toBe(7 * MIN);
+    expect(c.skupaj).toBe(25 * MIN);
+    expect(c.pavze).toBe(2 * MIN);
+    expect(casKoraka(s, 0, 100 * MIN)).toBe(8 * MIN);
+  });
+
+  it("med delom: odprt korak in tekoča pavza", () => {
+    const sredi = stanjeIzDnevnika(0, dnevnik.slice(0, 3));
+    expect(sredi.status).toBe("delo");
+    expect(sredi.trenutniKorakSt).toBe(0);
+    expect(sredi.vPavzi?.vrsta).toBe("malica");
+    // ob 9. minuti: priprava 5, delo 3 (5–8), pavza teče
+    const c = casiPoFazah(sredi, 9 * MIN);
+    expect(c.priprava).toBe(5 * MIN);
+    expect(c.delo).toBe(3 * MIN);
+  });
+
+  it("dvojna pavza ali pavza brez nadaljevanja ne podre izračuna", () => {
+    const x = stanjeIzDnevnika(0, [
+      d(1, { vrsta: "pavza", tip: "pavza" }),
+      d(2, { vrsta: "pavza", tip: "malica" }),
+      d(3, { vrsta: "nadaljuj" }),
+      d(4, { vrsta: "nadaljuj" }),
+    ]);
+    expect(x.pavze).toHaveLength(1);
+    expect(casiPoFazah(x, 5 * MIN).priprava).toBe(3 * MIN);
+  });
+
+  it("preklic ustavi izvedbo", () => {
+    const x = stanjeIzDnevnika(0, [d(1, { vrsta: "preklici" }), d(2, { vrsta: "zacni_delo" })]);
+    expect(x.status).toBe("preklicano");
+    expect(x.koraki[0].konec).toBe(MIN);
+  });
+});
+
+describe("čas na strežniku", () => {
+  it("sproti poslan dogodek dobi uro strežnika", () => {
+    expect(casDogodkaNaStrezniku(1000, 4000, 0)).toBe(4000);
+  });
+  it("dogodek po izpadu povezave obdrži popravljen čas naprave", () => {
+    expect(casDogodkaNaStrezniku(60_000, 600_000, 0)).toBe(60_000);
+    expect(casDogodkaNaStrezniku(900_000, 600_000, 0)).toBe(600_000); // ne v prihodnosti
+    expect(casDogodkaNaStrezniku(10, 600_000, 50_000)).toBe(50_000); // ne pred začetkom
+  });
+});
+
+it("oblika časa", () => {
+  expect(formatCas(754_000)).toBe("12:34");
+  expect(formatCas(3_723_000)).toBe("1:02:03");
+  expect(formatCas(-5)).toBe("0:00");
+});

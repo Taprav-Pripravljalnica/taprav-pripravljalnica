@@ -1,0 +1,27 @@
+import { notFound } from "next/navigation";
+import { NapakaIzvedbe, naloziIzvedbo } from "@/lib/izvedbe-streznik";
+import { zahtevajPrijavo } from "@/lib/seja";
+import { IzvedbaZaslon } from "./izvedba-zaslon";
+
+export default async function Izvedba({ params }: PageProps<"/izvedba/[id]">) {
+  const { id } = await params;
+  const u = await zahtevajPrijavo(`/izvedba/${id}`);
+  let podatki;
+  try {
+    podatki = await naloziIzvedbo(u, id);
+  } catch (e) {
+    if (e instanceof NapakaIzvedbe) notFound();
+    throw e;
+  }
+  const { izvedba, recept, dnevnik, odpisi, casStreznika } = podatki;
+
+  return (
+    <IzvedbaZaslon
+      izvedba={izvedba}
+      recept={recept}
+      dnevnik={dnevnik}
+      odpisi={odpisi}
+      casStreznika={casStreznika}
+    />
+  );
+}

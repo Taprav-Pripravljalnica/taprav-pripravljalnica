@@ -78,3 +78,56 @@ export interface ReceptVerzija {
   spremenilId: string | null;
   cas: string; // ISO
 }
+
+// --- Izvedbe ----------------------------------------------------------------
+
+/** Naročilo količine (glej src/lib/preracun.ts). */
+export interface NarociloKolicine {
+  nacin: "sarze" | "kg" | "embalaza";
+  sarze?: number;
+  kg?: number;
+  kosi: Record<string, number>;
+}
+
+export interface IzvedbaPodatki {
+  id: string;
+  uporabnikId: string;
+  receptId: string;
+  receptVerzija: number;
+  planNalogaId: string | null;
+  faktor: number;
+  narocilo: NarociloKolicine;
+  planiranoG: number;
+  status: "priprava" | "delo" | "zakljucek" | "koncano" | "preklicano";
+  zacetek: number; // ms
+  konec: number | null;
+  izplenKosi: Record<string, number> | null;
+  izplenG: number | null;
+  izplenPct: number | null;
+  komentar: string | null;
+}
+
+/** Dogodek iz dnevnika izvedbe, kot je shranjen (vsebina je v `podatki`). */
+export interface ShranjenDogodek {
+  id: string;
+  zapSt: number;
+  vrsta: string;
+  podatki: Record<string, unknown>;
+  cas: number; // ms
+}
+
+// --- Odpisi -----------------------------------------------------------------
+
+export type RazlogOdpisa = "pokvarjeno" | "pretecen_rok" | "napaka" | "test" | "degustacija" | "drugo";
+
+export interface Odpis {
+  id: string;
+  datum: string; // ISO
+  uporabnikId: string;
+  izvedbaId: string | null;
+  izdelekAliSurovina: string;
+  kolicina: number;
+  enota: "g" | "kos";
+  razlog: RazlogOdpisa;
+  opomba: string | null;
+}

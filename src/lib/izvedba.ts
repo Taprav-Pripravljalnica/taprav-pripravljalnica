@@ -1,0 +1,188 @@
+// Logika izvedbe recepta. Vse, kar se zgodi (Naprej, pavza, zaključek …),
+// je zapisano kot dogodek v dnevniku. Iz dnevnika se izračuna stanje in čas
+// po fazah – enako na napravi (tudi brez povezave) in na strežniku.
+
+import type { Faza } from "./podatki/tipi";
+
+export type VrstaPavze = "malica" | "pavza" | "drugo";
+
+export type DogodekVsebina =
+  | { vrsta: "zacni_delo" }
+  | { vrsta: "zacni_korak"; korakSt: number; faza: Faza }
+  | { vrsta: "koncaj_korak"; korakSt: number; kkt: string[] }
+  | { vrsta: "pavza"; tip: VrstaPavze }
+  | { vrsta: "nadaljuj" }
+  | { vrsta: "zakljucek" }
+  | {
+      vrsta: "koncaj";
+      izplenKosi: Record<string, number> | null;
+      izplenG: number | null;
+      komentar: string;
+    }
+  | { vrsta: "preklici" };
+
+export type Dogodek = DogodekVsebina & {
+  id: string; // določi naprava (za varno ponovno pošiljanje)
+  zapSt: number; // vrstni red
+  cas: number; // ms (čas strežnika ali popravljen čas naprave)
+};
+
+export type StatusIzvedbe = "priprava" | "delo" | "zakljucek" | "koncano" | "preklicano";
+
+export interface Interval {
+  zacetek: number;
+  konec: number | null;
+}
+
+export interface KorakIzvedbe extends Interval {
+  korakSt: number | null; // null = priprava (pred prvim korakom)
+  faza: Faza;
+  kkt: string[] | null;
+}
+
+export interface PavzaIzvedbe extends Interval {
+  vrsta: VrstaPavze;
+}
+
+export interface StanjeIzvedbe {
+  status: StatusIzvedbe;
+  koraki: KorakIzvedbe[];
+  pavze: PavzaIzvedbe[];
+  vPavzi: PavzaIzvedbe | null;
+  trenutniKorakSt: number | null;
+  konec: number | null;
+  zakljucek: Extract<DogodekVsebina, { vrsta: "koncaj" }> | null;
+}
+
+/** Iz dnevnika izračuna stanje. `zacetek` = začetek izvedbe (štoparica priprave). */
+export function stanjeIzDnevnika(zacetek: number, dnevnik: Dogodek[]): StanjeIzvedbe {
+  const s: StanjeIzvedbe = {
+    status: "priprava",
+    koraki: [{ korakSt: null, faza: "priprava", zacetek, konec: null, kkt: null }],
+    pavze: [],
+    vPavzi: null,
+    trenutniKorakSt: null,
+    konec: null,
+    zakljucek: null,
+  };
+  const odprt = () => s.koraki.find((k) => k.konec === null);
+
+  for (const d of [...dnevnik].sort((a, b) => a.zapSt - b.zapSt)) {
+    if (s.status === "koncano" || s.status === "preklicano") break;
+    switch (d.vrsta) {
+      case "zacni_delo": {
+        const k = odprt();
+        if (k && k.korakSt === null) k.konec = d.cas;
+        s.status = "delo";
+        break;
+      }
+      case "zacni_korak": {
+        const k = odprt();
+        if (k) k.konec = d.cas;
+        s.koraki.push({ korakSt: d.korakSt, faza: d.faza, zacetek: d.cas, konec: null, kkt: null });
+        s.trenutniKorakSt = d.korakSt;
+        s.status = "delo";
+        break;
+      }
+      case "koncaj_korak": {
+        const k = odprt();
+        if (k && k.korakSt === d.korakSt) {
+          k.konec = d.cas;
+          k.kkt = d.kkt;
+        }
+        break;
+      }
+      case "pavza":
+        if (!s.vPavzi) {
+          s.vPavzi = { vrsta: d.tip, zacetek: d.cas, konec: null };
+          s.pavze.push(s.vPavzi);
+        }
+        break;
+      case "nadaljuj":
+        if (s.vPavzi) {
+          s.vPavzi.konec = d.cas;
+          s.vPavzi = null;
+        }
+        break;
+      case "zakljucek": {
+        const k = odprt();
+        if (k) k.konec = d.cas;
+        s.trenutniKorakSt = null;
+        s.status = "zakljucek";
+        break;
+      }
+      case "koncaj":
+      case "preklici": {
+        const k = odprt();
+        if (k) k.konec = d.cas;
+        if (s.vPavzi) {
+          s.vPavzi.konec = d.cas;
+          s.vPavzi = null;
+        }
+        s.konec = d.cas;
+        s.status = d.vrsta === "koncaj" ? "koncano" : "preklicano";
+        if (d.vrsta === "koncaj") {
+          s.zakljucek = { vrsta: "koncaj", izplenKosi: d.izplenKosi, izplenG: d.izplenG, komentar: d.komentar };
+        }
+        break;
+      }
+    }
+  }
+  return s;
+}
+
+/** Dolžina intervala brez časa pavz, ki se z njim prekrivajo. */
+function trajanjeBrezPavz(i: Interval, pavze: Interval[], zdaj: number): number {
+  const z = i.zacetek;
+  const k = i.konec ?? zdaj;
+  let ms = Math.max(0, k - z);
+  for (const p of pavze) {
+    const pz = Math.max(z, p.zacetek);
+    const pk = Math.min(k, p.konec ?? zdaj);
+    if (pk > pz) ms -= pk - pz;
+  }
+  return Math.max(0, ms);
+}
+
+export type CasiPoFazah = Record<Faza, number> & { skupaj: number; pavze: number };
+
+/** Čas dela po fazah v ms (pavze niso všteti). */
+export function casiPoFazah(s: StanjeIzvedbe, zdaj: number): CasiPoFazah {
+  const c: CasiPoFazah = { priprava: 0, delo: 0, pospravljanje: 0, skupaj: 0, pavze: 0 };
+  for (const k of s.koraki) c[k.faza] += trajanjeBrezPavz(k, s.pavze, zdaj);
+  c.skupaj = c.priprava + c.delo + c.pospravljanje;
+  c.pavze = s.pavze.reduce((v, p) => v + Math.max(0, (p.konec ?? zdaj) - p.zacetek), 0);
+  return c;
+}
+
+/** Čas posameznega koraka v ms (brez pavz). */
+export function casKoraka(s: StanjeIzvedbe, korakSt: number, zdaj: number): number {
+  return s.koraki
+    .filter((k) => k.korakSt === korakSt)
+    .reduce((v, k) => v + trajanjeBrezPavz(k, s.pavze, zdaj), 0);
+}
+
+/** 754000 -> "12:34", 3_723_000 -> "1:02:03" */
+export function formatCas(ms: number): string {
+  const sek = Math.floor(Math.max(0, ms) / 1000);
+  const h = Math.floor(sek / 3600);
+  const m = Math.floor((sek % 3600) / 60);
+  const s = sek % 60;
+  const dd = (n: number) => String(n).padStart(2, "0");
+  return h > 0 ? `${h}:${dd(m)}:${dd(s)}` : `${m}:${dd(s)}`;
+}
+
+/**
+ * Čas dogodka, ki ga zapiše strežnik. Če je dogodek prišel takoj, velja ura
+ * strežnika. Če je čakal (naprava brez povezave), velja popravljen čas naprave,
+ * a ne v prihodnosti in ne pred začetkom izvedbe.
+ */
+export function casDogodkaNaStrezniku(
+  casNaprave: number,
+  zdajStreznik: number,
+  zacetekIzvedbe: number,
+): number {
+  if (!Number.isFinite(casNaprave)) return zdajStreznik;
+  if (Math.abs(zdajStreznik - casNaprave) < 10_000) return zdajStreznik;
+  return Math.min(zdajStreznik, Math.max(zacetekIzvedbe, casNaprave));
+}

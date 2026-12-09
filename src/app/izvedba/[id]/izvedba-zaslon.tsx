@@ -1,0 +1,87 @@
+"use client";
+
+import { useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { CheckCircle2, WifiOff } from "lucide-react";
+import { B } from "@/lib/besedila";
+import type { Dogodek } from "@/lib/izvedba";
+import type { IzvedbaPodatki, Odpis, ReceptVsebina } from "@/lib/podatki/tipi";
+import { pogojVelja, preracunaj } from "@/lib/preracun";
+import { useIzvedba } from "./use-izvedba";
+import { ZaslonPripravi } from "./zaslon-pripravi";
+import { ZaslonDelo } from "./zaslon-delo";
+import { ZaslonZakljucek } from "./zaslon-zakljucek";
+import { PavzaPrekrivalo } from "./pavza";
+
+const naStrani = () => true;
+const naStrezniku = () => false;
+const brezNarocnine = () => () => {};
+
+export interface SkupnoIzvedbe {
+  izvedba: IzvedbaPodatki;
+  recept: ReceptVsebina;
+  odpisi: Odpis[];
+}
+
+export function IzvedbaZaslon(props: SkupnoIzvedbe & { dnevnik: Dogodek[]; casStreznika: number }) {
+  // Stanje je shranjeno v napravi, zato se zaslon izriše šele v brskalniku.
+  const vBrskalniku = useSyncExternalStore(brezNarocnine, naStrani, naStrezniku);
+  if (!vBrskalniku) return <p className="p-6 text-xl">…</p>;
+  return <Izvedba {...props} />;
+}
+
+function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, casStreznika }: SkupnoIzvedbe & {
+  dnevnik: Dogodek[];
+  casStreznika: number;
+}) {
+  const iz = useIzvedba(izvedba.id, izvedba.zacetek, dnevnik, casStreznika);
+  const [odpisi, setOdpisi] = useState(zacetniOdpisi);
+  const preracun = useMemo(() => preracunaj(recept, izvedba.narocilo), [recept, izvedba.narocilo]);
+  // Koraki, ki pri tej količini veljajo (pogojni koraki so izpuščeni)
+  const koraki = useMemo(
+    () => recept.koraki.map((k, korakSt) => ({ ...k, korakSt })).filter((k) => pogojVelja(k.pogoj, preracun)),
+    [recept, preracun],
+  );
+  const skupno = { izvedba, recept, odpisi, preracun, koraki, iz, dodanOdpis: (o: Odpis) => setOdpisi((x) => [...x, o]) };
+
+  const { status } = iz.stanje;
+
+  return (
+    <>
+      {!iz.povezava || iz.neposlanih > 3 ? (
+        <p className="flex items-center gap-2 bg-amber-200 px-4 py-2 text-lg font-semibold text-amber-950">
+          <WifiOff size={22} /> {B.izvedba.brezPovezave(iz.neposlanih)}
+        </p>
+      ) : null}
+
+      {status === "priprava" && <ZaslonPripravi {...skupno} />}
+      {status === "delo" && <ZaslonDelo {...skupno} />}
+      {status === "zakljucek" && <ZaslonZakljucek {...skupno} />}
+      {(status === "koncano" || status === "preklicano") && (
+        <main className="flex flex-1 flex-col items-center justify-center gap-6 p-6 text-center">
+          {status === "koncano" && <CheckCircle2 size={96} className="text-green-700" />}
+          <h1 className="text-3xl font-bold">
+            {status === "koncano" ? B.izvedba.koncano : B.izvedba.preklicano}
+          </h1>
+          <Link
+            href="/"
+            className="flex min-h-16 items-center rounded-2xl bg-green-800 px-8 text-2xl font-bold text-white"
+          >
+            {B.izvedba.naPlan}
+          </Link>
+        </main>
+      )}
+
+      {iz.stanje.vPavzi && (status === "priprava" || status === "delo" || status === "zakljucek") && (
+        <PavzaPrekrivalo iz={iz} />
+      )}
+    </>
+  );
+}
+
+export type Skupno = SkupnoIzvedbe & {
+  preracun: ReturnType<typeof preracunaj>;
+  koraki: (ReceptVsebina["koraki"][number] & { korakSt: number })[];
+  iz: ReturnType<typeof useIzvedba>;
+  dodanOdpis: (o: Odpis) => void;
+};

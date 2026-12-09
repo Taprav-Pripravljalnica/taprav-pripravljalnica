@@ -8,9 +8,18 @@ import { dirname } from "node:path";
 import bcrypt from "bcryptjs";
 import { SQLITE_SHEMA } from "./shema";
 import { SMETANOVA_OMAKA, TESTNI_UPORABNIKI } from "../testni-podatki";
-import { MAKS_NAPACNIH_PRIJAV, ZAKLEP_PRIJAVE_MS, type Podatki } from "../vmesnik";
+import {
+  MAKS_NAPACNIH_PRIJAV,
+  ZAKLEP_PRIJAVE_MS,
+  type IzracunIzvedbe,
+  type NovaIzvedba,
+  type Podatki,
+} from "../vmesnik";
 import type {
   Faza,
+  IzvedbaPodatki,
+  Odpis,
+  ShranjenDogodek,
   Recept,
   ReceptPovzetek,
   ReceptVerzija,
@@ -342,4 +351,163 @@ export class LokalniPodatki implements Podatki {
       cas: v.cas as string,
     }));
   }
+  async receptVerzija(receptId: string, verzija: number): Promise<ReceptVsebina | null> {
+    const v = this.db
+      .prepare("select vsebina from recept_verzije where recept_id = ? and verzija = ?")
+      .get(receptId, verzija) as { vsebina: string } | undefined;
+    return v ? JSON.parse(v.vsebina) : null;
+  }
+
+  // --- Izvedbe --------------------------------------------------------------
+
+  async ustvariIzvedbo(v: NovaIzvedba): Promise<string> {
+    const id = randomUUID();
+    this.db
+      .prepare(
+        `insert into izvedbe (id, plan_naloga_id, uporabnik_id, recept_id, recept_verzija, faktor_sarze,
+         razdelitev, planirano_g, status, zacetek) values (?,?,?,?,?,?,?,?, 'priprava', ?)`,
+      )
+      .run(
+        id, v.planNalogaId, v.uporabnikId, v.receptId, v.receptVerzija, v.faktor,
+        JSON.stringify(v.narocilo), v.planiranoG, new Date(v.zacetek).toISOString(),
+      );
+    this.db
+      .prepare("insert into izvedbe_koraki (id, izvedba_id, korak_st, faza, zacetek) values (?,?,null,'priprava',?)")
+      .run(randomUUID(), id, new Date(v.zacetek).toISOString());
+    return id;
+  }
+
+  async izvedbaPoId(id: string) {
+    const v = this.db.prepare("select * from izvedbe where id = ?").get(id) as Vrstica | undefined;
+    return v ? vIzvedbo(v) : null;
+  }
+
+  async dogodkiIzvedbe(izvedbaId: string): Promise<ShranjenDogodek[]> {
+    return (
+      this.db
+        .prepare("select * from izvedbe_dogodki where izvedba_id = ? order by zap_st")
+        .all(izvedbaId) as Vrstica[]
+    ).map((d) => ({
+      id: d.id as string,
+      zapSt: d.zap_st as number,
+      vrsta: d.vrsta as string,
+      podatki: d.podatki ? JSON.parse(d.podatki as string) : {},
+      cas: Date.parse(d.cas as string),
+    }));
+  }
+
+  async dodajDogodke(izvedbaId: string, dogodki: ShranjenDogodek[]) {
+    const ins = this.db.prepare(
+      `insert or ignore into izvedbe_dogodki (id, izvedba_id, zap_st, vrsta, podatki, cas, prejeto)
+       values (?,?,?,?,?,?,?)`,
+    );
+    return this.transakcija(() => {
+      let novih = 0;
+      const zdaj = new Date().toISOString();
+      for (const d of dogodki) {
+        const r = ins.run(
+          d.id, izvedbaId, d.zapSt, d.vrsta, JSON.stringify(d.podatki), new Date(d.cas).toISOString(), zdaj,
+        );
+        novih += Number(r.changes);
+      }
+      return novih;
+    });
+  }
+
+  async shraniIzracunIzvedbe(izvedbaId: string, v: IzracunIzvedbe) {
+    const iso = (ms: number | null) => (ms === null ? null : new Date(ms).toISOString());
+    this.transakcija(() => {
+      this.db
+        .prepare(
+          `update izvedbe set status=?, konec=?, izplen_kosi=?, izplen_g=?, izplen_pct=?, komentar=? where id=?`,
+        )
+        .run(
+          v.status, iso(v.konec), v.izplenKosi ? JSON.stringify(v.izplenKosi) : null, v.izplenG,
+          v.izplenPct, v.komentar, izvedbaId,
+        );
+      this.db.prepare("delete from izvedbe_koraki where izvedba_id = ?").run(izvedbaId);
+      this.db.prepare("delete from pavze where izvedba_id = ?").run(izvedbaId);
+      const k = this.db.prepare(
+        "insert into izvedbe_koraki (id, izvedba_id, korak_st, faza, zacetek, konec, kkt_potrjeno) values (?,?,?,?,?,?,?)",
+      );
+      for (const r of v.koraki) {
+        k.run(randomUUID(), izvedbaId, r.korakSt, r.faza, iso(r.zacetek), iso(r.konec), r.kkt ? JSON.stringify(r.kkt) : null);
+      }
+      const p = this.db.prepare(
+        "insert into pavze (id, uporabnik_id, izvedba_id, vrsta, zacetek, konec) values (?,?,?,?,?,?)",
+      );
+      for (const r of v.pavze) p.run(randomUUID(), v.uporabnikId, izvedbaId, r.vrsta, iso(r.zacetek), iso(r.konec));
+    });
+  }
+
+  async zadnjaIzvedbaRecepta(receptId: string) {
+    const v = this.db
+      .prepare("select * from izvedbe where recept_id = ? and status = 'koncano' order by zacetek desc limit 1")
+      .get(receptId) as Vrstica | undefined;
+    return v ? vIzvedbo(v) : null;
+  }
+
+  async odprteIzvedbeUporabnika(uporabnikId: string) {
+    return (
+      this.db
+        .prepare(
+          "select * from izvedbe where uporabnik_id = ? and status not in ('koncano','preklicano') order by zacetek desc",
+        )
+        .all(uporabnikId) as Vrstica[]
+    ).map(vIzvedbo);
+  }
+
+  // --- Odpisi ---------------------------------------------------------------
+
+  async dodajOdpis(v: Omit<Odpis, "id" | "datum">): Promise<Odpis> {
+    const o: Odpis = { ...v, id: randomUUID(), datum: new Date().toISOString() };
+    this.db
+      .prepare(
+        `insert into odpisi (id, datum, uporabnik_id, izvedba_id, izdelek_ali_surovina, kolicina, enota, razlog, opomba)
+         values (?,?,?,?,?,?,?,?,?)`,
+      )
+      .run(o.id, o.datum, o.uporabnikId, o.izvedbaId, o.izdelekAliSurovina, o.kolicina, o.enota, o.razlog, o.opomba);
+    return o;
+  }
+
+  async odpisiIzvedbe(izvedbaId: string): Promise<Odpis[]> {
+    return (
+      this.db.prepare("select * from odpisi where izvedba_id = ? order by datum").all(izvedbaId) as Vrstica[]
+    ).map(vOdpis);
+  }
+}
+
+function vIzvedbo(v: Vrstica): IzvedbaPodatki {
+  const ms = (x: unknown) => (x ? Date.parse(x as string) : null);
+  return {
+    id: v.id as string,
+    uporabnikId: v.uporabnik_id as string,
+    receptId: v.recept_id as string,
+    receptVerzija: v.recept_verzija as number,
+    planNalogaId: (v.plan_naloga_id as string | null) ?? null,
+    faktor: v.faktor_sarze as number,
+    narocilo: v.razdelitev ? JSON.parse(v.razdelitev as string) : { nacin: "sarze", sarze: 1, kosi: {} },
+    planiranoG: (v.planirano_g as number | null) ?? 0,
+    status: v.status as IzvedbaPodatki["status"],
+    zacetek: ms(v.zacetek)!,
+    konec: ms(v.konec),
+    izplenKosi: v.izplen_kosi ? JSON.parse(v.izplen_kosi as string) : null,
+    izplenG: (v.izplen_g as number | null) ?? null,
+    izplenPct: (v.izplen_pct as number | null) ?? null,
+    komentar: (v.komentar as string | null) ?? null,
+  };
+}
+
+function vOdpis(v: Vrstica): Odpis {
+  return {
+    id: v.id as string,
+    datum: v.datum as string,
+    uporabnikId: v.uporabnik_id as string,
+    izvedbaId: (v.izvedba_id as string | null) ?? null,
+    izdelekAliSurovina: v.izdelek_ali_surovina as string,
+    kolicina: v.kolicina as number,
+    enota: v.enota as Odpis["enota"],
+    razlog: v.razlog as Odpis["razlog"],
+    opomba: (v.opomba as string | null) ?? null,
+  };
 }

@@ -1,0 +1,54 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
+import { Play } from "lucide-react";
+import { B } from "@/lib/besedila";
+import type { NarociloKolicine, Recept } from "@/lib/podatki/tipi";
+import { fmt, preracunaj, type Narocilo } from "@/lib/preracun";
+import { IzbiraKolicine } from "@/components/izbira-kolicine";
+import { zacniPripravo } from "../../akcije";
+
+export function IzberiKolicino({ recept, predlog }: { recept: Recept; predlog: NarociloKolicine | null }) {
+  const [narocilo, setNarocilo] = useState<Narocilo>(predlog ?? { nacin: "sarze", sarze: 1, kosi: {} });
+  const p = useMemo(() => preracunaj(recept, narocilo), [recept, narocilo]);
+  const [napaka, setNapaka] = useState<string | null>(null);
+  const [poteka, zacni] = useTransition();
+
+  return (
+    <>
+      <h1 className="text-3xl font-bold">{recept.ime}</h1>
+      {predlog && <p className="text-lg text-gray-600">{B.izvedba.predlogZadnja}</p>}
+      <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={p} />
+
+      <section className="rounded-xl border border-gray-300 p-4 text-xl">
+        <h2 className="mb-2 text-2xl font-bold">{B.recepti.sestavine}</h2>
+        <ul className="divide-y divide-gray-200">
+          {p.sestavine.map((s) => (
+            <li key={s.kljuc} className="flex justify-between py-1">
+              <span>{s.ime}</span>
+              <b className="tabular-nums">{fmt(s.g)} g</b>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
+
+      <div className="fixed inset-x-0 bottom-0 border-t border-gray-300 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <button
+          type="button"
+          disabled={poteka || p.skupajG <= 0}
+          onClick={() =>
+            zacni(async () => {
+              const r = await zacniPripravo(recept.id, narocilo);
+              if (r && !r.ok) setNapaka(r.napaka);
+            })
+          }
+          className="flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
+        >
+          <Play size={30} /> {B.izvedba.zacniPripravo}
+        </button>
+      </div>
+    </>
+  );
+}

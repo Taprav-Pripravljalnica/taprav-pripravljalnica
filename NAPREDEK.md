@@ -24,11 +24,19 @@
   - Preračun: `src/lib/preracun.ts` (sestavine na cel gram, najprej embalaža z naročilom, ostanek v zadnjo, nalepke, izgube % pri vpisu po embalaži).
   - Spremenljivke v korakih: `{kljuc_sestavine}` → »10.000 g kisla smetana«, `{st_<kljuc_embalaze>}` (npr. `{st_vrecka_kt}`, `{st_omacnica}`), `{st_nalepk}`, `{skupaj_kg}`.
   - Pogoj koraka: npr. `st_vrecka_kt > 0`.
-- [ ] 3. Izvedba recepta: zasloni 1–4
+- [x] 3. Izvedba recepta: zasloni 1–4
+  - Recept → »Začni izvedbo« → količina (predlog = zadnja narejena šarža) → »Začni pripravo«.
+  - Priprava: štoparica teče, kljukice (sestavine, postaja, KKT, embalaža), »Začni delo« se odklene.
+  - Delovni način: velik trenutni korak, KKT v koraku, pogojni koraki izpuščeni, timer koraka, Pavza, Odpis; zaslon ne ugasne (deluje samo na HTTPS – torej na spletni verziji, ne prek domačega Wi-Fi).
+  - Zaključek: izplen po embalaži (kg in %), odpisi v izvedbi, komentar, tvoj čas proti standardu (za 1 šaržo).
+  - Čas beleži strežnik. Vsak klik je dogodek, ki se najprej shrani v napravo; brez povezave izvedba teče naprej in se pošlje, ko se povezava vrne.
+  - Izvedba si zapomni verzijo recepta (HACCP). Nedokončane izvedbe so v zavihku Moje naloge.
+  - Še ni: »Na čakanje« (gradnja 8).
+- [ ] 4. Plan dela: dnevni pogled, prevzem naloge, status v realnem času
 
 ## Naslednji korak
 
-Gradnja 3: izvedba recepta (količina → pripravi → delovni način → zaključek), štoparica po korakih.
+Faza 0, korak 6: skupaj preizkusiva prijavo in en cel recept na računalniku in telefonu. Nato `PREDAJA.md` za programerja.
 
 ## Uporabni ukazi
 

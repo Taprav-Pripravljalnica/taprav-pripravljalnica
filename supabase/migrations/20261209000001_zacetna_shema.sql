@@ -156,7 +156,8 @@ create table izvedbe (
   recept_id       uuid not null references recepti(id),
   recept_verzija  integer not null,
   faktor_sarze    numeric(8,4) not null,
-  razdelitev      jsonb,
+  razdelitev      jsonb,                      -- naročilo (način, šarže/kg, kosi po embalaži)
+  planirano_g     numeric(10,1),               -- planirana skupna teža
   status          text not null default 'priprava'
                   check (status in ('priprava', 'delo', 'na_cakanju', 'zakljucek', 'koncano', 'preklicano')),
   zacetek         timestamptz not null default now(),
@@ -173,6 +174,7 @@ create table izvedbe_koraki (
   id            uuid primary key default gen_random_uuid(),
   izvedba_id    uuid not null references izvedbe(id) on delete cascade,
   korak_id      uuid references koraki(id) on delete set null,
+  korak_st      integer,                      -- zaporedna št. koraka v verziji recepta (null = priprava)
   faza          text not null check (faza in ('priprava', 'delo', 'pospravljanje')),
   zacetek       timestamptz not null default now(),
   konec         timestamptz,
@@ -188,6 +190,20 @@ create table pavze (
   zacetek       timestamptz not null default now(),
   konec         timestamptz
 );
+
+-- Dnevnik dogodkov izvedbe (Naprej, pavza, zaključek …). Iz njega se izračunajo
+-- izvedbe_koraki in pavze. id določi naprava, zato se dogodek, poslan dvakrat
+-- (npr. po izpadu povezave), zapiše samo enkrat.
+create table izvedbe_dogodki (
+  id          uuid primary key,
+  izvedba_id  uuid not null references izvedbe(id) on delete cascade,
+  zap_st      integer not null,               -- vrstni red na napravi
+  vrsta       text not null,
+  podatki     jsonb,
+  cas         timestamptz not null,
+  prejeto     timestamptz not null default now()
+);
+create index izvedbe_dogodki_idx on izvedbe_dogodki (izvedba_id, zap_st);
 
 -- ---------------------------------------------------------------------------
 -- Odpisi
@@ -224,4 +240,5 @@ alter table plan_naloge       enable row level security;
 alter table izvedbe           enable row level security;
 alter table izvedbe_koraki    enable row level security;
 alter table pavze             enable row level security;
+alter table izvedbe_dogodki   enable row level security;
 alter table odpisi            enable row level security;
