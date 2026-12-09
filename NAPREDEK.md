@@ -12,7 +12,10 @@
   - testni podatki: 2 admina, 3 uporabniki, recept Smetanova omaka z zelišči
   - testni PIN-i so v `src/lib/podatki/testni-podatki.ts`
 - [x] 6. Test na računalniku in telefonu v istem Wi-Fi (Jaka, 9. 12. 2026: deluje)
-- [ ] 7. Predaja programerju (`PREDAJA.md`)
+- [ ] 7. Predaja programerju (`PREDAJA.md`) – Jaka: kasneje
+  - Že narejeno: Supabase izvedba podatkovne plasti (`src/lib/podatki/postgres/`). Preklop = nastavitve
+    `PODATKI=supabase`, `DATABASE_URL`, `SEJA_SKRIVNOST`, `ZACETNI_ADMIN_IME`/`ZACETNI_ADMIN_PIN` (glej `.env.example`).
+  - Testirano na pravem Postgresu (PGlite) z istimi migracijami in istimi testi kot lokalna baza.
 
 ## Gradnja (vrstni red iz SPEC.md, poglavje 12)
 

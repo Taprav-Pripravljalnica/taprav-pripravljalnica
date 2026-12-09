@@ -5,7 +5,6 @@
 -- s service role ključem). RLS je vklopljen na vseh tabelah brez politik za
 -- anon/authenticated, zato brskalnik do podatkov ne more neposredno.
 
-create extension if not exists pgcrypto;
 
 -- ---------------------------------------------------------------------------
 -- Uporabniki in prijava

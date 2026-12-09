@@ -1,0 +1,409 @@
+// Postgres izvedba podatkovne plasti (Supabase). Tabele so iz
+// supabase/migrations. Do baze dostopa samo strežnik (povezava DATABASE_URL).
+
+import { randomUUID } from "node:crypto";
+import bcrypt from "bcryptjs";
+import {
+  MAKS_NAPACNIH_PRIJAV,
+  ZAKLEP_PRIJAVE_MS,
+  type IzracunIzvedbe,
+  type NovaIzvedba,
+  type Podatki,
+} from "../vmesnik";
+import type {
+  Faza,
+  IzvedbaPodatki,
+  Odpis,
+  Recept,
+  ReceptPovzetek,
+  ReceptVerzija,
+  ReceptVsebina,
+  ShranjenDogodek,
+  Uporabnik,
+  Vloga,
+} from "../tipi";
+
+type Vrstica = Record<string, unknown>;
+
+/** Najmanjši vmesnik do Postgresa (postgres.js v produkciji, PGlite v testih). */
+export interface SqlOdjemalec {
+  q<T = Vrstica>(sql: string, params?: unknown[]): Promise<T[]>;
+  transakcija<T>(fn: (o: SqlOdjemalec) => Promise<T>): Promise<T>;
+}
+
+const BCRYPT_KROGI = 10;
+const st = (x: unknown) => (x === null || x === undefined ? null : Number(x));
+const ms = (x: unknown) => (x === null || x === undefined ? null : new Date(x as string | Date).getTime());
+const iso = (x: number | null) => (x === null ? null : new Date(x).toISOString());
+const js = (x: unknown) => (x === null || x === undefined ? null : JSON.stringify(x));
+
+function vUporabnika(v: Vrstica): Uporabnik {
+  return { id: v.id as string, ime: v.ime as string, vloga: v.vloga as Vloga, aktiven: v.aktiven === true };
+}
+
+function vIzvedbo(v: Vrstica): IzvedbaPodatki {
+  return {
+    id: v.id as string,
+    uporabnikId: v.uporabnik_id as string,
+    receptId: v.recept_id as string,
+    receptVerzija: Number(v.recept_verzija),
+    planNalogaId: (v.plan_naloga_id as string | null) ?? null,
+    faktor: Number(v.faktor_sarze),
+    narocilo: (v.razdelitev as IzvedbaPodatki["narocilo"]) ?? { nacin: "sarze", sarze: 1, kosi: {} },
+    planiranoG: st(v.planirano_g) ?? 0,
+    status: v.status as IzvedbaPodatki["status"],
+    zacetek: ms(v.zacetek)!,
+    konec: ms(v.konec),
+    izplenKosi: (v.izplen_kosi as Record<string, number> | null) ?? null,
+    izplenG: st(v.izplen_g),
+    izplenPct: st(v.izplen_pct),
+    komentar: (v.komentar as string | null) ?? null,
+  };
+}
+
+function vOdpis(v: Vrstica): Odpis {
+  return {
+    id: v.id as string,
+    datum: new Date(v.datum as string).toISOString(),
+    uporabnikId: v.uporabnik_id as string,
+    izvedbaId: (v.izvedba_id as string | null) ?? null,
+    izdelekAliSurovina: v.izdelek_ali_surovina as string,
+    kolicina: Number(v.kolicina),
+    enota: v.enota as Odpis["enota"],
+    razlog: v.razlog as Odpis["razlog"],
+    opomba: (v.opomba as string | null) ?? null,
+  };
+}
+
+export class PostgresPodatki implements Podatki {
+  constructor(private db: SqlOdjemalec) {}
+
+  // --- Uporabniki -----------------------------------------------------------
+
+  async seznamUporabnikov() {
+    return (await this.db.q("select * from uporabniki order by ime")).map(vUporabnika);
+  }
+
+  async uporabnikPoId(id: string) {
+    const [v] = await this.db.q("select * from uporabniki where id = $1", [id]);
+    return v ? vUporabnika(v) : null;
+  }
+
+  async uporabnikPoPinu(pin: string) {
+    if (!/^\d{4}$/.test(pin)) return null;
+    for (const v of await this.db.q("select * from uporabniki where aktiven")) {
+      if (await bcrypt.compare(pin, v.pin_hash as string)) return vUporabnika(v);
+    }
+    return null;
+  }
+
+  async ustvariUporabnika({ ime, vloga, pin }: { ime: string; vloga: Vloga; pin: string }) {
+    if (!/^\d{4}$/.test(pin)) throw new Error("PIN mora imeti točno 4 števke.");
+    if (!ime.trim()) throw new Error("Ime je obvezno.");
+    for (const v of await this.db.q("select pin_hash from uporabniki")) {
+      if (await bcrypt.compare(pin, v.pin_hash as string)) throw new Error("Ta PIN že uporablja nekdo drug.");
+    }
+    const [v] = await this.db.q(
+      "insert into uporabniki (ime, pin_hash, vloga) values ($1, $2, $3) returning *",
+      [ime.trim(), await bcrypt.hash(pin, BCRYPT_KROGI), vloga],
+    );
+    return vUporabnika(v);
+  }
+
+  // --- Omejitev poskusov prijave -------------------------------------------
+
+  async prijavaZaklenjenaDo(kljuc: string) {
+    const [v] = await this.db.q<{ zaklenjeno_do: string | Date | null }>(
+      "select zaklenjeno_do from prijava_poskusi where kljuc = $1",
+      [kljuc],
+    );
+    const do_ = ms(v?.zaklenjeno_do);
+    return do_ !== null && do_ > Date.now() ? new Date(do_).toISOString() : null;
+  }
+
+  async zabeleziNapacnoPrijavo(kljuc: string) {
+    const napacni = (await this.steviloNapacnihPrijav(kljuc)) + 1;
+    const zaklep = napacni >= MAKS_NAPACNIH_PRIJAV;
+    await this.db.q(
+      `insert into prijava_poskusi (kljuc, napacni, zaklenjeno_do) values ($1, $2, $3::timestamptz)
+       on conflict (kljuc) do update set napacni = excluded.napacni, zaklenjeno_do = excluded.zaklenjeno_do`,
+      [kljuc, zaklep ? 0 : napacni, zaklep ? iso(Date.now() + ZAKLEP_PRIJAVE_MS) : null],
+    );
+  }
+
+  async steviloNapacnihPrijav(kljuc: string) {
+    const [v] = await this.db.q("select napacni from prijava_poskusi where kljuc = $1", [kljuc]);
+    return Number(v?.napacni ?? 0);
+  }
+
+  async pocistiPoskusePrijave(kljuc: string) {
+    await this.db.q("delete from prijava_poskusi where kljuc = $1", [kljuc]);
+  }
+
+  // --- Recepti --------------------------------------------------------------
+
+  async seznamReceptov(): Promise<ReceptPovzetek[]> {
+    return (
+      await this.db.q("select id, stevilka, ime, kategorija, aktiven from recepti order by stevilka nulls last, ime")
+    ).map((v) => ({
+      id: v.id as string,
+      stevilka: st(v.stevilka),
+      ime: v.ime as string,
+      kategorija: (v.kategorija as string | null) ?? null,
+      aktiven: v.aktiven === true,
+    }));
+  }
+
+  async receptPoId(id: string): Promise<Recept | null> {
+    const [r] = await this.db.q("select * from recepti where id = $1", [id]);
+    if (!r) return null;
+    const vse = (t: string, red = "vrstni_red") =>
+      this.db.q(`select * from ${t} where recept_id = $1 order by ${red}`, [id]);
+    const [sestavine, pripomocki, kkt, embalaza, koraki, korakiKkt] = await Promise.all([
+      vse("sestavine"),
+      vse("pripomocki"),
+      vse("kkt_pred_zacetkom"),
+      vse("embalaza", "prioriteta"),
+      vse("koraki"),
+      this.db.q(
+        `select kk.* from koraki_kkt kk join koraki k on k.id = kk.korak_id
+         where k.recept_id = $1 order by kk.vrstni_red`,
+        [id],
+      ),
+    ]);
+    return {
+      id: r.id as string,
+      trenutnaVerzija: Number(r.trenutna_verzija),
+      stevilka: st(r.stevilka),
+      ime: r.ime as string,
+      kategorija: (r.kategorija as string | null) ?? null,
+      osnovnaSarzaG: Number(r.osnovna_sarza_g),
+      izgubePct: Number(r.izgube_pct),
+      rokUporabeDni: st(r.rok_uporabe_dni),
+      shranjevanje: (r.shranjevanje as string | null) ?? null,
+      alergeni: (r.alergeni as string[]) ?? [],
+      stdCasPripravaMin: Number(r.std_cas_priprava_min),
+      stdCasDeloMin: Number(r.std_cas_delo_min),
+      stdCasPospravljanjeMin: Number(r.std_cas_pospravljanje_min),
+      aktiven: r.aktiven === true,
+      sestavine: sestavine.map((s) => ({ kljuc: s.kljuc as string, ime: s.ime as string, kolicinaG: Number(s.kolicina_g) })),
+      pripomocki: pripomocki.map((p) => p.ime as string),
+      kktPredZacetkom: kkt.map((k) => k.besedilo as string),
+      embalaza: embalaza.map((e) => ({
+        kljuc: e.kljuc as string,
+        ime: e.ime as string,
+        vsebinaG: Number(e.vsebina_g),
+        kupec: e.kupec as string,
+        prioriteta: Number(e.prioriteta),
+        nalepka: e.nalepka === true,
+      })),
+      koraki: koraki.map((k) => ({
+        id: k.id as string,
+        faza: k.faza as Faza,
+        besedilo: k.besedilo as string,
+        pogoj: (k.pogoj as string | null) ?? null,
+        timerMin: st(k.timer_min),
+        videoUrl: (k.video_url as string | null) ?? null,
+        stdCasMin: st(k.std_cas_min),
+        kkt: korakiKkt.filter((x) => x.korak_id === k.id).map((x) => x.besedilo as string),
+      })),
+    };
+  }
+
+  async shraniRecept(v: ReceptVsebina, spremenilId: string | null, id?: string) {
+    if (!v.ime.trim()) throw new Error("Ime recepta je obvezno.");
+    if (!(v.osnovnaSarzaG > 0)) throw new Error("Osnovna šarža mora biti večja od 0.");
+    const rid = await this.db.transakcija(async (t) => {
+      const polja = [
+        v.stevilka, v.ime.trim(), v.kategorija, v.osnovnaSarzaG, v.izgubePct, v.rokUporabeDni,
+        v.shranjevanje, JSON.stringify(v.alergeni), v.stdCasPripravaMin, v.stdCasDeloMin,
+        v.stdCasPospravljanjeMin, v.aktiven,
+      ];
+      let rid = id;
+      let verzija = 1;
+      if (rid) {
+        const [o] = await t.q("select trenutna_verzija from recepti where id = $1 for update", [rid]);
+        if (!o) throw new Error("Recept ne obstaja.");
+        verzija = Number(o.trenutna_verzija) + 1;
+        await t.q(
+          `update recepti set stevilka=$1, ime=$2, kategorija=$3, osnovna_sarza_g=$4, izgube_pct=$5,
+           rok_uporabe_dni=$6, shranjevanje=$7, alergeni=array(select jsonb_array_elements_text($8::jsonb)),
+           std_cas_priprava_min=$9, std_cas_delo_min=$10, std_cas_pospravljanje_min=$11, aktiven=$12,
+           trenutna_verzija=$13 where id=$14`,
+          [...polja, verzija, rid],
+        );
+        for (const tab of ["sestavine", "pripomocki", "kkt_pred_zacetkom", "embalaza", "koraki"]) {
+          await t.q(`delete from ${tab} where recept_id = $1`, [rid]);
+        }
+      } else {
+        rid = randomUUID();
+        await t.q(
+          `insert into recepti (stevilka, ime, kategorija, osnovna_sarza_g, izgube_pct, rok_uporabe_dni,
+           shranjevanje, alergeni, std_cas_priprava_min, std_cas_delo_min, std_cas_pospravljanje_min,
+           aktiven, trenutna_verzija, id)
+           values ($1,$2,$3,$4,$5,$6,$7,array(select jsonb_array_elements_text($8::jsonb)),$9,$10,$11,$12,$13,$14)`,
+          [...polja, verzija, rid],
+        );
+      }
+      for (const [i, s] of v.sestavine.entries())
+        await t.q("insert into sestavine (recept_id, kljuc, ime, kolicina_g, vrstni_red) values ($1,$2,$3,$4,$5)", [
+          rid, s.kljuc, s.ime, s.kolicinaG, i,
+        ]);
+      for (const [i, p] of v.pripomocki.entries())
+        await t.q("insert into pripomocki (recept_id, ime, vrstni_red) values ($1,$2,$3)", [rid, p, i]);
+      for (const [i, k] of v.kktPredZacetkom.entries())
+        await t.q("insert into kkt_pred_zacetkom (recept_id, besedilo, vrstni_red) values ($1,$2,$3)", [rid, k, i]);
+      for (const e of v.embalaza)
+        await t.q(
+          "insert into embalaza (recept_id, kljuc, ime, vsebina_g, kupec, prioriteta, nalepka) values ($1,$2,$3,$4,$5,$6,$7)",
+          [rid, e.kljuc, e.ime, e.vsebinaG, e.kupec, e.prioriteta, e.nalepka],
+        );
+      for (const [i, k] of v.koraki.entries()) {
+        const [kr] = await t.q(
+          `insert into koraki (recept_id, vrstni_red, faza, besedilo, pogoj, timer_min, video_url, std_cas_min)
+           values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
+          [rid, i, k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.stdCasMin],
+        );
+        for (const [j, b] of k.kkt.entries())
+          await t.q("insert into koraki_kkt (korak_id, besedilo, vrstni_red) values ($1,$2,$3)", [kr.id, b, j]);
+      }
+      const posnetek: ReceptVsebina = {
+        ...v,
+        koraki: v.koraki.map((k) => {
+          const brezId = { ...k };
+          delete brezId.id;
+          return brezId;
+        }),
+      };
+      await t.q(
+        "insert into recept_verzije (recept_id, verzija, vsebina, spremenil_id) values ($1,$2,$3::jsonb,$4)",
+        [rid, verzija, JSON.stringify(posnetek), spremenilId],
+      );
+      return rid;
+    });
+    return (await this.receptPoId(rid))!;
+  }
+
+  async verzijeRecepta(id: string): Promise<ReceptVerzija[]> {
+    return (await this.db.q("select * from recept_verzije where recept_id = $1 order by verzija desc", [id])).map(
+      (v) => ({
+        verzija: Number(v.verzija),
+        vsebina: v.vsebina as ReceptVsebina,
+        spremenilId: (v.spremenil_id as string | null) ?? null,
+        cas: new Date(v.cas as string).toISOString(),
+      }),
+    );
+  }
+
+  async receptVerzija(receptId: string, verzija: number) {
+    const [v] = await this.db.q("select vsebina from recept_verzije where recept_id = $1 and verzija = $2", [
+      receptId,
+      verzija,
+    ]);
+    return v ? (v.vsebina as ReceptVsebina) : null;
+  }
+
+  // --- Izvedbe --------------------------------------------------------------
+
+  async ustvariIzvedbo(v: NovaIzvedba) {
+    return this.db.transakcija(async (t) => {
+      const [r] = await t.q(
+        `insert into izvedbe (plan_naloga_id, uporabnik_id, recept_id, recept_verzija, faktor_sarze, razdelitev,
+         planirano_g, status, zacetek) values ($1,$2,$3,$4,$5,$6::jsonb,$7,'priprava',$8::timestamptz) returning id`,
+        [v.planNalogaId, v.uporabnikId, v.receptId, v.receptVerzija, v.faktor, js(v.narocilo), v.planiranoG, iso(v.zacetek)],
+      );
+      await t.q(
+        "insert into izvedbe_koraki (izvedba_id, korak_st, faza, zacetek) values ($1, null, 'priprava', $2::timestamptz)",
+        [r.id, iso(v.zacetek)],
+      );
+      return r.id as string;
+    });
+  }
+
+  async izvedbaPoId(id: string) {
+    const [v] = await this.db.q("select * from izvedbe where id = $1", [id]);
+    return v ? vIzvedbo(v) : null;
+  }
+
+  async dogodkiIzvedbe(izvedbaId: string): Promise<ShranjenDogodek[]> {
+    return (await this.db.q("select * from izvedbe_dogodki where izvedba_id = $1 order by zap_st", [izvedbaId])).map(
+      (d) => ({
+        id: d.id as string,
+        zapSt: Number(d.zap_st),
+        vrsta: d.vrsta as string,
+        podatki: (d.podatki as Record<string, unknown>) ?? {},
+        cas: ms(d.cas)!,
+      }),
+    );
+  }
+
+  async dodajDogodke(izvedbaId: string, dogodki: ShranjenDogodek[]) {
+    return this.db.transakcija(async (t) => {
+      let novih = 0;
+      for (const d of dogodki) {
+        const r = await t.q(
+          `insert into izvedbe_dogodki (id, izvedba_id, zap_st, vrsta, podatki, cas)
+           values ($1,$2,$3,$4,$5::jsonb,$6::timestamptz) on conflict (id) do nothing returning id`,
+          [d.id, izvedbaId, d.zapSt, d.vrsta, js(d.podatki), iso(d.cas)],
+        );
+        novih += r.length;
+      }
+      return novih;
+    });
+  }
+
+  async shraniIzracunIzvedbe(izvedbaId: string, v: IzracunIzvedbe) {
+    await this.db.transakcija(async (t) => {
+      await t.q(
+        `update izvedbe set status=$1, konec=$2::timestamptz, izplen_kosi=$3::jsonb, izplen_g=$4, izplen_pct=$5,
+         komentar=$6 where id=$7`,
+        [v.status, iso(v.konec), js(v.izplenKosi), v.izplenG, v.izplenPct, v.komentar, izvedbaId],
+      );
+      await t.q("delete from izvedbe_koraki where izvedba_id = $1", [izvedbaId]);
+      await t.q("delete from pavze where izvedba_id = $1", [izvedbaId]);
+      for (const r of v.koraki)
+        await t.q(
+          `insert into izvedbe_koraki (izvedba_id, korak_st, faza, zacetek, konec, kkt_potrjeno)
+           values ($1,$2,$3,$4::timestamptz,$5::timestamptz,$6::jsonb)`,
+          [izvedbaId, r.korakSt, r.faza, iso(r.zacetek), iso(r.konec), js(r.kkt)],
+        );
+      for (const r of v.pavze)
+        await t.q(
+          "insert into pavze (uporabnik_id, izvedba_id, vrsta, zacetek, konec) values ($1,$2,$3,$4::timestamptz,$5::timestamptz)",
+          [v.uporabnikId, izvedbaId, r.vrsta, iso(r.zacetek), iso(r.konec)],
+        );
+    });
+  }
+
+  async zadnjaIzvedbaRecepta(receptId: string) {
+    const [v] = await this.db.q(
+      "select * from izvedbe where recept_id = $1 and status = 'koncano' order by zacetek desc limit 1",
+      [receptId],
+    );
+    return v ? vIzvedbo(v) : null;
+  }
+
+  async odprteIzvedbeUporabnika(uporabnikId: string) {
+    return (
+      await this.db.q(
+        "select * from izvedbe where uporabnik_id = $1 and status not in ('koncano','preklicano') order by zacetek desc",
+        [uporabnikId],
+      )
+    ).map(vIzvedbo);
+  }
+
+  // --- Odpisi ---------------------------------------------------------------
+
+  async dodajOdpis(v: Omit<Odpis, "id" | "datum">) {
+    const [r] = await this.db.q(
+      `insert into odpisi (uporabnik_id, izvedba_id, izdelek_ali_surovina, kolicina, enota, razlog, opomba)
+       values ($1,$2,$3,$4,$5,$6,$7) returning *`,
+      [v.uporabnikId, v.izvedbaId, v.izdelekAliSurovina, v.kolicina, v.enota, v.razlog, v.opomba],
+    );
+    return vOdpis(r);
+  }
+
+  async odpisiIzvedbe(izvedbaId: string) {
+    return (await this.db.q("select * from odpisi where izvedba_id = $1 order by datum", [izvedbaId])).map(vOdpis);
+  }
+}

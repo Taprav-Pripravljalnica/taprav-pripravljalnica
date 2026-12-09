@@ -1,0 +1,22 @@
+import postgres from "postgres";
+import type { SqlOdjemalec } from "./index";
+
+type Parametri = postgres.ParameterOrJSON<never>[];
+
+/**
+ * Povezava na Supabase Postgres prek DATABASE_URL.
+ * Na Vercelu uporabi »Transaction pooler« naslov (vrata 6543).
+ */
+export function postgresOdjemalec(url: string): SqlOdjemalec {
+  const sql = postgres(url, { prepare: false, max: 5, idle_timeout: 20 });
+
+  const vTransakciji = (tx: postgres.TransactionSql): SqlOdjemalec => ({
+    q: async (besedilo, params = []) => (await tx.unsafe(besedilo, params as Parametri)) as never,
+    transakcija: (fn) => fn(vTransakciji(tx)), // že v transakciji
+  });
+
+  return {
+    q: async (besedilo, params = []) => (await sql.unsafe(besedilo, params as Parametri)) as never,
+    transakcija: async (fn) => (await sql.begin((tx) => fn(vTransakciji(tx)))) as never,
+  };
+}

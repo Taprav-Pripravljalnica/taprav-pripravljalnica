@@ -7,7 +7,6 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import bcrypt from "bcryptjs";
 import { SQLITE_SHEMA } from "./shema";
-import { SMETANOVA_OMAKA, TESTNI_UPORABNIKI } from "../testni-podatki";
 import {
   MAKS_NAPACNIH_PRIJAV,
   ZAKLEP_PRIJAVE_MS,
@@ -49,11 +48,10 @@ export class LokalniPodatki implements Podatki {
   private db: DatabaseSync;
 
   /** pot = pot do .db datoteke ali ":memory:" za teste. */
-  constructor(pot: string, { testniPodatki = true } = {}) {
+  constructor(pot: string) {
     if (pot !== ":memory:") mkdirSync(dirname(pot), { recursive: true });
     this.db = new DatabaseSync(pot);
     this.db.exec(SQLITE_SHEMA);
-    if (testniPodatki) this.vnesiTestnePodatkeCeJePrazno();
   }
 
   private transakcija<T>(fn: () => T): T {
@@ -66,17 +64,6 @@ export class LokalniPodatki implements Podatki {
       this.db.exec("rollback");
       throw e;
     }
-  }
-
-  private vnesiTestnePodatkeCeJePrazno() {
-    const { n } = this.db.prepare("select count(*) as n from uporabniki").get() as { n: number };
-    if (n > 0) return;
-    let jaka: string | null = null;
-    for (const u of TESTNI_UPORABNIKI) {
-      const id = this.vstaviUporabnika(u.ime, u.vloga, bcrypt.hashSync(u.pin, BCRYPT_KROGI));
-      jaka ??= id;
-    }
-    this.shraniReceptSync(SMETANOVA_OMAKA, jaka);
   }
 
   // --- Uporabniki -----------------------------------------------------------

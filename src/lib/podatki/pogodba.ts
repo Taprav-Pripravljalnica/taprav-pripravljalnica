@@ -1,0 +1,155 @@
+// Skupni testi (»pogodba«) za vsako izvedbo podatkovne plasti.
+// Lokalna baza in Supabase (Postgres) morata opraviti iste teste.
+
+import { describe, expect, it } from "vitest";
+import { SMETANOVA_OMAKA, TESTNI_UPORABNIKI } from "./testni-podatki";
+import { MAKS_NAPACNIH_PRIJAV, type Podatki } from "./vmesnik";
+
+export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
+  describe(`${ime}: testni podatki`, () => {
+    it("vnese 2 admina in 3 uporabnike", async () => {
+      const u = await (await nova()).seznamUporabnikov();
+      expect(u.filter((x) => x.vloga === "admin")).toHaveLength(2);
+      expect(u.filter((x) => x.vloga === "uporabnik")).toHaveLength(3);
+    });
+
+    it("vnese recept Smetanova omaka z vsemi deli", async () => {
+      const p = await nova();
+      const [povzetek] = await p.seznamReceptov();
+      const r = (await p.receptPoId(povzetek.id))!;
+      expect(r.ime).toBe("Smetanova omaka z zelišči");
+      expect(r.osnovnaSarzaG).toBe(17220);
+      expect(r.izgubePct).toBe(0);
+      expect(r.sestavine.map((s) => s.kljuc)).toEqual(SMETANOVA_OMAKA.sestavine.map((s) => s.kljuc));
+      expect(r.sestavine[0].kolicinaG).toBe(10000);
+      expect(r.pripomocki).toEqual(SMETANOVA_OMAKA.pripomocki);
+      expect(r.kktPredZacetkom).toEqual(SMETANOVA_OMAKA.kktPredZacetkom);
+      expect(r.embalaza.map((e) => e.kljuc)).toEqual(["vrecka_kt", "omacnica"]);
+      expect(r.embalaza[0]).toMatchObject({ vsebinaG: 1000, kupec: "KT", nalepka: true });
+      expect(r.koraki).toHaveLength(6);
+      expect(r.koraki[2].pogoj).toBe("st_vrecka_kt > 0");
+      expect(r.koraki[1].kkt).toEqual(SMETANOVA_OMAKA.koraki[1].kkt);
+      expect(r.koraki[5].faza).toBe("pospravljanje");
+      expect(r.alergeni).toEqual(["mleko", "jajca", "gorčica"]);
+      expect(r.trenutnaVerzija).toBe(1);
+    });
+  });
+
+  describe(`${ime}: prijava s PIN-om`, () => {
+    it("najde uporabnika po pravem PIN-u, ne po napačnem", async () => {
+      const p = await nova();
+      const { ime: imeU, pin } = TESTNI_UPORABNIKI[2];
+      expect((await p.uporabnikPoPinu(pin))?.ime).toBe(imeU);
+      expect(await p.uporabnikPoPinu("9999")).toBeNull();
+      expect(await p.uporabnikPoPinu("abc")).toBeNull();
+    });
+
+    it("zavrne podvojen ali neveljaven PIN", async () => {
+      const p = await nova();
+      await expect(
+        p.ustvariUporabnika({ ime: "X", vloga: "uporabnik", pin: TESTNI_UPORABNIKI[0].pin }),
+      ).rejects.toThrow(/že uporablja/);
+      await expect(p.ustvariUporabnika({ ime: "X", vloga: "uporabnik", pin: "12" })).rejects.toThrow();
+      const novi = await p.ustvariUporabnika({ ime: "Nina", vloga: "uporabnik", pin: "8080" });
+      expect((await p.uporabnikPoPinu("8080"))?.id).toBe(novi.id);
+    });
+
+    it("po 5 napačnih poskusih zaklene prijavo", async () => {
+      const p = await nova();
+      for (let i = 0; i < MAKS_NAPACNIH_PRIJAV - 1; i++) await p.zabeleziNapacnoPrijavo("naprava-1");
+      expect(await p.prijavaZaklenjenaDo("naprava-1")).toBeNull();
+      expect(await p.steviloNapacnihPrijav("naprava-1")).toBe(MAKS_NAPACNIH_PRIJAV - 1);
+      await p.zabeleziNapacnoPrijavo("naprava-1");
+      expect(await p.prijavaZaklenjenaDo("naprava-1")).not.toBeNull();
+      expect(await p.prijavaZaklenjenaDo("naprava-2")).toBeNull();
+      await p.pocistiPoskusePrijave("naprava-1");
+      expect(await p.prijavaZaklenjenaDo("naprava-1")).toBeNull();
+    });
+  });
+
+  describe(`${ime}: verzije receptov`, () => {
+    it("vsako shranjevanje ustvari novo verzijo, stara ostane v zgodovini", async () => {
+      const p = await nova();
+      const [{ id }] = await p.seznamReceptov();
+      const [jaka] = await p.seznamUporabnikov();
+      const r = (await p.receptPoId(id))!;
+      const spremenjen = await p.shraniRecept({ ...r, izgubePct: 2 }, jaka.id, id);
+      expect(spremenjen.trenutnaVerzija).toBe(2);
+      expect(spremenjen.izgubePct).toBe(2);
+      expect(spremenjen.koraki).toHaveLength(6);
+      const verzije = await p.verzijeRecepta(id);
+      expect(verzije.map((v) => v.verzija)).toEqual([2, 1]);
+      expect(verzije[1].vsebina.izgubePct).toBe(0);
+      expect(verzije[0].spremenilId).toBe(jaka.id);
+      expect((await p.receptVerzija(id, 1))?.izgubePct).toBe(0);
+    });
+  });
+
+  describe(`${ime}: izvedbe in odpisi`, () => {
+    it("shrani izvedbo, dogodke (brez podvajanja), izračun in odpis", async () => {
+      const p = await nova();
+      const [{ id: receptId }] = await p.seznamReceptov();
+      const [u] = await p.seznamUporabnikov();
+      const zacetek = Date.UTC(2026, 11, 9, 8, 0, 0);
+      const id = await p.ustvariIzvedbo({
+        uporabnikId: u.id,
+        receptId,
+        receptVerzija: 1,
+        planNalogaId: null,
+        faktor: 1,
+        narocilo: { nacin: "sarze", sarze: 1, kosi: { vrecka_kt: 5 } },
+        planiranoG: 17220,
+        zacetek,
+      });
+      const iz = (await p.izvedbaPoId(id))!;
+      expect(iz).toMatchObject({ status: "priprava", zacetek, planiranoG: 17220, faktor: 1 });
+      expect(iz.narocilo.kosi).toEqual({ vrecka_kt: 5 });
+      expect((await p.odprteIzvedbeUporabnika(u.id)).map((x) => x.id)).toEqual([id]);
+
+      const d = {
+        id: "4f1b2c3d-0000-4000-8000-000000000001",
+        zapSt: 1,
+        vrsta: "pavza",
+        podatki: { tip: "malica" },
+        cas: zacetek + 60_000,
+      };
+      expect(await p.dodajDogodke(id, [d])).toBe(1);
+      expect(await p.dodajDogodke(id, [d])).toBe(0);
+      expect(await p.dogodkiIzvedbe(id)).toEqual([d]);
+
+      await p.shraniIzracunIzvedbe(id, {
+        uporabnikId: u.id,
+        status: "koncano",
+        konec: zacetek + 600_000,
+        izplenKosi: { vrecka_kt: 5, omacnica: 240 },
+        izplenG: 17000,
+        izplenPct: 98.7,
+        komentar: "OK",
+        koraki: [{ korakSt: null, faza: "priprava", zacetek, konec: zacetek + 60_000, kkt: null }],
+        pavze: [{ vrsta: "malica", zacetek: zacetek + 60_000, konec: zacetek + 120_000 }],
+      });
+      const koncana = (await p.izvedbaPoId(id))!;
+      expect(koncana).toMatchObject({
+        status: "koncano",
+        konec: zacetek + 600_000,
+        izplenG: 17000,
+        izplenPct: 98.7,
+        komentar: "OK",
+      });
+      expect(koncana.izplenKosi).toEqual({ vrecka_kt: 5, omacnica: 240 });
+      expect((await p.zadnjaIzvedbaRecepta(receptId))?.id).toBe(id);
+      expect(await p.odprteIzvedbeUporabnika(u.id)).toEqual([]);
+
+      const o = await p.dodajOdpis({
+        uporabnikId: u.id,
+        izvedbaId: id,
+        izdelekAliSurovina: "Majoneza",
+        kolicina: 120,
+        enota: "g",
+        razlog: "napaka",
+        opomba: null,
+      });
+      expect(await p.odpisiIzvedbe(id)).toEqual([o]);
+    });
+  });
+}
