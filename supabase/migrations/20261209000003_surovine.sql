@@ -9,7 +9,7 @@ create table if not exists surovine (
   kategorija  text,                              -- npr. mlečni izdelki, začimbe
   alergeni    text[] not null default '{}',
   opomba      text,
-  prevodi     jsonb not null default '{}',       -- {"en": "Sour cream", "hi": "…"} (Dopolnilo 2)
+  prevodi     jsonb not null default '{}',       -- {"en": "Sour cream"} (Dopolnilo 2)
   aktivna     boolean not null default true,     -- arhiv namesto brisanja (Dopolnilo 1)
   ustvarjeno  timestamptz not null default now()
 );

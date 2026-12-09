@@ -10,7 +10,7 @@ export const JEZIK_PISKOTEK = "jezik";
 /** Jezik: prijavljena oseba → njen jezik; sicer piškotek naprave; sicer slovenščina. */
 export const trenutniJezik = cache(async (): Promise<Jezik> => {
   const u = await trenutniUporabnik();
-  if (u) return u.jezik;
+  if (u) return veljavenJezik(u.jezik) ? u.jezik : "sl";
   const j = (await cookies()).get(JEZIK_PISKOTEK)?.value;
   return veljavenJezik(j) ? j : "sl";
 });

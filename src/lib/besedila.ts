@@ -1,6 +1,5 @@
-// Vsa besedila vmesnika na enem mestu. Slovenščina je osnova; angleščina in
-// hindijščina sta v besedila-en.ts in besedila-hi.ts. Kar v prevodu manjka,
-// se prikaže v slovenščini (Dopolnilo 2).
+// Vsa besedila vmesnika na enem mestu. Slovenščina je osnova; angleščina je
+// v besedila-en.ts. Kar v prevodu manjka, se prikaže v slovenščini (Dopolnilo 2).
 
 export const sl = {
   aplikacija: "Pripravljalnica",
@@ -8,7 +7,7 @@ export const sl = {
 
   jezik: {
     izbira: "Jezik",
-    imena: { sl: "Slovenščina", en: "English", hi: "हिन्दी" },
+    imena: { sl: "Slovenščina", en: "English" },
   },
 
   prevodi: {

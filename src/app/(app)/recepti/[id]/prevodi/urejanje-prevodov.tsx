@@ -9,7 +9,7 @@ import { shraniPrevodeAkcija } from "../../akcije";
 
 type Stanje = Required<Omit<PrevodRecepta, "koraki">> & { koraki: { besedilo: string; kkt: string[] }[] };
 
-function zacetno(r: Recept, jezik: "en" | "hi"): Stanje {
+function zacetno(r: Recept, jezik: "en"): Stanje {
   const p = r.prevodi?.[jezik] ?? {};
   const s = (a: string[] | undefined, n: number) => Array.from({ length: n }, (_, i) => a?.[i] ?? "");
   return {
@@ -48,7 +48,7 @@ function Razdelek({ naslov, children }: { naslov: string; children: React.ReactN
   );
 }
 
-export function UrejanjePrevodov({ recept: r, jezik }: { recept: Recept; jezik: "en" | "hi" }) {
+export function UrejanjePrevodov({ recept: r, jezik }: { recept: Recept; jezik: "en" }) {
   const B = useB();
   const router = useRouter();
   const [s, setS] = useState<Stanje>(() => zacetno(r, jezik));

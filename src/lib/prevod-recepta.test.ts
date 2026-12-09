@@ -4,7 +4,7 @@ import { besediloKoraka, preracunaj } from "./preracun";
 import { preveriPrevod, prevediRecept } from "./prevod-recepta";
 
 const r = { ...R, sestavine: R.sestavine.map((s, i) => ({ ...s, surovinaId: `s${i}` })) };
-const surovine = new Map([["s0", { en: "sour cream" }], ["s1", { en: "mayonnaise", hi: "मेयोनेज़" }]]);
+const surovine = new Map([["s0", { en: "sour cream" }], ["s1", { en: "mayonnaise" }]]);
 
 describe("prevod recepta", () => {
   const prevod = preveriPrevod(r, {
@@ -32,7 +32,6 @@ describe("prevod recepta", () => {
     expect(besediloKoraka(en.koraki[0].besedilo, en, p).map((d) => d.vsebina).join("")).toContain("10.000 g sour cream");
 
     expect(prevediRecept({ ...r, prevodi: { en: prevod.prevod } }, "sl", surovine)).toEqual({ ...r, prevodi: { en: prevod.prevod } });
-    expect(prevediRecept(r, "hi", surovine).sestavine[1].ime).toBe("मेयोनेज़");
   });
 
   it("opozori, če prevedeni korak izgubi ali doda spremenljivko", () => {

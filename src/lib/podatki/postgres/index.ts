@@ -46,7 +46,8 @@ const BCRYPT_KROGI = 10;
 const st = (x: unknown) => (x === null || x === undefined ? null : Number(x));
 const ms = (x: unknown) => (x === null || x === undefined ? null : new Date(x as string | Date).getTime());
 const iso = (x: number | null) => (x === null ? null : new Date(x).toISOString());
-const js = (x: unknown) => (x === null || x === undefined ? null : JSON.stringify(x));
+/** Vrednost za ::jsonb parameter – gonilnik jo sam pretvori v JSON (ne pošiljaj besedila). */
+const js = (x: unknown) => (x === null || x === undefined ? null : x);
 
 function vUporabnika(v: Vrstica): Uporabnik {
   return {
@@ -314,8 +315,8 @@ export class PostgresPodatki implements Podatki {
     const rid = await this.db.transakcija(async (t) => {
       const polja = [
         v.stevilka, v.ime.trim(), v.kategorija, v.osnovnaSarzaG, v.izgubePct, v.rokUporabeDni,
-        v.shranjevanje, JSON.stringify(v.alergeni), v.stdCasPripravaMin, v.stdCasDeloMin,
-        v.stdCasPospravljanjeMin, v.aktiven, JSON.stringify(v.prevodi ?? {}),
+        v.shranjevanje, v.alergeni, v.stdCasPripravaMin, v.stdCasDeloMin,
+        v.stdCasPospravljanjeMin, v.aktiven, v.prevodi ?? {},
       ];
       let rid = id;
       let verzija = 1;
@@ -376,7 +377,7 @@ export class PostgresPodatki implements Podatki {
       };
       await t.q(
         "insert into recept_verzije (recept_id, verzija, vsebina, spremenil_id) values ($1,$2,$3::jsonb,$4)",
-        [rid, verzija, JSON.stringify(posnetek), spremenilId],
+        [rid, verzija, posnetek, spremenilId],
       );
       return rid;
     });
@@ -419,7 +420,7 @@ export class PostgresPodatki implements Podatki {
     const [r] = await this.db.q(
       `insert into surovine (ime, enota, kategorija, alergeni, opomba, prevodi)
        values ($1, $2, $3, array(select jsonb_array_elements_text($4::jsonb)), $5, $6::jsonb) returning *`,
-      [v.ime.trim(), v.enota, v.kategorija, JSON.stringify(v.alergeni), v.opomba, JSON.stringify(v.prevodi ?? {})],
+      [v.ime.trim(), v.enota, v.kategorija, v.alergeni, v.opomba, v.prevodi ?? {}],
     );
     return vSurovino(r);
   }
@@ -434,8 +435,8 @@ export class PostgresPodatki implements Podatki {
       `update surovine set ime=$1, enota=$2, kategorija=$3, alergeni=array(select jsonb_array_elements_text($4::jsonb)),
        opomba=$5, prevodi=$6::jsonb, aktivna=$7 where id=$8 returning *`,
       [
-        zdaj.ime.trim(), zdaj.enota, zdaj.kategorija, JSON.stringify(zdaj.alergeni), zdaj.opomba,
-        JSON.stringify(zdaj.prevodi), zdaj.aktivna, id,
+        zdaj.ime.trim(), zdaj.enota, zdaj.kategorija, zdaj.alergeni, zdaj.opomba,
+        zdaj.prevodi, zdaj.aktivna, id,
       ],
     );
     return vSurovino(r);
@@ -646,7 +647,7 @@ export class PostgresPodatki implements Podatki {
       [f.od, f.do_, f.uporabnikId, f.receptId],
     );
     if (!vrstice.length) return [];
-    const ids = JSON.stringify(vrstice.map((v) => v.id));
+    const ids = vrstice.map((v) => v.id);
     const vIds = "(select (jsonb_array_elements_text($1::jsonb))::uuid)";
     const [koraki, pavze, odpisi] = await Promise.all([
       this.db.q(`select izvedba_id, faza, zacetek, konec from izvedbe_koraki where izvedba_id in ${vIds}`, [ids]),

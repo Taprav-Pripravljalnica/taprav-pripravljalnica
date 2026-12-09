@@ -12,8 +12,8 @@ import {
   type Rezultat,
 } from "../../recepti/akcije";
 
-type Osnutek = { ime: string; enota: "g" | "kos"; kategorija: string; alergeni: string; opomba: string; en: string; hi: string };
-const prazen: Osnutek = { ime: "", enota: "g", kategorija: "", alergeni: "", opomba: "", en: "", hi: "" };
+type Osnutek = { ime: string; enota: "g" | "kos"; kategorija: string; alergeni: string; opomba: string; en: string };
+const prazen: Osnutek = { ime: "", enota: "g", kategorija: "", alergeni: "", opomba: "", en: "" };
 const vOsnutek = (s: Surovina): Osnutek => ({
   ime: s.ime,
   enota: s.enota,
@@ -21,9 +21,8 @@ const vOsnutek = (s: Surovina): Osnutek => ({
   alergeni: s.alergeni.join(", "),
   opomba: s.opomba ?? "",
   en: s.prevodi.en ?? "",
-  hi: s.prevodi.hi ?? "",
 });
-const vPodatke = ({ en, hi, ...o }: Osnutek) => ({ ...o, alergeni: o.alergeni.split(","), prevodi: { en, hi } });
+const vPodatke = ({ en, ...o }: Osnutek) => ({ ...o, alergeni: o.alergeni.split(","), prevodi: { en } });
 
 const polje = "h-14 min-w-0 rounded-xl border-2 border-gray-400 px-3 text-lg";
 const gumb = "flex min-h-14 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold";
@@ -89,13 +88,6 @@ export function SeznamSurovin({ surovine }: { surovine: Surovina[] }) {
           onChange={(e) => setOsnutek({ ...osnutek, en: e.target.value })}
           placeholder={B.prevodi.imeV("EN")}
           aria-label={B.prevodi.imeV("EN")}
-          className={polje}
-        />
-        <input
-          value={osnutek.hi}
-          onChange={(e) => setOsnutek({ ...osnutek, hi: e.target.value })}
-          placeholder={B.prevodi.imeV("HI")}
-          aria-label={B.prevodi.imeV("HI")}
           className={polje}
         />
       </div>
@@ -193,9 +185,9 @@ export function SeznamSurovin({ surovine }: { surovine: Surovina[] }) {
               <tr key={s.id} className={`border-b border-gray-200 ${s.aktivna ? "" : "text-gray-400"}`}>
                 <td className="py-2 font-semibold">
                   {s.ime} {!s.aktivna && <span className="text-sm">({B.surovine.vArhivu})</span>}
-                  {(s.prevodi.en || s.prevodi.hi) && (
+                  {s.prevodi.en && (
                     <span className="block text-sm font-normal text-gray-600">
-                      {[s.prevodi.en, s.prevodi.hi].filter(Boolean).join(" · ")}
+                      {s.prevodi.en}
                     </span>
                   )}
                 </td>

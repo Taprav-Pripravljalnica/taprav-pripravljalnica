@@ -50,7 +50,7 @@ function preveriSurovino(vhod: unknown): PodatkiSurovine {
   const opomba = typeof v.opomba === "string" && v.opomba.trim() ? v.opomba.trim().slice(0, 500) : null;
   const pv = (v.prevodi ?? {}) as Record<string, unknown>;
   const prevodi: PodatkiSurovine["prevodi"] = {};
-  for (const j of ["en", "hi"] as const) {
+  for (const j of ["en"] as const) {
     const t = typeof pv[j] === "string" ? (pv[j] as string).trim().slice(0, 120) : "";
     if (t) prevodi[j] = t;
   }

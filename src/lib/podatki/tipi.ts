@@ -3,8 +3,8 @@
 
 export type Vloga = "admin" | "uporabnik";
 
-export type Jezik = "sl" | "en" | "hi";
-export const JEZIKI: Jezik[] = ["sl", "en", "hi"];
+export type Jezik = "sl" | "en";
+export const JEZIKI: Jezik[] = ["sl", "en"];
 
 export interface Uporabnik {
   id: string;

@@ -214,7 +214,7 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 
 ## Dopolnilo 2 (Jaka, 9. 12. 2026) – večjezičnost
 
-- Vsak uporabnik si v nastavitvah izbere svoj jezik. Za začetek: slovenščina (sl), angleščina (en) in **hindijščina (hi, pisava devanagari)**.
+- Vsak uporabnik si v nastavitvah izbere svoj jezik: **slovenščina (sl) in angleščina (en)**. (Hindijščina je bila sprva načrtovana; Jaka jo je 9. 12. 2026 umaknil.)
 - Prevedeni so vmesnik **in vsebina receptov** (imena sestavin, koraki, KKT, pripomočki).
 - Admin piše recept v slovenščini; ob shranjevanju se samodejno prevede v ostale jezike; admin lahko prevod popravi.
 - Številke in količine se ne prevajajo.

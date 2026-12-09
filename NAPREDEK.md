@@ -12,7 +12,7 @@
   - testni podatki: 2 admina, 3 uporabniki, recept Smetanova omaka z zelišči
   - testni PIN-i so v `src/lib/podatki/testni-podatki.ts`
 - [x] 6. Test na računalniku in telefonu v istem Wi-Fi (Jaka, 9. 12. 2026: deluje)
-- [ ] 7. Predaja programerju (`PREDAJA.md`) – Jaka: kasneje
+- [x] 7. Predaja programerju: [`PREDAJA.md`](PREDAJA.md) (Supabase, Vercel, nastavitve, preverjanje po objavi). Jaka doda programerja na GitHub.
   - Že narejeno: Supabase izvedba podatkovne plasti (`src/lib/podatki/postgres/`). Preklop = nastavitve
     `PODATKI=supabase`, `DATABASE_URL`, `SEJA_SKRIVNOST`, `ZACETNI_ADMIN_IME`/`ZACETNI_ADMIN_PIN` (glej `.env.example`).
   - Testirano na pravem Postgresu (PGlite) z istimi migracijami in istimi testi kot lokalna baza.
@@ -97,11 +97,11 @@
 
 ## Dopolnilo 2 (večjezičnost, glej konec SPEC.md) – stanje
 
-- [x] Jeziki: slovenščina (sl), angleščina (en), hindijščina (hi) – Jaka, 9. 12. 2026.
-- [x] Izbira jezika v glavi (SL / EN / HI) – shrani se osebi (in napravi, tudi za goste). Stran za prijavo ima izbiro jezika.
-- [x] Vmesnik: `src/lib/besedila.ts` (sl), `besedila-en.ts`, `besedila-hi.ts`. Kar manjka, je slovensko. Hindijski prevod naj pregleda govorec hindijščine.
+- [x] Jeziki: slovenščina (sl) in angleščina (en). Hindijščina umaknjena (Jaka, 9. 12. 2026).
+- [x] Izbira jezika v glavi (SL / EN) – shrani se osebi (in napravi, tudi za goste). Stran za prijavo ima izbiro jezika.
+- [x] Vmesnik: `src/lib/besedila.ts` (sl), `besedila-en.ts`. Kar manjka, je slovensko.
 - [x] Prevodi receptov: na receptu »Prevodi« (admin) – ime, kategorija, shranjevanje, pripomočki, KKT, embalaža, koraki in KKT v korakih; slovenski izvirnik ob strani. Preverjanje: prevedeni korak mora imeti iste {spremenljivke}. Shrani se kot nova verzija; urejanje slovenščine prevode ohrani.
-- [x] Imena sestavin: Admin → Surovine → polji »Ime (EN)« in »Ime (HI)«.
+- [x] Imena sestavin: Admin → Surovine → polje »Ime (EN)«.
 - [x] Prikaz: recepti, izvedba (vsi zasloni), plan/teden/moje naloge v jeziku osebe; številke in količine ostanejo.
 - [ ] Samodejni prevod ob shranjevanju (potrebuje prevajalsko storitev s ključem – nastavi programer).
 - [ ] Sporočila o napakah s strežnika so še samo v slovenščini; izvozi CSV ostanejo v slovenščini.
@@ -111,8 +111,7 @@
 
 Možnosti (Jaka izbere):
 - Samodejni prevod receptov ob shranjevanju (ko programer nastavi ključ prevajalske storitve).
-- Faza 0, korak 7: `PREDAJA.md` za programerja (Supabase, Vercel).
-(`PREDAJA.md` za programerja kasneje, ko Jaka reče.)
+(`PREDAJA.md` je napisana – Jaka jo da programerju skupaj z dostopom do GitHuba.)
 
 ## Uporabni ukazi
 

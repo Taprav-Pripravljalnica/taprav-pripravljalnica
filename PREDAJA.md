@@ -1,0 +1,113 @@
+# Predaja programerju – Taprav Pripravljalnica
+
+Aplikacija za pripravljalnico Taprav (plan dela, recepti po korakih, merilni listi, odpisi, rezultati).
+Lastnik: Jaka (vodja pripravljalnice). Celoten opis: [`SPEC.md`](SPEC.md), stanje: [`NAPREDEK.md`](NAPREDEK.md).
+
+Aplikacija je do zdaj tekla samo lokalno (SQLite s testnimi podatki). Za splet rabi **Supabase (Postgres, EU)** in **Vercel**.
+Koda za Supabase je napisana in testirana – preklop je samo nastavitev.
+
+---
+
+## 1. Tehnika na kratko
+
+| | |
+|---|---|
+| Ogrodje | Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, PWA (manifest + ikone) |
+| Podatki | ena podatkovna plast `src/lib/podatki/` z vmesnikom `Podatki` (`vmesnik.ts`) in dvema izvedbama: `lokalno/` (SQLite, `node:sqlite`) in `postgres/` (Supabase prek `postgres.js`) |
+| Izbira | okoljska spremenljivka `PODATKI=lokalno` (privzeto) ali `PODATKI=supabase` (`src/lib/podatki/index.ts`) |
+| Dostop do baze | **samo strežnik** (server components, server actions, route handlers). Brskalnik nikoli ne kliče Supabase neposredno; anon ključ se ne uporablja. |
+| Prijava | 4-mestni PIN (bcrypt), seja = podpisan piškotek (HMAC, 30 dni) – `src/lib/seja.ts`. 5 napačnih PIN-ov → 1 min zaklepa (po IP). |
+| Jezik | slovenščina + angleščina (vmesnik `src/lib/besedila*.ts`, prevodi receptov v `recepti.prevodi`, imena surovin v `surovine.prevodi`) |
+| Testi | `npm test` (Vitest) – 86 testov; isti »pogodbeni« testi (`src/lib/podatki/pogodba.ts`) tečejo na SQLite in na pravem Postgresu (PGlite) z migracijami iz `supabase/migrations`, plus test gonilnika `postgres.js` prek omrežja |
+
+Pomembna načela iz speca (prosim upoštevaj):
+- **Nič se ne briše** (Dopolnilo 1) – »odstrani« = arhiv (`arhivirano`, `aktivna/aktiven = false`). Recepti imajo verzije (`recept_verzije`), izvedbe imajo trajni dnevnik dogodkov (`izvedbe_dogodki`), iz katerega se izračunajo `izvedbe_koraki` in `pavze`.
+- **Čas beleži strežnik**; naprava dogodke pošlje (tudi z zamikom, če je bila brez povezave) – `src/lib/izvedbe-streznik.ts`.
+
+---
+
+## 2. Supabase
+
+1. Nov projekt, **regija EU – Frankfurt (eu-central-1)**. Geslo baze shrani v upravitelja gesel.
+2. Zaženi migracije **po vrstnem redu** (SQL Editor ali `supabase db push`):
+   1. `supabase/migrations/20261209000001_zacetna_shema.sql`
+   2. `…000002_arhiv_nalog.sql`
+   3. `…000003_surovine.sql`
+   4. `…000004_fiksne_naloge.sql`
+   5. `…000005_jeziki.sql`
+3. RLS je vklopljen na vseh tabelah **brez politik** → dostop ima samo povezava z vlogo `postgres` (strežnik). Ne dodajaj politik za `anon`/`authenticated`, razen če se kasneje odločimo za Realtime v brskalniku.
+4. Povezava: **Project Settings → Database → Connection string → Transaction pooler (vrata 6543)**. To gre v `DATABASE_URL`. (Gonilnik uporablja `prepare: false`, kar transaction pooler zahteva.)
+5. Varnostne kopije: preveri, kaj ima izbrani paket (dnevne kopije / PITR). Podatki so HACCP evidenca – priporočam vsaj dnevne kopije.
+
+Opomba: testni podatki z računalnika (Ana, Marko …) se **ne** prenesejo. Na Supabase se ob prvem zagonu ustvari samo prvi admin (glej spodaj).
+
+---
+
+## 3. Vercel
+
+1. **Import** GitHub repozitorija `jakasodja/taprav-pripravljalnica` (Framework: Next.js, privzete nastavitve gradnje).
+2. Node.js: **22.x ali novejši**.
+3. Regija funkcij: `vercel.json` nastavi **`fra1`** (Frankfurt, blizu Supabase).
+4. **Environment Variables** (Production in Preview):
+
+| Ime | Vrednost | Opomba |
+|---|---|---|
+| `PODATKI` | `supabase` | brez tega aplikacija išče lokalno SQLite bazo |
+| `DATABASE_URL` | Transaction pooler niz iz Supabase | vsebuje geslo – samo v Vercel, nikoli v kodo |
+| `SEJA_SKRIVNOST` | naključnih ≥ 32 znakov, npr. `openssl rand -base64 48` | brez nje prijava v produkciji ne deluje (namerno); če jo zamenjaš, se vsi odjavijo |
+| `ZACETNI_ADMIN_IME` | `Jaka` | samo za prvi zagon |
+| `ZACETNI_ADMIN_PIN` | 4 števke – **Jaka ga vpiše sam** | po prvi prijavi spremenljivko izbriši; Jaka PIN lahko zamenja v Admin → Uporabniki |
+| `VNESI_TESTNI_RECEPT` | `da` (neobvezno) | ob prvem zagonu vnese recept Smetanova omaka z zelišči in njene surovine |
+
+Seznam je tudi v [`.env.example`](.env.example).
+
+5. Deploy. Ob prvi zahtevi aplikacija ustvari prvega admina (samo če v bazi še ni nobenega uporabnika).
+6. Domena: po želji (npr. `pripravljalnica.taprav.si`). **HTTPS je nujen** za funkcijo »zaslon ne ugasne« (Wake Lock) in za namestitev na domači zaslon (PWA).
+7. Po vsakem `push` na `main` Vercel sam objavi novo verzijo.
+
+---
+
+## 4. Preverjanje po objavi (5 minut)
+
+1. Odpri domeno → Plan dela je viden brez prijave (namenoma – samo ogled).
+2. »Prijava« → Jakov PIN → v glavi se pokaže »Jaka«, zavihek Admin je viden.
+3. Admin → Uporabniki in PIN-i → dodaj enega testnega uporabnika; Admin → Surovine (če je `VNESI_TESTNI_RECEPT=da`, je seznam poln).
+4. Recepti → Smetanova omaka → »Začni izvedbo« → »Začni pripravo« → obkljukaj → »Začni delo« → nekaj korakov → Zaključek → »Končaj«.
+5. Rezultati → izvedba je vidna. Supabase → Table Editor → `izvedbe`, `izvedbe_dogodki` imajo vrstice.
+6. Izbriši `ZACETNI_ADMIN_PIN` v Vercelu in ponovno objavi.
+
+---
+
+## 5. Lokalni razvoj
+
+```bash
+npm install
+npm run dev          # http://localhost:3000, lokalna SQLite baza s testnimi podatki (testni PIN-i: src/lib/podatki/testni-podatki.ts)
+npm test             # vsi testi (Postgres testi uporabljajo PGlite, nič ni treba namestiti)
+npm run ponastavi    # izbriše lokalno bazo
+npm run lint && npm run build
+```
+
+Zahteva Node 22.13+ (lokalno se uporablja vgrajeni `node:sqlite`).
+Na Vercelu z `PODATKI=supabase` se modul za SQLite sploh ne naloži.
+
+Nove spremembe sheme: dodaj novo datoteko v `supabase/migrations/` (ne spreminjaj starih) in isti stolpec v `src/lib/podatki/lokalno/shema.ts` (`SQLITE_DOPOLNITVE`), nato metodo v obe izvedbi in test v `pogodba.ts`.
+
+---
+
+## 6. Znano, a še ni narejeno (za kasneje)
+
+- **Samodejni prevod receptov** ob shranjevanju (Dopolnilo 2) – rabi prevajalsko storitev (npr. Claude API ali DeepL) in ključ v Vercelu. Do takrat admin prevode vpiše ročno (Recepti → recept → »Prevodi«). Mesto za priklop: `shraniRecept` v `src/lib/recepti-streznik.ts`.
+- **Realtime**: zdaj se plan osveži vsakih 10 s (`osvezevalec.tsx`). Supabase Realtime bi zahteval politike RLS za branje – premisliti.
+- **Potisna obvestila** (ko poteče čakanje, aplikacija pa je zaprta) – zdaj opozorilo deluje le pri odprti aplikaciji.
+- Sporočila o napakah s strežnika so samo v slovenščini; izvozi CSV so v slovenščini.
+- Cene surovin: tabela `surovine_cene` obstaja, uporabniškega vmesnika še ni.
+- Omejitev poskusov prijave je po IP – v kuhinji ima lahko več telefonov isti javni IP (isti Wi-Fi), zato bi 5 napačnih poskusov na enem telefonu zaklenilo vse za 1 minuto. Če bo težava: ključ po napravi (piškotek) + IP.
+- Sočasnost na Supabase poolerju v testih ni bila preizkušena pod obremenitvijo (testi tečejo prek ene povezave).
+
+---
+
+## 7. Dostop do kode
+
+Repozitorij je zaseben: `github.com/jakasodja/taprav-pripravljalnica`. Jaka te doda kot sodelavca (Settings → Collaborators → Add people).
+Commit sporočila so v slovenščini; po vsaki večji spremembi `push` na `main`.

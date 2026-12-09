@@ -65,10 +65,7 @@ describe("urejanje receptov in surovin", () => {
     expect(rec.prevodi?.en?.koraki?.[1].besedilo).toBe("Mix.");
 
     const sol = (await p.seznamSurovin()).find((x) => x.ime === "Sol")!;
-    expect((await r.posodobiSurovino(jaka, sol.id, { ime: "Sol", enota: "g", prevodi: { en: "Salt", hi: "नमक", xx: "?" } })).prevodi).toEqual({
-      en: "Salt",
-      hi: "नमक",
-    });
+    expect((await r.posodobiSurovino(jaka, sol.id, { ime: "Sol", enota: "g", prevodi: { en: "Salt", xx: "?" } })).prevodi).toEqual({ en: "Salt" });
   });
 
   it("nov recept", async () => {

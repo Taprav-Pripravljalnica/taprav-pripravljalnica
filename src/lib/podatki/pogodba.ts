@@ -65,8 +65,8 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect(await p.uporabnikPoPinu(TESTNI_UPORABNIKI[2].pin)).toBeNull();
       expect((await p.uporabnikPoPinu("7070"))?.id).toBe(ana.id);
       expect(ana.jezik).toBe("sl");
-      await p.nastaviJezik(ana.id, "hi");
-      expect((await p.uporabnikPoId(ana.id))?.jezik).toBe("hi");
+      await p.nastaviJezik(ana.id, "en");
+      expect((await p.uporabnikPoId(ana.id))?.jezik).toBe("en");
       await p.posodobiUporabnika(ana.id, { aktiven: false });
       expect(await p.uporabnikPoPinu("7070")).toBeNull();
       expect((await p.uporabnikPoId(ana.id))?.aktiven).toBe(false);
