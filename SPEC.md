@@ -203,3 +203,11 @@ Primer preračuna: če je naročilo »KT 5 vrečk, ostalo omačnice« pri 1 šar
 
 ### 14. Izven MVP (kasneje)
 Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surovin in marže, deklaracije in tisk nalepk, mentorski listi in ocena delovne uspešnosti, grafi, angleški jezik, slike in videi postopkov, temperature in HACCP evidence.
+
+---
+
+## Dopolnilo 1 (Jaka, 9. 12. 2026) – upoštevaj pri nadaljnji gradnji, nič ne podiraj
+
+1. **Zgodovina: nič se ne briše.** Plani, naloge, izvedbe, kljukice, časi, izpleni in odpisi se ob »brisanju« samo arhivirajo. Pregled preteklih tednov mora biti mogoč.
+2. **Naprave:** telefon in tablica za delo, računalnik za preglede in admin (široke tabele, filtri). Postavitev naj se prilagaja velikosti zaslona.
+3. **Surovine kot šifrant:** sestavina v receptu je povezana s surovino iz seznama surovin (ne prosto besedilo), da kasneje dodamo cene, stroške recepta, marže in tedenski seznam za nabavo. Cen še ne gradi, samo pripravi model.

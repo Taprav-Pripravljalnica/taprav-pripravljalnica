@@ -49,9 +49,22 @@
   - Admin: »Izvoz CSV« (odpre se v Excelu s šumniki, ločilo »;«, decimalna vejica).
   - Odpis med receptom uporablja isti obrazec in je viden v seznamu z oznako recepta.
 
+## Dopolnilo 1 (9. 12. 2026, glej konec SPEC.md) – stanje
+
+1. Nič se ne briše, samo arhivira:
+   - [x] Izvedbe: vsak klik je trajno v dnevniku dogodkov; preklicana izvedba ostane (status »preklicano«).
+   - [x] Recepti: vsaka sprememba je nova verzija, stare ostanejo.
+   - [x] Odpisi: brisanja ni.
+   - [ ] Naloge v planu: »Izbriši« zdaj res izbriše → spremeniti v arhiviranje.
+   - [ ] Kljukice priprave (sestavine, postaja, KKT pred začetkom, embalaža) se zdaj hranijo samo na napravi → shraniti v izvedbo.
+   - [ ] Pregled preteklih tednov plana → s tedenskim planom (gradnja 7).
+2. Naprave: telefon/tablica za delo že deluje; računalniški pogledi (široke tabele, filtri) → pri Rezultatih in Adminu.
+3. [ ] Surovine kot šifrant (tabela `surovine`, sestavina povezana s surovino; brez cen) → skupaj z urejevalnikom receptov.
+
 ## Naslednji korak
 
-Gradnja 6: urejevalnik receptov za admine + zgodovina verzij.
+A) Dopolnilo 1: naloge se arhivirajo namesto brisanja, kljukice priprave se shranijo v izvedbo.
+B) Nato gradnja 6: šifrant surovin + urejevalnik receptov za admine + zgodovina verzij.
 (`PREDAJA.md` za programerja kasneje, ko Jaka reče.)
 
 ## Uporabni ukazi
