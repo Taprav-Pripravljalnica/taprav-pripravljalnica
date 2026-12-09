@@ -34,7 +34,7 @@
   - Zaključek: izplen po embalaži (kg in %), odpisi v izvedbi, komentar, tvoj čas proti standardu (za 1 šaržo).
   - Čas beleži strežnik. Vsak klik je dogodek, ki se najprej shrani v napravo; brez povezave izvedba teče naprej in se pošlje, ko se povezava vrne.
   - Izvedba si zapomni verzijo recepta (HACCP). Nedokončane izvedbe so v zavihku Moje naloge.
-  - Še ni: »Na čakanje« (gradnja 8).
+  - »Na čakanje«: glej gradnjo 8.
 - [x] 4. Plan dela: dnevni pogled, prevzem naloge, status v realnem času
   - Domači zaslon: Danes – odprto / v delu / končano danes, Ta teden (do nedelje). Gost vidi vse brez gumbov.
   - Admin: »Dodaj nalogo« (recept s količino ali prosta naloga, opomba), Dodeli, Sprosti, Izbriši.
@@ -73,6 +73,14 @@
   - Admin → Fiksne naloge: dan v tednu, recept (s količino) ali prosta naloga, opomba; arhiv namesto brisanja.
   - Fiksne naloge se same dodajo v plan za današnji in prihodnje dni (ob odprtju plana). Odstranjena ali premaknjena naloga se na prvotni dan ne doda ponovno.
   - Telefon: dnevi drug pod drugim; tablica: 2–4 stolpci; velik zaslon: 7 stolpcev.
+- [x] 8. Več nalog hkrati
+  - V izvedbi: »Pavza« → tudi »Na čakanje« (minute + razlog, npr. hlajenje 30 min). Odštevanje čez cel zaslon, »Nadaljuj to nalogo« ali »Na Moje naloge«.
+  - Čas čakanja se ne šteje kot delo; zapiše se posebej (pavza vrste »cakanje« z razlogom) in se pokaže na zaključku.
+  - Naenkrat je aktivna samo ena naloga: nove izvedbe ni mogoče začeti, dokler druga ni na čakanju ali končana.
+  - Ko čakanje poteče: rdeča pasica na vrhu kateregakoli zaslona, zvok in vibracija (»Utišaj« / »Odpri«); na Moje naloge so čakajoče naloge na vrhu z odštevanjem.
+  - Naloga v planu sledi: v delu ↔ na čakanju.
+  - Malica: ustavi čas aktivne naloge; naloge na čakanju že tako niso delo, njihov timer (npr. hlajenje) teče naprej.
+  - Omejitev: opozorilo deluje, ko je aplikacija odprta (tudi v ozadju zavihka); ko je zaprta, bi rabili potisna obvestila.
 
 ## Dopolnilo 2 (večjezičnost, glej konec SPEC.md) – stanje
 
@@ -82,7 +90,7 @@
 
 ## Naslednji korak
 
-Gradnja 8: več nalog hkrati (»Na čakanje« s timerjem, obvestilo, malica ustavi vse).
+Gradnja 9: Rezultati in izvoz CSV (uporabnik svoje, admin vse s filtri; široka tabela na računalniku).
 (`PREDAJA.md` za programerja kasneje, ko Jaka reče.)
 
 ## Uporabni ukazi

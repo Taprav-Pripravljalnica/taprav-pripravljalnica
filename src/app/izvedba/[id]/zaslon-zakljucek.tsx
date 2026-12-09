@@ -129,6 +129,11 @@ export function ZaslonZakljucek(s: Skupno) {
               {B.izvedba.pavzeSkupaj}: {formatCas(casi.pavze)}
             </p>
           )}
+          {casi.cakanje > 0 && (
+            <p className="mt-1 text-lg text-gray-600">
+              {B.izvedba.cakanjeSkupaj}: {formatCas(casi.cakanje)}
+            </p>
+          )}
         </section>
       </main>
 

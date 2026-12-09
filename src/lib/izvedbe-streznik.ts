@@ -3,11 +3,13 @@ import { podatki } from "@/lib/podatki";
 import type { Uporabnik } from "@/lib/podatki/tipi";
 import {
   casDogodkaNaStrezniku,
+  naCakanju,
   stanjeIzDnevnika,
   type Dogodek,
   type DogodekVsebina,
 } from "@/lib/izvedba";
 import { preracunaj, type Narocilo } from "@/lib/preracun";
+import { B } from "@/lib/besedila";
 
 // Strežniški del izvedbe: preveri lastništvo, zapiše dogodke s časom
 // strežnika in iz dnevnika izračuna korake, pavze in izplen.
@@ -49,6 +51,14 @@ export function preveriDogodek(x: unknown): Dogodek | null {
       if (stevilo(d.korakSt) && Array.isArray(d.kkt))
         v = { vrsta: "koncaj_korak", korakSt: d.korakSt, kkt: d.kkt.map(String).slice(0, 50) };
       break;
+    case "na_cakanje":
+      if (stevilo(d.minut) && d.minut >= 1 && d.minut <= 24 * 60)
+        v = {
+          vrsta: "na_cakanje",
+          minut: Math.round(d.minut),
+          razlog: typeof d.razlog === "string" ? d.razlog.trim().slice(0, 100) : "",
+        };
+      break;
     case "pavza":
       if (PAVZE.includes(d.tip as string)) v = { vrsta: "pavza", tip: d.tip as "malica" };
       break;
@@ -89,6 +99,13 @@ export async function zacniIzvedbo(
   const izracun = preracunaj(recept, narocilo);
   if (izracun.skupajG <= 0) throw new NapakaIzvedbe("Količina mora biti večja od 0.");
 
+  // Naenkrat je aktivna samo ena naloga; ostale morajo biti na čakanju.
+  const aktivna = (await p.odprteIzvedbeUporabnika(u.id)).find((i) => i.status !== "na_cakanju");
+  if (aktivna) {
+    const ime = (await p.receptPoId(aktivna.receptId))?.ime ?? "recept";
+    throw new NapakaIzvedbe(B.izvedba.zeAktivna(ime));
+  }
+
   // Izvedba iz plana dela: naloga mora biti odprta ali prevzeta od tebe.
   if (planNalogaId) {
     const n = await p.planNalogaPoId(planNalogaId);
@@ -118,6 +135,25 @@ async function mojaIzvedba(u: Uporabnik, izvedbaId: string) {
   const izvedba = await p.izvedbaPoId(izvedbaId);
   if (!izvedba || izvedba.uporabnikId !== u.id) throw new NapakaIzvedbe("Izvedba ne obstaja.");
   return { p, izvedba };
+}
+
+/** Izvedbe uporabnika na čakanju: kdaj poteče timer (za opozorilo in Moje naloge). */
+export async function cakajoceIzvedbe(u: Uporabnik) {
+  const p = await podatki();
+  const odprte = (await p.odprteIzvedbeUporabnika(u.id)).filter((i) => i.status === "na_cakanju");
+  const rezultat = [];
+  for (const i of odprte) {
+    const c = naCakanju(stanjeIzDnevnika(i.zacetek, (await p.dogodkiIzvedbe(i.id)).map(vDogodek)));
+    if (!c) continue;
+    rezultat.push({
+      izvedbaId: i.id,
+      ime: (await p.receptPoId(i.receptId))?.ime ?? "",
+      razlog: c.razlog ?? "",
+      od: c.zacetek,
+      do: c.do ?? c.zacetek,
+    });
+  }
+  return rezultat.sort((a, b) => a.do - b.do);
 }
 
 /** Vse, kar zaslon izvedbe potrebuje ob odprtju. */
@@ -172,9 +208,10 @@ export async function zapisiDogodke(u: Uporabnik, izvedbaId: string, prejeti: un
     }
   }
 
+  const cakanje = naCakanju(s);
   await p.shraniIzracunIzvedbe(izvedbaId, {
     uporabnikId: u.id,
-    status: s.status,
+    status: cakanje ? "na_cakanju" : s.status,
     konec: s.konec,
     izplenKosi,
     izplenG,
@@ -183,14 +220,16 @@ export async function zapisiDogodke(u: Uporabnik, izvedbaId: string, prejeti: un
     koraki: s.koraki,
     pavze: s.pavze,
   });
-  // Naloga v planu sledi izvedbi
-  if (izvedba.planNalogaId && (s.status === "koncano" || s.status === "preklicano")) {
+  // Naloga v planu sledi izvedbi (v delu / na čakanju / končano / nazaj na prevzeto)
+  if (izvedba.planNalogaId) {
     const n = await p.planNalogaPoId(izvedba.planNalogaId);
-    if (n && n.status === "v_delu") {
-      await p.posodobiNalogo(
-        n.id,
-        s.status === "koncano" ? { status: "koncano", koncalId: u.id } : { status: "prevzeto" },
-      );
+    if (n && (n.status === "v_delu" || n.status === "na_cakanju")) {
+      if (s.status === "koncano") await p.posodobiNalogo(n.id, { status: "koncano", koncalId: u.id });
+      else if (s.status === "preklicano") await p.posodobiNalogo(n.id, { status: "prevzeto" });
+      else {
+        const nov = cakanje ? "na_cakanju" : "v_delu";
+        if (n.status !== nov) await p.posodobiNalogo(n.id, { status: nov });
+      }
     }
   }
   return { stanje: s.status };
@@ -236,4 +275,9 @@ async function dodajOdpisPreverjeno(
     razlog: v.razlog as (typeof RAZLOGI)[number],
     opomba: String(v.opomba ?? "").trim().slice(0, 1000) || null,
   });
+}
+
+/** Za opozorilo v glavi aplikacije: čakajoče izvedbe + čas strežnika (za uro naprave). */
+export async function opozorilaCakanja(u: Uporabnik) {
+  return { cakajoce: await cakajoceIzvedbe(u), casStreznika: Date.now() };
 }

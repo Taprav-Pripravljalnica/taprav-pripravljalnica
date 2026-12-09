@@ -7,13 +7,17 @@ import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { zahtevajPrijavo } from "@/lib/seja";
 import { NalogaKartica } from "../naloga-kartica";
 import { Osvezevalec } from "../osvezevalec";
+import { opozorilaCakanja } from "@/lib/izvedbe-streznik";
+import { Cakajoce } from "./cakajoce";
 
-// Moje naloge: izvedbe v teku in naloge iz plana, ki sem jih prevzel.
-// Naloge na čakanju s timerji pridejo v koraku »Več nalog hkrati«.
+// Moje naloge: naloge na čakanju (s timerji, potekle na vrhu), aktivna naloga
+// in naloge iz plana, ki sem jih prevzel.
 export default async function MojeNaloge() {
   const u = await zahtevajPrijavo("/moje-naloge");
   const p = await podatki();
-  const izvedbe = await p.odprteIzvedbeUporabnika(u.id);
+  const vseIzvedbe = await p.odprteIzvedbeUporabnika(u.id);
+  const izvedbe = vseIzvedbe.filter((i) => i.status !== "na_cakanju");
+  const { cakajoce, casStreznika } = await opozorilaCakanja(u);
   const recepti = new Map((await p.seznamReceptov()).map((r) => [r.id, r.ime]));
   const dan = danes();
   const moje = (await p.planNaloge(dan, konecTedna(dan))).filter(
@@ -26,7 +30,7 @@ export default async function MojeNaloge() {
       ),
     ),
   );
-  const izvedbaNaloge = new Map(izvedbe.filter((i) => i.planNalogaId).map((i) => [i.planNalogaId!, i.id]));
+  const izvedbaNaloge = new Map(vseIzvedbe.filter((i) => i.planNalogaId).map((i) => [i.planNalogaId!, i.id]));
   const ura = new Intl.DateTimeFormat("sl-SI", {
     hour: "2-digit",
     minute: "2-digit",
@@ -40,7 +44,14 @@ export default async function MojeNaloge() {
       <Osvezevalec />
       <h1 className="text-3xl font-bold">{B.zavihki.mojeNaloge}</h1>
 
-      <h2 className="text-2xl font-bold">{B.izvedba.odprteIzvedbe}</h2>
+      {cakajoce.length > 0 && (
+        <>
+          <h2 className="text-2xl font-bold">{B.izvedba.naCakanjuSeznam}</h2>
+          <Cakajoce cakajoce={cakajoce} casStreznika={casStreznika} />
+        </>
+      )}
+
+      <h2 className="text-2xl font-bold">{B.izvedba.aktivnaNaloga}</h2>
       {izvedbe.length === 0 && <p className="text-xl text-gray-600">{B.izvedba.niOdprtih}</p>}
       <ul className="flex flex-col gap-3">
         {izvedbe.map((i) => (
@@ -52,7 +63,7 @@ export default async function MojeNaloge() {
               <span className="flex flex-1 flex-col">
                 <span className="text-xl font-bold">{recepti.get(i.receptId) ?? "Recept"}</span>
                 <span className="text-gray-700">
-                  {ura.format(i.zacetek)} · {i.status}
+                  {ura.format(i.zacetek)} · {B.izvedba.status[i.status as keyof typeof B.izvedba.status] ?? i.status}
                 </span>
               </span>
               <span className="text-lg font-bold text-green-900">{B.izvedba.nadaljujIzvedbo}</span>

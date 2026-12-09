@@ -1,7 +1,16 @@
 import { zahtevajPrijavo } from "@/lib/seja";
+import { opozorilaCakanja } from "@/lib/izvedbe-streznik";
+import { Opozorilnik } from "@/components/opozorilnik";
 
 // Izvedba recepta je celozaslonska: brez glave in spodnje vrstice.
+// Opozorilo se pokaže, ko poteče čakanje druge naloge.
 export default async function IzvedbaOgrodje({ children }: LayoutProps<"/izvedba">) {
-  await zahtevajPrijavo("/moje-naloge");
-  return <div className="flex min-h-dvh flex-col bg-white">{children}</div>;
+  const u = await zahtevajPrijavo("/moje-naloge");
+  const { cakajoce, casStreznika } = await opozorilaCakanja(u);
+  return (
+    <div className="flex min-h-dvh flex-col bg-white">
+      <Opozorilnik cakajoce={cakajoce} casStreznika={casStreznika} />
+      {children}
+    </div>
+  );
 }

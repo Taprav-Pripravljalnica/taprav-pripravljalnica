@@ -116,7 +116,7 @@ export interface IzvedbaPodatki {
   faktor: number;
   narocilo: NarociloKolicine;
   planiranoG: number;
-  status: "priprava" | "delo" | "zakljucek" | "koncano" | "preklicano";
+  status: "priprava" | "delo" | "na_cakanju" | "zakljucek" | "koncano" | "preklicano";
   zacetek: number; // ms
   konec: number | null;
   izplenKosi: Record<string, number> | null;

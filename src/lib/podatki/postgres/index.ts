@@ -470,8 +470,8 @@ export class PostgresPodatki implements Podatki {
         );
       for (const r of v.pavze)
         await t.q(
-          "insert into pavze (uporabnik_id, izvedba_id, vrsta, zacetek, konec) values ($1,$2,$3,$4::timestamptz,$5::timestamptz)",
-          [v.uporabnikId, izvedbaId, r.vrsta, iso(r.zacetek), iso(r.konec)],
+          "insert into pavze (uporabnik_id, izvedba_id, vrsta, opomba, zacetek, konec) values ($1,$2,$3,$4,$5::timestamptz,$6::timestamptz)",
+          [v.uporabnikId, izvedbaId, r.vrsta, r.razlog ?? null, iso(r.zacetek), iso(r.konec)],
         );
     });
   }

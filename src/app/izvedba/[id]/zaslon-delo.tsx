@@ -5,6 +5,7 @@ import { Check, ChevronRight, PlayCircle, Timer } from "lucide-react";
 import { B } from "@/lib/besedila";
 import { formatCas } from "@/lib/izvedba";
 import { besediloKoraka } from "@/lib/preracun";
+import { alarm } from "@/lib/alarm";
 import type { Skupno } from "./izvedba-zaslon";
 import { GlavniGumb, Glava, Kljukica, SpodnjaVrstica } from "./deli";
 import { useBudenZaslon } from "./use-izvedba";
@@ -113,9 +114,8 @@ function KorakTimer({ s, korakSt, minut }: { s: Skupno; korakSt: number; minut: 
 
   useEffect(() => {
     if (!poteklo) return;
-    navigator.vibrate?.([400, 200, 400, 200, 400]);
-    pisk();
-    const t = setInterval(pisk, 4000);
+    alarm();
+    const t = setInterval(alarm, 4000);
     return () => clearInterval(t);
   }, [poteklo]);
 
@@ -150,19 +150,3 @@ function KorakTimer({ s, korakSt, minut }: { s: Skupno; korakSt: number; minut: 
   );
 }
 
-function pisk() {
-  try {
-    const ctx = new AudioContext();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.frequency.value = 880;
-    o.connect(g);
-    g.connect(ctx.destination);
-    g.gain.setValueAtTime(0.4, ctx.currentTime);
-    o.start();
-    o.stop(ctx.currentTime + 0.6);
-    o.onended = () => ctx.close();
-  } catch {
-    /* brez zvoka */
-  }
-}

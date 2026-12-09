@@ -127,3 +127,36 @@ describe("tedenski plan in fiksne naloge", () => {
     await expect(plan.razporedi(jaka, [{ datum: "včeraj", ids: [a] }])).rejects.toThrow(/Neveljavna/);
   });
 });
+
+describe("več nalog hkrati", () => {
+  it("ena aktivna naloga; druga se lahko začne, ko je prva na čakanju; plan sledi", async () => {
+    const p = await podatki();
+    const sara = (await p.seznamUporabnikov()).find((x) => x.ime === "Sara")!;
+    const n = await plan.dodaj(jaka, { datum: "2027-03-01", receptId, besedilo: "", narocilo: null, opomba: "" });
+    const prva = await izv.zacniIzvedbo(sara, receptId, { nacin: "sarze", sarze: 1, kosi: {} }, n);
+    await expect(izv.zacniIzvedbo(sara, receptId, { nacin: "sarze", sarze: 0.5, kosi: {} })).rejects.toThrow(/Že delaš/);
+
+    let zap = 0;
+    const d = (v: Record<string, unknown>) => ({ id: randomUUID(), zapSt: ++zap, cas: Date.now(), ...v });
+    await izv.zapisiDogodke(sara, prva, [
+      d({ vrsta: "zacni_delo" }),
+      d({ vrsta: "zacni_korak", korakSt: 0, faza: "delo" }),
+      d({ vrsta: "na_cakanje", minut: 30, razlog: "hlajenje" }),
+    ]);
+    expect((await p.izvedbaPoId(prva))?.status).toBe("na_cakanju");
+    expect((await p.planNalogaPoId(n))?.status).toBe("na_cakanju");
+    const cakajo = await izv.cakajoceIzvedbe(sara);
+    expect(cakajo).toHaveLength(1);
+    expect(cakajo[0]).toMatchObject({ izvedbaId: prva, razlog: "hlajenje", ime: "Smetanova omaka z zelišči" });
+    expect(cakajo[0].do - cakajo[0].od).toBe(30 * 60_000);
+
+    const druga = await izv.zacniIzvedbo(sara, receptId, { nacin: "sarze", sarze: 0.5, kosi: {} });
+    expect(druga).toBeTruthy();
+    await expect(izv.zapisiDogodke(sara, prva, [{ id: randomUUID(), zapSt: 99, cas: Date.now(), vrsta: "na_cakanje", minut: 0, razlog: "" }])).rejects.toThrow(/Neveljaven/);
+
+    await izv.zapisiDogodke(sara, prva, [d({ vrsta: "nadaljuj" })]);
+    expect((await p.izvedbaPoId(prva))?.status).toBe("delo");
+    expect((await p.planNalogaPoId(n))?.status).toBe("v_delu");
+    expect(await izv.cakajoceIzvedbe(sara)).toEqual([]);
+  });
+});

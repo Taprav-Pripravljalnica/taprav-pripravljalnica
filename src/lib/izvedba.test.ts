@@ -4,6 +4,7 @@ import {
   casiPoFazah,
   casKoraka,
   formatCas,
+  naCakanju,
   stanjeIzDnevnika,
   type Dogodek,
   type DogodekVsebina,
@@ -75,6 +76,36 @@ describe("izvedba iz dnevnika", () => {
     const x = stanjeIzDnevnika(0, [d(1, { vrsta: "preklici" }), d(2, { vrsta: "zacni_delo" })]);
     expect(x.status).toBe("preklicano");
     expect(x.koraki[0].konec).toBe(MIN);
+  });
+});
+
+describe("na čakanju", () => {
+  it("čakanje (hlajenje) ni delo, šteje se posebej, timer ve, kdaj poteče", () => {
+    const x = stanjeIzDnevnika(0, [
+      d(5, { vrsta: "zacni_delo" }),
+      d(5, { vrsta: "zacni_korak", korakSt: 0, faza: "delo" }),
+      d(10, { vrsta: "na_cakanje", minut: 30, razlog: "hlajenje" }),
+    ]);
+    expect(naCakanju(x)).toMatchObject({ vrsta: "cakanje", do: 40 * MIN, razlog: "hlajenje" });
+    expect(x.status).toBe("delo");
+    let c = casiPoFazah(x, 25 * MIN);
+    expect(c.delo).toBe(5 * MIN);
+    expect(c.cakanje).toBe(15 * MIN);
+    expect(c.pavze).toBe(0);
+
+    const y = stanjeIzDnevnika(0, [
+      ...[...Array(3)].map((_, i) => ({ ...[
+        { vrsta: "zacni_delo" },
+        { vrsta: "zacni_korak", korakSt: 0, faza: "delo" },
+        { vrsta: "na_cakanje", minut: 30, razlog: "hlajenje" },
+      ][i], id: `y${i}`, zapSt: i + 1, cas: [5, 5, 10][i] * MIN }) as Dogodek),
+      { vrsta: "pavza", tip: "malica", id: "y3", zapSt: 4, cas: 12 * MIN } as Dogodek, // med čakanjem ni nove pavze
+      { vrsta: "nadaljuj", id: "y4", zapSt: 5, cas: 42 * MIN } as Dogodek,
+    ]);
+    expect(naCakanju(y)).toBeNull();
+    c = casiPoFazah(y, 50 * MIN);
+    expect(c.delo).toBe(13 * MIN); // 5–10 in 42–50
+    expect(c.cakanje).toBe(32 * MIN);
   });
 });
 

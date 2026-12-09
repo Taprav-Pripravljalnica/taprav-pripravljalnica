@@ -118,7 +118,7 @@ export interface IzracunIzvedbe {
   izplenPct: number | null;
   komentar: string | null;
   koraki: { korakSt: number | null; faza: Faza; zacetek: number; konec: number | null; kkt: string[] | null }[];
-  pavze: { vrsta: "malica" | "pavza" | "drugo"; zacetek: number; konec: number | null }[];
+  pavze: { vrsta: "malica" | "pavza" | "drugo" | "cakanje"; zacetek: number; konec: number | null; razlog?: string }[];
 }
 
 export const MAKS_NAPACNIH_PRIJAV = 5;

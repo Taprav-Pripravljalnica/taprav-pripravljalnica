@@ -59,6 +59,8 @@ describe("izvedba na strežniku (lokalna baza)", () => {
     const id = await s.zacniIzvedbo(ana!, receptId, { nacin: "sarze", sarze: 1, kosi: {} });
     await expect(s.zapisiDogodke(marko!, id, [])).rejects.toThrow(/ne obstaja/);
     await expect(s.naloziIzvedbo(marko!, id)).rejects.toThrow();
+    // naenkrat je aktivna samo ena naloga – to izvedbo prekličemo
+    await s.zapisiDogodke(ana!, id, [dog(Date.now(), { vrsta: "preklici" })]);
   });
 
   it("zavrne neveljavne dogodke in odpise", async () => {

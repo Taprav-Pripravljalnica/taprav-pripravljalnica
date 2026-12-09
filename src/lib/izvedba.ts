@@ -5,12 +5,15 @@
 import type { Faza } from "./podatki/tipi";
 
 export type VrstaPavze = "malica" | "pavza" | "drugo";
+/** »cakanje« = naloga na čakanju s timerjem (hlajenje, vzhajanje) – ni delo. */
+export type VrstaPrekinitve = VrstaPavze | "cakanje";
 
 export type DogodekVsebina =
   | { vrsta: "zacni_delo"; kljukice?: string[] } // obkljukane postavke priprave
   | { vrsta: "zacni_korak"; korakSt: number; faza: Faza }
   | { vrsta: "koncaj_korak"; korakSt: number; kkt: string[] }
   | { vrsta: "pavza"; tip: VrstaPavze }
+  | { vrsta: "na_cakanje"; minut: number; razlog: string }
   | { vrsta: "nadaljuj" }
   | { vrsta: "zakljucek" }
   | {
@@ -41,7 +44,10 @@ export interface KorakIzvedbe extends Interval {
 }
 
 export interface PavzaIzvedbe extends Interval {
-  vrsta: VrstaPavze;
+  vrsta: VrstaPrekinitve;
+  /** Pri čakanju: kdaj poteče timer (ms) in razlog (npr. hlajenje). */
+  do?: number;
+  razlog?: string;
 }
 
 export interface StanjeIzvedbe {
@@ -101,6 +107,18 @@ export function stanjeIzDnevnika(zacetek: number, dnevnik: Dogodek[]): StanjeIzv
           s.pavze.push(s.vPavzi);
         }
         break;
+      case "na_cakanje":
+        if (!s.vPavzi && (s.status === "priprava" || s.status === "delo" || s.status === "zakljucek")) {
+          s.vPavzi = {
+            vrsta: "cakanje",
+            zacetek: d.cas,
+            konec: null,
+            do: d.cas + Math.max(1, d.minut) * 60_000,
+            razlog: d.razlog,
+          };
+          s.pavze.push(s.vPavzi);
+        }
+        break;
       case "nadaljuj":
         if (s.vPavzi) {
           s.vPavzi.konec = d.cas;
@@ -147,15 +165,24 @@ function trajanjeBrezPavz(i: Interval, pavze: Interval[], zdaj: number): number 
   return Math.max(0, ms);
 }
 
-export type CasiPoFazah = Record<Faza, number> & { skupaj: number; pavze: number };
+export type CasiPoFazah = Record<Faza, number> & { skupaj: number; pavze: number; cakanje: number };
 
-/** Čas dela po fazah v ms (pavze niso všteti). */
+/** Čas dela po fazah v ms (pavze in čakanje niso všteti; čakanje se šteje posebej). */
 export function casiPoFazah(s: StanjeIzvedbe, zdaj: number): CasiPoFazah {
-  const c: CasiPoFazah = { priprava: 0, delo: 0, pospravljanje: 0, skupaj: 0, pavze: 0 };
+  const c: CasiPoFazah = { priprava: 0, delo: 0, pospravljanje: 0, skupaj: 0, pavze: 0, cakanje: 0 };
   for (const k of s.koraki) c[k.faza] += trajanjeBrezPavz(k, s.pavze, zdaj);
   c.skupaj = c.priprava + c.delo + c.pospravljanje;
-  c.pavze = s.pavze.reduce((v, p) => v + Math.max(0, (p.konec ?? zdaj) - p.zacetek), 0);
+  for (const p of s.pavze) {
+    const t = Math.max(0, (p.konec ?? zdaj) - p.zacetek);
+    if (p.vrsta === "cakanje") c.cakanje += t;
+    else c.pavze += t;
+  }
   return c;
+}
+
+/** Ali je izvedba zdaj na čakanju (in kdaj poteče timer). */
+export function naCakanju(s: StanjeIzvedbe): PavzaIzvedbe | null {
+  return s.vPavzi?.vrsta === "cakanje" ? s.vPavzi : null;
 }
 
 /** Čas posameznega koraka v ms (brez pavz). */

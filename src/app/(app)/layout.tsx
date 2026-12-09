@@ -4,9 +4,12 @@ import { B } from "@/lib/besedila";
 import { trenutniUporabnik } from "@/lib/seja";
 import { odjava } from "../prijava/akcije";
 import { Navigacija } from "./navigacija";
+import { Opozorilnik } from "@/components/opozorilnik";
+import { opozorilaCakanja } from "@/lib/izvedbe-streznik";
 
 export default async function AppOgrodje({ children }: LayoutProps<"/">) {
   const u = await trenutniUporabnik();
+  const opozorila = u ? await opozorilaCakanja(u) : null;
 
   return (
     <div className="flex min-h-dvh flex-col pb-[88px] md:pb-0 md:pl-28">
@@ -32,6 +35,7 @@ export default async function AppOgrodje({ children }: LayoutProps<"/">) {
         )}
       </header>
 
+      {opozorila && <Opozorilnik cakajoce={opozorila.cakajoce} casStreznika={opozorila.casStreznika} />}
       <main className="flex flex-1 flex-col p-4">{children}</main>
 
       <Navigacija vloga={u?.vloga ?? null} />

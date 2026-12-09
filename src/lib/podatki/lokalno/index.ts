@@ -506,9 +506,10 @@ export class LokalniPodatki implements Podatki {
         k.run(randomUUID(), izvedbaId, r.korakSt, r.faza, iso(r.zacetek), iso(r.konec), r.kkt ? JSON.stringify(r.kkt) : null);
       }
       const p = this.db.prepare(
-        "insert into pavze (id, uporabnik_id, izvedba_id, vrsta, zacetek, konec) values (?,?,?,?,?,?)",
+        "insert into pavze (id, uporabnik_id, izvedba_id, vrsta, opomba, zacetek, konec) values (?,?,?,?,?,?,?)",
       );
-      for (const r of v.pavze) p.run(randomUUID(), v.uporabnikId, izvedbaId, r.vrsta, iso(r.zacetek), iso(r.konec));
+      for (const r of v.pavze)
+        p.run(randomUUID(), v.uporabnikId, izvedbaId, r.vrsta, r.razlog ?? null, iso(r.zacetek), iso(r.konec));
     });
   }
 
