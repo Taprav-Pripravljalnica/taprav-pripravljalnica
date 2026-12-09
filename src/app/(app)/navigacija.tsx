@@ -1,0 +1,57 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  BarChart3,
+  BookOpen,
+  CalendarDays,
+  ClipboardList,
+  Lock,
+  Settings,
+  Trash2,
+  type LucideIcon,
+} from "lucide-react";
+import { B } from "@/lib/besedila";
+
+type Zavihek = { pot: string; ime: string; ikona: LucideIcon; samoAdmin?: boolean };
+
+const ZAVIHKI: Zavihek[] = [
+  { pot: "/", ime: B.zavihki.plan, ikona: CalendarDays },
+  { pot: "/moje-naloge", ime: B.zavihki.mojeNaloge, ikona: ClipboardList },
+  { pot: "/recepti", ime: B.zavihki.recepti, ikona: BookOpen },
+  { pot: "/odpisi", ime: B.zavihki.odpisi, ikona: Trash2 },
+  { pot: "/rezultati", ime: B.zavihki.rezultati, ikona: BarChart3 },
+  { pot: "/admin", ime: B.zavihki.admin, ikona: Settings, samoAdmin: true },
+];
+
+/** Spodnja vrstica na telefonu, stranski meni na tablici/računalniku. */
+export function Navigacija({ vloga }: { vloga: "admin" | "uporabnik" | null }) {
+  const pot = usePathname();
+  const zavihki = ZAVIHKI.filter((z) => !z.samoAdmin || vloga === "admin");
+
+  return (
+    <nav
+      className="fixed inset-x-0 bottom-0 z-20 flex border-t border-gray-300 bg-white pb-[env(safe-area-inset-bottom)]
+                 md:inset-x-auto md:inset-y-0 md:left-0 md:w-28 md:flex-col md:border-t-0 md:border-r md:pt-4"
+    >
+      {zavihki.map(({ pot: href, ime, ikona: Ikona }) => {
+        const aktiven = href === "/" ? pot === "/" : pot.startsWith(href);
+        const zaklenjen = vloga === null && href !== "/";
+        return (
+          <Link
+            key={href}
+            href={zaklenjen ? `/prijava?nazaj=${encodeURIComponent(href)}` : href}
+            aria-current={aktiven ? "page" : undefined}
+            className={`relative flex min-h-[72px] flex-1 flex-col items-center justify-center gap-1 px-1 text-center text-xs font-semibold leading-tight md:flex-none md:py-4 md:text-sm
+              ${aktiven ? "bg-green-100 text-green-900" : "text-gray-700"} ${zaklenjen ? "opacity-50" : ""}`}
+          >
+            <Ikona size={30} strokeWidth={aktiven ? 2.5 : 2} />
+            <span>{ime}</span>
+            {zaklenjen && <Lock size={14} className="absolute top-2 right-2" aria-label="zahteva prijavo" />}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

@@ -14,9 +14,18 @@
 - [ ] 6. Test na računalniku (in telefonu v istem Wi-Fi)
 - [ ] 7. Predaja programerju (`PREDAJA.md`)
 
+## Gradnja (vrstni red iz SPEC.md, poglavje 12)
+
+- [x] 1. Prijava s PIN-om, vloge, spodnja navigacija s 6 zavihki
+  - Odločitev (Jaka, 9. 12. 2026): **Plan dela je viden brez PIN-a (samo ogled)**, vse ostalo zahteva prijavo.
+  - Seja 30 dni (podpisan piškotek), 5 napačnih PIN-ov → 1 min zaklepa, zavihek Admin samo za admine.
+  - Telefon: spodnja vrstica; tablica/računalnik: meni na levi.
+- [ ] 2. Recepti: pregled recepta (Smetanova omaka)
+- [ ] 3. Izvedba recepta: zasloni 1–4
+
 ## Naslednji korak
 
-Korak 6: test na računalniku. Da bo kaj testirati, najprej zgradim prijavo s PIN-om, zavihke in recept od začetka do konca.
+Gradnja 2: zavihek Recepti – seznam in pregled recepta z izbiro količine.
 
 ## Uporabni ukazi
 

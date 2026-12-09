@@ -25,6 +25,8 @@ export interface Podatki {
   /** Vrne čas (ISO), do kdaj je prijava zaklenjena, ali null. */
   prijavaZaklenjenaDo(kljuc: string): Promise<string | null>;
   zabeleziNapacnoPrijavo(kljuc: string): Promise<void>;
+  /** Število napačnih poskusov od zadnjega zaklepa ali uspešne prijave. */
+  steviloNapacnihPrijav(kljuc: string): Promise<number>;
   pocistiPoskusePrijave(kljuc: string): Promise<void>;
 
   // --- Recepti --------------------------------------------------------------

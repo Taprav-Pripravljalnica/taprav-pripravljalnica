@@ -146,6 +146,13 @@ export class LokalniPodatki implements Podatki {
       );
   }
 
+  async steviloNapacnihPrijav(kljuc: string) {
+    const v = this.db
+      .prepare("select napacni from prijava_poskusi where kljuc = ?")
+      .get(kljuc) as { napacni: number } | undefined;
+    return v?.napacni ?? 0;
+  }
+
   async pocistiPoskusePrijave(kljuc: string) {
     this.db.prepare("delete from prijava_poskusi where kljuc = ?").run(kljuc);
   }

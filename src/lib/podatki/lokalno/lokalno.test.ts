@@ -52,6 +52,7 @@ describe("prijava s PIN-om", () => {
     const p = nova();
     for (let i = 0; i < MAKS_NAPACNIH_PRIJAV - 1; i++) await p.zabeleziNapacnoPrijavo("naprava-1");
     expect(await p.prijavaZaklenjenaDo("naprava-1")).toBeNull();
+    expect(await p.steviloNapacnihPrijav("naprava-1")).toBe(MAKS_NAPACNIH_PRIJAV - 1);
     await p.zabeleziNapacnoPrijavo("naprava-1");
     expect(await p.prijavaZaklenjenaDo("naprava-1")).not.toBeNull();
     expect(await p.prijavaZaklenjenaDo("naprava-2")).toBeNull();
