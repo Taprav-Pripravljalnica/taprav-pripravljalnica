@@ -1,0 +1,36 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { trenutniUporabnik } from "@/lib/seja";
+import { NapakaRecepta } from "@/lib/recept-urejanje";
+import * as r from "@/lib/recepti-streznik";
+import type { Surovina } from "@/lib/podatki/tipi";
+
+export type Rezultat<T> = { ok: true; vrednost: T } | { ok: false; napake: string[] };
+
+async function izvedi<T>(fn: (u: NonNullable<Awaited<ReturnType<typeof trenutniUporabnik>>>) => Promise<T>) {
+  const u = await trenutniUporabnik();
+  if (!u) redirect("/prijava");
+  try {
+    return { ok: true, vrednost: await fn(u) } as Rezultat<T>;
+  } catch (e) {
+    if (e instanceof NapakaRecepta) return { ok: false, napake: e.napake } as Rezultat<T>;
+    throw e;
+  }
+}
+
+export async function shraniReceptAkcija(id: string | null, vsebina: unknown) {
+  return izvedi((u) => r.shraniRecept(u, id, vsebina));
+}
+
+export async function dodajSurovinoAkcija(v: unknown): Promise<Rezultat<Surovina>> {
+  return izvedi((u) => r.dodajSurovino(u, v));
+}
+
+export async function posodobiSurovinoAkcija(id: string, v: unknown): Promise<Rezultat<Surovina>> {
+  return izvedi((u) => r.posodobiSurovino(u, id, v));
+}
+
+export async function aktivnostSurovineAkcija(id: string, aktivna: boolean): Promise<Rezultat<Surovina>> {
+  return izvedi((u) => r.nastaviAktivnostSurovine(u, id, aktivna));
+}

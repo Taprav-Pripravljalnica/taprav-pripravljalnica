@@ -1,0 +1,197 @@
+// Pravila za urejanje receptov: ključi spremenljivk, preverjanje recepta
+// in opis razlik med verzijami. Čista logika – uporablja jo strežnik
+// (pred shranjevanjem) in urejevalnik (sproti, za opozorila).
+
+import type { Faza, ReceptVsebina, Surovina } from "./podatki/tipi";
+import { razpolozljiveSpremenljivke } from "./preracun";
+
+/** "Česen v prahu" -> "cesen_v_prahu" (ime spremenljivke za korake). */
+export function kljucIzImena(ime: string, zasedeni: string[] = []): string {
+  const osnova =
+    ime
+      .toLocaleLowerCase("sl")
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 30) || "x";
+  let kljuc = /^[0-9]/.test(osnova) ? `x_${osnova}` : osnova;
+  for (let i = 2; zasedeni.includes(kljuc); i++) kljuc = `${osnova}_${i}`;
+  return kljuc;
+}
+
+const KLJUC = /^[a-z][a-z0-9_]{0,39}$/;
+const FAZE: Faza[] = ["priprava", "delo", "pospravljanje"];
+const POGOJ = /^([a-z0-9_]+)\s*(>=|<=|==|!=|>|<)\s*(-?\d+(?:[.,]\d+)?)$/i;
+
+export class NapakaRecepta extends Error {
+  constructor(public napake: string[]) {
+    super(napake.join(" "));
+  }
+}
+
+const besedilo = (x: unknown, max = 500) => (typeof x === "string" ? x.trim().slice(0, max) : "");
+const stevilo = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : NaN);
+const neobvezno = (x: unknown) => {
+  const n = stevilo(x);
+  return Number.isFinite(n) && n > 0 ? n : null;
+};
+
+/**
+ * Preveri in uredi recept, ki ga pošlje urejevalnik. Vrne očiščeno vsebino
+ * ali vrže NapakaRecepta s seznamom vseh napak (v slovenščini).
+ * Osnovna šarža = vsota sestavin. Imena sestavin se vzamejo iz šifranta surovin.
+ */
+export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebina {
+  const v = (vhod ?? {}) as Record<string, unknown>;
+  const napake: string[] = [];
+  const poId = new Map(surovine.map((s) => [s.id, s]));
+
+  const ime = besedilo(v.ime, 120);
+  if (!ime) napake.push("Vpiši ime recepta.");
+
+  // Sestavine
+  const vhodSestavine = Array.isArray(v.sestavine) ? v.sestavine : [];
+  if (!vhodSestavine.length) napake.push("Dodaj vsaj eno sestavino.");
+  const kljuci = new Set<string>();
+  const sestavine = vhodSestavine.map((x, i) => {
+    const s = (x ?? {}) as Record<string, unknown>;
+    const su = typeof s.surovinaId === "string" ? poId.get(s.surovinaId) : undefined;
+    const kljuc = besedilo(s.kljuc, 40);
+    const g = stevilo(s.kolicinaG);
+    if (!su) napake.push(`Sestavina ${i + 1}: izberi surovino s seznama.`);
+    if (!KLJUC.test(kljuc)) napake.push(`Sestavina ${i + 1}: neveljavno ime spremenljivke »${kljuc}«.`);
+    else if (kljuci.has(kljuc)) napake.push(`Spremenljivka »${kljuc}« je uporabljena dvakrat.`);
+    kljuci.add(kljuc);
+    if (!(g > 0)) napake.push(`Sestavina ${su?.ime ?? i + 1}: količina mora biti večja od 0 g.`);
+    return { kljuc, surovinaId: su?.id ?? null, ime: su?.ime ?? "", kolicinaG: Math.round(g * 10) / 10 };
+  });
+  const osnovnaSarzaG = Math.round(sestavine.reduce((a, s) => a + (s.kolicinaG > 0 ? s.kolicinaG : 0), 0));
+
+  // Embalaža (vrstni red = vrstni red polnjenja)
+  const vhodEmbalaza = Array.isArray(v.embalaza) ? v.embalaza : [];
+  const embalaza = vhodEmbalaza.map((x, i) => {
+    const e = (x ?? {}) as Record<string, unknown>;
+    const kljuc = besedilo(e.kljuc, 40);
+    const imeE = besedilo(e.ime, 120);
+    const vsebinaG = stevilo(e.vsebinaG);
+    const kupec = besedilo(e.kupec, 60);
+    if (!imeE) napake.push(`Embalaža ${i + 1}: vpiši ime.`);
+    if (!KLJUC.test(kljuc)) napake.push(`Embalaža ${imeE || i + 1}: neveljavno ime spremenljivke »${kljuc}«.`);
+    else if (kljuci.has(kljuc)) napake.push(`Spremenljivka »${kljuc}« je uporabljena dvakrat.`);
+    kljuci.add(kljuc);
+    if (!(vsebinaG > 0)) napake.push(`Embalaža ${imeE || i + 1}: vsebina mora biti večja od 0 g.`);
+    if (!kupec) napake.push(`Embalaža ${imeE || i + 1}: vpiši kupca (npr. Taprav, KT).`);
+    return { kljuc, ime: imeE, vsebinaG, kupec, prioriteta: i + 1, nalepka: e.nalepka !== false };
+  });
+
+  const seznam = (x: unknown, max = 300) =>
+    (Array.isArray(x) ? x : []).map((y) => besedilo(y, max)).filter(Boolean);
+
+  const osnova = {
+    stevilka: Number.isInteger(stevilo(v.stevilka)) && stevilo(v.stevilka) > 0 ? stevilo(v.stevilka) : null,
+    ime,
+    kategorija: besedilo(v.kategorija, 60) || null,
+    osnovnaSarzaG,
+    izgubePct: Math.min(50, Math.max(0, stevilo(v.izgubePct) || 0)),
+    rokUporabeDni: neobvezno(v.rokUporabeDni),
+    shranjevanje: besedilo(v.shranjevanje, 120) || null,
+    alergeni: seznam(v.alergeni, 40),
+    stdCasPripravaMin: Math.max(0, stevilo(v.stdCasPripravaMin) || 0),
+    stdCasDeloMin: Math.max(0, stevilo(v.stdCasDeloMin) || 0),
+    stdCasPospravljanjeMin: Math.max(0, stevilo(v.stdCasPospravljanjeMin) || 0),
+    aktiven: v.aktiven !== false,
+    sestavine,
+    pripomocki: seznam(v.pripomocki, 120),
+    kktPredZacetkom: seznam(v.kktPredZacetkom),
+    embalaza,
+  };
+
+  // Koraki: spremenljivke in pogoji morajo obstajati
+  const dovoljene = new Set(razpolozljiveSpremenljivke({ ...osnova, koraki: [] }));
+  const vhodKoraki = Array.isArray(v.koraki) ? v.koraki : [];
+  if (!vhodKoraki.length) napake.push("Dodaj vsaj en korak.");
+  const koraki = vhodKoraki.map((x, i) => {
+    const k = (x ?? {}) as Record<string, unknown>;
+    const t = besedilo(k.besedilo, 2000);
+    const faza = FAZE.includes(k.faza as Faza) ? (k.faza as Faza) : "delo";
+    if (!t) napake.push(`Korak ${i + 1}: vpiši besedilo.`);
+    for (const m of t.matchAll(/\{([^}]*)\}/g)) {
+      if (!dovoljene.has(m[1])) napake.push(`Korak ${i + 1}: neznana spremenljivka {${m[1]}}.`);
+    }
+    const pogoj = besedilo(k.pogoj, 100) || null;
+    if (pogoj) {
+      const pm = pogoj.match(POGOJ);
+      if (!pm) napake.push(`Korak ${i + 1}: pogoj »${pogoj}« ni razumljiv (primer: st_vrecka_kt > 0).`);
+      else if (!dovoljene.has(pm[1])) napake.push(`Korak ${i + 1}: pogoj uporablja neznano spremenljivko »${pm[1]}«.`);
+    }
+    const videoUrl = besedilo(k.videoUrl, 500) || null;
+    if (videoUrl && !/^https?:\/\//i.test(videoUrl)) napake.push(`Korak ${i + 1}: povezava mora začeti s https://`);
+    return {
+      faza,
+      besedilo: t,
+      pogoj,
+      timerMin: neobvezno(k.timerMin),
+      videoUrl,
+      stdCasMin: neobvezno(k.stdCasMin),
+      kkt: seznam(k.kkt),
+    };
+  });
+
+  if (napake.length) throw new NapakaRecepta([...new Set(napake)]);
+  return { ...osnova, koraki };
+}
+
+/** Kaj se je spremenilo med dvema verzijama (za zgodovino). */
+export function razlikeVerzij(stara: ReceptVsebina | null, nova: ReceptVsebina): string[] {
+  if (!stara) return ["Nov recept."];
+  const r: string[] = [];
+  const polja: [string, (x: ReceptVsebina) => unknown][] = [
+    ["Ime", (x) => x.ime],
+    ["Številka", (x) => x.stevilka],
+    ["Kategorija", (x) => x.kategorija],
+    ["Izgube %", (x) => x.izgubePct],
+    ["Rok uporabe (dni)", (x) => x.rokUporabeDni],
+    ["Shranjevanje", (x) => x.shranjevanje],
+    ["Alergeni", (x) => x.alergeni.join(", ")],
+    ["Standardni čas priprave (min)", (x) => x.stdCasPripravaMin],
+    ["Standardni čas dela (min)", (x) => x.stdCasDeloMin],
+    ["Standardni čas pospravljanja (min)", (x) => x.stdCasPospravljanjeMin],
+    ["Aktiven", (x) => (x.aktiven ? "da" : "ne")],
+  ];
+  for (const [ime, f] of polja) {
+    if (String(f(stara) ?? "") !== String(f(nova) ?? "")) r.push(`${ime}: ${f(stara) ?? "–"} → ${f(nova) ?? "–"}`);
+  }
+  const stareS = new Map(stara.sestavine.map((s) => [s.kljuc, s]));
+  const noveS = new Map(nova.sestavine.map((s) => [s.kljuc, s]));
+  for (const [k, s] of noveS) {
+    const o = stareS.get(k);
+    if (!o) r.push(`Dodana sestavina: ${s.ime} ${s.kolicinaG} g`);
+    else if (o.kolicinaG !== s.kolicinaG || o.ime !== s.ime)
+      r.push(`Sestavina ${s.ime}: ${o.kolicinaG} g → ${s.kolicinaG} g`);
+  }
+  for (const [k, s] of stareS) if (!noveS.has(k)) r.push(`Odstranjena sestavina: ${s.ime}`);
+
+  const seznam = (ime: string, a: string[], b: string[]) => {
+    for (const x of b) if (!a.includes(x)) r.push(`${ime} dodano: ${x}`);
+    for (const x of a) if (!b.includes(x)) r.push(`${ime} odstranjeno: ${x}`);
+  };
+  seznam("Pripomočki –", stara.pripomocki, nova.pripomocki);
+  seznam("KKT pred začetkom –", stara.kktPredZacetkom, nova.kktPredZacetkom);
+
+  const opisE = (e: ReceptVsebina["embalaza"][number]) => `${e.ime} ${e.vsebinaG} g (${e.kupec})`;
+  seznam("Embalaža –", stara.embalaza.map(opisE), nova.embalaza.map(opisE));
+
+  const opisK = (k: ReceptVsebina["koraki"][number]) =>
+    JSON.stringify([k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.kkt]);
+  const n = Math.max(stara.koraki.length, nova.koraki.length);
+  for (let i = 0; i < n; i++) {
+    const a = stara.koraki[i];
+    const b = nova.koraki[i];
+    if (!a) r.push(`Dodan korak ${i + 1}: ${b.besedilo.slice(0, 60)}`);
+    else if (!b) r.push(`Odstranjen korak ${i + 1}: ${a.besedilo.slice(0, 60)}`);
+    else if (opisK(a) !== opisK(b)) r.push(`Spremenjen korak ${i + 1}`);
+  }
+  return r.length ? r : ["Brez vsebinskih sprememb."];
+}

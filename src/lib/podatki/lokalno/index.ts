@@ -15,6 +15,8 @@ import {
   type Podatki,
 } from "../vmesnik";
 import type {
+  PodatkiSurovine,
+  Surovina,
   NovaPlanNaloga,
   PlanNaloga,
   SpremembaNaloge,
@@ -62,6 +64,40 @@ export class LokalniPodatki implements Podatki {
         this.db.exec(`alter table ${tabela} add column ${stolpec} ${definicija}`);
       }
     }
+    this.povezisestavineSSurovinami();
+  }
+
+  /** Starejše sestavine (brez surovine) poveže s šifrantom po imenu. */
+  private povezisestavineSSurovinami() {
+    const brez = this.db.prepare("select id, ime from sestavine where surovina_id is null").all() as Vrstica[];
+    if (!brez.length) return;
+    this.transakcija(() => {
+      for (const s of brez) {
+        const id = this.surovinaPoImenu(s.ime as string)?.id ?? this.vstaviSurovino({ ime: s.ime as string });
+        this.db.prepare("update sestavine set surovina_id = ? where id = ?").run(id, s.id as string);
+      }
+    });
+  }
+
+  private surovinaPoImenu(ime: string) {
+    const kljuc = ime.trim().toLocaleLowerCase("sl");
+    return (this.db.prepare("select * from surovine").all() as Vrstica[])
+      .map(vSurovino)
+      .find((x) => x.ime.toLocaleLowerCase("sl") === kljuc);
+  }
+
+  private vstaviSurovino(v: Partial<PodatkiSurovine> & { ime: string }): string {
+    const id = randomUUID();
+    this.db
+      .prepare(
+        `insert into surovine (id, ime, enota, kategorija, alergeni, opomba, prevodi, aktivna, ustvarjeno)
+         values (?,?,?,?,?,?,?,1,?)`,
+      )
+      .run(
+        id, v.ime.trim(), v.enota ?? "g", v.kategorija ?? null, JSON.stringify(v.alergeni ?? []),
+        v.opomba ?? null, JSON.stringify(v.prevodi ?? {}), new Date().toISOString(),
+      );
+    return id;
   }
 
   private transakcija<T>(fn: () => T): T {
@@ -205,6 +241,7 @@ export class LokalniPodatki implements Podatki {
       aktiven: r.aktiven === 1,
       sestavine: vse("sestavine").map((s) => ({
         kljuc: s.kljuc as string,
+        surovinaId: (s.surovina_id as string | null) ?? null,
         ime: s.ime as string,
         kolicinaG: s.kolicina_g as number,
       })),
@@ -284,8 +321,10 @@ export class LokalniPodatki implements Podatki {
       const r = rid;
       v.sestavine.forEach((s, i) =>
         this.db
-          .prepare("insert into sestavine (id, recept_id, kljuc, ime, kolicina_g, vrstni_red) values (?,?,?,?,?,?)")
-          .run(randomUUID(), r, s.kljuc, s.ime, s.kolicinaG, i),
+          .prepare(
+            "insert into sestavine (id, recept_id, kljuc, surovina_id, ime, kolicina_g, vrstni_red) values (?,?,?,?,?,?,?)",
+          )
+          .run(randomUUID(), r, s.kljuc, s.surovinaId ?? null, s.ime, s.kolicinaG, i),
       );
       v.pripomocki.forEach((p, i) =>
         this.db
@@ -353,6 +392,39 @@ export class LokalniPodatki implements Podatki {
       .prepare("select vsebina from recept_verzije where recept_id = ? and verzija = ?")
       .get(receptId, verzija) as { vsebina: string } | undefined;
     return v ? JSON.parse(v.vsebina) : null;
+  }
+
+  // --- Surovine ------------------------------------------------------------
+
+  async seznamSurovin() {
+    return (this.db.prepare("select * from surovine").all() as Vrstica[])
+      .map(vSurovino)
+      .sort((a, b) => a.ime.localeCompare(b.ime, "sl"));
+  }
+
+  async dodajSurovino(v: PodatkiSurovine) {
+    if (!v.ime.trim()) throw new Error("Ime surovine je obvezno.");
+    if (this.surovinaPoImenu(v.ime)) throw new Error(`Surovina »${v.ime.trim()}« že obstaja.`);
+    const id = this.vstaviSurovino(v);
+    return vSurovino(this.db.prepare("select * from surovine where id = ?").get(id) as Vrstica);
+  }
+
+  async posodobiSurovino(id: string, v: Partial<PodatkiSurovine> & { aktivna?: boolean }) {
+    const o = this.db.prepare("select * from surovine where id = ?").get(id) as Vrstica | undefined;
+    if (!o) throw new Error("Surovina ne obstaja.");
+    const zdaj = { ...vSurovino(o), ...v };
+    if (!zdaj.ime.trim()) throw new Error("Ime surovine je obvezno.");
+    const drug = this.surovinaPoImenu(zdaj.ime);
+    if (drug && drug.id !== id) throw new Error(`Surovina »${zdaj.ime.trim()}« že obstaja.`);
+    this.db
+      .prepare(
+        "update surovine set ime=?, enota=?, kategorija=?, alergeni=?, opomba=?, prevodi=?, aktivna=? where id=?",
+      )
+      .run(
+        zdaj.ime.trim(), zdaj.enota, zdaj.kategorija, JSON.stringify(zdaj.alergeni), zdaj.opomba,
+        JSON.stringify(zdaj.prevodi), zdaj.aktivna ? 1 : 0, id,
+      );
+    return vSurovino(this.db.prepare("select * from surovine where id = ?").get(id) as Vrstica);
   }
 
   // --- Izvedbe --------------------------------------------------------------
@@ -568,6 +640,19 @@ function vIzvedbo(v: Vrstica): IzvedbaPodatki {
     izplenG: (v.izplen_g as number | null) ?? null,
     izplenPct: (v.izplen_pct as number | null) ?? null,
     komentar: (v.komentar as string | null) ?? null,
+  };
+}
+
+function vSurovino(v: Vrstica): Surovina {
+  return {
+    id: v.id as string,
+    ime: v.ime as string,
+    enota: v.enota as Surovina["enota"],
+    kategorija: (v.kategorija as string | null) ?? null,
+    alergeni: JSON.parse((v.alergeni as string) || "[]"),
+    opomba: (v.opomba as string | null) ?? null,
+    prevodi: JSON.parse((v.prevodi as string) || "{}"),
+    aktivna: v.aktivna === 1,
   };
 }
 

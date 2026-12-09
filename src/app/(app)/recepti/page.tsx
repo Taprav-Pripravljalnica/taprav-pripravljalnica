@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { B } from "@/lib/besedila";
 import { podatki } from "@/lib/podatki";
 import { zahtevajPrijavo } from "@/lib/seja";
@@ -11,7 +11,17 @@ export default async function Recepti() {
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{B.zavihki.recepti}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold">{B.zavihki.recepti}</h1>
+        {u.vloga === "admin" && (
+          <Link
+            href="/recepti/nov"
+            className="flex min-h-14 items-center gap-2 rounded-xl bg-green-800 px-5 text-lg font-bold text-white active:bg-green-900"
+          >
+            <Plus size={24} /> {B.urejevalnik.nov}
+          </Link>
+        )}
+      </div>
       {recepti.length === 0 && <p className="text-xl text-gray-600">{B.recepti.prazno}</p>}
       <ul className="flex flex-col gap-3">
         {recepti.map((r) => (

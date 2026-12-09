@@ -14,6 +14,19 @@ create table if not exists prijava_poskusi (
   kljuc text primary key, napacni integer not null default 0, zaklenjeno_do text
 );
 
+create table if not exists surovine (
+  id text primary key, ime text not null, enota text not null default 'g' check (enota in ('g','kos')),
+  kategorija text, alergeni text not null default '[]', opomba text, prevodi text not null default '{}',
+  aktivna integer not null default 1, ustvarjeno text not null
+);
+create unique index if not exists surovine_ime_uidx on surovine (lower(ime));
+
+create table if not exists surovine_cene (
+  id text primary key, surovina_id text not null references surovine(id), cena_eur real not null,
+  kolicina real not null default 1000, dobavitelj text, velja_od text not null,
+  vnesel_id text references uporabniki(id), vneseno text not null
+);
+
 create table if not exists recepti (
   id text primary key, stevilka integer, ime text not null, kategorija text,
   osnovna_sarza_g integer not null, izgube_pct real not null default 0,
@@ -128,4 +141,5 @@ create table if not exists odpisi (
 export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: string][] = [
   ["plan_naloge", "arhivirano", "text"],
   ["plan_naloge", "arhiviral_id", "text references uporabniki(id)"],
+  ["sestavine", "surovina_id", "text references surovine(id)"],
 ];

@@ -85,6 +85,37 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
     });
   });
 
+  describe(`${ime}: surovine`, () => {
+    it("šifrant: recept je povezan s surovinami, ime je unikatno, arhiv namesto brisanja", async () => {
+      const p = await nova();
+      const surovine = await p.seznamSurovin();
+      expect(surovine).toHaveLength(9);
+      expect(surovine.find((x) => x.ime === "Majoneza")).toMatchObject({ alergeni: ["jajca", "gorčica"], aktivna: true });
+
+      const [{ id }] = await p.seznamReceptov();
+      const r = (await p.receptPoId(id))!;
+      expect(r.sestavine.every((s) => s.surovinaId)).toBe(true);
+      expect(r.sestavine[0].surovinaId).toBe(surovine.find((x) => x.ime === "Kisla smetana")!.id);
+
+      await expect(
+        p.dodajSurovino({ ime: "majoneza", enota: "g", kategorija: null, alergeni: [], opomba: null, prevodi: {} }),
+      ).rejects.toThrow(/že obstaja/);
+      const nova_ = await p.dodajSurovino({
+        ime: "Limonin sok",
+        enota: "g",
+        kategorija: "Sokovi",
+        alergeni: [],
+        opomba: null,
+        prevodi: { en: "Lemon juice" },
+      });
+      expect(nova_.prevodi).toEqual({ en: "Lemon juice" });
+      const posodobljena = await p.posodobiSurovino(nova_.id, { kategorija: "Sadje", aktivna: false });
+      expect(posodobljena).toMatchObject({ ime: "Limonin sok", kategorija: "Sadje", aktivna: false });
+      await expect(p.posodobiSurovino(nova_.id, { ime: "Sol" })).rejects.toThrow(/že obstaja/);
+      expect((await p.seznamSurovin()).map((x) => x.ime)).toContain("Limonin sok");
+    });
+  });
+
   describe(`${ime}: plan dela`, () => {
     it("doda, prevzame (samo eden), posodobi in izbriše nalogo", async () => {
       const p = await nova();

@@ -14,7 +14,8 @@ export type Faza = "priprava" | "delo" | "pospravljanje";
 
 export interface Sestavina {
   kljuc: string; // ime spremenljivke v besedilu korakov, npr. kisla_smetana
-  ime: string;
+  surovinaId?: string | null; // povezava na šifrant surovin
+  ime: string; // ime surovine ob shranjevanju recepta
   kolicinaG: number; // za osnovno šaržo
 }
 
@@ -78,6 +79,23 @@ export interface ReceptVerzija {
   spremenilId: string | null;
   cas: string; // ISO
 }
+
+// --- Surovine (šifrant) -----------------------------------------------------
+
+export type Jezik = "sl" | "en" | "hi";
+
+export interface Surovina {
+  id: string;
+  ime: string; // slovensko
+  enota: "g" | "kos";
+  kategorija: string | null;
+  alergeni: string[];
+  opomba: string | null;
+  prevodi: Partial<Record<Jezik, string>>; // ime v drugih jezikih (Dopolnilo 2)
+  aktivna: boolean; // neaktivna = v arhivu (ni več za nove recepte)
+}
+
+export type PodatkiSurovine = Omit<Surovina, "id" | "aktivna">;
 
 // --- Izvedbe ----------------------------------------------------------------
 

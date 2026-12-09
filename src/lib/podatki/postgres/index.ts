@@ -11,6 +11,8 @@ import {
   type Podatki,
 } from "../vmesnik";
 import type {
+  PodatkiSurovine,
+  Surovina,
   NovaPlanNaloga,
   PlanNaloga,
   SpremembaNaloge,
@@ -62,6 +64,19 @@ function vIzvedbo(v: Vrstica): IzvedbaPodatki {
     izplenG: st(v.izplen_g),
     izplenPct: st(v.izplen_pct),
     komentar: (v.komentar as string | null) ?? null,
+  };
+}
+
+function vSurovino(v: Vrstica): Surovina {
+  return {
+    id: v.id as string,
+    ime: v.ime as string,
+    enota: v.enota as Surovina["enota"],
+    kategorija: (v.kategorija as string | null) ?? null,
+    alergeni: (v.alergeni as string[]) ?? [],
+    opomba: (v.opomba as string | null) ?? null,
+    prevodi: (v.prevodi as Surovina["prevodi"]) ?? {},
+    aktivna: v.aktivna === true,
   };
 }
 
@@ -211,7 +226,12 @@ export class PostgresPodatki implements Podatki {
       stdCasDeloMin: Number(r.std_cas_delo_min),
       stdCasPospravljanjeMin: Number(r.std_cas_pospravljanje_min),
       aktiven: r.aktiven === true,
-      sestavine: sestavine.map((s) => ({ kljuc: s.kljuc as string, ime: s.ime as string, kolicinaG: Number(s.kolicina_g) })),
+      sestavine: sestavine.map((s) => ({
+        kljuc: s.kljuc as string,
+        surovinaId: (s.surovina_id as string | null) ?? null,
+        ime: s.ime as string,
+        kolicinaG: Number(s.kolicina_g),
+      })),
       pripomocki: pripomocki.map((p) => p.ime as string),
       kktPredZacetkom: kkt.map((k) => k.besedilo as string),
       embalaza: embalaza.map((e) => ({
@@ -271,9 +291,10 @@ export class PostgresPodatki implements Podatki {
         );
       }
       for (const [i, s] of v.sestavine.entries())
-        await t.q("insert into sestavine (recept_id, kljuc, ime, kolicina_g, vrstni_red) values ($1,$2,$3,$4,$5)", [
-          rid, s.kljuc, s.ime, s.kolicinaG, i,
-        ]);
+        await t.q(
+          "insert into sestavine (recept_id, kljuc, surovina_id, ime, kolicina_g, vrstni_red) values ($1,$2,$3,$4,$5,$6)",
+          [rid, s.kljuc, s.surovinaId ?? null, s.ime, s.kolicinaG, i],
+        );
       for (const [i, p] of v.pripomocki.entries())
         await t.q("insert into pripomocki (recept_id, ime, vrstni_red) values ($1,$2,$3)", [rid, p, i]);
       for (const [i, k] of v.kktPredZacetkom.entries())
@@ -326,6 +347,45 @@ export class PostgresPodatki implements Podatki {
       verzija,
     ]);
     return v ? (v.vsebina as ReceptVsebina) : null;
+  }
+
+  // --- Surovine ------------------------------------------------------------
+
+  async seznamSurovin() {
+    return (await this.db.q("select * from surovine")).map(vSurovino).sort((a, b) => a.ime.localeCompare(b.ime, "sl"));
+  }
+
+  private async obstajaIme(ime: string, razen: string | null) {
+    const kljuc = ime.trim().toLocaleLowerCase("sl");
+    return (await this.seznamSurovin()).some((x) => x.id !== razen && x.ime.toLocaleLowerCase("sl") === kljuc);
+  }
+
+  async dodajSurovino(v: PodatkiSurovine) {
+    if (!v.ime.trim()) throw new Error("Ime surovine je obvezno.");
+    if (await this.obstajaIme(v.ime, null)) throw new Error(`Surovina »${v.ime.trim()}« že obstaja.`);
+    const [r] = await this.db.q(
+      `insert into surovine (ime, enota, kategorija, alergeni, opomba, prevodi)
+       values ($1, $2, $3, array(select jsonb_array_elements_text($4::jsonb)), $5, $6::jsonb) returning *`,
+      [v.ime.trim(), v.enota, v.kategorija, JSON.stringify(v.alergeni), v.opomba, JSON.stringify(v.prevodi ?? {})],
+    );
+    return vSurovino(r);
+  }
+
+  async posodobiSurovino(id: string, v: Partial<PodatkiSurovine> & { aktivna?: boolean }) {
+    const [o] = await this.db.q("select * from surovine where id = $1", [id]);
+    if (!o) throw new Error("Surovina ne obstaja.");
+    const zdaj = { ...vSurovino(o), ...v };
+    if (!zdaj.ime.trim()) throw new Error("Ime surovine je obvezno.");
+    if (await this.obstajaIme(zdaj.ime, id)) throw new Error(`Surovina »${zdaj.ime.trim()}« že obstaja.`);
+    const [r] = await this.db.q(
+      `update surovine set ime=$1, enota=$2, kategorija=$3, alergeni=array(select jsonb_array_elements_text($4::jsonb)),
+       opomba=$5, prevodi=$6::jsonb, aktivna=$7 where id=$8 returning *`,
+      [
+        zdaj.ime.trim(), zdaj.enota, zdaj.kategorija, JSON.stringify(zdaj.alergeni), zdaj.opomba,
+        JSON.stringify(zdaj.prevodi), zdaj.aktivna, id,
+      ],
+    );
+    return vSurovino(r);
   }
 
   // --- Izvedbe --------------------------------------------------------------

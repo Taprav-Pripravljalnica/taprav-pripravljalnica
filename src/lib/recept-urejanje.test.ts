@@ -1,0 +1,104 @@
+import { describe, expect, it } from "vitest";
+import { SMETANOVA_OMAKA, TESTNE_SUROVINE } from "./podatki/testni-podatki";
+import type { Surovina } from "./podatki/tipi";
+import { NapakaRecepta, kljucIzImena, preveriRecept, razlikeVerzij } from "./recept-urejanje";
+
+const surovine: Surovina[] = TESTNE_SUROVINE.map((s, i) => ({ ...s, id: `s${i}`, aktivna: true }));
+const recept = {
+  ...SMETANOVA_OMAKA,
+  sestavine: SMETANOVA_OMAKA.sestavine.map((s) => ({ ...s, surovinaId: surovine.find((x) => x.ime === s.ime)!.id })),
+};
+const napake = (v: unknown) => {
+  try {
+    preveriRecept(v, surovine);
+    return [];
+  } catch (e) {
+    return (e as NapakaRecepta).napake;
+  }
+};
+
+describe("ključi spremenljivk", () => {
+  it("iz imena naredi ključ brez šumnikov in brez podvajanja", () => {
+    expect(kljucIzImena("Česen v prahu")).toBe("cesen_v_prahu");
+    expect(kljucIzImena("Grški jogurt 10%")).toBe("grski_jogurt_10");
+    expect(kljucIzImena("Sol", ["sol"])).toBe("sol_2");
+    expect(kljucIzImena("50 g omačnica")).toBe("x_50_g_omacnica");
+  });
+});
+
+describe("preverjanje recepta", () => {
+  it("testni recept je veljaven, osnovna šarža = vsota sestavin", () => {
+    const r = preveriRecept({ ...recept, osnovnaSarzaG: 1 }, surovine);
+    expect(r.osnovnaSarzaG).toBe(17220);
+    expect(r.embalaza.map((e) => e.prioriteta)).toEqual([1, 2]);
+    expect(r.sestavine[0].ime).toBe("Kisla smetana");
+  });
+
+  it("ime sestavine vzame iz šifranta surovin", () => {
+    const r = preveriRecept(
+      { ...recept, sestavine: [{ ...recept.sestavine[0], ime: "karkoli" }, ...recept.sestavine.slice(1)] },
+      surovine,
+    );
+    expect(r.sestavine[0].ime).toBe("Kisla smetana");
+  });
+
+  it("najde vse napake naenkrat", () => {
+    const n = napake({
+      ...recept,
+      ime: "",
+      sestavine: [{ kljuc: "sol", surovinaId: "ne-obstaja", kolicinaG: 0 }, { kljuc: "sol", surovinaId: "s7", kolicinaG: 5 }],
+      koraki: [
+        { faza: "delo", besedilo: "Dodaj {sol} in {kisla_smetana}.", pogoj: "st_vrecka_kt >> 0", kkt: [] },
+        { faza: "delo", besedilo: "Pogoj z neznano", pogoj: "st_kozarcev > 0", videoUrl: "www.x.si", kkt: [] },
+      ],
+    });
+    expect(n).toEqual([
+      "Vpiši ime recepta.",
+      "Sestavina 1: izberi surovino s seznama.",
+      "Sestavina 1: količina mora biti večja od 0 g.",
+      "Spremenljivka »sol« je uporabljena dvakrat.",
+      "Korak 1: neznana spremenljivka {kisla_smetana}.",
+      "Korak 1: pogoj »st_vrecka_kt >> 0« ni razumljiv (primer: st_vrecka_kt > 0).",
+      "Korak 2: pogoj uporablja neznano spremenljivko »st_kozarcev«.",
+      "Korak 2: povezava mora začeti s https://",
+    ]);
+  });
+
+  it("brez sestavin in korakov ne gre", () => {
+    expect(napake({ ime: "Prazno" })).toEqual(["Dodaj vsaj eno sestavino.", "Dodaj vsaj en korak."]);
+  });
+
+  it("embalaža rabi ime, vsebino in kupca", () => {
+    expect(
+      napake({ ...recept, embalaza: [{ kljuc: "omacnica", ime: "", vsebinaG: 0, kupec: "" }] }).filter((x) =>
+        x.startsWith("Embalaža"),
+      ),
+    ).toEqual(["Embalaža 1: vpiši ime.", "Embalaža 1: vsebina mora biti večja od 0 g.", "Embalaža 1: vpiši kupca (npr. Taprav, KT)."]);
+  });
+});
+
+describe("razlike med verzijami", () => {
+  it("opiše spremembe razumljivo", () => {
+    const nova = {
+      ...recept,
+      stdCasDeloMin: 30,
+      sestavine: [
+        { ...recept.sestavine[0], kolicinaG: 9000 },
+        ...recept.sestavine.slice(1, 8),
+        { kljuc: "limona", surovinaId: "x", ime: "Limonin sok", kolicinaG: 50 },
+      ],
+      pripomocki: [...recept.pripomocki, "Strgalo"],
+      koraki: [...recept.koraki.slice(0, 5), { ...recept.koraki[5], besedilo: "Počisti vse." }],
+    };
+    expect(razlikeVerzij(recept, nova)).toEqual([
+      "Standardni čas dela (min): 28 → 30",
+      "Sestavina Kisla smetana: 10000 g → 9000 g",
+      "Dodana sestavina: Limonin sok 50 g",
+      "Odstranjena sestavina: Poper",
+      "Pripomočki – dodano: Strgalo",
+      "Spremenjen korak 6",
+    ]);
+    expect(razlikeVerzij(null, recept)).toEqual(["Nov recept."]);
+    expect(razlikeVerzij(recept, recept)).toEqual(["Brez vsebinskih sprememb."]);
+  });
+});

@@ -1,4 +1,6 @@
 import type {
+  PodatkiSurovine,
+  Surovina,
   NovaPlanNaloga,
   PlanNaloga,
   SpremembaNaloge,
@@ -46,6 +48,13 @@ export interface Podatki {
   verzijeRecepta(id: string): Promise<ReceptVerzija[]>;
   /** Vsebina recepta, kot je bila v dani verziji (za izvedbo – HACCP). */
   receptVerzija(receptId: string, verzija: number): Promise<ReceptVsebina | null>;
+
+  // --- Surovine (šifrant) -----------------------------------------------------
+  /** Vse surovine (tudi arhivirane), po imenu. */
+  seznamSurovin(): Promise<Surovina[]>;
+  /** Vrže napako, če surovina s tem imenom že obstaja. */
+  dodajSurovino(v: PodatkiSurovine): Promise<Surovina>;
+  posodobiSurovino(id: string, v: Partial<PodatkiSurovine> & { aktivna?: boolean }): Promise<Surovina>;
 
   // --- Izvedbe --------------------------------------------------------------
   ustvariIzvedbo(v: NovaIzvedba): Promise<string>;

@@ -33,6 +33,28 @@ pogodbaPodatkov("supabase (Postgres)", async () => {
   return p;
 });
 
+describe("migracija surovin", () => {
+  it("obstoječe sestavine poveže s surovinami po imenu", async () => {
+    const db = new PGlite();
+    const [m1, m2, m3, ...ostale] = migracije;
+    await db.exec(m1);
+    await db.exec(m2);
+    await db.exec(`
+      insert into recepti (id, ime, osnovna_sarza_g) values ('00000000-0000-4000-8000-000000000001', 'Test', 1000);
+      insert into sestavine (recept_id, kljuc, ime, kolicina_g) values
+        ('00000000-0000-4000-8000-000000000001', 'sol', 'Sol', 10),
+        ('00000000-0000-4000-8000-000000000001', 'sol2', 'SOL', 5),
+        ('00000000-0000-4000-8000-000000000001', 'poper', 'Poper', 2);
+    `);
+    await db.exec(m3);
+    for (const m of ostale) await db.exec(m);
+    const sur = await db.query<{ ime: string }>("select ime from surovine order by ime");
+    expect(sur.rows.map((r) => r.ime.toLowerCase())).toEqual(["poper", "sol"]);
+    const brez = await db.query("select * from sestavine where surovina_id is null");
+    expect(brez.rows).toHaveLength(0);
+  });
+});
+
 describe("prvi zagon v produkciji", () => {
   it("ustvari prvega admina iz okoljskih spremenljivk in po želji testni recept", async () => {
     const p = await prazna();

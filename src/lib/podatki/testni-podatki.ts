@@ -1,7 +1,20 @@
 // TESTNI podatki za lokalni razvoj. Niso za produkcijo.
 // PIN-i spodaj so izmišljeni in služijo samo za preizkus prijave na računalniku.
 
-import type { ReceptVsebina, Vloga } from "./tipi";
+import type { PodatkiSurovine, ReceptVsebina, Vloga } from "./tipi";
+
+/** Šifrant surovin za testni recept. */
+export const TESTNE_SUROVINE: PodatkiSurovine[] = [
+  { ime: "Kisla smetana", enota: "g", kategorija: "Mlečni izdelki", alergeni: ["mleko"], opomba: null, prevodi: {} },
+  { ime: "Majoneza", enota: "g", kategorija: "Omake", alergeni: ["jajca", "gorčica"], opomba: null, prevodi: {} },
+  { ime: "Grški jogurt", enota: "g", kategorija: "Mlečni izdelki", alergeni: ["mleko"], opomba: null, prevodi: {} },
+  { ime: "Drobnjak suh", enota: "g", kategorija: "Začimbe", alergeni: [], opomba: null, prevodi: {} },
+  { ime: "Peteršilj suh", enota: "g", kategorija: "Začimbe", alergeni: [], opomba: null, prevodi: {} },
+  { ime: "Koper suh", enota: "g", kategorija: "Začimbe", alergeni: [], opomba: null, prevodi: {} },
+  { ime: "Česen v prahu", enota: "g", kategorija: "Začimbe", alergeni: [], opomba: null, prevodi: {} },
+  { ime: "Sol", enota: "g", kategorija: "Začimbe", alergeni: [], opomba: null, prevodi: {} },
+  { ime: "Poper", enota: "g", kategorija: "Začimbe", alergeni: [], opomba: null, prevodi: {} },
+];
 
 export const TESTNI_UPORABNIKI: { ime: string; vloga: Vloga; pin: string }[] = [
   { ime: "Jaka", vloga: "admin", pin: "1111" },

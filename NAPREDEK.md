@@ -59,7 +59,14 @@
    - [x] Kljukice priprave se ob »Začni delo« shranijo v izvedbo (s težami in vsebino ob tistem trenutku).
    - [ ] Pregled preteklih tednov plana → s tedenskim planom (gradnja 7).
 2. Naprave: telefon/tablica za delo že deluje; računalniški pogledi (široke tabele, filtri) → pri Rezultatih in Adminu.
-3. [ ] Surovine kot šifrant (tabela `surovine`, sestavina povezana s surovino; brez cen) → skupaj z urejevalnikom receptov.
+3. [x] Surovine kot šifrant: tabela `surovine` (ime, enota, kategorija, alergeni, prevodi, arhiv), sestavina povezana s surovino; model za cene `surovine_cene` pripravljen (še ni v uporabi). Admin → Surovine.
+
+- [x] 6. Urejevalnik receptov za admine + zgodovina verzij
+  - Recepti → »Nov recept«, na receptu »Uredi« in »Zgodovina verzij« (samo admin).
+  - Urejevalnik: osnovni podatki, sestavine (izbira surovine s seznama, hitro dodajanje nove surovine), pripomočki, KKT, embalaža, koraki (faza, besedilo z gumbi za spremenljivke in predogledom, pogoj, timer, video, KKT). Premikanje s puščicama gor/dol.
+  - Osnovna šarža = vsota sestavin (samodejno). Predlog alergenov iz surovin.
+  - Preverjanje pred shranjevanjem (neznane spremenljivke, napačen pogoj, manjkajoči podatki) – vse napake naenkrat, v slovenščini.
+  - Vsako shranjevanje = nova verzija; zgodovina pokaže kdo, kdaj in kaj se je spremenilo.
 
 ## Dopolnilo 2 (večjezičnost, glej konec SPEC.md) – stanje
 
@@ -69,7 +76,7 @@
 
 ## Naslednji korak
 
-Gradnja 6: šifrant surovin + urejevalnik receptov za admine + zgodovina verzij (podatki pripravljeni za prevode).
+Gradnja 7: tedenski plan z drag and drop + fiksne naloge + pregled preteklih tednov (Dopolnilo 1).
 (`PREDAJA.md` za programerja kasneje, ko Jaka reče.)
 
 ## Uporabni ukazi
