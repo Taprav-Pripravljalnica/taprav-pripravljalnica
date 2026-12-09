@@ -82,6 +82,7 @@ function vNalogo(v: Vrstica): PlanNaloga {
     koncalId: (v.koncal_id as string | null) ?? null,
     koncalIme: (v.koncal_ime as string | null) ?? null,
     koncalCas: ms(v.koncal_cas),
+    arhivirano: ms(v.arhivirano),
   };
 }
 
@@ -428,7 +429,7 @@ export class PostgresPodatki implements Podatki {
   async planNaloge(od: string, do_: string) {
     return (
       await this.db.q(
-        `${PostgresPodatki.PLAN_SELECT} where pn.datum between $1::date and $2::date order by pn.datum, pn.vrstni_red`,
+        `${PostgresPodatki.PLAN_SELECT} where pn.datum between $1::date and $2::date and pn.arhivirano is null order by pn.datum, pn.vrstni_red`,
         [od, do_],
       )
     ).map(vNalogo);
@@ -449,16 +450,16 @@ export class PostgresPodatki implements Podatki {
     return r.id as string;
   }
 
-  async izbrisiPlanNalogo(id: string) {
-    await this.db.transakcija(async (t) => {
-      await t.q("update izvedbe set plan_naloga_id = null where plan_naloga_id = $1", [id]);
-      await t.q("delete from plan_naloge where id = $1", [id]);
-    });
+  async arhivirajPlanNalogo(id: string, uporabnikId: string) {
+    await this.db.q(
+      "update plan_naloge set arhivirano = now(), arhiviral_id = $2 where id = $1 and arhivirano is null",
+      [id, uporabnikId],
+    );
   }
 
   async prevzemiNalogo(id: string, uporabnikId: string) {
     const r = await this.db.q(
-      "update plan_naloge set status='prevzeto', prevzel_id=$1, prevzel_cas=now() where id=$2 and status='odprto' returning id",
+      "update plan_naloge set status='prevzeto', prevzel_id=$1, prevzel_cas=now() where id=$2 and status='odprto' and arhivirano is null returning id",
       [uporabnikId, id],
     );
     return r.length === 1;

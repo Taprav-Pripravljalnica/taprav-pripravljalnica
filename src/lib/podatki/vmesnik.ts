@@ -61,11 +61,12 @@ export interface Podatki {
   odprteIzvedbeUporabnika(uporabnikId: string): Promise<IzvedbaPodatki[]>;
 
   // --- Plan dela -----------------------------------------------------------
-  /** Naloge od datuma do datuma (vključno), urejene po dnevu in vrstnem redu. */
+  /** Nearhivirane naloge od datuma do datuma (vključno), urejene po dnevu in vrstnem redu. */
   planNaloge(od: string, do_: string): Promise<PlanNaloga[]>;
   planNalogaPoId(id: string): Promise<PlanNaloga | null>;
   dodajPlanNalogo(v: NovaPlanNaloga): Promise<string>;
-  izbrisiPlanNalogo(id: string): Promise<void>;
+  /** »Odstrani« iz plana: naloga se samo arhivira (Dopolnilo 1 – nič se ne briše). */
+  arhivirajPlanNalogo(id: string, uporabnikId: string): Promise<void>;
   /** Prevzem: uspe samo, če je naloga še odprta (dva hkrati -> samo eden). */
   prevzemiNalogo(id: string, uporabnikId: string): Promise<boolean>;
   posodobiNalogo(id: string, s: SpremembaNaloge): Promise<void>;

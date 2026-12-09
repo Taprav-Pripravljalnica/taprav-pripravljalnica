@@ -135,9 +135,17 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
         zacetek: Date.now(),
       });
       expect((await p.izvedbaPoId(izvedba))?.planNalogaId).toBe(n1);
-      await p.izbrisiPlanNalogo(n1);
-      expect(await p.planNalogaPoId(n1)).toBeNull();
-      expect((await p.izvedbaPoId(izvedba))?.planNalogaId).toBeNull();
+      // Odstranitev = arhiv: ni več v planu, a ostane v zgodovini (z izvedbo vred)
+      await p.arhivirajPlanNalogo(n1, jaka.id);
+      expect((await p.planNaloge("2026-12-09", "2026-12-13")).map((n) => n.id)).not.toContain(n1);
+      const arhivirana = (await p.planNalogaPoId(n1))!;
+      expect(arhivirana.arhivirano).toBeTypeOf("number");
+      expect(arhivirana.status).toBe("koncano");
+      expect((await p.izvedbaPoId(izvedba))?.planNalogaId).toBe(n1);
+      expect(await p.prevzemiNalogo(n2, ana.id)).toBe(true);
+      await p.posodobiNalogo(n2, { status: "odprto", prevzelId: null });
+      await p.arhivirajPlanNalogo(n2, jaka.id);
+      expect(await p.prevzemiNalogo(n2, ana.id)).toBe(false);
     });
   });
 

@@ -120,3 +120,12 @@ create table if not exists odpisi (
   opomba text
 );
 `;
+
+/**
+ * Stolpci, dodani po prvi različici (kot migracije v supabase/migrations).
+ * Obstoječa lokalna baza jih dobi ob zagonu, podatki ostanejo.
+ */
+export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: string][] = [
+  ["plan_naloge", "arhivirano", "text"],
+  ["plan_naloge", "arhiviral_id", "text references uporabniki(id)"],
+];

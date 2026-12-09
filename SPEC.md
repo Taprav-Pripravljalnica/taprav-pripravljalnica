@@ -211,3 +211,11 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 1. **Zgodovina: nič se ne briše.** Plani, naloge, izvedbe, kljukice, časi, izpleni in odpisi se ob »brisanju« samo arhivirajo. Pregled preteklih tednov mora biti mogoč.
 2. **Naprave:** telefon in tablica za delo, računalnik za preglede in admin (široke tabele, filtri). Postavitev naj se prilagaja velikosti zaslona.
 3. **Surovine kot šifrant:** sestavina v receptu je povezana s surovino iz seznama surovin (ne prosto besedilo), da kasneje dodamo cene, stroške recepta, marže in tedenski seznam za nabavo. Cen še ne gradi, samo pripravi model.
+
+## Dopolnilo 2 (Jaka, 9. 12. 2026) – večjezičnost
+
+- Vsak uporabnik si v nastavitvah izbere svoj jezik. Za začetek: slovenščina, angleščina in **tretji jezik (Jaka še določi)**.
+- Prevedeni so vmesnik **in vsebina receptov** (imena sestavin, koraki, KKT, pripomočki).
+- Admin piše recept v slovenščini; ob shranjevanju se samodejno prevede v ostale jezike; admin lahko prevod popravi.
+- Številke in količine se ne prevajajo.
+- Če prevoda ni, se prikaže slovenščina.

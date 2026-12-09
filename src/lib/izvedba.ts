@@ -7,7 +7,7 @@ import type { Faza } from "./podatki/tipi";
 export type VrstaPavze = "malica" | "pavza" | "drugo";
 
 export type DogodekVsebina =
-  | { vrsta: "zacni_delo" }
+  | { vrsta: "zacni_delo"; kljukice?: string[] } // obkljukane postavke priprave
   | { vrsta: "zacni_korak"; korakSt: number; faza: Faza }
   | { vrsta: "koncaj_korak"; korakSt: number; kkt: string[] }
   | { vrsta: "pavza"; tip: VrstaPavze }
@@ -72,7 +72,10 @@ export function stanjeIzDnevnika(zacetek: number, dnevnik: Dogodek[]): StanjeIzv
     switch (d.vrsta) {
       case "zacni_delo": {
         const k = odprt();
-        if (k && k.korakSt === null) k.konec = d.cas;
+        if (k && k.korakSt === null) {
+          k.konec = d.cas;
+          k.kkt = d.kljukice ?? null;
+        }
         s.status = "delo";
         break;
       }

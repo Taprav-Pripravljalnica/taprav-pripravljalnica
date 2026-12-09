@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import bcrypt from "bcryptjs";
-import { SQLITE_SHEMA } from "./shema";
+import { SQLITE_DOPOLNITVE, SQLITE_SHEMA } from "./shema";
 import {
   MAKS_NAPACNIH_PRIJAV,
   ZAKLEP_PRIJAVE_MS,
@@ -56,6 +56,12 @@ export class LokalniPodatki implements Podatki {
     if (pot !== ":memory:") mkdirSync(dirname(pot), { recursive: true });
     this.db = new DatabaseSync(pot);
     this.db.exec(SQLITE_SHEMA);
+    for (const [tabela, stolpec, definicija] of SQLITE_DOPOLNITVE) {
+      const stolpci = this.db.prepare(`pragma table_info(${tabela})`).all() as { name: string }[];
+      if (!stolpci.some((x) => x.name === stolpec)) {
+        this.db.exec(`alter table ${tabela} add column ${stolpec} ${definicija}`);
+      }
+    }
   }
 
   private transakcija<T>(fn: () => T): T {
@@ -459,7 +465,7 @@ export class LokalniPodatki implements Podatki {
   async planNaloge(od: string, do_: string) {
     return (
       this.db
-        .prepare(`${LokalniPodatki.PLAN_SELECT} where pn.datum between ? and ? order by pn.datum, pn.vrstni_red`)
+        .prepare(`${LokalniPodatki.PLAN_SELECT} where pn.datum between ? and ? and pn.arhivirano is null order by pn.datum, pn.vrstni_red`)
         .all(od, do_) as Vrstica[]
     ).map(vNalogo);
   }
@@ -483,16 +489,15 @@ export class LokalniPodatki implements Podatki {
     return id;
   }
 
-  async izbrisiPlanNalogo(id: string) {
-    this.transakcija(() => {
-      this.db.prepare("update izvedbe set plan_naloga_id = null where plan_naloga_id = ?").run(id);
-      this.db.prepare("delete from plan_naloge where id = ?").run(id);
-    });
+  async arhivirajPlanNalogo(id: string, uporabnikId: string) {
+    this.db
+      .prepare("update plan_naloge set arhivirano = ?, arhiviral_id = ? where id = ? and arhivirano is null")
+      .run(new Date().toISOString(), uporabnikId, id);
   }
 
   async prevzemiNalogo(id: string, uporabnikId: string) {
     const r = this.db
-      .prepare("update plan_naloge set status='prevzeto', prevzel_id=?, prevzel_cas=? where id=? and status='odprto'")
+      .prepare("update plan_naloge set status='prevzeto', prevzel_id=?, prevzel_cas=? where id=? and status='odprto' and arhivirano is null")
       .run(uporabnikId, new Date().toISOString(), id);
     return Number(r.changes) === 1;
   }
@@ -584,6 +589,7 @@ function vNalogo(v: Vrstica): PlanNaloga {
     koncalId: (v.koncal_id as string | null) ?? null,
     koncalIme: (v.koncal_ime as string | null) ?? null,
     koncalCas: ms(v.koncal_cas),
+    arhivirano: ms(v.arhivirano),
   };
 }
 

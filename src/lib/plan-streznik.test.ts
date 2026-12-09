@@ -25,7 +25,7 @@ const nova = (v: Partial<{ receptId: string | null; besedilo: string; narocilo: 
   plan.dodaj(jaka, { datum: D, receptId: v.receptId ?? null, besedilo: v.besedilo ?? "", narocilo: v.narocilo, opomba: "" });
 
 describe("plan dela – pravila", () => {
-  it("samo admin dodaja in briše", async () => {
+  it("samo admin dodaja in odstrani (= arhivira)", async () => {
     await expect(plan.dodaj(ana, { datum: D, receptId, besedilo: "", narocilo: null, opomba: "" })).rejects.toThrow(
       /admin/,
     );
@@ -34,8 +34,10 @@ describe("plan dela – pravila", () => {
       /datum/,
     );
     const id = await nova({ besedilo: "Čiščenje" });
-    await expect(plan.izbrisi(ana, id)).rejects.toThrow(/admin/);
-    await plan.izbrisi(jaka, id);
+    await expect(plan.odstrani(ana, id)).rejects.toThrow(/admin/);
+    await plan.odstrani(jaka, id);
+    expect((await (await podatki()).planNalogaPoId(id))?.arhivirano).toBeTypeOf("number");
+    await expect(plan.prevzemi(ana, id)).rejects.toThrow(/ne obstaja/);
   });
 
   it("prevzem: samo prvi uspe, drugi izve kdo", async () => {

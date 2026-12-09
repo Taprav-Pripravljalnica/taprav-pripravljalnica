@@ -16,7 +16,7 @@ const d = (minuta: number, v: DogodekVsebina): Dogodek => ({ ...v, id: `d${++st}
 describe("izvedba iz dnevnika", () => {
   // Priprava 0–5, korak 0: 5–15 (pavza malica 8–10), korak 1: 15–20, pospravljanje 20–27
   const dnevnik: Dogodek[] = [
-    d(5, { vrsta: "zacni_delo" }),
+    d(5, { vrsta: "zacni_delo", kljukice: ["Kisla smetana 10.000 g", "Postaja pripravljena"] }),
     d(5, { vrsta: "zacni_korak", korakSt: 0, faza: "delo" }),
     d(8, { vrsta: "pavza", tip: "malica" }),
     d(10, { vrsta: "nadaljuj" }),
@@ -34,6 +34,7 @@ describe("izvedba iz dnevnika", () => {
     expect(s.status).toBe("koncano");
     expect(s.koraki.map((k) => k.korakSt)).toEqual([null, 0, 1, 5]);
     expect(s.koraki[2].kkt).toEqual(["Homogeno", "Okus OK"]);
+    expect(s.koraki[0].kkt).toEqual(["Kisla smetana 10.000 g", "Postaja pripravljena"]);
     expect(s.konec).toBe(29 * MIN);
     expect(s.zakljucek?.izplenG).toBe(14500);
   });

@@ -31,6 +31,11 @@ export function preveriDogodek(x: unknown): Dogodek | null {
   let v: DogodekVsebina | null = null;
   switch (d.vrsta) {
     case "zacni_delo":
+      v = {
+        vrsta: "zacni_delo",
+        ...(Array.isArray(d.kljukice) ? { kljukice: d.kljukice.map(String).slice(0, 200) } : {}),
+      };
+      break;
     case "nadaljuj":
     case "zakljucek":
     case "preklici":

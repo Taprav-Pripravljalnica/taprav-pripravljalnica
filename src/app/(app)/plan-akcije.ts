@@ -30,8 +30,8 @@ export async function koncajNalogo(id: string) {
 export async function dodeliNalogo(id: string, komu: string) {
   return izvedi((u) => plan.dodeli(u, id, komu));
 }
-export async function izbrisiNalogo(id: string) {
-  return izvedi((u) => plan.izbrisi(u, id));
+export async function odstraniNalogo(id: string) {
+  return izvedi((u) => plan.odstrani(u, id));
 }
 export async function dodajNalogo(v: {
   datum: string;

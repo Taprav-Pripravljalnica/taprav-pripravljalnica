@@ -10,7 +10,7 @@ export class NapakaPlana extends Error {}
 async function naloga(id: string) {
   const p = await podatki();
   const n = await p.planNalogaPoId(id);
-  if (!n) throw new NapakaPlana("Naloga ne obstaja več.");
+  if (!n || n.arhivirano) throw new NapakaPlana("Naloga ne obstaja več.");
   return { p, n };
 }
 
@@ -60,10 +60,12 @@ export async function dodeli(u: Uporabnik, id: string, komu: string) {
   await p.posodobiNalogo(id, { status: "prevzeto", prevzelId: komu });
 }
 
-export async function izbrisi(u: Uporabnik, id: string) {
+/** Odstrani iz plana = arhiviraj (nič se ne briše). Naloge v delu ni mogoče odstraniti. */
+export async function odstrani(u: Uporabnik, id: string) {
   samoAdmin(u);
-  await naloga(id);
-  await (await podatki()).izbrisiPlanNalogo(id);
+  const { p, n } = await naloga(id);
+  if (n.status === "v_delu") throw new NapakaPlana("Naloga je v delu – najprej naj se izvedba konča ali prekliče.");
+  await p.arhivirajPlanNalogo(id, u.id);
 }
 
 function preveriNarocilo(x: unknown): NarociloKolicine | null {

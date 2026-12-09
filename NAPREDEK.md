@@ -55,16 +55,21 @@
    - [x] Izvedbe: vsak klik je trajno v dnevniku dogodkov; preklicana izvedba ostane (status »preklicano«).
    - [x] Recepti: vsaka sprememba je nova verzija, stare ostanejo.
    - [x] Odpisi: brisanja ni.
-   - [ ] Naloge v planu: »Izbriši« zdaj res izbriše → spremeniti v arhiviranje.
-   - [ ] Kljukice priprave (sestavine, postaja, KKT pred začetkom, embalaža) se zdaj hranijo samo na napravi → shraniti v izvedbo.
+   - [x] Naloge v planu: »Odstrani« nalogo samo arhivira (kdo, kdaj); izvedba ostane povezana z nalogo.
+   - [x] Kljukice priprave se ob »Začni delo« shranijo v izvedbo (s težami in vsebino ob tistem trenutku).
    - [ ] Pregled preteklih tednov plana → s tedenskim planom (gradnja 7).
 2. Naprave: telefon/tablica za delo že deluje; računalniški pogledi (široke tabele, filtri) → pri Rezultatih in Adminu.
 3. [ ] Surovine kot šifrant (tabela `surovine`, sestavina povezana s surovino; brez cen) → skupaj z urejevalnikom receptov.
 
+## Dopolnilo 2 (večjezičnost, glej konec SPEC.md) – stanje
+
+- [ ] Jaka mora določiti tretji jezik (poleg slovenščine in angleščine).
+- [ ] Izbira jezika v nastavitvah uporabnika; vmesnik iz `src/lib/besedila.ts` (že pripravljeno za več jezikov).
+- [ ] Prevodi vsebine receptov (sestavine/surovine, koraki, KKT, pripomočki) z ročnim popravkom; samodejni prevod ob shranjevanju potrebuje prevajalsko storitev (ključ nastavi programer).
+
 ## Naslednji korak
 
-A) Dopolnilo 1: naloge se arhivirajo namesto brisanja, kljukice priprave se shranijo v izvedbo.
-B) Nato gradnja 6: šifrant surovin + urejevalnik receptov za admine + zgodovina verzij.
+Gradnja 6: šifrant surovin + urejevalnik receptov za admine + zgodovina verzij (podatki pripravljeni za prevode).
 (`PREDAJA.md` za programerja kasneje, ko Jaka reče.)
 
 ## Uporabni ukazi

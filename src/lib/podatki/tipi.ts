@@ -158,6 +158,7 @@ export interface PlanNaloga {
   koncalId: string | null;
   koncalIme: string | null;
   koncalCas: number | null;
+  arhivirano: number | null; // ms; arhivirane naloge niso v planu, ostanejo v zgodovini
 }
 
 export interface NovaPlanNaloga {

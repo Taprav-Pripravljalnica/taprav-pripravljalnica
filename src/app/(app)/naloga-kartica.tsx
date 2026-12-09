@@ -8,8 +8,8 @@ import { B } from "@/lib/besedila";
 import type { PlanNaloga } from "@/lib/podatki/tipi";
 import {
   dodeliNalogo,
-  izbrisiNalogo,
   koncajNalogo,
+  odstraniNalogo,
   prevzemiNalogo,
   sprostiNalogo,
   type RezultatPlana,
@@ -150,10 +150,10 @@ export function NalogaKartica({
             <button
               type="button"
               disabled={poteka}
-              onClick={() => (brisem ? izvedi(() => izbrisiNalogo(n.id)) : setBrisem(true))}
+              onClick={() => (brisem ? izvedi(() => odstraniNalogo(n.id)) : setBrisem(true))}
               className={`${gumb} ${brisem ? "bg-red-700 text-white" : "bg-gray-200 text-red-800"} disabled:opacity-40`}
             >
-              <Trash2 size={22} /> {brisem ? B.plan.izbrisiVprasanje : B.plan.izbrisi}
+              <Trash2 size={22} /> {brisem ? B.plan.odstraniVprasanje : B.plan.odstrani}
             </button>
           )}
         </div>

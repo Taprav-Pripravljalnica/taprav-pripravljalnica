@@ -15,9 +15,11 @@ export function ZaslonPripravi(s: Skupno) {
   const [preklic, setPreklic] = useState(false);
 
   const embalaza = preracun.embalaza.filter((e) => e.kosi > 0);
-  const postavke: { kljuc: string; vsebina: React.ReactNode }[] = [
+  // »oznaka« = besedilo, ki se ob »Začni delo« shrani v izvedbo (sledljivost).
+  const postavke: { kljuc: string; oznaka: string; vsebina: React.ReactNode }[] = [
     ...preracun.sestavine.map((x) => ({
       kljuc: `s:${x.kljuc}`,
+      oznaka: `${x.ime} ${fmt(x.g)} g`,
       vsebina: (
         <span className="flex justify-between gap-3">
           <span>{x.ime}</span>
@@ -26,11 +28,12 @@ export function ZaslonPripravi(s: Skupno) {
       ),
     })),
   ];
-  const ostale: { naslov: string; kljuc: string; vsebina: React.ReactNode }[] = [];
+  const ostale: { naslov: string; kljuc: string; oznaka: string; vsebina: React.ReactNode }[] = [];
   if (recept.pripomocki.length)
     ostale.push({
       naslov: B.recepti.pripomocki,
       kljuc: "postaja",
+      oznaka: `${B.izvedba.postajaPripravljena}: ${recept.pripomocki.join(", ")}`,
       vsebina: (
         <>
           <b>{B.izvedba.postajaPripravljena}</b>
@@ -39,17 +42,18 @@ export function ZaslonPripravi(s: Skupno) {
       ),
     });
   recept.kktPredZacetkom.forEach((k, i) =>
-    ostale.push({ naslov: i === 0 ? B.recepti.kktPred : "", kljuc: `kkt:${i}`, vsebina: k }),
+    ostale.push({ naslov: i === 0 ? B.recepti.kktPred : "", kljuc: `kkt:${i}`, oznaka: `KKT: ${k}`, vsebina: k }),
   );
+  const embalazaBesedilo = [
+    ...embalaza.map((e) => `${fmt(e.kosi)} × ${e.ime}`),
+    `${fmt(preracun.nalepke)} nalepk`,
+  ].join(", ");
   if (embalaza.length)
     ostale.push({
       naslov: B.recepti.embalaza,
       kljuc: "embalaza",
-      vsebina: (
-        <b>
-          {[...embalaza.map((e) => `${fmt(e.kosi)} × ${e.ime}`), `${fmt(preracun.nalepke)} nalepk`].join(", ")}
-        </b>
-      ),
+      oznaka: `${B.recepti.embalaza}: ${embalazaBesedilo}`,
+      vsebina: <b>{embalazaBesedilo}</b>,
     });
 
   const vse = [...postavke, ...ostale];
@@ -57,8 +61,9 @@ export function ZaslonPripravi(s: Skupno) {
 
   function zacniDelo() {
     const prvi = s.koraki[0];
-    if (prvi) iz.dodaj({ vrsta: "zacni_delo" }, { vrsta: "zacni_korak", korakSt: prvi.korakSt, faza: prvi.faza });
-    else iz.dodaj({ vrsta: "zacni_delo" }, { vrsta: "zakljucek" });
+    const zacni = { vrsta: "zacni_delo" as const, kljukice: vse.map((p) => p.oznaka) };
+    if (prvi) iz.dodaj(zacni, { vrsta: "zacni_korak", korakSt: prvi.korakSt, faza: prvi.faza });
+    else iz.dodaj(zacni, { vrsta: "zakljucek" });
   }
 
   return (
