@@ -142,4 +142,15 @@ export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: st
   ["plan_naloge", "arhivirano", "text"],
   ["plan_naloge", "arhiviral_id", "text references uporabniki(id)"],
   ["sestavine", "surovina_id", "text references surovine(id)"],
+  ["fiksne_naloge", "opomba", "text"],
+  ["fiksne_naloge", "ustvarjeno", "text"],
+  ["plan_naloge", "fiksna_datum", "text"],
 ];
+
+/** Indeksi, ki se ustvarijo po dopolnitvah. */
+export const SQLITE_INDEKSI = `
+drop index if exists plan_naloge_fiksna_dan_uidx;
+update plan_naloge set fiksna_datum = datum where fiksna_naloga_id is not null and fiksna_datum is null;
+create unique index if not exists plan_naloge_fiksna_izvor_uidx
+  on plan_naloge (fiksna_naloga_id, fiksna_datum) where fiksna_naloga_id is not null;
+`;

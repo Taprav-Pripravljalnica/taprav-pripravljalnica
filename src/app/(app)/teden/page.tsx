@@ -1,0 +1,81 @@
+import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { B } from "@/lib/besedila";
+import { danes, dodajDni, imeDneva, veljavenDatum, zacetekTedna } from "@/lib/datum";
+import { podatki } from "@/lib/podatki";
+import { zagotoviFiksne } from "@/lib/plan-streznik";
+import { povzetekKolicine } from "@/lib/povzetek-kolicine";
+import { trenutniUporabnik } from "@/lib/seja";
+import { Osvezevalec } from "../osvezevalec";
+import { PogledPlana } from "../pogled-plana";
+import { TedenPlan, type NalogaVTednu } from "./teden-plan";
+
+// Tedenski plan (pon–ned). Viden vsem; admin naloge premika z »drag and drop«.
+// Pretekli tedni so na voljo za pregled (Dopolnilo 1 – nič se ne briše).
+export default async function Teden({ searchParams }: PageProps<"/teden">) {
+  const u = await trenutniUporabnik();
+  const { od } = await searchParams;
+  const dan = danes();
+  const pon = zacetekTedna(veljavenDatum(od) ? od : dan);
+  const ned = dodajDni(pon, 6);
+  await zagotoviFiksne(pon, ned, dan);
+
+  const p = await podatki();
+  const naloge = await p.planNaloge(pon, ned);
+  const recepti = new Map(
+    await Promise.all(
+      [...new Set(naloge.map((n) => n.receptId).filter((x): x is string => !!x))].map(
+        async (id) => [id, await p.receptPoId(id)] as const,
+      ),
+    ),
+  );
+
+  const dnevi = Array.from({ length: 7 }, (_, i) => dodajDni(pon, i)).map((datum) => ({
+    datum,
+    ime: imeDneva(datum, true),
+    preteklo: datum < dan,
+    danes: datum === dan,
+    naloge: naloge
+      .filter((n) => n.datum === datum)
+      .map(
+        (n): NalogaVTednu => ({
+          id: n.id,
+          ime: n.receptIme ?? n.besedilo ?? "",
+          recept: !!n.receptId,
+          kolicina: n.receptId && n.narocilo && recepti.get(n.receptId) ? povzetekKolicine(recepti.get(n.receptId)!, n.narocilo) : null,
+          opomba: n.opomba,
+          status: n.status,
+          oseba: n.status === "koncano" ? n.koncalIme : n.prevzelIme,
+          fiksna: !!n.fiksnaNalogaId,
+        }),
+      ),
+  }));
+
+  const fmt = (d: string) => new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
+  const puscica = "flex h-14 w-14 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300";
+  const jeTaTeden = pon === zacetekTedna(dan);
+
+  return (
+    <section className="flex flex-col gap-4">
+      <Osvezevalec />
+      <PogledPlana aktiven="teden" />
+      <div className="flex items-center justify-between gap-2">
+        <Link href={`/teden?od=${dodajDni(pon, -7)}`} aria-label={B.plan.prejsnjiTeden} className={puscica}>
+          <ChevronLeft size={30} />
+        </Link>
+        <div className="flex flex-col items-center">
+          <h1 className="text-center text-2xl font-bold">{B.plan.tedenNaslov(fmt(pon), fmt(ned))}</h1>
+          {!jeTaTeden && (
+            <Link href="/teden" className="text-lg text-green-900 underline">
+              {B.plan.taTedenGumb}
+            </Link>
+          )}
+        </div>
+        <Link href={`/teden?od=${dodajDni(pon, 7)}`} aria-label={B.plan.naslednjiTeden} className={puscica}>
+          <ChevronRight size={30} />
+        </Link>
+      </div>
+      <TedenPlan key={naloge.map((n) => `${n.id}:${n.datum}:${n.vrstniRed}:${n.status}`).join("|")} dnevi={dnevi} admin={u?.vloga === "admin"} />
+    </section>
+  );
+}

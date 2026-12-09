@@ -177,7 +177,22 @@ export interface PlanNaloga {
   koncalIme: string | null;
   koncalCas: number | null;
   arhivirano: number | null; // ms; arhivirane naloge niso v planu, ostanejo v zgodovini
+  fiksnaNalogaId: string | null; // če je nastala iz fiksne naloge
 }
+
+/** Predloga, ki se vsak teden samodejno doda v plan. */
+export interface FiksnaNaloga {
+  id: string;
+  danVTednu: number; // 1 = ponedeljek … 7 = nedelja
+  receptId: string | null;
+  receptIme: string | null;
+  besedilo: string | null;
+  narocilo: NarociloKolicine | null;
+  opomba: string | null;
+  aktivna: boolean;
+}
+
+export type NovaFiksnaNaloga = Omit<FiksnaNaloga, "id" | "receptIme" | "aktivna">;
 
 export interface NovaPlanNaloga {
   datum: string;

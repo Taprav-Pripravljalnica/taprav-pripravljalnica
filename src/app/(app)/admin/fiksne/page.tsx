@@ -1,0 +1,24 @@
+import { B } from "@/lib/besedila";
+import { podatki, type Recept } from "@/lib/podatki";
+import { povzetekKolicine } from "@/lib/povzetek-kolicine";
+import { zahtevajAdmina } from "@/lib/seja";
+import { FiksneNaloge } from "./fiksne-naloge";
+
+export default async function Fiksne() {
+  await zahtevajAdmina();
+  const p = await podatki();
+  const recepti = (
+    await Promise.all((await p.seznamReceptov()).filter((r) => r.aktiven).map((r) => p.receptPoId(r.id)))
+  ).filter((r): r is Recept => !!r);
+  const fiksne = (await p.seznamFiksnih()).map((f) => {
+    const r = recepti.find((x) => x.id === f.receptId);
+    return { ...f, kolicina: r && f.narocilo ? povzetekKolicine(r, f.narocilo) : null };
+  });
+  return (
+    <section className="flex flex-col gap-4">
+      <h1 className="text-3xl font-bold">{B.admin.fiksne}</h1>
+      <p className="text-lg text-gray-700">{B.fiksne.pojasnilo}</p>
+      <FiksneNaloge fiksne={fiksne} recepti={recepti} />
+    </section>
+  );
+}

@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import bcrypt from "bcryptjs";
-import { SQLITE_DOPOLNITVE, SQLITE_SHEMA } from "./shema";
+import { SQLITE_DOPOLNITVE, SQLITE_INDEKSI, SQLITE_SHEMA } from "./shema";
 import {
   MAKS_NAPACNIH_PRIJAV,
   ZAKLEP_PRIJAVE_MS,
@@ -15,6 +15,8 @@ import {
   type Podatki,
 } from "../vmesnik";
 import type {
+  FiksnaNaloga,
+  NovaFiksnaNaloga,
   PodatkiSurovine,
   Surovina,
   NovaPlanNaloga,
@@ -64,6 +66,7 @@ export class LokalniPodatki implements Podatki {
         this.db.exec(`alter table ${tabela} add column ${stolpec} ${definicija}`);
       }
     }
+    this.db.exec(SQLITE_INDEKSI);
     this.povezisestavineSSurovinami();
   }
 
@@ -587,6 +590,59 @@ export class LokalniPodatki implements Podatki {
         .run(s.koncalId, s.koncalId ? zdaj : null, id);
   }
 
+  async razporediDan(datum: string, ids: string[]) {
+    const u = this.db.prepare("update plan_naloge set datum = ?, vrstni_red = ? where id = ?");
+    this.transakcija(() => ids.forEach((id, i) => u.run(datum, i, id)));
+  }
+
+  // --- Fiksne naloge --------------------------------------------------------
+
+  async seznamFiksnih() {
+    return (
+      this.db
+        .prepare(
+          `select f.*, r.ime as recept_ime from fiksne_naloge f left join recepti r on r.id = f.recept_id
+           order by f.dan_v_tednu, f.ustvarjeno`,
+        )
+        .all() as Vrstica[]
+    ).map(vFiksno);
+  }
+
+  async dodajFiksno(v: NovaFiksnaNaloga) {
+    const id = randomUUID();
+    this.db
+      .prepare(
+        `insert into fiksne_naloge (id, dan_v_tednu, recept_id, besedilo, razdelitev, opomba, aktivna, ustvarjeno)
+         values (?,?,?,?,?,?,1,?)`,
+      )
+      .run(
+        id, v.danVTednu, v.receptId, v.besedilo, v.narocilo ? JSON.stringify(v.narocilo) : null, v.opomba,
+        new Date().toISOString(),
+      );
+    return id;
+  }
+
+  async nastaviFiksnoAktivno(id: string, aktivna: boolean) {
+    this.db.prepare("update fiksne_naloge set aktivna = ? where id = ?").run(aktivna ? 1 : 0, id);
+  }
+
+  async dodajIzFiksne(f: FiksnaNaloga, datum: string) {
+    const { n } = this.db
+      .prepare("select coalesce(max(vrstni_red), -1) + 1 as n from plan_naloge where datum = ?")
+      .get(datum) as { n: number };
+    const r = this.db
+      .prepare(
+        `insert or ignore into plan_naloge
+         (id, datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status, fiksna_naloga_id, fiksna_datum)
+         values (?,?,?,?,?,?,?,'odprto',?,?)`,
+      )
+      .run(
+        randomUUID(), datum, n, f.receptId, f.besedilo, f.narocilo ? JSON.stringify(f.narocilo) : null, f.opomba, f.id,
+        datum,
+      );
+    return Number(r.changes) === 1;
+  }
+
   // --- Odpisi ---------------------------------------------------------------
 
   async dodajOdpis(v: Omit<Odpis, "id" | "datum">): Promise<Odpis> {
@@ -675,6 +731,20 @@ function vNalogo(v: Vrstica): PlanNaloga {
     koncalIme: (v.koncal_ime as string | null) ?? null,
     koncalCas: ms(v.koncal_cas),
     arhivirano: ms(v.arhivirano),
+    fiksnaNalogaId: (v.fiksna_naloga_id as string | null) ?? null,
+  };
+}
+
+function vFiksno(v: Vrstica): FiksnaNaloga {
+  return {
+    id: v.id as string,
+    danVTednu: v.dan_v_tednu as number,
+    receptId: (v.recept_id as string | null) ?? null,
+    receptIme: (v.recept_ime as string | null) ?? null,
+    besedilo: (v.besedilo as string | null) ?? null,
+    narocilo: v.razdelitev ? JSON.parse(v.razdelitev as string) : null,
+    opomba: (v.opomba as string | null) ?? null,
+    aktivna: v.aktivna === 1,
   };
 }
 

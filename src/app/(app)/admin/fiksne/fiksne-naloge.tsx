@@ -1,0 +1,166 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Archive, BookOpen, Plus, RotateCcw } from "lucide-react";
+import { B } from "@/lib/besedila";
+import type { FiksnaNaloga, Recept } from "@/lib/podatki/tipi";
+import { preracunaj, type Narocilo } from "@/lib/preracun";
+import { IzbiraKolicine } from "@/components/izbira-kolicine";
+import { dodajFiksnoAkcija, nastaviFiksnoAkcija } from "../../plan-akcije";
+
+const izbira = (a: boolean) => `min-h-14 rounded-xl px-4 text-lg font-semibold text-left ${a ? "bg-green-800 text-white" : "bg-gray-200"}`;
+const gumb = "flex min-h-14 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold";
+
+export function FiksneNaloge({
+  fiksne,
+  recepti,
+}: {
+  fiksne: (FiksnaNaloga & { kolicina: string | null })[];
+  recepti: Recept[];
+}) {
+  const router = useRouter();
+  const [odprto, setOdprto] = useState(false);
+  const [dan, setDan] = useState(1);
+  const [vrsta, setVrsta] = useState<"recept" | "prosta">(recepti.length ? "recept" : "prosta");
+  const [receptId, setReceptId] = useState(recepti[0]?.id ?? "");
+  const [besedilo, setBesedilo] = useState("");
+  const [zKolicino, setZKolicino] = useState(false);
+  const [narocilo, setNarocilo] = useState<Narocilo>({ nacin: "sarze", sarze: 1, kosi: {} });
+  const [opomba, setOpomba] = useState("");
+  const [napaka, setNapaka] = useState<string | null>(null);
+  const [poteka, zacni] = useTransition();
+  const recept = recepti.find((r) => r.id === receptId);
+  const preracun = useMemo(() => (recept ? preracunaj(recept, narocilo) : null), [recept, narocilo]);
+
+  const shrani = () =>
+    zacni(async () => {
+      const r = await dodajFiksnoAkcija({
+        danVTednu: dan,
+        receptId: vrsta === "recept" ? receptId : null,
+        besedilo: vrsta === "prosta" ? besedilo : "",
+        narocilo: vrsta === "recept" && zKolicino ? narocilo : null,
+        opomba,
+      });
+      if (!r.ok) return setNapaka(r.napaka);
+      setNapaka(null);
+      setOdprto(false);
+      setBesedilo("");
+      setOpomba("");
+      router.refresh();
+    });
+
+  const aktivnost = (id: string, aktivna: boolean) =>
+    zacni(async () => {
+      const r = await nastaviFiksnoAkcija(id, aktivna);
+      setNapaka(r.ok ? null : r.napaka);
+      router.refresh();
+    });
+
+  return (
+    <div className="flex flex-col gap-5">
+      {!odprto ? (
+        <button type="button" onClick={() => setOdprto(true)} className={`${gumb} self-start bg-green-800 text-white`}>
+          <Plus size={24} /> {B.fiksne.nova}
+        </button>
+      ) : (
+        <section className="flex flex-col gap-4 rounded-xl border-2 border-green-900 p-4">
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-xl font-bold">{B.fiksne.dan}</legend>
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-7">
+              {B.fiksne.dnevi.map((d, i) => (
+                <button key={d} type="button" onClick={() => setDan(i + 1)} className={izbira(dan === i + 1)}>
+                  {d}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" className={izbira(vrsta === "recept")} onClick={() => setVrsta("recept")}>
+              {B.plan.recept}
+            </button>
+            <button type="button" className={izbira(vrsta === "prosta")} onClick={() => setVrsta("prosta")}>
+              {B.plan.prostaNaloga}
+            </button>
+          </div>
+          {vrsta === "recept" ? (
+            <>
+              <div className="flex flex-col gap-2">
+                {recepti.map((r) => (
+                  <button key={r.id} type="button" className={izbira(r.id === receptId)} onClick={() => setReceptId(r.id)}>
+                    {r.stevilka !== null && `${r.stevilka}. `}
+                    {r.ime}
+                  </button>
+                ))}
+              </div>
+              <label className="flex min-h-14 items-center gap-3 text-xl">
+                <input type="checkbox" checked={zKolicino} onChange={(e) => setZKolicino(e.target.checked)} className="h-8 w-8" />
+                {B.plan.vpisiKolicino}
+              </label>
+              {zKolicino && recept && preracun && (
+                <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={preracun} />
+              )}
+            </>
+          ) : (
+            <input
+              value={besedilo}
+              onChange={(e) => setBesedilo(e.target.value)}
+              placeholder={B.plan.besedilo}
+              aria-label={B.plan.besedilo}
+              className="h-14 rounded-xl border-2 border-gray-400 px-3 text-xl"
+            />
+          )}
+          <input
+            value={opomba}
+            onChange={(e) => setOpomba(e.target.value)}
+            placeholder={B.plan.opomba}
+            aria-label={B.plan.opomba}
+            className="h-14 rounded-xl border-2 border-gray-400 px-3 text-xl"
+          />
+          {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
+          <div className="flex gap-2">
+            <button type="button" onClick={shrani} disabled={poteka} className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}>
+              {B.fiksne.shrani}
+            </button>
+            <button type="button" onClick={() => setOdprto(false)} className={`${gumb} bg-gray-200`}>
+              {B.surovine.preklici}
+            </button>
+          </div>
+        </section>
+      )}
+
+      {fiksne.length === 0 && <p className="text-xl text-gray-600">{B.fiksne.ni}</p>}
+      {B.fiksne.dnevi.map((imeDneva, i) => {
+        const tega = fiksne.filter((f) => f.danVTednu === i + 1);
+        if (!tega.length) return null;
+        return (
+          <div key={imeDneva} className="flex flex-col gap-2">
+            <h2 className="text-2xl font-bold first-letter:uppercase">{imeDneva}</h2>
+            <ul className="flex flex-col gap-2">
+              {tega.map((f) => (
+                <li
+                  key={f.id}
+                  className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-300 p-4 ${f.aktivna ? "" : "opacity-60"}`}
+                >
+                  <div className="flex min-w-0 flex-col">
+                    <span className="flex items-center gap-2 text-xl font-bold">
+                      {f.receptId && <BookOpen size={20} className="text-green-900" />}
+                      {f.receptIme ?? f.besedilo}
+                      {!f.aktivna && <span className="text-base font-normal">({B.fiksne.vArhivu})</span>}
+                    </span>
+                    {f.kolicina && <span className="text-gray-700">{f.kolicina}</span>}
+                    {f.opomba && <span className="italic text-gray-700">{f.opomba}</span>}
+                  </div>
+                  <button type="button" disabled={poteka} onClick={() => aktivnost(f.id, !f.aktivna)} className={`${gumb} bg-gray-200 disabled:opacity-40`}>
+                    {f.aktivna ? <Archive size={20} /> : <RotateCcw size={20} />}
+                    {f.aktivna ? B.fiksne.arhiviraj : B.fiksne.obnovi}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

@@ -36,7 +36,7 @@ export function Navigacija({ vloga }: { vloga: "admin" | "uporabnik" | null }) {
                  md:inset-x-auto md:inset-y-0 md:left-0 md:w-28 md:flex-col md:border-t-0 md:border-r md:pt-4"
     >
       {zavihki.map(({ pot: href, ime, ikona: Ikona }) => {
-        const aktiven = href === "/" ? pot === "/" : pot.startsWith(href);
+        const aktiven = href === "/" ? pot === "/" || pot.startsWith("/teden") || pot.startsWith("/plan") : pot.startsWith(href);
         const zaklenjen = vloga === null && href !== "/";
         return (
           <Link

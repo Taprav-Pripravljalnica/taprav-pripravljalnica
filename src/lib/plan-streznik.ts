@@ -1,7 +1,7 @@
 import "server-only";
 import { podatki } from "@/lib/podatki";
 import type { NarociloKolicine, Uporabnik } from "@/lib/podatki/tipi";
-import { veljavenDatum } from "@/lib/datum";
+import { danVTednu, dodajDni, veljavenDatum } from "@/lib/datum";
 
 // Pravila za plan dela (kdo sme kaj). Vsako dejanje se preveri na strežniku.
 
@@ -105,4 +105,75 @@ export async function dodaj(
     narocilo: receptId ? preveriNarocilo(v.narocilo) : null,
     opomba: opomba || null,
   });
+}
+
+// --- Tedenski plan in fiksne naloge -------------------------------------------
+
+/**
+ * Fiksne naloge samodejno doda v plan za dneve od danes do »do_« (vključno).
+ * Za pretekle dni se nič ne dodaja. Varno za večkratni klic.
+ */
+export async function zagotoviFiksne(od: string, do_: string, danesDatum: string): Promise<number> {
+  const p = await podatki();
+  const fiksne = (await p.seznamFiksnih()).filter((f) => f.aktivna);
+  if (!fiksne.length) return 0;
+  let dodanih = 0;
+  for (let d = od < danesDatum ? danesDatum : od; d <= do_; d = dodajDni(d, 1)) {
+    const dan = danVTednu(d);
+    for (const f of fiksne.filter((x) => x.danVTednu === dan)) {
+      if (await p.dodajIzFiksne(f, d)) dodanih++;
+    }
+  }
+  return dodanih;
+}
+
+/** Premik nalog (drag and drop): za vsak spremenjen dan nov vrstni red. Samo admin. */
+export async function razporedi(u: Uporabnik, spremembe: unknown) {
+  samoAdmin(u);
+  if (!Array.isArray(spremembe) || spremembe.length === 0 || spremembe.length > 14)
+    throw new NapakaPlana("Neveljavna sprememba.");
+  const p = await podatki();
+  const preverjene: { datum: string; ids: string[] }[] = [];
+  for (const x of spremembe) {
+    const { datum, ids } = (x ?? {}) as { datum?: unknown; ids?: unknown };
+    if (!veljavenDatum(datum) || !Array.isArray(ids) || ids.length > 200) throw new NapakaPlana("Neveljavna sprememba.");
+    for (const id of ids) {
+      const n = typeof id === "string" ? await p.planNalogaPoId(id) : null;
+      if (!n || n.arhivirano) throw new NapakaPlana("Naloga ne obstaja več.");
+      if (n.datum !== datum && n.status !== "odprto" && n.status !== "prevzeto")
+        throw new NapakaPlana(`»${n.receptIme ?? n.besedilo}« je v delu ali končana – ne more na drug dan.`);
+    }
+    preverjene.push({ datum, ids: ids as string[] });
+  }
+  for (const d of preverjene) await p.razporediDan(d.datum, d.ids);
+}
+
+export async function dodajFiksno(
+  u: Uporabnik,
+  v: { danVTednu: unknown; receptId: unknown; besedilo: unknown; narocilo: unknown; opomba: unknown },
+) {
+  samoAdmin(u);
+  const dan = Number(v.danVTednu);
+  if (!Number.isInteger(dan) || dan < 1 || dan > 7) throw new NapakaPlana("Izberi dan v tednu.");
+  const p = await podatki();
+  const receptId = typeof v.receptId === "string" && v.receptId ? v.receptId : null;
+  const besedilo = typeof v.besedilo === "string" ? v.besedilo.trim().slice(0, 300) : "";
+  if (!receptId && !besedilo) throw new NapakaPlana("Izberi recept ali vpiši nalogo.");
+  if (receptId && !(await p.receptPoId(receptId))?.aktiven) throw new NapakaPlana("Recept ne obstaja.");
+  const opomba = typeof v.opomba === "string" ? v.opomba.trim().slice(0, 500) : "";
+  return p.dodajFiksno({
+    danVTednu: dan,
+    receptId,
+    besedilo: receptId ? null : besedilo,
+    narocilo: receptId ? preveriNarocilo(v.narocilo) : null,
+    opomba: opomba || null,
+  });
+}
+
+/** Arhiv namesto brisanja: neaktivna fiksna naloga se ne dodaja več. */
+export async function nastaviFiksno(u: Uporabnik, id: string, aktivna: boolean) {
+  samoAdmin(u);
+  const p = await podatki();
+  if (!(await p.seznamFiksnih()).some((f) => f.id === id)) throw new NapakaPlana("Fiksna naloga ne obstaja.");
+  await p.nastaviFiksnoAktivno(id, aktivna);
 }

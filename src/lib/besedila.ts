@@ -65,6 +65,16 @@ const sl = {
     opomba: "Opomba (kupec, posebnosti …)",
     shrani: "Dodaj v plan",
     mojeDanes: "Moje naloge v planu",
+    pogledDanes: "Danes",
+    pogledTeden: "Teden",
+    tedenNaslov: (od: string, do_: string) => `Teden ${od} – ${do_}`,
+    prejsnjiTeden: "Prejšnji teden",
+    naslednjiTeden: "Naslednji teden",
+    taTedenGumb: "Ta teden",
+    premakniNamig: "Nalogo primi in povleci na drug dan ali mesto.",
+    preteklo: "pretekli dan",
+    fiksna: "fiksna",
+    shranjujem: "Shranjujem …",
     niMojih: "Nimaš prevzetih nalog. Prevzameš jih na Planu dela.",
   },
 
@@ -181,7 +191,21 @@ const sl = {
   admin: {
     surovine: "Surovine",
     surovineOpis: "Šifrant surovin za sestavine receptov",
-    kmalu: "Uporabniki in PIN-i, fiksne naloge – kmalu",
+    fiksne: "Fiksne naloge",
+    fiksneOpis: "Naloge, ki se vsak teden same dodajo v plan",
+    kmalu: "Uporabniki in PIN-i – kmalu",
+  },
+
+  fiksne: {
+    nova: "Nova fiksna naloga",
+    dan: "Dan v tednu",
+    dnevi: ["ponedeljek", "torek", "sreda", "četrtek", "petek", "sobota", "nedelja"],
+    shrani: "Shrani fiksno nalogo",
+    arhiviraj: "V arhiv",
+    obnovi: "Obnovi",
+    vArhivu: "v arhivu (se ne dodaja več)",
+    ni: "Ni fiksnih nalog.",
+    pojasnilo: "Fiksne naloge se samodejno dodajo v plan za današnji in prihodnje dni. Odstranjena naloga se na isti dan ne doda ponovno.",
   },
 
   surovine: {

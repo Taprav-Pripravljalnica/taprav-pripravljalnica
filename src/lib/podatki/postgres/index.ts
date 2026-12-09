@@ -11,6 +11,8 @@ import {
   type Podatki,
 } from "../vmesnik";
 import type {
+  FiksnaNaloga,
+  NovaFiksnaNaloga,
   PodatkiSurovine,
   Surovina,
   NovaPlanNaloga,
@@ -98,6 +100,20 @@ function vNalogo(v: Vrstica): PlanNaloga {
     koncalIme: (v.koncal_ime as string | null) ?? null,
     koncalCas: ms(v.koncal_cas),
     arhivirano: ms(v.arhivirano),
+    fiksnaNalogaId: (v.fiksna_naloga_id as string | null) ?? null,
+  };
+}
+
+function vFiksno(v: Vrstica): FiksnaNaloga {
+  return {
+    id: v.id as string,
+    danVTednu: Number(v.dan_v_tednu),
+    receptId: (v.recept_id as string | null) ?? null,
+    receptIme: (v.recept_ime as string | null) ?? null,
+    besedilo: (v.besedilo as string | null) ?? null,
+    narocilo: (v.razdelitev as FiksnaNaloga["narocilo"]) ?? null,
+    opomba: (v.opomba as string | null) ?? null,
+    aktivna: v.aktivna === true,
   };
 }
 
@@ -537,6 +553,49 @@ export class PostgresPodatki implements Podatki {
         "update plan_naloge set koncal_id=$1, koncal_cas=case when $1::uuid is null then null else now() end where id=$2",
         [s.koncalId, id],
       );
+  }
+
+  async razporediDan(datum: string, ids: string[]) {
+    await this.db.transakcija(async (t) => {
+      for (const [i, id] of ids.entries())
+        await t.q("update plan_naloge set datum = $1::date, vrstni_red = $2 where id = $3", [datum, i, id]);
+    });
+  }
+
+  // --- Fiksne naloge --------------------------------------------------------
+
+  async seznamFiksnih() {
+    return (
+      await this.db.q(
+        `select f.*, r.ime as recept_ime from fiksne_naloge f left join recepti r on r.id = f.recept_id
+         order by f.dan_v_tednu, f.ustvarjeno`,
+      )
+    ).map(vFiksno);
+  }
+
+  async dodajFiksno(v: NovaFiksnaNaloga) {
+    const [r] = await this.db.q(
+      `insert into fiksne_naloge (dan_v_tednu, recept_id, besedilo, razdelitev, opomba)
+       values ($1, $2, $3, $4::jsonb, $5) returning id`,
+      [v.danVTednu, v.receptId, v.besedilo, js(v.narocilo), v.opomba],
+    );
+    return r.id as string;
+  }
+
+  async nastaviFiksnoAktivno(id: string, aktivna: boolean) {
+    await this.db.q("update fiksne_naloge set aktivna = $1 where id = $2", [aktivna, id]);
+  }
+
+  async dodajIzFiksne(f: FiksnaNaloga, datum: string) {
+    const r = await this.db.q(
+      `insert into plan_naloge
+       (datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status, fiksna_naloga_id, fiksna_datum)
+       values ($1::date, (select coalesce(max(vrstni_red), -1) + 1 from plan_naloge where datum = $1::date),
+               $2, $3, $4::jsonb, $5, 'odprto', $6, $1::date)
+       on conflict (fiksna_naloga_id, fiksna_datum) where fiksna_naloga_id is not null do nothing returning id`,
+      [datum, f.receptId, f.besedilo, js(f.narocilo), f.opomba, f.id],
+    );
+    return r.length === 1;
   }
 
   // --- Odpisi ---------------------------------------------------------------

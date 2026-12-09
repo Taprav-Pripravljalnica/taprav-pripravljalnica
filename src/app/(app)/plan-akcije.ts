@@ -42,3 +42,18 @@ export async function dodajNalogo(v: {
 }) {
   return izvedi((u) => plan.dodaj(u, v));
 }
+export async function razporediNaloge(spremembe: { datum: string; ids: string[] }[]) {
+  return izvedi((u) => plan.razporedi(u, spremembe));
+}
+export async function dodajFiksnoAkcija(v: {
+  danVTednu: number;
+  receptId: string | null;
+  besedilo: string;
+  narocilo: unknown;
+  opomba: string;
+}) {
+  return izvedi((u) => plan.dodajFiksno(u, v));
+}
+export async function nastaviFiksnoAkcija(id: string, aktivna: boolean) {
+  return izvedi((u) => plan.nastaviFiksno(u, id, aktivna));
+}

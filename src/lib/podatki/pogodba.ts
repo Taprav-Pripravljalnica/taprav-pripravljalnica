@@ -180,6 +180,51 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
     });
   });
 
+  describe(`${ime}: tedenski plan in fiksne naloge`, () => {
+    it("razporedi naloge po dnevih in vrstnem redu", async () => {
+      const p = await nova();
+      const nova1 = (b: string, d = "2026-12-14") =>
+        p.dodajPlanNalogo({ datum: d, receptId: null, besedilo: b, narocilo: null, opomba: null });
+      const a = await nova1("A");
+      const b = await nova1("B");
+      const c = await nova1("C", "2026-12-15");
+      await p.razporediDan("2026-12-15", [b, c]);
+      await p.razporediDan("2026-12-14", [a]);
+      const teden = await p.planNaloge("2026-12-14", "2026-12-20");
+      expect(teden.map((n) => [n.datum, n.besedilo, n.vrstniRed])).toEqual([
+        ["2026-12-14", "A", 0],
+        ["2026-12-15", "B", 0],
+        ["2026-12-15", "C", 1],
+      ]);
+    });
+
+    it("fiksna naloga se na isti dan doda samo enkrat, tudi po odstranitvi", async () => {
+      const p = await nova();
+      const [{ id: receptId }] = await p.seznamReceptov();
+      const narocilo = { nacin: "sarze" as const, sarze: 1, kosi: {} };
+      const id = await p.dodajFiksno({ danVTednu: 1, receptId, besedilo: null, narocilo, opomba: "vsak ponedeljek" });
+      const [f] = await p.seznamFiksnih();
+      expect(f).toMatchObject({ id, danVTednu: 1, receptIme: "Smetanova omaka z zelišči", aktivna: true, opomba: "vsak ponedeljek" });
+      expect(f.narocilo).toEqual(narocilo);
+
+      expect(await p.dodajIzFiksne(f, "2026-12-14")).toBe(true);
+      expect(await p.dodajIzFiksne(f, "2026-12-14")).toBe(false);
+      const [n] = await p.planNaloge("2026-12-14", "2026-12-14");
+      expect(n).toMatchObject({ fiksnaNalogaId: id, receptId, opomba: "vsak ponedeljek", status: "odprto" });
+      await p.arhivirajPlanNalogo(n.id, (await p.seznamUporabnikov())[0].id);
+      expect(await p.dodajIzFiksne(f, "2026-12-14")).toBe(false);
+      expect(await p.dodajIzFiksne(f, "2026-12-21")).toBe(true);
+      // premik na drug dan ne povzroči ponovnega dodajanja na prvotni dan
+      const [n21] = await p.planNaloge("2026-12-21", "2026-12-21");
+      await p.razporediDan("2026-12-22", [n21.id]);
+      expect(await p.dodajIzFiksne(f, "2026-12-21")).toBe(false);
+      expect(await p.dodajIzFiksne(f, "2026-12-22")).toBe(true);
+
+      await p.nastaviFiksnoAktivno(id, false);
+      expect((await p.seznamFiksnih())[0].aktivna).toBe(false);
+    });
+  });
+
   describe(`${ime}: izvedbe in odpisi`, () => {
     it("shrani izvedbo, dogodke (brez podvajanja), izračun in odpis", async () => {
       const p = await nova();

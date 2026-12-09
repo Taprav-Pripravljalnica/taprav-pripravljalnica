@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Wheat } from "lucide-react";
+import { ChevronRight, Repeat, Wheat } from "lucide-react";
 import { B } from "@/lib/besedila";
 import { zahtevajAdmina } from "@/lib/seja";
 
@@ -16,6 +16,17 @@ export default async function Admin() {
         <span className="flex flex-1 flex-col">
           <span className="text-xl font-bold">{B.admin.surovine}</span>
           <span className="text-gray-600">{B.admin.surovineOpis}</span>
+        </span>
+        <ChevronRight size={28} />
+      </Link>
+      <Link
+        href="/admin/fiksne"
+        className="flex min-h-[72px] items-center gap-4 rounded-xl border border-gray-300 p-4 active:bg-green-50"
+      >
+        <Repeat size={32} className="text-green-900" />
+        <span className="flex flex-1 flex-col">
+          <span className="text-xl font-bold">{B.admin.fiksne}</span>
+          <span className="text-gray-600">{B.admin.fiksneOpis}</span>
         </span>
         <ChevronRight size={28} />
       </Link>

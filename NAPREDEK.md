@@ -57,7 +57,7 @@
    - [x] Odpisi: brisanja ni.
    - [x] Naloge v planu: »Odstrani« nalogo samo arhivira (kdo, kdaj); izvedba ostane povezana z nalogo.
    - [x] Kljukice priprave se ob »Začni delo« shranijo v izvedbo (s težami in vsebino ob tistem trenutku).
-   - [ ] Pregled preteklih tednov plana → s tedenskim planom (gradnja 7).
+   - [x] Pregled preteklih tednov: Plan dela → »Teden« → puščica za prejšnji teden.
 2. Naprave: telefon/tablica za delo že deluje; računalniški pogledi (široke tabele, filtri) → pri Rezultatih in Adminu.
 3. [x] Surovine kot šifrant: tabela `surovine` (ime, enota, kategorija, alergeni, prevodi, arhiv), sestavina povezana s surovino; model za cene `surovine_cene` pripravljen (še ni v uporabi). Admin → Surovine.
 
@@ -67,6 +67,12 @@
   - Osnovna šarža = vsota sestavin (samodejno). Predlog alergenov iz surovin.
   - Preverjanje pred shranjevanjem (neznane spremenljivke, napačen pogoj, manjkajoči podatki) – vse napake naenkrat, v slovenščini.
   - Vsako shranjevanje = nova verzija; zgodovina pokaže kdo, kdaj in kaj se je spremenilo.
+- [x] 7. Tedenski plan z drag and drop + fiksne naloge
+  - Plan dela: preklop »Danes | Teden«. Teden pon–ned, puščici za prejšnji/naslednji teden (pretekli tedni samo za ogled).
+  - Admin nalogo primi za ročaj in jo povleče na drug dan ali mesto (miška, prst na tablici, tudi tipkovnica). Naloga v delu ali končana ne more na drug dan.
+  - Admin → Fiksne naloge: dan v tednu, recept (s količino) ali prosta naloga, opomba; arhiv namesto brisanja.
+  - Fiksne naloge se same dodajo v plan za današnji in prihodnje dni (ob odprtju plana). Odstranjena ali premaknjena naloga se na prvotni dan ne doda ponovno.
+  - Telefon: dnevi drug pod drugim; tablica: 2–4 stolpci; velik zaslon: 7 stolpcev.
 
 ## Dopolnilo 2 (večjezičnost, glej konec SPEC.md) – stanje
 
@@ -76,7 +82,7 @@
 
 ## Naslednji korak
 
-Gradnja 7: tedenski plan z drag and drop + fiksne naloge + pregled preteklih tednov (Dopolnilo 1).
+Gradnja 8: več nalog hkrati (»Na čakanje« s timerjem, obvestilo, malica ustavi vse).
 (`PREDAJA.md` za programerja kasneje, ko Jaka reče.)
 
 ## Uporabni ukazi

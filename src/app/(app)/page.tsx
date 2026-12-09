@@ -5,6 +5,8 @@ import { danes, dodajDni, imeDneva, konecTedna } from "@/lib/datum";
 import { podatki, type PlanNaloga } from "@/lib/podatki";
 import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { trenutniUporabnik } from "@/lib/seja";
+import { zagotoviFiksne } from "@/lib/plan-streznik";
+import { PogledPlana } from "./pogled-plana";
 import { NalogaKartica, type NalogaPrikaz } from "./naloga-kartica";
 import { Osvezevalec } from "./osvezevalec";
 
@@ -14,6 +16,7 @@ export default async function PlanDela() {
   const u = await trenutniUporabnik();
   const p = await podatki();
   const dan = danes();
+  await zagotoviFiksne(dan, konecTedna(dan), dan);
   const naloge = await p.planNaloge(dan, konecTedna(dan));
 
   // Količine kot besedilo (potrebujemo recepte)
@@ -68,6 +71,7 @@ export default async function PlanDela() {
           <Eye size={28} className="shrink-0" /> {B.ogled.pasica}
         </p>
       )}
+      <PogledPlana aktiven="danes" />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">{B.zavihki.plan}</h1>

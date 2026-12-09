@@ -90,3 +90,40 @@ describe("plan dela – pravila", () => {
     expect(await (await podatki()).planNalogaPoId(id)).toMatchObject({ status: "prevzeto", prevzelIme: "Marko" });
   });
 });
+
+describe("tedenski plan in fiksne naloge", () => {
+  it("fiksne naloge se dodajo samo za današnji in prihodnje dni, enkrat", async () => {
+    const p = await podatki();
+    await expect(plan.dodajFiksno(ana, { danVTednu: 1, receptId: null, besedilo: "Čiščenje", narocilo: null, opomba: "" })).rejects.toThrow(/admin/);
+    await expect(plan.dodajFiksno(jaka, { danVTednu: 9, receptId: null, besedilo: "X", narocilo: null, opomba: "" })).rejects.toThrow(/dan/);
+    const pon = await plan.dodajFiksno(jaka, { danVTednu: 1, receptId, besedilo: "", narocilo: { nacin: "sarze", sarze: 1, kosi: {} }, opomba: "" });
+    await plan.dodajFiksno(jaka, { danVTednu: 3, receptId: null, besedilo: "Čiščenje hladilnice", narocilo: null, opomba: "" });
+
+    // Teden 14.–20. 12. 2026, »danes« je sreda 16. 12.: ponedeljek je že mimo
+    expect(await plan.zagotoviFiksne("2026-12-14", "2026-12-20", "2026-12-16")).toBe(1);
+    expect(await plan.zagotoviFiksne("2026-12-14", "2026-12-20", "2026-12-16")).toBe(0);
+    const teden = await p.planNaloge("2026-12-14", "2026-12-20");
+    expect(teden.filter((n) => n.fiksnaNalogaId).map((n) => [n.datum, n.besedilo])).toEqual([["2026-12-16", "Čiščenje hladilnice"]]);
+    // naslednji teden oba
+    expect(await plan.zagotoviFiksne("2026-12-21", "2026-12-27", "2026-12-16")).toBe(2);
+
+    await plan.nastaviFiksno(jaka, pon, false);
+    expect(await plan.zagotoviFiksne("2026-12-28", "2027-01-03", "2026-12-16")).toBe(1);
+  });
+
+  it("premik nalog: samo admin, naloga v delu ne more na drug dan", async () => {
+    const p = await podatki();
+    const a = await plan.dodaj(jaka, { datum: "2027-02-01", receptId: null, besedilo: "A", narocilo: null, opomba: "" });
+    const b = await plan.dodaj(jaka, { datum: "2027-02-01", receptId, besedilo: "", narocilo: null, opomba: "" });
+    await expect(plan.razporedi(ana, [{ datum: "2027-02-02", ids: [a] }])).rejects.toThrow(/admin/);
+    await plan.razporedi(jaka, [
+      { datum: "2027-02-01", ids: [b] },
+      { datum: "2027-02-02", ids: [a] },
+    ]);
+    expect((await p.planNalogaPoId(a))?.datum).toBe("2027-02-02");
+    await izv.zacniIzvedbo(ana, receptId, { nacin: "sarze", sarze: 1, kosi: {} }, b);
+    await expect(plan.razporedi(jaka, [{ datum: "2027-02-03", ids: [b] }])).rejects.toThrow(/v delu/);
+    await plan.razporedi(jaka, [{ datum: "2027-02-01", ids: [b] }]); // isti dan je v redu
+    await expect(plan.razporedi(jaka, [{ datum: "včeraj", ids: [a] }])).rejects.toThrow(/Neveljavna/);
+  });
+});

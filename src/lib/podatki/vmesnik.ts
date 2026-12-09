@@ -1,4 +1,6 @@
 import type {
+  FiksnaNaloga,
+  NovaFiksnaNaloga,
   PodatkiSurovine,
   Surovina,
   NovaPlanNaloga,
@@ -79,6 +81,15 @@ export interface Podatki {
   /** Prevzem: uspe samo, če je naloga še odprta (dva hkrati -> samo eden). */
   prevzemiNalogo(id: string, uporabnikId: string): Promise<boolean>;
   posodobiNalogo(id: string, s: SpremembaNaloge): Promise<void>;
+  /** Nastavi dan in vrstni red nalog (premikanje v tedenskem planu). */
+  razporediDan(datum: string, ids: string[]): Promise<void>;
+
+  // --- Fiksne naloge ----------------------------------------------------------
+  seznamFiksnih(): Promise<FiksnaNaloga[]>;
+  dodajFiksno(v: NovaFiksnaNaloga): Promise<string>;
+  nastaviFiksnoAktivno(id: string, aktivna: boolean): Promise<void>;
+  /** Doda nalogo iz fiksne na ta dan, če je tam še ni bilo (tudi arhivirane). Vrne true, če je dodana. */
+  dodajIzFiksne(f: FiksnaNaloga, datum: string): Promise<boolean>;
 
   // --- Odpisi ---------------------------------------------------------------
   dodajOdpis(v: Omit<Odpis, "id" | "datum">): Promise<Odpis>;
