@@ -21,7 +21,7 @@ describe("testni podatki", () => {
     expect(r.sestavine.map((s) => s.kljuc)).toEqual(SMETANOVA_OMAKA.sestavine.map((s) => s.kljuc));
     expect(r.embalaza.map((e) => e.kljuc)).toEqual(["vrecka_kt", "omacnica"]);
     expect(r.koraki).toHaveLength(6);
-    expect(r.koraki[2].pogoj).toBe("st_vreck_kt > 0");
+    expect(r.koraki[2].pogoj).toBe("st_vrecka_kt > 0");
     expect(r.koraki[1].kkt).toHaveLength(2);
     expect(r.koraki[5].faza).toBe("pospravljanje");
     expect(r.alergeni).toEqual(["mleko", "jajca", "gorčica"]);

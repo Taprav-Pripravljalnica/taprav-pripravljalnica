@@ -1,0 +1,153 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { CheckCircle2, Clock, PlayCircle } from "lucide-react";
+import { B } from "@/lib/besedila";
+import type { Recept } from "@/lib/podatki/tipi";
+import { aktivniKoraki, besediloKoraka, fmt, preracunaj, type Narocilo } from "@/lib/preracun";
+import { IzbiraKolicine } from "@/components/izbira-kolicine";
+
+export function PregledRecepta({ recept: r }: { recept: Recept }) {
+  // Kasneje: privzeto zadnja narejena šarža tega recepta.
+  const [narocilo, setNarocilo] = useState<Narocilo>({ nacin: "sarze", sarze: 1, kosi: {} });
+  const p = useMemo(() => preracunaj(r, narocilo), [r, narocilo]);
+  const koraki = aktivniKoraki(r, p);
+  const stdSkupaj = r.stdCasPripravaMin + r.stdCasDeloMin + r.stdCasPospravljanjeMin;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <header>
+        <h1 className="text-3xl font-bold">
+          {r.stevilka !== null && <span className="text-green-900">{r.stevilka}. </span>}
+          {r.ime}
+        </h1>
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-lg text-gray-700">
+          {r.alergeni.length > 0 && (
+            <span>
+              <b>{B.recepti.alergeni}:</b> {r.alergeni.join(", ")}
+            </span>
+          )}
+          {r.rokUporabeDni !== null && <span>{B.recepti.rok(r.rokUporabeDni)}</span>}
+          {r.shranjevanje && (
+            <span>
+              <b>{B.recepti.shranjevanje}:</b> {r.shranjevanje}
+            </span>
+          )}
+          {stdSkupaj > 0 && (
+            <span className="flex items-center gap-1">
+              <Clock size={20} /> {B.recepti.stdCas}: {B.recepti.min(stdSkupaj)} (
+              {(["priprava", "delo", "pospravljanje"] as const)
+                .map((f) =>
+                  `${B.recepti.faze[f].toLowerCase()} ${
+                    { priprava: r.stdCasPripravaMin, delo: r.stdCasDeloMin, pospravljanje: r.stdCasPospravljanjeMin }[f]
+                  }`,
+                )
+                .join(", ")}
+              )
+            </span>
+          )}
+        </div>
+      </header>
+
+      <IzbiraKolicine recept={r} narocilo={narocilo} onChange={setNarocilo} preracun={p} />
+
+      <Razdelek naslov={B.recepti.sestavine}>
+        <ul className="divide-y divide-gray-200">
+          {p.sestavine.map((s) => (
+            <li key={s.kljuc} className="flex justify-between gap-4 py-2 text-xl">
+              <span>{s.ime}</span>
+              <b className="tabular-nums">{fmt(s.g)} g</b>
+            </li>
+          ))}
+        </ul>
+      </Razdelek>
+
+      {r.embalaza.length > 0 && (
+        <Razdelek naslov={B.recepti.embalaza}>
+          <ul className="divide-y divide-gray-200">
+            {p.embalaza.map((e) => (
+              <li key={e.kljuc} className="flex justify-between gap-4 py-2 text-xl">
+                <span>
+                  {e.ime} <span className="text-gray-600">· {e.kupec}</span>
+                </span>
+                <b className="tabular-nums">{fmt(e.kosi)} kos</b>
+              </li>
+            ))}
+            <li className="flex justify-between gap-4 py-2 text-xl">
+              <span>{B.recepti.nalepke}</span>
+              <b className="tabular-nums">{fmt(p.nalepke)} kos</b>
+            </li>
+          </ul>
+          {p.neporabljenoG > 0 && (
+            <p className="mt-2 text-gray-600">{B.recepti.neporabljeno(fmt(p.neporabljenoG))}</p>
+          )}
+        </Razdelek>
+      )}
+
+      {r.pripomocki.length > 0 && (
+        <Razdelek naslov={B.recepti.pripomocki}>
+          <p className="text-xl">{r.pripomocki.join(", ")}</p>
+        </Razdelek>
+      )}
+
+      {r.kktPredZacetkom.length > 0 && (
+        <Razdelek naslov={B.recepti.kktPred}>
+          <ul className="flex flex-col gap-1 text-xl">
+            {r.kktPredZacetkom.map((k) => (
+              <li key={k} className="flex items-start gap-2">
+                <CheckCircle2 size={24} className="mt-0.5 shrink-0 text-green-800" /> {k}
+              </li>
+            ))}
+          </ul>
+        </Razdelek>
+      )}
+
+      <Razdelek naslov={B.recepti.koraki}>
+        <ol className="flex flex-col gap-4">
+          {koraki.map((k, i) => (
+            <li key={k.id ?? i} className={`flex gap-3 ${k.velja ? "" : "opacity-40"}`}>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-200 text-lg font-bold">
+                {i + 1}
+              </span>
+              <div className="flex flex-col gap-1">
+                <span className="text-sm font-semibold uppercase tracking-wide text-gray-600">
+                  {B.recepti.faze[k.faza]}
+                  {k.timerMin ? ` · ${B.recepti.timer(k.timerMin)}` : ""}
+                </span>
+                <p className="text-xl">
+                  {besediloKoraka(k.besedilo, r, p).map((d, j) =>
+                    d.tip === "vrednost" ? <b key={j}>{d.vsebina}</b> : <span key={j}>{d.vsebina}</span>,
+                  )}
+                </p>
+                {!k.velja && <p className="italic">{B.recepti.preskocen}</p>}
+                {k.kkt.length > 0 && (
+                  <ul className="flex flex-col gap-1">
+                    {k.kkt.map((x) => (
+                      <li key={x} className="flex items-start gap-2 text-lg text-green-900">
+                        <CheckCircle2 size={22} className="mt-0.5 shrink-0" /> {B.recepti.kkt}: {x}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {k.videoUrl && (
+                  <a href={k.videoUrl} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 text-lg text-green-900 underline">
+                    <PlayCircle size={24} /> {B.recepti.video}
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Razdelek>
+    </div>
+  );
+}
+
+function Razdelek({ naslov, children }: { naslov: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-xl border border-gray-300 p-4">
+      <h2 className="mb-2 text-2xl font-bold">{naslov}</h2>
+      {children}
+    </section>
+  );
+}

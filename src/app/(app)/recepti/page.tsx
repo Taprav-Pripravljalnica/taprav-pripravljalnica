@@ -1,8 +1,42 @@
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { B } from "@/lib/besedila";
+import { podatki } from "@/lib/podatki";
 import { zahtevajPrijavo } from "@/lib/seja";
-import { Kmalu } from "../kmalu";
 
-export default async function Stran() {
-  await zahtevajPrijavo("/recepti");
-  return <Kmalu naslov={B.zavihki.recepti} />;
+export default async function Recepti() {
+  const u = await zahtevajPrijavo("/recepti");
+  const vsi = await (await podatki()).seznamReceptov();
+  const recepti = u.vloga === "admin" ? vsi : vsi.filter((r) => r.aktiven);
+
+  return (
+    <section className="flex flex-col gap-4">
+      <h1 className="text-3xl font-bold">{B.zavihki.recepti}</h1>
+      {recepti.length === 0 && <p className="text-xl text-gray-600">{B.recepti.prazno}</p>}
+      <ul className="flex flex-col gap-3">
+        {recepti.map((r) => (
+          <li key={r.id}>
+            <Link
+              href={`/recepti/${r.id}`}
+              className="flex min-h-[72px] items-center gap-4 rounded-xl border border-gray-300 p-4 active:bg-green-50"
+            >
+              {r.stevilka !== null && (
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-green-900 text-xl font-bold text-white">
+                  {r.stevilka}
+                </span>
+              )}
+              <span className="flex flex-1 flex-col">
+                <span className="text-xl font-bold">{r.ime}</span>
+                <span className="text-gray-600">
+                  {r.kategorija}
+                  {!r.aktiven && ` · ${B.recepti.neaktiven}`}
+                </span>
+              </span>
+              <ChevronRight size={28} className="shrink-0 text-gray-500" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }

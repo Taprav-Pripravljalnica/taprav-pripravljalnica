@@ -20,12 +20,15 @@
   - Odločitev (Jaka, 9. 12. 2026): **Plan dela je viden brez PIN-a (samo ogled)**, vse ostalo zahteva prijavo.
   - Seja 30 dni (podpisan piškotek), 5 napačnih PIN-ov → 1 min zaklepa, zavihek Admin samo za admine.
   - Telefon: spodnja vrstica; tablica/računalnik: meni na levi.
-- [ ] 2. Recepti: pregled recepta (Smetanova omaka)
+- [x] 2. Recepti: seznam in pregled recepta z izbiro količine (šarže / skupaj kg / po embalaži)
+  - Preračun: `src/lib/preracun.ts` (sestavine na cel gram, najprej embalaža z naročilom, ostanek v zadnjo, nalepke, izgube % pri vpisu po embalaži).
+  - Spremenljivke v korakih: `{kljuc_sestavine}` → »10.000 g kisla smetana«, `{st_<kljuc_embalaze>}` (npr. `{st_vrecka_kt}`, `{st_omacnica}`), `{st_nalepk}`, `{skupaj_kg}`.
+  - Pogoj koraka: npr. `st_vrecka_kt > 0`.
 - [ ] 3. Izvedba recepta: zasloni 1–4
 
 ## Naslednji korak
 
-Gradnja 2: zavihek Recepti – seznam in pregled recepta z izbiro količine.
+Gradnja 3: izvedba recepta (količina → pripravi → delovni način → zaključek), štoparica po korakih.
 
 ## Uporabni ukazi
 

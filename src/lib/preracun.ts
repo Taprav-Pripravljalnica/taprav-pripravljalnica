@@ -1,0 +1,191 @@
+// Preračun recepta za izbrano količino: sestavine, embalaža, nalepke in
+// besedila korakov s spremenljivkami. Čista logika brez baze – deluje
+// enako na strežniku in v brskalniku.
+
+import type { Korak, ReceptVsebina } from "./podatki/tipi";
+
+/**
+ * Kako je vpisana količina:
+ *  - "sarze": število šarž (1 = osnovna šarža), npr. 1 ali 0,5
+ *  - "kg": skupna teža v kg
+ *  - "embalaza": koliko kosov vsake embalaže (teža se izračuna, + izgube %)
+ * `kosi`: pri "sarze"/"kg" fiksno število kosov za embalaže z naročilom
+ * (npr. KT 5 vrečk); ostanek gre v zadnjo embalažo po vrstnem redu polnjenja.
+ */
+export interface Narocilo {
+  nacin: "sarze" | "kg" | "embalaza";
+  sarze?: number;
+  kg?: number;
+  kosi: Record<string, number>;
+}
+
+export interface EmbalazaIzracun {
+  kljuc: string;
+  ime: string;
+  kupec: string;
+  vsebinaG: number;
+  kosi: number;
+  g: number;
+  ostanek: boolean; // ali se ta embalaža polni z ostankom
+  nalepka: boolean;
+}
+
+export interface Preracun {
+  faktor: number;
+  skupajG: number;
+  sestavine: { kljuc: string; ime: string; g: number }[];
+  embalaza: EmbalazaIzracun[];
+  nalepke: number;
+  /** Ostanek v gramih, ki ne napolni cele embalaže. */
+  neporabljenoG: number;
+  /** Naročilo po embalaži je večje od skupne količine. */
+  premalo: boolean;
+  spremenljivke: Record<string, number>;
+}
+
+export const fmt = (n: number, decimalk = 0) =>
+  new Intl.NumberFormat("sl-SI", { useGrouping: "always", maximumFractionDigits: decimalk }).format(n);
+
+/** Embalaže po vrstnem redu polnjenja. */
+export function poPrioriteti<T extends { prioriteta: number }>(e: T[]): T[] {
+  return [...e].sort((a, b) => a.prioriteta - b.prioriteta);
+}
+
+/** Ključ embalaže, ki se polni z ostankom (zadnja po vrstnem redu). */
+export function ostanekKljuc(r: Pick<ReceptVsebina, "embalaza">): string | null {
+  const e = poPrioriteti(r.embalaza);
+  return e.length ? e[e.length - 1].kljuc : null;
+}
+
+const pozitivno = (n: number | undefined) => (Number.isFinite(n) && n! > 0 ? n! : 0);
+const celo = (n: number | undefined) => Math.floor(pozitivno(n));
+
+export function preracunaj(r: ReceptVsebina, n: Narocilo): Preracun {
+  const embalaze = poPrioriteti(r.embalaza);
+  const ostanek = ostanekKljuc(r);
+  let skupajG: number;
+  let premalo = false;
+  let neporabljenoG = 0;
+  const kosi: Record<string, number> = {};
+
+  if (n.nacin === "embalaza") {
+    let g = 0;
+    for (const e of embalaze) {
+      kosi[e.kljuc] = celo(n.kosi[e.kljuc]);
+      g += kosi[e.kljuc] * e.vsebinaG;
+    }
+    skupajG = Math.round(g * (1 + pozitivno(r.izgubePct) / 100));
+  } else {
+    skupajG = Math.round(
+      n.nacin === "kg" ? pozitivno(n.kg) * 1000 : pozitivno(n.sarze) * r.osnovnaSarzaG,
+    );
+    // Najprej embalaže z naročilom (fiksno št. kosov), ostanek v zadnjo.
+    let preostanek = skupajG;
+    for (const e of embalaze) {
+      if (e.kljuc === ostanek) continue;
+      const zelenih = celo(n.kosi[e.kljuc]);
+      const moznih = Math.floor(preostanek / e.vsebinaG);
+      if (zelenih > moznih) premalo = true;
+      kosi[e.kljuc] = Math.min(zelenih, moznih);
+      preostanek -= kosi[e.kljuc] * e.vsebinaG;
+    }
+    if (ostanek) {
+      const e = embalaze[embalaze.length - 1];
+      kosi[e.kljuc] = Math.floor(preostanek / e.vsebinaG);
+      preostanek -= kosi[e.kljuc] * e.vsebinaG;
+    }
+    neporabljenoG = Math.round(preostanek);
+  }
+
+  const faktor = skupajG / r.osnovnaSarzaG;
+  const sestavine = r.sestavine.map((s) => ({
+    kljuc: s.kljuc,
+    ime: s.ime,
+    g: Math.round(s.kolicinaG * faktor),
+  }));
+  const embalaza = embalaze.map((e) => ({
+    kljuc: e.kljuc,
+    ime: e.ime,
+    kupec: e.kupec,
+    vsebinaG: e.vsebinaG,
+    kosi: kosi[e.kljuc] ?? 0,
+    g: (kosi[e.kljuc] ?? 0) * e.vsebinaG,
+    ostanek: n.nacin !== "embalaza" && e.kljuc === ostanek,
+    nalepka: e.nalepka,
+  }));
+  const nalepke = embalaza.reduce((s, e) => s + (e.nalepka ? e.kosi : 0), 0);
+
+  const spremenljivke: Record<string, number> = {
+    skupaj_kg: skupajG / 1000,
+    skupaj_g: skupajG,
+    st_nalepk: nalepke,
+    faktor,
+  };
+  for (const s of sestavine) spremenljivke[s.kljuc] = s.g;
+  for (const e of embalaza) spremenljivke[`st_${e.kljuc}`] = e.kosi;
+
+  return { faktor, skupajG, sestavine, embalaza, nalepke, neporabljenoG, premalo, spremenljivke };
+}
+
+/** Seznam spremenljivk, ki jih lahko uporabi besedilo koraka (za urejevalnik). */
+export function razpolozljiveSpremenljivke(r: ReceptVsebina): string[] {
+  return [
+    ...r.sestavine.map((s) => s.kljuc),
+    ...r.embalaza.map((e) => `st_${e.kljuc}`),
+    "st_nalepk",
+    "skupaj_kg",
+  ];
+}
+
+export type DelBesedila = { tip: "besedilo"; vsebina: string } | { tip: "vrednost"; vsebina: string };
+
+/**
+ * Besedilo koraka razbije na dele: navadno besedilo in izračunane vrednosti
+ * (da jih lahko zaslon poudari). {kisla_smetana} -> "10.000 g kisla smetana".
+ */
+export function besediloKoraka(besedilo: string, r: ReceptVsebina, p: Preracun): DelBesedila[] {
+  const imena = new Map(r.sestavine.map((s) => [s.kljuc, s.ime]));
+  const deli: DelBesedila[] = [];
+  let zadnji = 0;
+  for (const m of besedilo.matchAll(/\{([a-z0-9_]+)\}/gi)) {
+    if (m.index! > zadnji) deli.push({ tip: "besedilo", vsebina: besedilo.slice(zadnji, m.index) });
+    deli.push({ tip: "vrednost", vsebina: vrednostSpremenljivke(m[1], imena, p) ?? m[0] });
+    zadnji = m.index! + m[0].length;
+  }
+  if (zadnji < besedilo.length) deli.push({ tip: "besedilo", vsebina: besedilo.slice(zadnji) });
+  return deli;
+}
+
+function vrednostSpremenljivke(ime: string, imena: Map<string, string>, p: Preracun): string | null {
+  const v = p.spremenljivke[ime];
+  if (v === undefined) return null;
+  if (imena.has(ime)) return `${fmt(v)} g ${imena.get(ime)!.toLowerCase()}`;
+  if (ime === "skupaj_kg") return `${fmt(v, 2)} kg`;
+  if (ime === "skupaj_g") return `${fmt(v)} g`;
+  return fmt(v);
+}
+
+/**
+ * Pogoj koraka, npr. "st_vrecka_kt > 0". Podprto: <spremenljivka> <op> <število>,
+ * op je eden od > >= < <= == !=. Neveljaven pogoj -> korak se prikaže (varneje).
+ */
+export function pogojVelja(pogoj: string | null, p: Preracun): boolean {
+  if (!pogoj?.trim()) return true;
+  const m = pogoj.trim().match(/^([a-z0-9_]+)\s*(>=|<=|==|!=|>|<)\s*(-?\d+(?:[.,]\d+)?)$/i);
+  if (!m) return true;
+  const levo = p.spremenljivke[m[1]];
+  if (levo === undefined) return true;
+  const desno = Number(m[3].replace(",", "."));
+  switch (m[2]) {
+    case ">": return levo > desno;
+    case ">=": return levo >= desno;
+    case "<": return levo < desno;
+    case "<=": return levo <= desno;
+    case "==": return levo === desno;
+    default: return levo !== desno;
+  }
+}
+
+export function aktivniKoraki(r: ReceptVsebina, p: Preracun): (Korak & { velja: boolean })[] {
+  return r.koraki.map((k) => ({ ...k, velja: pogojVelja(k.pogoj, p) }));
+}

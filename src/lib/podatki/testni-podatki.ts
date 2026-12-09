@@ -77,8 +77,8 @@ export const SMETANOVA_OMAKA: ReceptVsebina = {
     },
     {
       faza: "delo",
-      besedilo: "Za KT napolni {st_vreck_kt} vrečk po 1 kg in jih vakuumiraj.",
-      pogoj: "st_vreck_kt > 0",
+      besedilo: "Za KT napolni {st_vrecka_kt} vrečk po 1 kg in jih vakuumiraj.",
+      pogoj: "st_vrecka_kt > 0",
       timerMin: null,
       videoUrl: null,
       stdCasMin: null,
@@ -87,7 +87,7 @@ export const SMETANOVA_OMAKA: ReceptVsebina = {
     {
       faza: "delo",
       besedilo:
-        "Ostanek s polnilko napolni po 50 g v omačnice (cca {st_omacnic}), zapri in zloži v sivo košaro.",
+        "Ostanek s polnilko napolni po 50 g v omačnice (cca {st_omacnica}), zapri in zloži v sivo košaro.",
       pogoj: null,
       timerMin: null,
       videoUrl: null,
