@@ -11,12 +11,12 @@ export async function GET(req: Request) {
   if (!u || u.vloga !== "admin") return new Response("Samo za admine.", { status: 403 });
   const q = new URL(req.url).searchParams;
   const f = preberiFilter({ od: q.get("od"), do: q.get("do"), oseba: q.get("oseba"), recept: q.get("recept") });
-  const { vrstice } = await rezultati(u, f);
+  const { vrstice, stroski } = await rezultati(u, f);
 
   const datum = new Intl.DateTimeFormat("sl-SI", { timeZone: "Europe/Ljubljana", day: "2-digit", month: "2-digit", year: "numeric" });
   const ura = new Intl.DateTimeFormat("sl-SI", { timeZone: "Europe/Ljubljana", hour: "2-digit", minute: "2-digit" });
   const csv = vCsv(
-    B.rezultati.csvGlava,
+    [...B.rezultati.csvGlava, ...B.rezultati.csvGlavaStrosek],
     [...vrstice].reverse().map((v) => [
       datum.format(v.konec),
       ura.format(v.konec),
@@ -36,6 +36,15 @@ export async function GET(req: Request) {
       v.odpisG,
       v.odpisKos,
       v.komentar,
+      stroski[v.id]?.planiran.skupaj ?? null,
+      stroski[v.id]?.dejanski.skupaj ?? null,
+      stroski[v.id]?.dejanski.surovine ?? null,
+      stroski[v.id]?.dejanski.embalaza ?? null,
+      stroski[v.id]?.dejanski.delo ?? null,
+      stroski[v.id]?.dejanski.odpis ?? null,
+      stroski[v.id]?.dejanski.rezija ?? null,
+      stroski[v.id]?.dejanski.naKg ?? null,
+      stroski[v.id] ? (stroski[v.id].dejanski.nepopoln ? "da" : "ne") : null,
     ]),
   );
   return new Response(csv, {

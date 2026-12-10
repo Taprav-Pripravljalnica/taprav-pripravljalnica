@@ -1,0 +1,191 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { AlertTriangle, CheckCircle2, Copy, Printer, Share2 } from "lucide-react";
+import { useB } from "@/components/jezik";
+import type { PodatkiTedna, PosnetekSeznama } from "@/lib/seznam-streznik";
+import { besediloNarocila, izpisKolicine, type VrsticaNarocila } from "@/lib/seznam-surovin";
+import { nastaviZalogoAkcija, potrdiTedenAkcija } from "./akcije";
+
+const gumb = "flex min-h-12 items-center gap-2 rounded-xl px-4 text-lg font-bold disabled:opacity-40";
+const datumCas = (iso: string) =>
+  new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Ljubljana" }).format(new Date(iso));
+
+/** Zaloga se vnaša v kg (za g) ali kosih; prikaz v istih enotah. */
+const zalogaVnos = (v: VrsticaNarocila) => (v.zaloga ? String(v.enota === "g" ? v.zaloga / 1000 : v.zaloga).replace(".", ",") : "");
+
+export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
+  const B = useB();
+  const router = useRouter();
+  const [napaka, setNapaka] = useState<string | null>(null);
+  const [kopirano, setKopirano] = useState(false);
+  const [poteka, zacni] = useTransition();
+  const naslov = `${B.seznam.naslovNarocila} (${podatki.teden})`;
+  const besedilo = besediloNarocila(podatki.vrstice, naslov);
+  const zaNarociti = podatki.vrstice.filter((v) => v.naroci > 0);
+
+  const shrani = (surovinaId: string, vnos: string) =>
+    zacni(async () => {
+      const r = await nastaviZalogoAkcija(podatki.teden, surovinaId, vnos.trim() === "" ? "0" : vnos);
+      if (!r.ok) return setNapaka(r.napaka);
+      setNapaka(null);
+      router.refresh();
+    });
+
+  async function deli() {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: naslov, text: besedilo });
+        return;
+      } catch {
+        return; // uporabnik je preklical
+      }
+    }
+    await kopiraj();
+  }
+  async function kopiraj() {
+    await navigator.clipboard.writeText(besedilo);
+    setKopirano(true);
+    setTimeout(() => setKopirano(false), 2500);
+  }
+
+  const stanje = {
+    nepotrjen: { stil: "bg-gray-100 text-gray-900", ikona: null, besedilo: B.seznam.nepotrjen },
+    potrjen: { stil: "bg-green-100 text-green-900", ikona: <CheckCircle2 size={24} />, besedilo: B.seznam.potrjen },
+    spremenjen: { stil: "bg-amber-100 text-amber-900", ikona: <AlertTriangle size={24} />, besedilo: B.seznam.spremenjen },
+  }[podatki.stanje];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className={`flex items-center gap-2 rounded-xl p-3 text-lg font-semibold ${stanje.stil}`}>
+        {stanje.ikona}
+        <span>
+          {stanje.besedilo}
+          {podatki.potrditve[0] && ` (${podatki.potrditve[0].potrdil ?? "?"}, ${datumCas(podatki.potrditve[0].potrjeno)})`}
+        </span>
+      </p>
+
+      {podatki.brezKolicine.length > 0 && (
+        <p className="rounded-lg bg-amber-100 p-3 text-lg text-amber-900">
+          <b>{B.seznam.brezKolicine}:</b> {podatki.brezKolicine.join(", ")}
+        </p>
+      )}
+      {podatki.brezRecepta.length > 0 && (
+        <p className="rounded-lg bg-gray-100 p-3 text-gray-800">
+          {B.seznam.brezRecepta}: {podatki.brezRecepta.join(", ")}
+        </p>
+      )}
+      {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
+
+      {podatki.vrstice.length === 0 ? (
+        <p className="text-lg text-gray-600">{B.seznam.prazno}</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-lg">
+            <thead className="bg-gray-100 text-left">
+              <tr>
+                <th className="p-2">{B.seznam.surovina}</th>
+                <th className="p-2 text-right">{B.seznam.potrebno}</th>
+                <th className="p-2 text-right">{B.seznam.imamo}</th>
+                <th className="p-2 text-right">{B.seznam.manjka}</th>
+                <th className="p-2 text-right">{B.seznam.naroci}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {podatki.vrstice.map((v) => (
+                <tr key={v.kljuc} className="border-t border-gray-200 align-top">
+                  <td className="p-2 font-semibold">{v.ime}</td>
+                  <td className="p-2 text-right tabular-nums">{izpisKolicine(v.kolicina, v.enota)}</td>
+                  <td className="p-2 text-right">
+                    {v.surovinaId ? (
+                      <span className="inline-flex items-center gap-1">
+                        <input
+                          inputMode="decimal"
+                          defaultValue={zalogaVnos(v)}
+                          aria-label={`${B.seznam.imamo}: ${v.ime}`}
+                          onBlur={(e) => e.target.value !== zalogaVnos(v) && shrani(v.surovinaId!, e.target.value)}
+                          className="h-11 w-24 rounded-lg border-2 border-gray-400 px-2 text-right text-lg"
+                        />
+                        <span className="text-base text-gray-600">{v.enota === "g" ? "kg" : "kos"}</span>
+                      </span>
+                    ) : (
+                      <span className="text-sm text-gray-500">{B.seznam.brezPovezave}</span>
+                    )}
+                  </td>
+                  <td className="p-2 text-right tabular-nums">{v.manjka > 0 ? izpisKolicine(v.manjka, v.enota) : "–"}</td>
+                  <td className="p-2 text-right font-bold tabular-nums">
+                    {v.naroci > 0 ? izpisKolicine(v.naroci, v.enota) : "–"}
+                    {v.pakiranje && v.pakiranj ? (
+                      <span className="block text-sm font-normal text-gray-600">
+                        {v.pakiranj} × {izpisKolicine(v.pakiranje, v.enota)}
+                      </span>
+                    ) : null}
+                    {v.naroci > 0 && !v.pakiranje && v.surovinaId && (
+                      <span className="block text-sm font-normal text-amber-900">{B.seznam.brezPakiranja}</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-2 print:hidden">
+        {podatki.smePotrditi && (
+          <button
+            type="button"
+            disabled={poteka}
+            onClick={() =>
+              zacni(async () => {
+                const r = await potrdiTedenAkcija(podatki.teden);
+                if (!r.ok) return setNapaka(r.napaka);
+                setNapaka(null);
+                router.refresh();
+              })
+            }
+            className={`${gumb} bg-green-800 text-white`}
+          >
+            <CheckCircle2 size={22} /> {podatki.stanje === "nepotrjen" ? B.seznam.potrdi : B.seznam.potrdiZnova}
+          </button>
+        )}
+        <button type="button" disabled={zaNarociti.length === 0} onClick={kopiraj} className={`${gumb} bg-gray-200`}>
+          <Copy size={22} /> {kopirano ? B.seznam.kopirano : B.seznam.kopiraj}
+        </button>
+        <button type="button" disabled={zaNarociti.length === 0} onClick={deli} className={`${gumb} bg-gray-200`}>
+          <Share2 size={22} /> {B.seznam.deli}
+        </button>
+        <button type="button" onClick={() => window.print()} className={`${gumb} bg-gray-200`}>
+          <Printer size={22} /> {B.seznam.natisni}
+        </button>
+      </div>
+
+      {podatki.potrditve.length > 0 && (
+        <details className="print:hidden">
+          <summary className="cursor-pointer text-lg font-semibold">{B.seznam.zgodovina} ({podatki.potrditve.length})</summary>
+          <ul className="mt-2 flex flex-col gap-2">
+            {podatki.potrditve.map((p) => {
+              const s = p.posnetek as PosnetekSeznama;
+              return (
+                <li key={p.id} className="rounded-xl border border-gray-300 p-3">
+                  <div className="font-semibold">
+                    {datumCas(p.potrjeno)} · {p.potrdil ?? "?"} · {s.naloge.length} {B.seznam.nalog}
+                  </div>
+                  <ul className="mt-1 text-gray-800">
+                    {s.vrstice.filter((v) => v.naroci > 0).map((v) => (
+                      <li key={v.kljuc}>
+                        {v.ime}: {izpisKolicine(v.naroci, v.enota)}
+                      </li>
+                    ))}
+                    {s.vrstice.every((v) => v.naroci === 0) && <li className="text-gray-600">{B.seznam.nicZaNarociti}</li>}
+                  </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}

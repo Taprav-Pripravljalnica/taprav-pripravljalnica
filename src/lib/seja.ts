@@ -4,6 +4,8 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { podatki, type Uporabnik } from "@/lib/podatki";
+import type { Pravica } from "@/lib/podatki/tipi";
+import { imaPravico } from "@/lib/pravice";
 
 // Seja = podpisan piškotek z id-jem uporabnika in rokom veljavnosti.
 // Podpis (HMAC) prepreči, da bi kdo piškotek ponaredil.
@@ -63,6 +65,13 @@ export function varnaPot(pot: unknown): string {
 export async function zahtevajPrijavo(nazaj = "/"): Promise<Uporabnik> {
   const u = await trenutniUporabnik();
   if (!u) redirect(`/prijava?nazaj=${encodeURIComponent(varnaPot(nazaj))}`);
+  return u;
+}
+
+/** Prijavljen uporabnik s to pravico (admin jo ima vedno); sicer nazaj na domači zaslon. */
+export async function zahtevajPravico(pravica: Pravica, nazaj = "/"): Promise<Uporabnik> {
+  const u = await zahtevajPrijavo(nazaj);
+  if (!imaPravico(u, pravica)) redirect("/");
   return u;
 }
 

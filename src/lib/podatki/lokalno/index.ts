@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import bcrypt from "bcryptjs";
+import { ocistiPravice } from "@/lib/pravice";
 import { SQLITE_DOPOLNITVE, SQLITE_INDEKSI, SQLITE_SHEMA } from "./shema";
 import {
   MAKS_NAPACNIH_PRIJAV,
@@ -20,6 +21,15 @@ import type {
   IzvedbaZaRezultate,
   FiksnaNaloga,
   NovaFiksnaNaloga,
+  CenaSurovine,
+  CenikVnos,
+  PotrditevTedna,
+  Izdaja,
+  NarociloKupca,
+  StatusNarocila,
+  Kupec,
+  Nastavitve,
+  PosnetekStroska,
   PodatkiSurovine,
   Surovina,
   NovaPlanNaloga,
@@ -34,6 +44,7 @@ import type {
   ReceptPovzetek,
   ReceptVerzija,
   ReceptVsebina,
+  Pravica,
   Uporabnik,
   Vloga,
 } from "../tipi";
@@ -49,6 +60,7 @@ function vUporabnika(v: Vrstica): Uporabnik {
     vloga: v.vloga as Vloga,
     aktiven: v.aktiven === 1,
     jezik: ((v.jezik as Jezik) ?? "sl") as Jezik,
+    pravice: ocistiPravice(JSON.parse((v.pravice as string) ?? "[]")),
   };
 }
 
@@ -97,12 +109,13 @@ export class LokalniPodatki implements Podatki {
     const id = randomUUID();
     this.db
       .prepare(
-        `insert into surovine (id, ime, enota, kategorija, alergeni, opomba, prevodi, aktivna, ustvarjeno)
-         values (?,?,?,?,?,?,?,1,?)`,
+        `insert into surovine (id, ime, enota, kategorija, alergeni, opomba, prevodi, aktivna, ustvarjeno, vrsta, pakiranje)
+         values (?,?,?,?,?,?,?,1,?,?,?)`,
       )
       .run(
         id, v.ime.trim(), v.enota ?? "g", v.kategorija ?? null, JSON.stringify(v.alergeni ?? []),
-        v.opomba ?? null, JSON.stringify(v.prevodi ?? {}), new Date().toISOString(),
+        v.opomba ?? null, JSON.stringify(v.prevodi ?? {}), new Date().toISOString(), v.vrsta ?? "surovina",
+        v.pakiranje ?? null,
       );
     return id;
   }
@@ -167,14 +180,20 @@ export class LokalniPodatki implements Podatki {
     return (await this.uporabnikPoId(id))!;
   }
 
-  async posodobiUporabnika(id: string, v: { ime?: string; vloga?: Vloga; aktiven?: boolean }) {
+  async posodobiUporabnika(id: string, v: { ime?: string; vloga?: Vloga; aktiven?: boolean; pravice?: Pravica[] }) {
     const o = await this.uporabnikPoId(id);
     if (!o) throw new Error("Uporabnik ne obstaja.");
     const ime = (v.ime ?? o.ime).trim();
     if (!ime) throw new Error("Ime je obvezno.");
     this.db
-      .prepare("update uporabniki set ime = ?, vloga = ?, aktiven = ? where id = ?")
-      .run(ime, v.vloga ?? o.vloga, (v.aktiven ?? o.aktiven) ? 1 : 0, id);
+      .prepare("update uporabniki set ime = ?, vloga = ?, aktiven = ?, pravice = ? where id = ?")
+      .run(
+        ime,
+        v.vloga ?? o.vloga,
+        (v.aktiven ?? o.aktiven) ? 1 : 0,
+        JSON.stringify(ocistiPravice(v.pravice ?? o.pravice)),
+        id,
+      );
     return (await this.uporabnikPoId(id))!;
   }
 
@@ -291,6 +310,7 @@ export class LokalniPodatki implements Podatki {
         kupec: e.kupec as string,
         prioriteta: e.prioriteta as number,
         nalepka: e.nalepka === 1,
+        material: JSON.parse((e.material as string) || "[]"),
       })),
       koraki: vse("koraki").map((k) => ({
         id: k.id as string,
@@ -372,9 +392,9 @@ export class LokalniPodatki implements Podatki {
       v.embalaza.forEach((e) =>
         this.db
           .prepare(
-            "insert into embalaza (id, recept_id, kljuc, ime, vsebina_g, kupec, prioriteta, nalepka) values (?,?,?,?,?,?,?,?)",
+            "insert into embalaza (id, recept_id, kljuc, ime, vsebina_g, kupec, prioriteta, nalepka, material) values (?,?,?,?,?,?,?,?,?)",
           )
-          .run(randomUUID(), r, e.kljuc, e.ime, e.vsebinaG, e.kupec, e.prioriteta, e.nalepka ? 1 : 0),
+          .run(randomUUID(), r, e.kljuc, e.ime, e.vsebinaG, e.kupec, e.prioriteta, e.nalepka ? 1 : 0, JSON.stringify(e.material ?? [])),
       );
       v.koraki.forEach((k, i) => {
         const kid = randomUUID();
@@ -451,13 +471,323 @@ export class LokalniPodatki implements Podatki {
     if (drug && drug.id !== id) throw new Error(`Surovina »${zdaj.ime.trim()}« že obstaja.`);
     this.db
       .prepare(
-        "update surovine set ime=?, enota=?, kategorija=?, alergeni=?, opomba=?, prevodi=?, aktivna=? where id=?",
+        "update surovine set ime=?, enota=?, kategorija=?, alergeni=?, opomba=?, prevodi=?, aktivna=?, vrsta=?, pakiranje=? where id=?",
       )
       .run(
         zdaj.ime.trim(), zdaj.enota, zdaj.kategorija, JSON.stringify(zdaj.alergeni), zdaj.opomba,
-        JSON.stringify(zdaj.prevodi), zdaj.aktivna ? 1 : 0, id,
+        JSON.stringify(zdaj.prevodi), zdaj.aktivna ? 1 : 0, zdaj.vrsta, zdaj.pakiranje, id,
       );
     return vSurovino(this.db.prepare("select * from surovine where id = ?").get(id) as Vrstica);
+  }
+
+  // --- Tedenski seznam surovin ---------------------------------------------
+
+  async zalogaTedna(teden: string) {
+    const r: Record<string, number> = {};
+    for (const v of this.db.prepare("select surovina_id, kolicina from teden_zaloga where teden = ?").all(teden) as Vrstica[]) {
+      r[v.surovina_id as string] = Number(v.kolicina);
+    }
+    return r;
+  }
+
+  async nastaviZalogoTedna(teden: string, surovinaId: string, kolicina: number, uporabnikId: string) {
+    this.db
+      .prepare(
+        `insert into teden_zaloga (teden, surovina_id, kolicina, vnesel_id, vneseno) values (?,?,?,?,?)
+         on conflict (teden, surovina_id) do update set kolicina = excluded.kolicina, vnesel_id = excluded.vnesel_id, vneseno = excluded.vneseno`,
+      )
+      .run(teden, surovinaId, kolicina, uporabnikId, new Date().toISOString());
+  }
+
+  private static vPotrditev(v: Vrstica): PotrditevTedna {
+    return {
+      id: v.id as string,
+      teden: v.teden as string,
+      podpis: v.podpis as string,
+      posnetek: JSON.parse(v.posnetek as string),
+      potrdil: (v.potrdil_ime as string | null) ?? null,
+      potrjeno: v.potrjeno as string,
+    };
+  }
+
+  async potrdiTeden(v: { teden: string; podpis: string; posnetek: unknown; potrdilId: string }) {
+    const id = randomUUID();
+    this.db
+      .prepare("insert into plan_potrditve (id, teden, podpis, posnetek, potrdil_id, potrjeno) values (?,?,?,?,?,?)")
+      .run(id, v.teden, v.podpis, JSON.stringify(v.posnetek), v.potrdilId, new Date().toISOString());
+    return LokalniPodatki.vPotrditev(
+      this.db.prepare("select p.*, u.ime as potrdil_ime from plan_potrditve p left join uporabniki u on u.id = p.potrdil_id where p.id = ?").get(id) as Vrstica,
+    );
+  }
+
+  async potrditveTedna(teden: string) {
+    return (
+      this.db
+        .prepare(
+          "select p.*, u.ime as potrdil_ime from plan_potrditve p left join uporabniki u on u.id = p.potrdil_id where p.teden = ? order by p.potrjeno desc, p.rowid desc",
+        )
+        .all(teden) as Vrstica[]
+    ).map(LokalniPodatki.vPotrditev);
+  }
+
+  // --- Naročila strank in izdaje -------------------------------------------
+
+  private static readonly NAROCILA_SQL = `select n.*, u.ime as ustvaril_ime,
+    coalesce((select sum(i.kolicina) from izdaje i where i.narocilo_id = n.id and i.storno_od is null), 0)
+    + coalesce((select sum(s.kolicina) from izdaje s join izdaje o on o.id = s.storno_od where o.narocilo_id = n.id), 0) as izdano
+    from narocila_kupcev n left join uporabniki u on u.id = n.ustvaril_id`;
+
+  private static vNarocilo(v: Vrstica): NarociloKupca {
+    return {
+      id: v.id as string,
+      kupecId: v.kupec_id as string,
+      receptId: v.recept_id as string,
+      embalazaKljuc: v.embalaza_kljuc as string,
+      kolicina: v.kolicina as number,
+      rok: (v.rok as string | null) ?? null,
+      opomba: (v.opomba as string | null) ?? null,
+      status: v.status as StatusNarocila,
+      ustvaril: (v.ustvaril_ime as string | null) ?? null,
+      ustvarjeno: v.ustvarjeno as string,
+      izdano: Number(v.izdano),
+    };
+  }
+
+  async seznamNarocil() {
+    return (this.db.prepare(`${LokalniPodatki.NAROCILA_SQL} order by n.ustvarjeno desc`).all() as Vrstica[]).map(LokalniPodatki.vNarocilo);
+  }
+
+  async dodajNarocilo(v: {
+    kupecId: string; receptId: string; embalazaKljuc: string; kolicina: number;
+    rok: string | null; opomba: string | null; ustvarilId: string;
+  }) {
+    const id = randomUUID();
+    this.db
+      .prepare(
+        "insert into narocila_kupcev (id, kupec_id, recept_id, embalaza_kljuc, kolicina, rok, opomba, ustvaril_id, ustvarjeno) values (?,?,?,?,?,?,?,?,?)",
+      )
+      .run(id, v.kupecId, v.receptId, v.embalazaKljuc, v.kolicina, v.rok, v.opomba, v.ustvarilId, new Date().toISOString());
+    return LokalniPodatki.vNarocilo(this.db.prepare(`${LokalniPodatki.NAROCILA_SQL} where n.id = ?`).get(id) as Vrstica);
+  }
+
+  async nastaviStatusNarocila(id: string, status: StatusNarocila) {
+    const r = this.db.prepare("update narocila_kupcev set status = ? where id = ?").run(status, id);
+    if (!r.changes) throw new Error("Naročilo ne obstaja.");
+    return LokalniPodatki.vNarocilo(this.db.prepare(`${LokalniPodatki.NAROCILA_SQL} where n.id = ?`).get(id) as Vrstica);
+  }
+
+  private static readonly IZDAJE_SQL = `select i.*, u.ime as vnesel_ime from izdaje i left join uporabniki u on u.id = i.vnesel_id`;
+
+  private static vIzdajo(v: Vrstica): Izdaja {
+    return {
+      id: v.id as string,
+      kupecId: v.kupec_id as string,
+      receptId: v.recept_id as string,
+      embalazaKljuc: v.embalaza_kljuc as string,
+      kolicina: v.kolicina as number,
+      datum: v.datum as string,
+      narociloId: (v.narocilo_id as string | null) ?? null,
+      stornoOd: (v.storno_od as string | null) ?? null,
+      opomba: (v.opomba as string | null) ?? null,
+      vnesel: (v.vnesel_ime as string | null) ?? null,
+      vneseno: v.vneseno as string,
+    };
+  }
+
+  async seznamIzdaj() {
+    return (this.db.prepare(`${LokalniPodatki.IZDAJE_SQL} order by i.datum desc, i.rowid desc`).all() as Vrstica[]).map(LokalniPodatki.vIzdajo);
+  }
+
+  private vstaviIzdajo(v: {
+    kupecId: string; receptId: string; embalazaKljuc: string; kolicina: number; datum: string;
+    narociloId: string | null; stornoOd: string | null; opomba: string | null; vneselId: string;
+  }) {
+    const id = randomUUID();
+    this.db
+      .prepare(
+        "insert into izdaje (id, kupec_id, recept_id, embalaza_kljuc, kolicina, datum, narocilo_id, storno_od, opomba, vnesel_id, vneseno) values (?,?,?,?,?,?,?,?,?,?,?)",
+      )
+      .run(id, v.kupecId, v.receptId, v.embalazaKljuc, v.kolicina, v.datum, v.narociloId, v.stornoOd, v.opomba, v.vneselId, new Date().toISOString());
+    return LokalniPodatki.vIzdajo(this.db.prepare(`${LokalniPodatki.IZDAJE_SQL} where i.id = ?`).get(id) as Vrstica);
+  }
+
+  async dodajIzdajo(v: {
+    kupecId: string; receptId: string; embalazaKljuc: string; kolicina: number; datum: string;
+    narociloId: string | null; opomba: string | null; vneselId: string;
+  }) {
+    return this.vstaviIzdajo({ ...v, stornoOd: null });
+  }
+
+  async stornirajIzdajo(id: string, vneselId: string) {
+    const o = this.db.prepare("select * from izdaje where id = ?").get(id) as Vrstica | undefined;
+    if (!o) throw new Error("Izdaja ne obstaja.");
+    if (o.storno_od) throw new Error("Storno vnosa ni mogoče stornirati.");
+    if (this.db.prepare("select 1 from izdaje where storno_od = ?").get(id)) throw new Error("Izdaja je že stornirana.");
+    return this.vstaviIzdajo({
+      kupecId: o.kupec_id as string,
+      receptId: o.recept_id as string,
+      embalazaKljuc: o.embalaza_kljuc as string,
+      kolicina: -(o.kolicina as number),
+      datum: o.datum as string,
+      narociloId: (o.narocilo_id as string | null) ?? null,
+      stornoOd: id,
+      opomba: null,
+      vneselId,
+    });
+  }
+
+  // --- Kupci in ceniki -----------------------------------------------------
+
+  private kupecIzVrstice(v: Vrstica): Kupec {
+    return { id: v.id as string, ime: v.ime as string, opomba: (v.opomba as string | null) ?? null, aktiven: v.aktiven === 1 };
+  }
+
+  async seznamKupcev() {
+    return (this.db.prepare("select * from kupci").all() as Vrstica[])
+      .map((v) => this.kupecIzVrstice(v))
+      .sort((a, b) => a.ime.localeCompare(b.ime, "sl"));
+  }
+
+  private kupecPoImenu(ime: string) {
+    const kljuc = ime.trim().toLocaleLowerCase("sl");
+    return this.db
+      .prepare("select * from kupci")
+      .all()
+      .map((v) => this.kupecIzVrstice(v as Vrstica))
+      .find((k) => k.ime.toLocaleLowerCase("sl") === kljuc);
+  }
+
+  async dodajKupca(v: { ime: string; opomba: string | null }) {
+    const ime = v.ime.trim();
+    if (!ime) throw new Error("Ime kupca je obvezno.");
+    if (this.kupecPoImenu(ime)) throw new Error(`Kupec »${ime}« že obstaja.`);
+    const id = randomUUID();
+    this.db
+      .prepare("insert into kupci (id, ime, opomba, aktiven, ustvarjeno) values (?,?,?,1,?)")
+      .run(id, ime, v.opomba, new Date().toISOString());
+    return this.kupecIzVrstice(this.db.prepare("select * from kupci where id = ?").get(id) as Vrstica);
+  }
+
+  async posodobiKupca(id: string, v: { ime?: string; opomba?: string | null; aktiven?: boolean }) {
+    const o = this.db.prepare("select * from kupci where id = ?").get(id) as Vrstica | undefined;
+    if (!o) throw new Error("Kupec ne obstaja.");
+    const zdaj = { ...this.kupecIzVrstice(o), ...v };
+    if (!zdaj.ime.trim()) throw new Error("Ime kupca je obvezno.");
+    const drug = this.kupecPoImenu(zdaj.ime);
+    if (drug && drug.id !== id) throw new Error(`Kupec »${zdaj.ime.trim()}« že obstaja.`);
+    this.db
+      .prepare("update kupci set ime=?, opomba=?, aktiven=? where id=?")
+      .run(zdaj.ime.trim(), zdaj.opomba, zdaj.aktiven ? 1 : 0, id);
+    return this.kupecIzVrstice(this.db.prepare("select * from kupci where id = ?").get(id) as Vrstica);
+  }
+
+  private static readonly CENIK_SQL = `select c.*, u.ime as vnesel_ime from ceniki c left join uporabniki u on u.id = c.vnesel_id`;
+
+  private static vCenik(v: Vrstica): CenikVnos {
+    return {
+      id: v.id as string,
+      kupecId: (v.kupec_id as string | null) ?? null,
+      receptId: v.recept_id as string,
+      embalazaKljuc: v.embalaza_kljuc as string,
+      cenaEur: v.cena_eur as number,
+      veljaOd: v.velja_od as string,
+      kajCe: v.kaj_ce === 1,
+      vnesel: (v.vnesel_ime as string | null) ?? null,
+      vneseno: v.vneseno as string,
+    };
+  }
+
+  async cenikVnosi() {
+    return (
+      this.db.prepare(`${LokalniPodatki.CENIK_SQL} order by c.velja_od desc, c.vneseno desc`).all() as Vrstica[]
+    ).map(LokalniPodatki.vCenik);
+  }
+
+  async dodajCenikVnos(v: {
+    kupecId: string | null;
+    receptId: string;
+    embalazaKljuc: string;
+    cenaEur: number;
+    veljaOd: string;
+    kajCe: boolean;
+    vneselId: string;
+  }) {
+    if (v.kajCe === (v.kupecId !== null)) throw new Error("»Kaj če« cena nima kupca, navadna cena ga mora imeti.");
+    const id = randomUUID();
+    this.db
+      .prepare(
+        "insert into ceniki (id, kupec_id, recept_id, embalaza_kljuc, cena_eur, velja_od, kaj_ce, vnesel_id, vneseno) values (?,?,?,?,?,?,?,?,?)",
+      )
+      .run(id, v.kupecId, v.receptId, v.embalazaKljuc, v.cenaEur, v.veljaOd, v.kajCe ? 1 : 0, v.vneselId, new Date().toISOString());
+    return LokalniPodatki.vCenik(this.db.prepare(`${LokalniPodatki.CENIK_SQL} where c.id = ?`).get(id) as Vrstica);
+  }
+
+  async shraniPosnetekStroska(izvedbaId: string, strosek: unknown, izracunalId: string | null) {
+    this.db
+      .prepare("insert into izvedbe_stroski (id, izvedba_id, izracunano, strosek, izracunal_id) values (?,?,?,?,?)")
+      .run(randomUUID(), izvedbaId, new Date().toISOString(), JSON.stringify(strosek), izracunalId);
+  }
+
+  async posnetkiStroskov(izvedbaIds: string[]) {
+    const rezultat: Record<string, PosnetekStroska> = {};
+    if (!izvedbaIds.length) return rezultat;
+    const vrstice = this.db
+      .prepare(
+        `select * from izvedbe_stroski where izvedba_id in (${izvedbaIds.map(() => "?").join(",")}) order by izracunano asc, rowid asc`,
+      )
+      .all(...izvedbaIds) as Vrstica[];
+    for (const v of vrstice) {
+      // naknadni vnosi povozijo prejšnje (stari ostanejo v bazi)
+      rezultat[v.izvedba_id as string] = {
+        izvedbaId: v.izvedba_id as string,
+        izracunano: v.izracunano as string,
+        strosek: JSON.parse(v.strosek as string),
+      };
+    }
+    return rezultat;
+  }
+
+  async nastavitve(): Promise<Nastavitve> {
+    const v = new Map((this.db.prepare("select kljuc, vrednost from nastavitve").all() as Vrstica[]).map((x) => [x.kljuc, x.vrednost]));
+    return { urnaPostavkaEur: Number(v.get("urna_postavka_eur") ?? 0), rezijaPct: Number(v.get("rezija_pct") ?? 0) };
+  }
+
+  async shraniNastavitve(n: Nastavitve, uporabnikId: string) {
+    const zdaj = new Date().toISOString();
+    const q = this.db.prepare(
+      "insert into nastavitve (kljuc, vrednost, spremenil_id, spremenjeno) values (?,?,?,?) on conflict(kljuc) do update set vrednost=excluded.vrednost, spremenil_id=excluded.spremenil_id, spremenjeno=excluded.spremenjeno",
+    );
+    q.run("urna_postavka_eur", String(n.urnaPostavkaEur), uporabnikId, zdaj);
+    q.run("rezija_pct", String(n.rezijaPct), uporabnikId, zdaj);
+    return this.nastavitve();
+  }
+
+  private static readonly CENE_SQL = `select c.*, u.ime as vnesel_ime from surovine_cene c
+    left join uporabniki u on u.id = c.vnesel_id`;
+
+  async ceneSurovin() {
+    return (
+      this.db.prepare(`${LokalniPodatki.CENE_SQL} order by c.velja_od desc, c.vneseno desc`).all() as Vrstica[]
+    ).map(vCeno);
+  }
+
+  async dodajCenoSurovine(v: {
+    surovinaId: string;
+    cenaNaEnoto: number;
+    veljaOd: string;
+    dobavitelj: string | null;
+    vneselId: string;
+  }) {
+    const s = this.db.prepare("select enota from surovine where id = ?").get(v.surovinaId) as Vrstica | undefined;
+    if (!s) throw new Error("Surovina ne obstaja.");
+    const kolicina = s.enota === "g" ? 1000 : 1;
+    const id = randomUUID();
+    this.db
+      .prepare(
+        "insert into surovine_cene (id, surovina_id, cena_eur, kolicina, dobavitelj, velja_od, vnesel_id, vneseno) values (?,?,?,?,?,?,?,?)",
+      )
+      .run(id, v.surovinaId, Math.round(v.cenaNaEnoto * kolicina * 10000) / 10000, kolicina, v.dobavitelj, v.veljaOd, v.vneselId, new Date().toISOString());
+    return vCeno(this.db.prepare(`${LokalniPodatki.CENE_SQL} where c.id = ?`).get(id) as Vrstica);
   }
 
   // --- Izvedbe --------------------------------------------------------------
@@ -784,6 +1114,20 @@ function vSurovino(v: Vrstica): Surovina {
     opomba: (v.opomba as string | null) ?? null,
     prevodi: JSON.parse((v.prevodi as string) || "{}"),
     aktivna: v.aktivna === 1,
+    vrsta: ((v.vrsta as string) ?? "surovina") as Surovina["vrsta"],
+    pakiranje: v.pakiranje === null || v.pakiranje === undefined ? null : Number(v.pakiranje),
+  };
+}
+
+function vCeno(v: Vrstica): CenaSurovine {
+  return {
+    id: v.id as string,
+    surovinaId: v.surovina_id as string,
+    cenaNaEnoto: (v.cena_eur as number) / (v.kolicina as number),
+    veljaOd: v.velja_od as string,
+    dobavitelj: (v.dobavitelj as string | null) ?? null,
+    vnesel: (v.vnesel_ime as string | null) ?? null,
+    vneseno: v.vneseno as string,
   };
 }
 

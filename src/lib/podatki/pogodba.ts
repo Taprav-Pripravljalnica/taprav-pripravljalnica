@@ -54,6 +54,17 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect((await p.uporabnikPoPinu("8080"))?.id).toBe(novi.id);
     });
 
+    it("pravice po osebi: privzeto nobene, shranijo se, neznane se zavržejo, ostanejo ob drugih spremembah", async () => {
+      const p = await nova();
+      const ana = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[2].pin))!;
+      expect(ana.pravice).toEqual([]);
+      const r = await p.posodobiUporabnika(ana.id, { pravice: ["potrdi_plan", "vidi_cene", "vidi_cene", "izmisljena" as never] });
+      expect(r.pravice).toEqual(["vidi_cene", "potrdi_plan"]);
+      await p.posodobiUporabnika(ana.id, { ime: "Ana Nova" });
+      expect((await p.uporabnikPoId(ana.id))?.pravice).toEqual(["vidi_cene", "potrdi_plan"]);
+      expect((await p.posodobiUporabnika(ana.id, { pravice: [] })).pravice).toEqual([]);
+    });
+
     it("uredi uporabnika, zamenja PIN, arhiv onemogoči prijavo", async () => {
       const p = await nova();
       const ana = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[2].pin))!;
@@ -114,6 +125,136 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
   });
 
   describe(`${ime}: surovine`, () => {
+    it("nastavitve stroškov: privzeto 0, shrani in prebere; material pri embalaži se shrani v recept", async () => {
+      const p = await nova();
+      const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
+      expect(await p.nastavitve()).toEqual({ urnaPostavkaEur: 0, rezijaPct: 0 });
+      expect(await p.shraniNastavitve({ urnaPostavkaEur: 12.5, rezijaPct: 15 }, jaka.id)).toEqual({ urnaPostavkaEur: 12.5, rezijaPct: 15 });
+      await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10 }, jaka.id); // prepis, ne podvojitev
+      expect(await p.nastavitve()).toEqual({ urnaPostavkaEur: 14, rezijaPct: 10 });
+
+      const sur = await p.seznamSurovin();
+      const vrecka = await p.dodajSurovino({ ime: "Vakuum vrečka", enota: "kos", kategorija: null, alergeni: [], opomba: null, prevodi: {}, vrsta: "embalaza" });
+      const recept = (await p.seznamReceptov())[0];
+      const r = (await p.receptPoId(recept.id))!;
+      expect(r.embalaza[0].material).toEqual([]);
+      const nov = await p.shraniRecept(
+        { ...r, embalaza: r.embalaza.map((e, i) => (i === 0 ? { ...e, material: [{ surovinaId: vrecka.id, kolicina: 2 }] } : e)) },
+        jaka.id,
+        r.id,
+      );
+      expect(nov.embalaza[0].material).toEqual([{ surovinaId: vrecka.id, kolicina: 2 }]);
+      expect((await p.receptVerzija(r.id, nov.trenutnaVerzija))?.embalaza[0].material).toEqual([{ surovinaId: vrecka.id, kolicina: 2 }]);
+      expect(sur.length).toBeGreaterThan(0);
+    });
+
+    it("kupci in ceniki: kupec je unikaten in se arhivira; vnosi cen se ne brišejo; kaj če nima kupca", async () => {
+      const p = await nova();
+      const [{ id: receptId }] = await p.seznamReceptov();
+      const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
+      expect(await p.seznamKupcev()).toEqual([]);
+      const k = await p.dodajKupca({ ime: "Žibert interno", opomba: null });
+      await expect(p.dodajKupca({ ime: "žibert INTERNO", opomba: null })).rejects.toThrow(/že obstaja/);
+      expect((await p.posodobiKupca(k.id, { aktiven: false })).aktiven).toBe(false);
+      expect((await p.posodobiKupca(k.id, { aktiven: true, opomba: "notranji" })).opomba).toBe("notranji");
+
+      const v1 = await p.dodajCenikVnos({ kupecId: k.id, receptId, embalazaKljuc: "omacnica", cenaEur: 2.5, veljaOd: "2026-12-01", kajCe: false, vneselId: jaka.id });
+      await p.dodajCenikVnos({ kupecId: k.id, receptId, embalazaKljuc: "omacnica", cenaEur: 2.8, veljaOd: "2026-12-15", kajCe: false, vneselId: jaka.id });
+      await p.dodajCenikVnos({ kupecId: null, receptId, embalazaKljuc: "omacnica", cenaEur: 4, veljaOd: "2026-12-10", kajCe: true, vneselId: jaka.id });
+      expect(v1).toMatchObject({ cenaEur: 2.5, veljaOd: "2026-12-01", kajCe: false, vnesel: jaka.ime });
+      const vsi = await p.cenikVnosi();
+      expect(vsi.map((x) => x.veljaOd)).toEqual(["2026-12-15", "2026-12-10", "2026-12-01"]); // najnovejši najprej
+      expect(vsi.find((x) => x.kajCe)?.kupecId).toBeNull();
+      await expect(p.dodajCenikVnos({ kupecId: null, receptId, embalazaKljuc: "omacnica", cenaEur: 1, veljaOd: "2026-12-10", kajCe: false, vneselId: jaka.id })).rejects.toThrow();
+      await expect(p.dodajCenikVnos({ kupecId: k.id, receptId, embalazaKljuc: "omacnica", cenaEur: 1, veljaOd: "2026-12-10", kajCe: true, vneselId: jaka.id })).rejects.toThrow();
+    });
+
+    it("naročila in izdaje: delna izdaja se šteje, storno je negativen vnos, nič se ne briše", async () => {
+      const p = await nova();
+      const [{ id: receptId }] = await p.seznamReceptov();
+      const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
+      const k = await p.dodajKupca({ ime: "Tiskarna", opomba: null });
+      const n = await p.dodajNarocilo({ kupecId: k.id, receptId, embalazaKljuc: "omacnica", kolicina: 20, rok: "2026-12-20", opomba: null, ustvarilId: jaka.id });
+      expect(n).toMatchObject({ kolicina: 20, status: "odprto", izdano: 0, rok: "2026-12-20", ustvaril: jaka.ime });
+      const i1 = await p.dodajIzdajo({ kupecId: k.id, receptId, embalazaKljuc: "omacnica", kolicina: 12, datum: "2026-12-10", narociloId: n.id, opomba: null, vneselId: jaka.id });
+      const i2 = await p.dodajIzdajo({ kupecId: k.id, receptId, embalazaKljuc: "omacnica", kolicina: 3, datum: "2026-12-11", narociloId: n.id, opomba: "x", vneselId: jaka.id });
+      expect((await p.seznamNarocil())[0].izdano).toBe(15);
+      const s = await p.stornirajIzdajo(i1.id, jaka.id);
+      expect(s).toMatchObject({ kolicina: -12, stornoOd: i1.id, datum: "2026-12-10", narociloId: n.id });
+      expect((await p.seznamNarocil())[0].izdano).toBe(3);
+      await expect(p.stornirajIzdajo(i1.id, jaka.id)).rejects.toThrow(/že stornirana/);
+      await expect(p.stornirajIzdajo(s.id, jaka.id)).rejects.toThrow(/Storno/);
+      await expect(p.stornirajIzdajo("00000000-0000-4000-8000-000000000000", jaka.id)).rejects.toThrow(/ne obstaja/);
+      const vse = await p.seznamIzdaj();
+      expect(vse.length).toBe(3); // nič se ne briše
+      // po datumu padajoče, pri istem datumu najnovejši vnos prvi
+      expect(vse.map((x) => x.id)).toEqual([i2.id, s.id, i1.id]);
+      expect((await p.nastaviStatusNarocila(n.id, "preklicano")).status).toBe("preklicano");
+      await expect(p.nastaviStatusNarocila("00000000-0000-4000-8000-000000000000", "zaprto")).rejects.toThrow(/ne obstaja/);
+    });
+
+    it("tedenski seznam: zaloga tedna se povozi, potrditve se kopičijo, pakiranje surovine", async () => {
+      const p = await nova();
+      const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
+      const [s1] = await p.seznamSurovin();
+      expect(s1.pakiranje).toBeNull();
+      expect((await p.posodobiSurovino(s1.id, { pakiranje: 2500 })).pakiranje).toBe(2500);
+      expect((await p.posodobiSurovino(s1.id, { pakiranje: null })).pakiranje).toBeNull();
+      expect(await p.zalogaTedna("2026-12-07")).toEqual({});
+      await p.nastaviZalogoTedna("2026-12-07", s1.id, 1500, jaka.id);
+      await p.nastaviZalogoTedna("2026-12-07", s1.id, 800.5, jaka.id);
+      expect(await p.zalogaTedna("2026-12-07")).toEqual({ [s1.id]: 800.5 });
+      expect(await p.zalogaTedna("2026-12-14")).toEqual({});
+      expect(await p.potrditveTedna("2026-12-07")).toEqual([]);
+      const a = await p.potrdiTeden({ teden: "2026-12-07", podpis: "x", posnetek: { vrstice: [1] }, potrdilId: jaka.id });
+      expect(a).toMatchObject({ teden: "2026-12-07", podpis: "x", potrdil: jaka.ime, posnetek: { vrstice: [1] } });
+      const b = await p.potrdiTeden({ teden: "2026-12-07", podpis: "y", posnetek: { vrstice: [] }, potrdilId: jaka.id });
+      expect((await p.potrditveTedna("2026-12-07")).map((x) => x.id)).toEqual([b.id, a.id]); // najnovejša prva
+      expect(await p.potrditveTedna("2026-12-14")).toEqual([]);
+    });
+
+    it("posnetek stroška izvedbe: shrani se trajno, nov zapis povozi prikaz, stari ostanejo", async () => {
+      const p = await nova();
+      const [{ id: receptId }] = await p.seznamReceptov();
+      const [u] = await p.seznamUporabnikov();
+      const id = await p.ustvariIzvedbo({
+        uporabnikId: u.id, receptId, receptVerzija: 1, planNalogaId: null, faktor: 1,
+        narocilo: { nacin: "sarze", sarze: 1, kosi: {} }, planiranoG: 17220, zacetek: Date.now(),
+      });
+      expect(await p.posnetkiStroskov([])).toEqual({});
+      expect(await p.posnetkiStroskov([id])).toEqual({});
+      await p.shraniPosnetekStroska(id, { planiran: { skupaj: 10 }, dejanski: { skupaj: 12 } }, u.id);
+      await p.shraniPosnetekStroska(id, { planiran: { skupaj: 10 }, dejanski: { skupaj: 13 } }, null);
+      const m = await p.posnetkiStroskov([id, "00000000-0000-4000-8000-000000000000"]);
+      expect(Object.keys(m)).toEqual([id]);
+      expect(m[id].strosek).toEqual({ planiran: { skupaj: 10 }, dejanski: { skupaj: 13 } }); // velja najnovejši
+    });
+
+    it("cene: nova cena doda zapis, stare ostanejo; g = cena na gram, kos = cena na kos; vrsta zapisa", async () => {
+      const p = await nova();
+      const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
+      const smetana = (await p.seznamSurovin()).find((x) => x.ime === "Kisla smetana")!;
+      expect(smetana.vrsta).toBe("surovina");
+      expect(await p.ceneSurovin()).toEqual([]);
+
+      // 4,50 €/kg vpisano kot 0,0045 €/g
+      const c1 = await p.dodajCenoSurovine({ surovinaId: smetana.id, cenaNaEnoto: 0.0045, veljaOd: "2026-12-01", dobavitelj: "Mlekarna", vneselId: jaka.id });
+      expect(c1.cenaNaEnoto).toBeCloseTo(0.0045, 8);
+      expect(c1).toMatchObject({ veljaOd: "2026-12-01", dobavitelj: "Mlekarna", vnesel: jaka.ime });
+      await p.dodajCenoSurovine({ surovinaId: smetana.id, cenaNaEnoto: 0.005, veljaOd: "2026-12-09", dobavitelj: null, vneselId: jaka.id });
+      await p.dodajCenoSurovine({ surovinaId: smetana.id, cenaNaEnoto: 0.004, veljaOd: "2026-11-01", dobavitelj: null, vneselId: jaka.id });
+      const vse = (await p.ceneSurovin()).filter((c) => c.surovinaId === smetana.id);
+      expect(vse.map((c) => c.veljaOd)).toEqual(["2026-12-09", "2026-12-01", "2026-11-01"]); // najnovejša najprej, nič ni povoženo
+      expect(vse[0].cenaNaEnoto).toBeCloseTo(0.005, 8);
+
+      const vrecka = await p.dodajSurovino({ ime: "Vrečka 1 kg", enota: "kos", kategorija: null, alergeni: [], opomba: null, prevodi: {}, vrsta: "embalaza" });
+      expect(vrecka.vrsta).toBe("embalaza");
+      const c2 = await p.dodajCenoSurovine({ surovinaId: vrecka.id, cenaNaEnoto: 0.12, veljaOd: "2026-12-09", dobavitelj: null, vneselId: jaka.id });
+      expect(c2.cenaNaEnoto).toBeCloseTo(0.12, 8);
+      expect((await p.posodobiSurovino(vrecka.id, { vrsta: "nalepka" })).vrsta).toBe("nalepka");
+      await expect(p.dodajCenoSurovine({ surovinaId: "ni", cenaNaEnoto: 1, veljaOd: "2026-12-09", dobavitelj: null, vneselId: jaka.id })).rejects.toThrow();
+    });
+
     it("šifrant: recept je povezan s surovinami, ime je unikatno, arhiv namesto brisanja", async () => {
       const p = await nova();
       const surovine = await p.seznamSurovin();

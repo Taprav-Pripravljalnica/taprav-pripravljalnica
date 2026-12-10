@@ -1,5 +1,6 @@
 import "server-only";
 import { podatki } from "@/lib/podatki";
+import { ocistiPravice } from "@/lib/pravice";
 import type { Uporabnik, Vloga } from "@/lib/podatki/tipi";
 
 // Uporabniki in PIN-i – ureja samo admin. Nič se ne briše: odhod = arhiv.
@@ -62,6 +63,15 @@ export async function nastaviAktivnost(u: Uporabnik, id: string, aktiven: boolea
     if (o.vloga === "admin") await ostaneAdmin(id);
   }
   return p.posodobiUporabnika(id, { aktiven });
+}
+
+/** Nastavi pravice osebe (samo admin). Admin ima vse pravice vedno, zato je njemu ni treba nastavljati. */
+export async function nastaviPravice(u: Uporabnik, id: string, pravice: unknown) {
+  samoAdmin(u);
+  const p = await podatki();
+  const o = await p.uporabnikPoId(id);
+  if (!o) throw new NapakaUporabnikov("Uporabnik ne obstaja.");
+  return p.posodobiUporabnika(id, { pravice: ocistiPravice(pravice) });
 }
 
 export async function zamenjajPin(u: Uporabnik, id: string, pin: unknown) {

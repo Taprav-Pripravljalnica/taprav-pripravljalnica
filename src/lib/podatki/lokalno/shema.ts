@@ -27,6 +27,57 @@ create table if not exists surovine_cene (
   vnesel_id text references uporabniki(id), vneseno text not null
 );
 
+create table if not exists izvedbe_stroski (
+  id text primary key, izvedba_id text not null references izvedbe(id), izracunano text not null,
+  strosek text not null, izracunal_id text references uporabniki(id)
+);
+create index if not exists izvedbe_stroski_idx on izvedbe_stroski (izvedba_id, izracunano desc);
+
+create table if not exists kupci (
+  id text primary key, ime text not null, opomba text, aktiven integer not null default 1, ustvarjeno text not null
+);
+create unique index if not exists kupci_ime_uidx on kupci (lower(ime));
+
+create table if not exists ceniki (
+  id text primary key, kupec_id text references kupci(id), recept_id text not null references recepti(id),
+  embalaza_kljuc text not null, cena_eur real not null check (cena_eur >= 0), velja_od text not null,
+  kaj_ce integer not null default 0, vnesel_id text references uporabniki(id), vneseno text not null,
+  check ((kaj_ce = 1 and kupec_id is null) or (kaj_ce = 0 and kupec_id is not null))
+);
+create index if not exists ceniki_idx on ceniki (recept_id, embalaza_kljuc, kupec_id, velja_od desc);
+
+create table if not exists narocila_kupcev (
+  id text primary key, kupec_id text not null references kupci(id), recept_id text not null references recepti(id),
+  embalaza_kljuc text not null, kolicina integer not null check (kolicina > 0), rok text, opomba text,
+  status text not null default 'odprto' check (status in ('odprto','zaprto','preklicano')),
+  ustvaril_id text references uporabniki(id), ustvarjeno text not null
+);
+
+create table if not exists izdaje (
+  id text primary key, kupec_id text not null references kupci(id), recept_id text not null references recepti(id),
+  embalaza_kljuc text not null, kolicina integer not null check (kolicina <> 0), datum text not null,
+  narocilo_id text references narocila_kupcev(id), storno_od text references izdaje(id), opomba text,
+  vnesel_id text references uporabniki(id), vneseno text not null,
+  check ((storno_od is null and kolicina > 0) or (storno_od is not null and kolicina < 0))
+);
+create unique index if not exists izdaje_storno_uidx on izdaje (storno_od) where storno_od is not null;
+create index if not exists izdaje_datum_idx on izdaje (datum desc);
+
+create table if not exists teden_zaloga (
+  teden text not null, surovina_id text not null references surovine(id), kolicina real not null check (kolicina >= 0),
+  vnesel_id text references uporabniki(id), vneseno text not null, primary key (teden, surovina_id)
+);
+
+create table if not exists plan_potrditve (
+  id text primary key, teden text not null, podpis text not null, posnetek text not null,
+  potrdil_id text references uporabniki(id), potrjeno text not null
+);
+create index if not exists plan_potrditve_idx on plan_potrditve (teden, potrjeno desc);
+
+create table if not exists nastavitve (
+  kljuc text primary key, vrednost text not null, spremenil_id text references uporabniki(id), spremenjeno text not null
+);
+
 create table if not exists recepti (
   id text primary key, stevilka integer, ime text not null, kategorija text,
   osnovna_sarza_g integer not null, izgube_pct real not null default 0,
@@ -146,6 +197,10 @@ export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: st
   ["fiksne_naloge", "ustvarjeno", "text"],
   ["plan_naloge", "fiksna_datum", "text"],
   ["uporabniki", "jezik", "text not null default 'sl'"],
+  ["uporabniki", "pravice", "text not null default '[]'"],
+  ["surovine", "vrsta", "text not null default 'surovina'"],
+  ["surovine", "pakiranje", "real"],
+  ["embalaza", "material", "text not null default '[]'"],
   ["recepti", "prevodi", "text not null default '{}'"],
 ];
 

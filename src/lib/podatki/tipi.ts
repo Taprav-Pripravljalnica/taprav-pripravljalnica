@@ -6,12 +6,21 @@ export type Vloga = "admin" | "uporabnik";
 export type Jezik = "sl" | "en";
 export const JEZIKI: Jezik[] = ["sl", "en"];
 
+/**
+ * Posamezne pravice, ki jih admin nastavi osebi (Dopolnilo 2).
+ * Admin ima vse pravice vedno; uporabnik samo tiste, ki jih je dobil.
+ */
+export const PRAVICE = ["vidi_cene", "ureja_zalogo", "potrdi_plan"] as const;
+export type Pravica = (typeof PRAVICE)[number];
+
 export interface Uporabnik {
   id: string;
   ime: string;
   vloga: Vloga;
   aktiven: boolean;
   jezik: Jezik;
+  /** Dodatne pravice (pri adminu ni pomembno: admin ima vse). */
+  pravice: Pravica[];
 }
 
 /**
@@ -45,6 +54,19 @@ export interface Embalaza {
   kupec: string; // npr. Taprav, KT
   prioriteta: number; // vrstni red polnjenja: manjše = prej
   nalepka: boolean;
+  /** Material na 1 enoto te embalaže (npr. omačnica + nalepka), povezan s šifrantom surovin. */
+  material?: MaterialEmbalaze[];
+}
+
+export interface MaterialEmbalaze {
+  surovinaId: string;
+  kolicina: number; // v osnovni enoti surovine (kos za embalažo in nalepke)
+}
+
+/** Nastavitve za izračun stroškov (Dopolnilo 2). */
+export interface Nastavitve {
+  urnaPostavkaEur: number; // ena skupna urna postavka
+  rezijaPct: number; // režijski pribitek v %
 }
 
 export interface Korak {
@@ -111,9 +133,34 @@ export interface Surovina {
   opomba: string | null;
   prevodi: Partial<Record<Jezik, string>>; // ime v drugih jezikih (Dopolnilo 2)
   aktivna: boolean; // neaktivna = v arhivu (ni več za nove recepte)
+  vrsta: VrstaSurovine;
+  /** Velikost enega pakiranja v osnovni enoti (g ali kos); null = ni vpisano (naročilo brez zaokroževanja). */
+  pakiranje: number | null;
 }
 
-export type PodatkiSurovine = Omit<Surovina, "id" | "aktivna">;
+/** Embalaža in nalepke so v šifrantu kot surovine s ceno na kos. */
+export const VRSTE_SUROVINE = ["surovina", "embalaza", "nalepka"] as const;
+export type VrstaSurovine = (typeof VRSTE_SUROVINE)[number];
+
+export type PodatkiSurovine = Omit<Surovina, "id" | "aktivna" | "vrsta" | "pakiranje"> & {
+  vrsta?: VrstaSurovine;
+  pakiranje?: number | null;
+};
+
+/**
+ * Nabavna cena surovine (Dopolnilo 2). Vsak vnos je trajen, nova cena doda nov zapis.
+ * Cena je na osnovno enoto surovine: evro na gram (surovine v g) ali evro na kos.
+ * Zaslon cene v g prikaže na kg (× 1000).
+ */
+export interface CenaSurovine {
+  id: string;
+  surovinaId: string;
+  cenaNaEnoto: number;
+  veljaOd: string; // YYYY-MM-DD
+  dobavitelj: string | null;
+  vnesel: string | null; // ime osebe
+  vneseno: string; // ISO čas vnosa
+}
 
 // --- Izvedbe ----------------------------------------------------------------
 
@@ -237,6 +284,78 @@ export interface IzvedbaZaRezultate {
   pavze: { vrsta: string; zacetek: number; konec: number | null }[];
   odpisG: number;
   odpisKos: number;
+}
+
+export interface Kupec {
+  id: string;
+  ime: string;
+  opomba: string | null;
+  aktiven: boolean; // neaktiven = v arhivu
+}
+
+/**
+ * Vnos v ceniku: prodajna cena izdelka na enoto embalaže. Vnosi se ne brišejo,
+ * velja najnovejši po datumu. »Kaj če« cena nima kupca (izdelek, ki ga ne prodajamo).
+ */
+export interface CenikVnos {
+  id: string;
+  kupecId: string | null;
+  receptId: string;
+  embalazaKljuc: string;
+  cenaEur: number;
+  veljaOd: string; // YYYY-MM-DD
+  kajCe: boolean;
+  vnesel: string | null; // ime osebe
+  vneseno: string; // ISO
+}
+
+/** Potrditev plana za teden (zgodovina; velja najnovejša). */
+export interface PotrditevTedna {
+  id: string;
+  teden: string; // ponedeljek, YYYY-MM-DD
+  podpis: string;
+  posnetek: unknown;
+  potrdil: string | null; // ime osebe
+  potrjeno: string; // ISO
+}
+
+export type StatusNarocila = "odprto" | "zaprto" | "preklicano";
+
+/** Naročilo stranke: količina je v enotah embalaže (npr. 20 omačnic). */
+export interface NarociloKupca {
+  id: string;
+  kupecId: string;
+  receptId: string;
+  embalazaKljuc: string;
+  kolicina: number;
+  rok: string | null; // YYYY-MM-DD
+  opomba: string | null;
+  status: StatusNarocila;
+  ustvaril: string | null;
+  ustvarjeno: string; // ISO
+  izdano: number; // seštevek izdaj (brez stornov) za to naročilo
+}
+
+/** Izdaja kupcu. Negativna količina = storno prejšnje izdaje (stornoOd). */
+export interface Izdaja {
+  id: string;
+  kupecId: string;
+  receptId: string;
+  embalazaKljuc: string;
+  kolicina: number;
+  datum: string; // YYYY-MM-DD
+  narociloId: string | null;
+  stornoOd: string | null;
+  opomba: string | null;
+  vnesel: string | null; // ime osebe
+  vneseno: string; // ISO
+}
+
+/** Shranjen posnetek stroška izvedbe; vsebina je { planiran, dejanski } (glej lib/strosek.ts). */
+export interface PosnetekStroska {
+  izvedbaId: string;
+  izracunano: string; // ISO
+  strosek: unknown;
 }
 
 export interface FilterRezultatov {

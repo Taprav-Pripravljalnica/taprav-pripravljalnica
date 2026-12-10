@@ -8,28 +8,34 @@ import {
   CalendarDays,
   ClipboardList,
   Lock,
+  PackageCheck,
   Settings,
   Trash2,
   type LucideIcon,
 } from "lucide-react";
 import { useB } from "@/components/jezik";
+import { imaPravico } from "@/lib/pravice";
+import type { Pravica } from "@/lib/podatki/tipi";
 
-type Zavihek = { pot: string; ime: keyof ReturnType<typeof useB>["zavihki"]; ikona: LucideIcon; samoAdmin?: boolean };
+type Zavihek = { pot: string; ime: keyof ReturnType<typeof useB>["zavihki"]; ikona: LucideIcon; samoAdmin?: boolean; pravica?: Pravica };
 
 const ZAVIHKI: Zavihek[] = [
   { pot: "/", ime: "plan", ikona: CalendarDays },
   { pot: "/moje-naloge", ime: "mojeNaloge", ikona: ClipboardList },
   { pot: "/recepti", ime: "recepti", ikona: BookOpen },
   { pot: "/odpisi", ime: "odpisi", ikona: Trash2 },
+  { pot: "/izdaje", ime: "izdaje", ikona: PackageCheck, pravica: "ureja_zalogo" },
   { pot: "/rezultati", ime: "rezultati", ikona: BarChart3 },
   { pot: "/admin", ime: "admin", ikona: Settings, samoAdmin: true },
 ];
 
 /** Spodnja vrstica na telefonu, stranski meni na tablici/računalniku. */
-export function Navigacija({ vloga }: { vloga: "admin" | "uporabnik" | null }) {
+export function Navigacija({ vloga, pravice }: { vloga: "admin" | "uporabnik" | null; pravice: Pravica[] }) {
   const B = useB();
   const pot = usePathname();
-  const zavihki = ZAVIHKI.filter((z) => !z.samoAdmin || vloga === "admin");
+  const zavihki = ZAVIHKI.filter(
+    (z) => (!z.samoAdmin || vloga === "admin") && (!z.pravica || (vloga !== null && imaPravico({ vloga, pravice }, z.pravica))),
+  );
 
   return (
     <nav

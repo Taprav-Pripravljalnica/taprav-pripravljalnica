@@ -3,6 +3,7 @@
 
 import { randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
+import { ocistiPravice } from "@/lib/pravice";
 import {
   MAKS_NAPACNIH_PRIJAV,
   ZAKLEP_PRIJAVE_MS,
@@ -11,11 +12,21 @@ import {
   type Podatki,
 } from "../vmesnik";
 import type {
+  Embalaza,
   Jezik,
   FilterRezultatov,
   IzvedbaZaRezultate,
   FiksnaNaloga,
   NovaFiksnaNaloga,
+  CenaSurovine,
+  CenikVnos,
+  PotrditevTedna,
+  Izdaja,
+  NarociloKupca,
+  StatusNarocila,
+  Kupec,
+  Nastavitve,
+  PosnetekStroska,
   PodatkiSurovine,
   Surovina,
   NovaPlanNaloga,
@@ -30,6 +41,7 @@ import type {
   ReceptVerzija,
   ReceptVsebina,
   ShranjenDogodek,
+  Pravica,
   Uporabnik,
   Vloga,
 } from "../tipi";
@@ -56,6 +68,7 @@ function vUporabnika(v: Vrstica): Uporabnik {
     vloga: v.vloga as Vloga,
     aktiven: v.aktiven === true,
     jezik: ((v.jezik as Jezik) ?? "sl") as Jezik,
+    pravice: ocistiPravice(v.pravice),
   };
 }
 
@@ -89,6 +102,20 @@ function vSurovino(v: Vrstica): Surovina {
     opomba: (v.opomba as string | null) ?? null,
     prevodi: (v.prevodi as Surovina["prevodi"]) ?? {},
     aktivna: v.aktivna === true,
+    vrsta: ((v.vrsta as string) ?? "surovina") as Surovina["vrsta"],
+    pakiranje: v.pakiranje === null || v.pakiranje === undefined ? null : Number(v.pakiranje),
+  };
+}
+
+function vCeno(v: Vrstica): CenaSurovine {
+  return {
+    id: v.id as string,
+    surovinaId: v.surovina_id as string,
+    cenaNaEnoto: Number(v.cena_eur) / Number(v.kolicina),
+    veljaOd: typeof v.velja_od === "string" ? v.velja_od.slice(0, 10) : new Date(v.velja_od as Date).toISOString().slice(0, 10),
+    dobavitelj: (v.dobavitelj as string | null) ?? null,
+    vnesel: (v.vnesel_ime as string | null) ?? null,
+    vneseno: new Date(v.vneseno as string | Date).toISOString(),
   };
 }
 
@@ -176,17 +203,16 @@ export class PostgresPodatki implements Podatki {
     return vUporabnika(v);
   }
 
-  async posodobiUporabnika(id: string, v: { ime?: string; vloga?: Vloga; aktiven?: boolean }) {
+  async posodobiUporabnika(id: string, v: { ime?: string; vloga?: Vloga; aktiven?: boolean; pravice?: Pravica[] }) {
     const o = await this.uporabnikPoId(id);
     if (!o) throw new Error("Uporabnik ne obstaja.");
     const ime = (v.ime ?? o.ime).trim();
     if (!ime) throw new Error("Ime je obvezno.");
-    const [r] = await this.db.q("update uporabniki set ime = $1, vloga = $2, aktiven = $3 where id = $4 returning *", [
-      ime,
-      v.vloga ?? o.vloga,
-      v.aktiven ?? o.aktiven,
-      id,
-    ]);
+    const [r] = await this.db.q(
+      `update uporabniki set ime = $1, vloga = $2, aktiven = $3,
+         pravice = array(select jsonb_array_elements_text($4::jsonb)) where id = $5 returning *`,
+      [ime, v.vloga ?? o.vloga, v.aktiven ?? o.aktiven, js(ocistiPravice(v.pravice ?? o.pravice)), id],
+    );
     return vUporabnika(r);
   }
 
@@ -295,6 +321,7 @@ export class PostgresPodatki implements Podatki {
         kupec: e.kupec as string,
         prioriteta: Number(e.prioriteta),
         nalepka: e.nalepka === true,
+        material: (e.material as Embalaza["material"]) ?? [],
       })),
       koraki: koraki.map((k) => ({
         id: k.id as string,
@@ -355,8 +382,8 @@ export class PostgresPodatki implements Podatki {
         await t.q("insert into kkt_pred_zacetkom (recept_id, besedilo, vrstni_red) values ($1,$2,$3)", [rid, k, i]);
       for (const e of v.embalaza)
         await t.q(
-          "insert into embalaza (recept_id, kljuc, ime, vsebina_g, kupec, prioriteta, nalepka) values ($1,$2,$3,$4,$5,$6,$7)",
-          [rid, e.kljuc, e.ime, e.vsebinaG, e.kupec, e.prioriteta, e.nalepka],
+          "insert into embalaza (recept_id, kljuc, ime, vsebina_g, kupec, prioriteta, nalepka, material) values ($1,$2,$3,$4,$5,$6,$7,$8::jsonb)",
+          [rid, e.kljuc, e.ime, e.vsebinaG, e.kupec, e.prioriteta, e.nalepka, js(e.material ?? [])],
         );
       for (const [i, k] of v.koraki.entries()) {
         const [kr] = await t.q(
@@ -418,9 +445,9 @@ export class PostgresPodatki implements Podatki {
     if (!v.ime.trim()) throw new Error("Ime surovine je obvezno.");
     if (await this.obstajaIme(v.ime, null)) throw new Error(`Surovina »${v.ime.trim()}« že obstaja.`);
     const [r] = await this.db.q(
-      `insert into surovine (ime, enota, kategorija, alergeni, opomba, prevodi)
-       values ($1, $2, $3, array(select jsonb_array_elements_text($4::jsonb)), $5, $6::jsonb) returning *`,
-      [v.ime.trim(), v.enota, v.kategorija, v.alergeni, v.opomba, v.prevodi ?? {}],
+      `insert into surovine (ime, enota, kategorija, alergeni, opomba, prevodi, vrsta, pakiranje)
+       values ($1, $2, $3, array(select jsonb_array_elements_text($4::jsonb)), $5, $6::jsonb, $7, $8) returning *`,
+      [v.ime.trim(), v.enota, v.kategorija, v.alergeni, v.opomba, v.prevodi ?? {}, v.vrsta ?? "surovina", v.pakiranje ?? null],
     );
     return vSurovino(r);
   }
@@ -433,13 +460,314 @@ export class PostgresPodatki implements Podatki {
     if (await this.obstajaIme(zdaj.ime, id)) throw new Error(`Surovina »${zdaj.ime.trim()}« že obstaja.`);
     const [r] = await this.db.q(
       `update surovine set ime=$1, enota=$2, kategorija=$3, alergeni=array(select jsonb_array_elements_text($4::jsonb)),
-       opomba=$5, prevodi=$6::jsonb, aktivna=$7 where id=$8 returning *`,
+       opomba=$5, prevodi=$6::jsonb, aktivna=$7, vrsta=$8, pakiranje=$9 where id=$10 returning *`,
       [
         zdaj.ime.trim(), zdaj.enota, zdaj.kategorija, zdaj.alergeni, zdaj.opomba,
-        zdaj.prevodi, zdaj.aktivna, id,
+        zdaj.prevodi, zdaj.aktivna, zdaj.vrsta, zdaj.pakiranje, id,
       ],
     );
     return vSurovino(r);
+  }
+
+  // --- Tedenski seznam surovin ---------------------------------------------
+
+  async zalogaTedna(teden: string) {
+    const r: Record<string, number> = {};
+    for (const v of await this.db.q("select surovina_id, kolicina from teden_zaloga where teden = $1", [teden])) {
+      r[v.surovina_id as string] = Number(v.kolicina);
+    }
+    return r;
+  }
+
+  async nastaviZalogoTedna(teden: string, surovinaId: string, kolicina: number, uporabnikId: string) {
+    await this.db.q(
+      `insert into teden_zaloga (teden, surovina_id, kolicina, vnesel_id) values ($1,$2,$3,$4)
+       on conflict (teden, surovina_id) do update set kolicina = excluded.kolicina, vnesel_id = excluded.vnesel_id, vneseno = now()`,
+      [teden, surovinaId, kolicina, uporabnikId],
+    );
+  }
+
+  private static vPotrditev(v: Vrstica): PotrditevTedna {
+    return {
+      id: v.id as string,
+      teden: PostgresPodatki.datum(v.teden)!,
+      podpis: v.podpis as string,
+      posnetek: v.posnetek,
+      potrdil: (v.potrdil_ime as string | null) ?? null,
+      potrjeno: new Date(v.potrjeno as string | Date).toISOString(),
+    };
+  }
+
+  async potrdiTeden(v: { teden: string; podpis: string; posnetek: unknown; potrdilId: string }) {
+    const [r] = await this.db.q(
+      "insert into plan_potrditve (teden, podpis, posnetek, potrdil_id) values ($1,$2,$3::jsonb,$4) returning id",
+      [v.teden, v.podpis, js(v.posnetek), v.potrdilId],
+    );
+    const [p] = await this.db.q(
+      "select p.*, u.ime as potrdil_ime from plan_potrditve p left join uporabniki u on u.id = p.potrdil_id where p.id = $1",
+      [r.id],
+    );
+    return PostgresPodatki.vPotrditev(p);
+  }
+
+  async potrditveTedna(teden: string) {
+    return (
+      await this.db.q(
+        "select p.*, u.ime as potrdil_ime from plan_potrditve p left join uporabniki u on u.id = p.potrdil_id where p.teden = $1 order by p.zap desc",
+        [teden],
+      )
+    ).map(PostgresPodatki.vPotrditev);
+  }
+
+  // --- Naročila strank in izdaje -------------------------------------------
+
+  private static readonly NAROCILA_SQL = `select n.*, u.ime as ustvaril_ime,
+    coalesce((select sum(i.kolicina) from izdaje i where i.narocilo_id = n.id and i.storno_od is null), 0)
+    + coalesce((select sum(s.kolicina) from izdaje s join izdaje o on o.id = s.storno_od where o.narocilo_id = n.id), 0) as izdano
+    from narocila_kupcev n left join uporabniki u on u.id = n.ustvaril_id`;
+
+  private static datum(x: unknown): string | null {
+    if (x === null || x === undefined) return null;
+    return typeof x === "string" ? x.slice(0, 10) : new Date(x as Date).toISOString().slice(0, 10);
+  }
+
+  private static vNarocilo(v: Vrstica): NarociloKupca {
+    return {
+      id: v.id as string,
+      kupecId: v.kupec_id as string,
+      receptId: v.recept_id as string,
+      embalazaKljuc: v.embalaza_kljuc as string,
+      kolicina: Number(v.kolicina),
+      rok: PostgresPodatki.datum(v.rok),
+      opomba: (v.opomba as string | null) ?? null,
+      status: v.status as StatusNarocila,
+      ustvaril: (v.ustvaril_ime as string | null) ?? null,
+      ustvarjeno: new Date(v.ustvarjeno as string | Date).toISOString(),
+      izdano: Number(v.izdano),
+    };
+  }
+
+  async seznamNarocil() {
+    return (await this.db.q(`${PostgresPodatki.NAROCILA_SQL} order by n.ustvarjeno desc`)).map(PostgresPodatki.vNarocilo);
+  }
+
+  async dodajNarocilo(v: {
+    kupecId: string; receptId: string; embalazaKljuc: string; kolicina: number;
+    rok: string | null; opomba: string | null; ustvarilId: string;
+  }) {
+    const [r] = await this.db.q(
+      `insert into narocila_kupcev (kupec_id, recept_id, embalaza_kljuc, kolicina, rok, opomba, ustvaril_id)
+       values ($1,$2,$3,$4,$5,$6,$7) returning id`,
+      [v.kupecId, v.receptId, v.embalazaKljuc, v.kolicina, v.rok, v.opomba, v.ustvarilId],
+    );
+    return PostgresPodatki.vNarocilo((await this.db.q(`${PostgresPodatki.NAROCILA_SQL} where n.id = $1`, [r.id]))[0]);
+  }
+
+  async nastaviStatusNarocila(id: string, status: StatusNarocila) {
+    const r = await this.db.q("update narocila_kupcev set status = $1 where id = $2 returning id", [status, id]);
+    if (!r.length) throw new Error("Naročilo ne obstaja.");
+    return PostgresPodatki.vNarocilo((await this.db.q(`${PostgresPodatki.NAROCILA_SQL} where n.id = $1`, [id]))[0]);
+  }
+
+  private static readonly IZDAJE_SQL = `select i.*, u.ime as vnesel_ime from izdaje i left join uporabniki u on u.id = i.vnesel_id`;
+
+  private static vIzdajo(v: Vrstica): Izdaja {
+    return {
+      id: v.id as string,
+      kupecId: v.kupec_id as string,
+      receptId: v.recept_id as string,
+      embalazaKljuc: v.embalaza_kljuc as string,
+      kolicina: Number(v.kolicina),
+      datum: PostgresPodatki.datum(v.datum)!,
+      narociloId: (v.narocilo_id as string | null) ?? null,
+      stornoOd: (v.storno_od as string | null) ?? null,
+      opomba: (v.opomba as string | null) ?? null,
+      vnesel: (v.vnesel_ime as string | null) ?? null,
+      vneseno: new Date(v.vneseno as string | Date).toISOString(),
+    };
+  }
+
+  async seznamIzdaj() {
+    return (await this.db.q(`${PostgresPodatki.IZDAJE_SQL} order by i.datum desc, i.zap desc`)).map(PostgresPodatki.vIzdajo);
+  }
+
+  private async vstaviIzdajo(v: {
+    kupecId: string; receptId: string; embalazaKljuc: string; kolicina: number; datum: string;
+    narociloId: string | null; stornoOd: string | null; opomba: string | null; vneselId: string;
+  }) {
+    const [r] = await this.db.q(
+      `insert into izdaje (kupec_id, recept_id, embalaza_kljuc, kolicina, datum, narocilo_id, storno_od, opomba, vnesel_id)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
+      [v.kupecId, v.receptId, v.embalazaKljuc, v.kolicina, v.datum, v.narociloId, v.stornoOd, v.opomba, v.vneselId],
+    );
+    return PostgresPodatki.vIzdajo((await this.db.q(`${PostgresPodatki.IZDAJE_SQL} where i.id = $1`, [r.id]))[0]);
+  }
+
+  async dodajIzdajo(v: {
+    kupecId: string; receptId: string; embalazaKljuc: string; kolicina: number; datum: string;
+    narociloId: string | null; opomba: string | null; vneselId: string;
+  }) {
+    return this.vstaviIzdajo({ ...v, stornoOd: null });
+  }
+
+  async stornirajIzdajo(id: string, vneselId: string) {
+    const [o] = await this.db.q("select * from izdaje where id = $1", [id]);
+    if (!o) throw new Error("Izdaja ne obstaja.");
+    if (o.storno_od) throw new Error("Storno vnosa ni mogoče stornirati.");
+    if ((await this.db.q("select 1 from izdaje where storno_od = $1", [id])).length) throw new Error("Izdaja je že stornirana.");
+    return this.vstaviIzdajo({
+      kupecId: o.kupec_id as string,
+      receptId: o.recept_id as string,
+      embalazaKljuc: o.embalaza_kljuc as string,
+      kolicina: -Number(o.kolicina),
+      datum: PostgresPodatki.datum(o.datum)!,
+      narociloId: (o.narocilo_id as string | null) ?? null,
+      stornoOd: id,
+      opomba: null,
+      vneselId,
+    });
+  }
+
+  // --- Kupci in ceniki -----------------------------------------------------
+
+  async seznamKupcev() {
+    return (await this.db.q("select * from kupci"))
+      .map((v): Kupec => ({ id: v.id as string, ime: v.ime as string, opomba: (v.opomba as string | null) ?? null, aktiven: v.aktiven === true }))
+      .sort((a, b) => a.ime.localeCompare(b.ime, "sl"));
+  }
+
+  private async obstajaKupec(ime: string, razen: string | null) {
+    const kljuc = ime.trim().toLocaleLowerCase("sl");
+    return (await this.seznamKupcev()).some((k) => k.id !== razen && k.ime.toLocaleLowerCase("sl") === kljuc);
+  }
+
+  async dodajKupca(v: { ime: string; opomba: string | null }) {
+    const ime = v.ime.trim();
+    if (!ime) throw new Error("Ime kupca je obvezno.");
+    if (await this.obstajaKupec(ime, null)) throw new Error(`Kupec »${ime}« že obstaja.`);
+    const [r] = await this.db.q("insert into kupci (ime, opomba) values ($1, $2) returning *", [ime, v.opomba]);
+    return { id: r.id as string, ime: r.ime as string, opomba: (r.opomba as string | null) ?? null, aktiven: r.aktiven === true };
+  }
+
+  async posodobiKupca(id: string, v: { ime?: string; opomba?: string | null; aktiven?: boolean }) {
+    const o = (await this.seznamKupcev()).find((k) => k.id === id);
+    if (!o) throw new Error("Kupec ne obstaja.");
+    const zdaj = { ...o, ...v };
+    if (!zdaj.ime.trim()) throw new Error("Ime kupca je obvezno.");
+    if (await this.obstajaKupec(zdaj.ime, id)) throw new Error(`Kupec »${zdaj.ime.trim()}« že obstaja.`);
+    const [r] = await this.db.q("update kupci set ime=$1, opomba=$2, aktiven=$3 where id=$4 returning *", [
+      zdaj.ime.trim(), zdaj.opomba, zdaj.aktiven, id,
+    ]);
+    return { id: r.id as string, ime: r.ime as string, opomba: (r.opomba as string | null) ?? null, aktiven: r.aktiven === true };
+  }
+
+  private static readonly CENIK_SQL = `select c.*, u.ime as vnesel_ime from ceniki c left join uporabniki u on u.id = c.vnesel_id`;
+
+  private static vCenik(v: Vrstica): CenikVnos {
+    return {
+      id: v.id as string,
+      kupecId: (v.kupec_id as string | null) ?? null,
+      receptId: v.recept_id as string,
+      embalazaKljuc: v.embalaza_kljuc as string,
+      cenaEur: Number(v.cena_eur),
+      veljaOd: typeof v.velja_od === "string" ? v.velja_od.slice(0, 10) : new Date(v.velja_od as Date).toISOString().slice(0, 10),
+      kajCe: v.kaj_ce === true,
+      vnesel: (v.vnesel_ime as string | null) ?? null,
+      vneseno: new Date(v.vneseno as string | Date).toISOString(),
+    };
+  }
+
+  async cenikVnosi() {
+    return (await this.db.q(`${PostgresPodatki.CENIK_SQL} order by c.velja_od desc, c.vneseno desc`)).map(PostgresPodatki.vCenik);
+  }
+
+  async dodajCenikVnos(v: {
+    kupecId: string | null;
+    receptId: string;
+    embalazaKljuc: string;
+    cenaEur: number;
+    veljaOd: string;
+    kajCe: boolean;
+    vneselId: string;
+  }) {
+    if (v.kajCe === (v.kupecId !== null)) throw new Error("»Kaj če« cena nima kupca, navadna cena ga mora imeti.");
+    const [r] = await this.db.q(
+      `insert into ceniki (kupec_id, recept_id, embalaza_kljuc, cena_eur, velja_od, kaj_ce, vnesel_id)
+       values ($1,$2,$3,$4,$5,$6,$7) returning id`,
+      [v.kupecId, v.receptId, v.embalazaKljuc, v.cenaEur, v.veljaOd, v.kajCe, v.vneselId],
+    );
+    return PostgresPodatki.vCenik((await this.db.q(`${PostgresPodatki.CENIK_SQL} where c.id = $1`, [r.id]))[0]);
+  }
+
+  async shraniPosnetekStroska(izvedbaId: string, strosek: unknown, izracunalId: string | null) {
+    await this.db.q("insert into izvedbe_stroski (izvedba_id, izracunano, strosek, izracunal_id) values ($1, clock_timestamp(), $2::jsonb, $3)", [
+      izvedbaId,
+      js(strosek),
+      izracunalId,
+    ]);
+  }
+
+  async posnetkiStroskov(izvedbaIds: string[]) {
+    const rezultat: Record<string, PosnetekStroska> = {};
+    if (!izvedbaIds.length) return rezultat;
+    const vrstice = await this.db.q(
+      `select izvedba_id, izracunano, strosek from izvedbe_stroski
+       where izvedba_id = any(array(select jsonb_array_elements_text($1::jsonb)::uuid))
+       order by izracunano asc, zap asc`,
+      [js(izvedbaIds)],
+    );
+    for (const v of vrstice) {
+      rezultat[v.izvedba_id as string] = {
+        izvedbaId: v.izvedba_id as string,
+        izracunano: new Date(v.izracunano as string | Date).toISOString(),
+        strosek: v.strosek,
+      };
+    }
+    return rezultat;
+  }
+
+  async nastavitve(): Promise<Nastavitve> {
+    const v = new Map((await this.db.q("select kljuc, vrednost from nastavitve")).map((x) => [x.kljuc, x.vrednost]));
+    return { urnaPostavkaEur: Number(v.get("urna_postavka_eur") ?? 0), rezijaPct: Number(v.get("rezija_pct") ?? 0) };
+  }
+
+  async shraniNastavitve(n: Nastavitve, uporabnikId: string) {
+    for (const [kljuc, vrednost] of [
+      ["urna_postavka_eur", String(n.urnaPostavkaEur)],
+      ["rezija_pct", String(n.rezijaPct)],
+    ]) {
+      await this.db.q(
+        `insert into nastavitve (kljuc, vrednost, spremenil_id, spremenjeno) values ($1,$2,$3, now())
+         on conflict (kljuc) do update set vrednost=excluded.vrednost, spremenil_id=excluded.spremenil_id, spremenjeno=now()`,
+        [kljuc, vrednost, uporabnikId],
+      );
+    }
+    return this.nastavitve();
+  }
+
+  private static readonly CENE_SQL = `select c.*, u.ime as vnesel_ime from surovine_cene c
+    left join uporabniki u on u.id = c.vnesel_id`;
+
+  async ceneSurovin() {
+    return (await this.db.q(`${PostgresPodatki.CENE_SQL} order by c.velja_od desc, c.vneseno desc`)).map(vCeno);
+  }
+
+  async dodajCenoSurovine(v: {
+    surovinaId: string;
+    cenaNaEnoto: number;
+    veljaOd: string;
+    dobavitelj: string | null;
+    vneselId: string;
+  }) {
+    const [s] = await this.db.q("select enota from surovine where id = $1", [v.surovinaId]);
+    if (!s) throw new Error("Surovina ne obstaja.");
+    const kolicina = s.enota === "g" ? 1000 : 1;
+    const [r] = await this.db.q(
+      `insert into surovine_cene (surovina_id, cena_eur, kolicina, dobavitelj, velja_od, vnesel_id)
+       values ($1,$2,$3,$4,$5,$6) returning id`,
+      [v.surovinaId, Math.round(v.cenaNaEnoto * kolicina * 10000) / 10000, kolicina, v.dobavitelj, v.veljaOd, v.vneselId],
+    );
+    return vCeno((await this.db.q(`${PostgresPodatki.CENE_SQL} where c.id = $1`, [r.id]))[0]);
   }
 
   // --- Izvedbe --------------------------------------------------------------

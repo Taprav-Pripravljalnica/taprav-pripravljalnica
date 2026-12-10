@@ -4,15 +4,32 @@ import { useMemo, useState } from "react";
 import { CheckCircle2, Clock, PlayCircle } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { Recept } from "@/lib/podatki/tipi";
+import type { PodatkiStroska } from "@/lib/stroski-streznik";
+import { izracunajStrosek, planiraniMin } from "@/lib/strosek";
 import { aktivniKoraki, besediloKoraka, fmt, preracunaj, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
 
-export function PregledRecepta({ recept: r }: { recept: Recept }) {
+export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek: PodatkiStroska | null }) {
   const B = useB();
   // Kasneje: privzeto zadnja narejena šarža tega recepta.
   const [narocilo, setNarocilo] = useState<Narocilo>({ nacin: "sarze", sarze: 1, kosi: {} });
   const p = useMemo(() => preracunaj(r, narocilo), [r, narocilo]);
   const koraki = aktivniKoraki(r, p);
+  const s = useMemo(
+    () =>
+      strosek &&
+      izracunajStrosek({
+        recept: r,
+        preracun: p,
+        cene: new Map(strosek.cene),
+        nastavitve: strosek.nastavitve,
+        imenaSurovin: new Map(strosek.imena),
+        delovniMin: planiraniMin(r),
+      }),
+    [r, p, strosek],
+  );
+  const evro = (n: number) =>
+    new Intl.NumberFormat(B.locale, { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
   const stdSkupaj = r.stdCasPripravaMin + r.stdCasDeloMin + r.stdCasPospravljanjeMin;
 
   return (
@@ -82,6 +99,57 @@ export function PregledRecepta({ recept: r }: { recept: Recept }) {
           {p.neporabljenoG > 0 && (
             <p className="mt-2 text-gray-600">{B.recepti.neporabljeno(fmt(p.neporabljenoG))}</p>
           )}
+        </Razdelek>
+      )}
+
+      {s && (
+        <Razdelek naslov={B.strosek.naslov}>
+          {s.nepopoln && (
+            <p className="mb-3 rounded-lg bg-amber-100 p-3 text-lg font-semibold text-amber-900">
+              {B.strosek.nepopoln}: {s.manjka.join(", ")}
+            </p>
+          )}
+          <ul className="divide-y divide-gray-200 text-xl">
+            {(
+              [
+                [B.strosek.surovine, s.surovine],
+                [B.strosek.embalaza, s.embalaza],
+                [B.strosek.delo, s.delo],
+                [B.strosek.rezija, s.rezija],
+              ] as const
+            ).map(([ime, znesek]) => (
+              <li key={ime} className="flex justify-between gap-4 py-2">
+                <span>{ime}</span>
+                <b className="tabular-nums">{evro(znesek)}</b>
+              </li>
+            ))}
+            <li className="flex justify-between gap-4 py-2 text-2xl">
+              <span className="font-bold">{B.strosek.skupaj}</span>
+              <b className="tabular-nums">{evro(s.skupaj)}</b>
+            </li>
+            {s.naKg !== null && (
+              <li className="flex justify-between gap-4 py-2">
+                <span>{B.strosek.naKg}</span>
+                <b className="tabular-nums">{evro(s.naKg)}</b>
+              </li>
+            )}
+          </ul>
+          {s.naEnoto.length > 0 && (
+            <>
+              <h3 className="mt-3 text-xl font-bold">{B.strosek.naEnoto}</h3>
+              <ul className="divide-y divide-gray-200 text-xl">
+                {s.naEnoto.map((e) => (
+                  <li key={e.kljuc} className="flex justify-between gap-4 py-2">
+                    <span>
+                      {e.ime} <span className="text-gray-600">· {e.kupec}</span>
+                    </span>
+                    <b className="tabular-nums">{evro(e.naKos)}</b>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p className="mt-2 text-gray-600">{B.strosek.pojasnilo(B.recepti.min(planiraniMin(r)))}</p>
         </Razdelek>
       )}
 

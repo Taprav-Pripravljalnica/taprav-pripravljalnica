@@ -1,0 +1,85 @@
+import "server-only";
+import { podatki } from "@/lib/podatki";
+import type { PosnetekStroska, Uporabnik } from "@/lib/podatki/tipi";
+import { casiPoFazah, stanjeIzDnevnika, vDogodek } from "@/lib/izvedba";
+import { danes } from "@/lib/datum";
+import { imaPravico } from "@/lib/pravice";
+import { preracunaj } from "@/lib/preracun";
+import { izracunajDejanskiStrosek, izracunajStrosek, planiraniMin, type Strosek } from "@/lib/strosek";
+
+// Posnetek stroška izvedbe: planirani in dejanski strošek ob zaključku, po cenah tistega dne.
+// Posnetek se ne spreminja, če se cene pozneje spremenijo. Ponoven izračun (npr. ko dodaš
+// manjkajočo ceno z datumom izvedbe) doda nov zapis, stari ostanejo.
+
+export interface StrosekIzvedbe {
+  planiran: Strosek;
+  dejanski: Strosek;
+  izracunano: string;
+}
+
+/** Zgradi in shrani posnetek za končano izvedbo. Vrne ga, ali null, če izvedba ni končana. */
+export async function posnemiStrosekIzvedbe(izvedbaId: string, izracunalId: string | null) {
+  const p = await podatki();
+  const izvedba = await p.izvedbaPoId(izvedbaId);
+  if (!izvedba || izvedba.status !== "koncano") return null;
+  const recept = await p.receptVerzija(izvedba.receptId, izvedba.receptVerzija);
+  if (!recept) return null;
+
+  const stanje = stanjeIzDnevnika(izvedba.zacetek, (await p.dogodkiIzvedbe(izvedbaId)).map(vDogodek));
+  const konec = izvedba.konec ?? stanje.konec ?? izvedba.zacetek;
+  const casi = casiPoFazah(stanje, konec);
+
+  // Cene, ki so veljale na dan zaključka (najnovejša z datumom do tega dne)
+  const dan = danes(new Date(konec));
+  const cene = new Map<string, number>();
+  for (const c of await p.ceneSurovin()) {
+    if (c.veljaOd <= dan && !cene.has(c.surovinaId)) cene.set(c.surovinaId, c.cenaNaEnoto); // najnovejše najprej
+  }
+  const imenaSurovin = new Map((await p.seznamSurovin()).map((s) => [s.id, { ime: s.ime, enota: s.enota }]));
+  const nastavitve = await p.nastavitve();
+  const pr = preracunaj(recept, izvedba.narocilo);
+
+  const planiran = izracunajStrosek({ recept, preracun: pr, cene, nastavitve, imenaSurovin, delovniMin: planiraniMin(recept) });
+  const dejanski = izracunajDejanskiStrosek({
+    recept,
+    preracun: pr,
+    izplenKosi: izvedba.izplenKosi,
+    izplenG: izvedba.izplenG,
+    delovniMin: casi.skupaj / 60_000,
+    odpisi: (await p.odpisiIzvedbe(izvedbaId)).map((o) => ({ ime: o.izdelekAliSurovina, kolicina: o.kolicina, enota: o.enota })),
+    cene,
+    nastavitve,
+    imenaSurovin,
+  });
+  await p.shraniPosnetekStroska(izvedbaId, { planiran, dejanski }, izracunalId);
+  return { planiran, dejanski };
+}
+
+/** Posnetek, ne da bi napaka pri izračunu stroška ogrozila zaključek izvedbe. */
+export async function posnemiStrosekVarno(izvedbaId: string, izracunalId: string | null) {
+  try {
+    await posnemiStrosekIzvedbe(izvedbaId, izracunalId);
+  } catch (e) {
+    console.error("Posnetek stroška izvedbe ni uspel", izvedbaId, e);
+  }
+}
+
+/** Posnetki za prikaz; prazno, če oseba ne sme videti cen. */
+export async function posnetkiStroskov(u: Uporabnik, izvedbaIds: string[]): Promise<Record<string, StrosekIzvedbe>> {
+  if (!imaPravico(u, "vidi_cene")) return {};
+  const surovi: Record<string, PosnetekStroska> = await (await podatki()).posnetkiStroskov(izvedbaIds);
+  return Object.fromEntries(
+    Object.entries(surovi).map(([id, v]) => {
+      const s = v.strosek as { planiran: Strosek; dejanski: Strosek };
+      return [id, { planiran: s.planiran, dejanski: s.dejanski, izracunano: v.izracunano }];
+    }),
+  );
+}
+
+/** Admin: ponoven izračun (npr. po vnosu manjkajoče cene z datumom izvedbe). */
+export async function preracunajStrosek(u: Uporabnik, izvedbaId: string) {
+  if (u.vloga !== "admin") throw new Error("To lahko naredi samo admin.");
+  const r = await posnemiStrosekIzvedbe(izvedbaId, u.id);
+  if (!r) throw new Error("Izvedba ni končana.");
+  return r;
+}

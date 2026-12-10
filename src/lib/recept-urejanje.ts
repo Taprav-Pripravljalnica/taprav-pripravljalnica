@@ -83,7 +83,20 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
     kljuci.add(kljuc);
     if (!(vsebinaG > 0)) napake.push(`Embalaža ${imeE || i + 1}: vsebina mora biti večja od 0 g.`);
     if (!kupec) napake.push(`Embalaža ${imeE || i + 1}: vpiši kupca (npr. Taprav, KT).`);
-    return { kljuc, ime: imeE, vsebinaG, kupec, prioriteta: i + 1, nalepka: e.nalepka !== false };
+    const vhodMaterial = Array.isArray(e.material) ? e.material : [];
+    const videne = new Set<string>();
+    const material = vhodMaterial.map((m, j) => {
+      const mm = (m ?? {}) as Record<string, unknown>;
+      const su = typeof mm.surovinaId === "string" ? poId.get(mm.surovinaId) : undefined;
+      const kolicina = Math.round(stevilo(mm.kolicina) * 1000) / 1000;
+      const oznaka = `Embalaža ${imeE || i + 1}, material ${j + 1}`;
+      if (!su) napake.push(`${oznaka}: izberi surovino s seznama.`);
+      else if (videne.has(su.id)) napake.push(`${oznaka}: »${su.ime}« je dvakrat – združi v eno vrstico.`);
+      else videne.add(su.id);
+      if (!(kolicina > 0)) napake.push(`${oznaka}: količina mora biti večja od 0.`);
+      return { surovinaId: su?.id ?? "", kolicina };
+    });
+    return { kljuc, ime: imeE, vsebinaG, kupec, prioriteta: i + 1, nalepka: e.nalepka !== false, material };
   });
 
   const seznam = (x: unknown, max = 300) =>
@@ -180,7 +193,9 @@ export function razlikeVerzij(stara: ReceptVsebina | null, nova: ReceptVsebina):
   seznam("Pripomočki –", stara.pripomocki, nova.pripomocki);
   seznam("KKT pred začetkom –", stara.kktPredZacetkom, nova.kktPredZacetkom);
 
-  const opisE = (e: ReceptVsebina["embalaza"][number]) => `${e.ime} ${e.vsebinaG} g (${e.kupec})`;
+  const opisE = (e: ReceptVsebina["embalaza"][number]) =>
+    `${e.ime} ${e.vsebinaG} g (${e.kupec})` +
+    (e.material?.length ? ` + material: ${e.material.map((m) => `${m.kolicina}× ${m.surovinaId.slice(0, 8)}`).join(", ")}` : "");
   seznam("Embalaža –", stara.embalaza.map(opisE), nova.embalaza.map(opisE));
 
   const opisK = (k: ReceptVsebina["koraki"][number]) =>

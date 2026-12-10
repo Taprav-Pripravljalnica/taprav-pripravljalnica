@@ -5,6 +5,7 @@ process.env.LOKALNA_BAZA = ":memory:";
 
 const { podatki } = await import("@/lib/podatki");
 const s = await import("./uporabniki-streznik");
+const { imaPravico } = await import("./pravice");
 
 describe("uporabniki in PIN-i", () => {
   it("samo admin; dodaj, uredi, PIN, arhiv; zadnji admin ostane", async () => {
@@ -35,5 +36,23 @@ describe("uporabniki in PIN-i", () => {
     await s.urediUporabnika(jaka, vodja.id, { ime: vodja.ime, vloga: "uporabnik" });
     await s.urediUporabnika(jaka, nina.id, { ime: "Nina P.", vloga: "uporabnik" });
     await expect(s.urediUporabnika(jaka, jaka.id, { ime: "Jaka", vloga: "uporabnik" })).rejects.toThrow(/Vsaj en/);
+  });
+
+  it("pravice po osebi: nastavi samo admin; admin ima vse, uporabnik samo vklopljene", async () => {
+    const p = await podatki();
+    const u = await p.seznamUporabnikov();
+    const jaka = u.find((x) => x.ime === "Jaka")!;
+    const ana = u.find((x) => x.ime === "Ana")!;
+
+    expect(imaPravico(ana, "vidi_cene")).toBe(false);
+    expect(imaPravico(jaka, "vidi_cene")).toBe(true);
+    expect(imaPravico(null, "vidi_cene")).toBe(false);
+
+    await expect(s.nastaviPravice(ana, ana.id, ["vidi_cene"])).rejects.toThrow(/admin/);
+    const nova = await s.nastaviPravice(jaka, ana.id, ["vidi_cene", "nekaj"]);
+    expect(nova.pravice).toEqual(["vidi_cene"]);
+    expect(imaPravico(nova, "vidi_cene")).toBe(true);
+    expect(imaPravico(nova, "potrdi_plan")).toBe(false);
+    await expect(s.nastaviPravice(jaka, "ni-takega", [])).rejects.toThrow(/ne obstaja/);
   });
 });

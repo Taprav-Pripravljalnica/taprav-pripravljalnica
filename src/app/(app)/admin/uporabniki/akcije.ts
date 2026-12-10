@@ -27,6 +27,9 @@ export async function urediUporabnikaAkcija(id: string, v: { ime: string; vloga:
 export async function aktivnostUporabnikaAkcija(id: string, aktiven: boolean) {
   return izvedi((u) => s.nastaviAktivnost(u, id, aktiven));
 }
+export async function nastaviPraviceAkcija(id: string, pravice: string[]) {
+  return izvedi((u) => s.nastaviPravice(u, id, pravice));
+}
 export async function zamenjajPinAkcija(id: string, pin: string) {
   return izvedi((u) => s.zamenjajPin(u, id, pin));
 }

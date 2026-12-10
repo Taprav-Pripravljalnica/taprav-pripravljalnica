@@ -2,12 +2,13 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Archive, CheckCircle2, KeyRound, Pencil, Plus, RotateCcw, Shuffle } from "lucide-react";
+import { Archive, CheckCircle2, KeyRound, Pencil, Plus, RotateCcw, Shuffle, ShieldCheck } from "lucide-react";
 import { useB } from "@/components/jezik";
-import type { Uporabnik, Vloga } from "@/lib/podatki/tipi";
+import { PRAVICE, type Pravica, type Uporabnik, type Vloga } from "@/lib/podatki/tipi";
 import {
   aktivnostUporabnikaAkcija,
   dodajUporabnikaAkcija,
+  nastaviPraviceAkcija,
   urediUporabnikaAkcija,
   zamenjajPinAkcija,
   type Rezultat,
@@ -20,7 +21,7 @@ const izbira = (a: boolean) => `min-h-14 flex-1 rounded-xl px-3 text-lg font-sem
 /** Naključen 4-mestni PIN (strežnik preveri, da ga nima nihče drug). */
 const nakljucenPin = () => String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, "0");
 
-type Odprto = { vrsta: "nov" } | { vrsta: "uredi"; id: string } | { vrsta: "pin"; id: string } | null;
+type Odprto = { vrsta: "nov" } | { vrsta: "uredi"; id: string } | { vrsta: "pin"; id: string } | { vrsta: "pravice"; id: string } | null;
 
 export function SeznamUporabnikov({ uporabniki, jazId }: { uporabniki: Uporabnik[]; jazId: string }) {
   const B = useB();
@@ -29,6 +30,7 @@ export function SeznamUporabnikov({ uporabniki, jazId }: { uporabniki: Uporabnik
   const [ime, setIme] = useState("");
   const [vloga, setVloga] = useState<Vloga>("uporabnik");
   const [pin, setPin] = useState("");
+  const [pravice, setPravice] = useState<Pravica[]>([]);
   const [arhiv, setArhiv] = useState(false);
   const [napaka, setNapaka] = useState<string | null>(null);
   const [sporocilo, setSporocilo] = useState<string | null>(null);
@@ -41,6 +43,7 @@ export function SeznamUporabnikov({ uporabniki, jazId }: { uporabniki: Uporabnik
     setIme(u?.ime ?? "");
     setVloga(u?.vloga ?? "uporabnik");
     setPin("");
+    setPravice(u?.pravice ?? []);
   };
 
   const izvedi = (fn: () => Promise<Rezultat>, uspeh?: string) =>
@@ -183,6 +186,45 @@ export function SeznamUporabnikov({ uporabniki, jazId }: { uporabniki: Uporabnik
                 </div>
               )}
 
+              {urejam && odprto.vrsta === "pravice" && (
+                <div className="flex flex-col gap-3">
+                  {u.vloga === "admin" ? (
+                    <p className="text-lg">{B.uporabniki.praviceAdmin}</p>
+                  ) : (
+                    <>
+                      <p className="text-gray-700">{B.uporabniki.pravicePojasnilo}</p>
+                      {PRAVICE.map((p) => (
+                        <label key={p} className="flex min-h-14 items-center gap-3 text-lg">
+                          <input
+                            type="checkbox"
+                            checked={pravice.includes(p)}
+                            onChange={(e) => setPravice(e.target.checked ? [...pravice, p] : pravice.filter((x) => x !== p))}
+                            className="h-7 w-7"
+                          />
+                          {B.uporabniki.pravicaImena[p]}
+                        </label>
+                      ))}
+                    </>
+                  )}
+                  {napakaBlok}
+                  <div className="flex gap-2">
+                    {u.vloga !== "admin" && (
+                      <button
+                        type="button"
+                        disabled={poteka}
+                        onClick={() => izvedi(() => nastaviPraviceAkcija(u.id, pravice), B.uporabniki.praviceShranjene)}
+                        className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}
+                      >
+                        {B.uporabniki.shrani}
+                      </button>
+                    )}
+                    <button type="button" onClick={() => setOdprto(null)} className={`${gumb} bg-gray-200`}>
+                      {B.uporabniki.preklici}
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {!urejam && (
                 <div className="flex flex-wrap gap-2">
                   {u.aktiven && (
@@ -192,6 +234,9 @@ export function SeznamUporabnikov({ uporabniki, jazId }: { uporabniki: Uporabnik
                       </button>
                       <button type="button" onClick={() => odpri({ vrsta: "pin", id: u.id }, u)} className={`${gumb} bg-gray-200`}>
                         <KeyRound size={20} /> {B.uporabniki.novPin}
+                      </button>
+                      <button type="button" onClick={() => odpri({ vrsta: "pravice", id: u.id }, u)} className={`${gumb} bg-gray-200`}>
+                        <ShieldCheck size={20} /> {B.uporabniki.pravice}
                       </button>
                     </>
                   )}

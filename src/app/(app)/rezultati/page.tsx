@@ -5,6 +5,8 @@ import { podatki } from "@/lib/podatki";
 import { fmt } from "@/lib/preracun";
 import { preberiFilter, rezultati } from "@/lib/rezultati-streznik";
 import { zahtevajPrijavo } from "@/lib/seja";
+import { imaPravico } from "@/lib/pravice";
+import { PreracunajStrosek } from "./preracunaj";
 
 // Rezultati: uporabnik vidi svoje izvedbe, admin vse s filtri, povprečji in izvozom CSV.
 // Na računalniku široka tabela, na telefonu kartice.
@@ -13,7 +15,30 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
   const u = await zahtevajPrijavo("/rezultati");
   const admin = u.vloga === "admin";
   const f = preberiFilter(await searchParams);
-  const { vrstice, povprecja } = await rezultati(u, f);
+  const { vrstice, povprecja, stroski } = await rezultati(u, f);
+  const smeCene = imaPravico(u, "vidi_cene");
+  const evro = (n: number) =>
+    new Intl.NumberFormat(B.locale, { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+  /** Strošek izvedbe: planiran in dejanski (skupaj in na kg); opozorilo, če je nepopoln. */
+  const celicaStroska = (id: string) => {
+    const s = stroski[id];
+    if (!s) return <span className="text-gray-500">–</span>;
+    const manjka = [...s.dejanski.manjka, ...s.dejanski.neovrednotenOdpis];
+    return (
+      <span className="flex flex-col items-end">
+        <span className="text-gray-600">{evro(s.planiran.skupaj)}</span>
+        <b>{evro(s.dejanski.skupaj)}</b>
+        {s.dejanski.naKg !== null && <span className="text-sm text-gray-600">{evro(s.dejanski.naKg)} / kg</span>}
+        {s.dejanski.nepopoln && (
+          <span className="rounded bg-amber-100 px-1 text-sm font-semibold text-amber-900" title={`${B.rezultati.strosekNepopolnOpis}: ${manjka.join(", ")}`}>
+            {B.rezultati.strosekNepopoln}
+          </span>
+        )}
+      </span>
+    );
+  };
+  const gumbPreracun = (id: string) =>
+    admin && (!stroski[id] || stroski[id].dejanski.nepopoln) ? <PreracunajStrosek izvedbaId={id} /> : null;
   const p = await podatki();
   const osebe = admin ? await p.seznamUporabnikov() : [];
   const recepti = await p.seznamReceptov();
@@ -153,6 +178,12 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
                   <th className="p-2 text-right">{B.rezultati.odstopanje}</th>
                   <th className="p-2 text-right">{B.rezultati.izplen}</th>
                   <th className="p-2 text-right">{B.rezultati.odpis}</th>
+                  {smeCene && (
+                    <th className="p-2 text-right">
+                      {B.rezultati.strosekPlan}
+                      <span className="block font-bold">{B.rezultati.strosekDejanski}</span>
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -179,6 +210,12 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
                     <td className="p-2 text-right tabular-nums whitespace-nowrap">
                       {[v.odpisG ? `${fmt(v.odpisG)} g` : "", v.odpisKos ? `${fmt(v.odpisKos)} kos` : ""].filter(Boolean).join(" + ") || "–"}
                     </td>
+                    {smeCene && (
+                      <td className="p-2 text-right tabular-nums">
+                        {celicaStroska(v.id)}
+                        {gumbPreracun(v.id)}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -203,6 +240,19 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
                   {B.rezultati.izplen}: {v.izplenPct !== null ? `${fmt(v.izplenPct, 1)} %` : "–"} · {B.rezultati.odpis}:{" "}
                   {v.odpisG ? `${fmt(v.odpisG)} g` : "–"} · {fmt(v.faktor, 2)} × {B.rezultati.sarza.toLowerCase()}
                 </span>
+                {smeCene && (
+                  <span className="flex flex-wrap items-center gap-x-3 text-lg">
+                    <span>{B.rezultati.strosekPlan}: {stroski[v.id] ? evro(stroski[v.id].planiran.skupaj) : "–"}</span>
+                    <span>
+                      {B.rezultati.strosekDejanski}: <b>{stroski[v.id] ? evro(stroski[v.id].dejanski.skupaj) : "–"}</b>
+                      {stroski[v.id]?.dejanski.naKg != null && ` (${evro(stroski[v.id].dejanski.naKg!)} / kg)`}
+                    </span>
+                    {stroski[v.id]?.dejanski.nepopoln && (
+                      <span className="rounded bg-amber-100 px-1 text-base font-semibold text-amber-900">{B.rezultati.strosekNepopoln}</span>
+                    )}
+                    {gumbPreracun(v.id)}
+                  </span>
+                )}
               </li>
             ))}
           </ul>

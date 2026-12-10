@@ -7,6 +7,7 @@ import { podatki } from "@/lib/podatki";
 import { zagotoviFiksne } from "@/lib/plan-streznik";
 import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { trenutniUporabnik } from "@/lib/seja";
+import { imaPravico } from "@/lib/pravice";
 import { Osvezevalec } from "../osvezevalec";
 import { PogledPlana } from "../pogled-plana";
 import { TedenPlan, type NalogaVTednu } from "./teden-plan";
@@ -80,6 +81,14 @@ export default async function Teden({ searchParams }: PageProps<"/teden">) {
           <ChevronRight size={30} />
         </Link>
       </div>
+      {(imaPravico(u, "potrdi_plan") || imaPravico(u, "ureja_zalogo")) && (
+        <Link
+          href={`/teden/surovine?od=${pon}`}
+          className="flex min-h-12 items-center justify-center rounded-xl bg-green-800 px-4 text-lg font-bold text-white"
+        >
+          {B.seznam.gumbSeznam}
+        </Link>
+      )}
       <TedenPlan key={naloge.map((n) => `${n.id}:${n.datum}:${n.vrstniRed}:${n.status}`).join("|")} dnevi={dnevi} admin={u?.vloga === "admin"} />
     </section>
   );

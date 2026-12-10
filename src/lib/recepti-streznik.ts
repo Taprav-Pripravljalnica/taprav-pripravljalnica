@@ -1,6 +1,6 @@
 import "server-only";
 import { podatki } from "@/lib/podatki";
-import type { Jezik, PodatkiSurovine, Uporabnik } from "@/lib/podatki/tipi";
+import { VRSTE_SUROVINE, type Jezik, type PodatkiSurovine, type Uporabnik, type VrstaSurovine } from "@/lib/podatki/tipi";
 import { NapakaRecepta, preveriRecept } from "@/lib/recept-urejanje";
 import { preveriPrevod } from "@/lib/prevod-recepta";
 
@@ -43,18 +43,25 @@ function preveriSurovino(vhod: unknown): PodatkiSurovine {
   const ime = typeof v.ime === "string" ? v.ime.trim().slice(0, 120) : "";
   if (!ime) throw new NapakaRecepta(["Vpiši ime surovine."]);
   const enota = ENOTE.includes(v.enota as "g") ? (v.enota as "g" | "kos") : "g";
+  const vrsta = VRSTE_SUROVINE.includes(v.vrsta as VrstaSurovine) ? (v.vrsta as VrstaSurovine) : "surovina";
   const kategorija = typeof v.kategorija === "string" && v.kategorija.trim() ? v.kategorija.trim().slice(0, 60) : null;
   const alergeni = (Array.isArray(v.alergeni) ? v.alergeni : [])
     .map((x) => String(x).trim().toLocaleLowerCase("sl").slice(0, 40))
     .filter(Boolean);
   const opomba = typeof v.opomba === "string" && v.opomba.trim() ? v.opomba.trim().slice(0, 500) : null;
+  let pakiranje: number | null = null;
+  if (v.pakiranje !== undefined && v.pakiranje !== null && v.pakiranje !== "") {
+    const n = typeof v.pakiranje === "number" ? v.pakiranje : NaN;
+    if (!Number.isFinite(n) || n <= 0 || n > 1_000_000) throw new NapakaRecepta(["Velikost pakiranja mora biti število večje od 0."]);
+    pakiranje = Math.round(n * 1000) / 1000;
+  }
   const pv = (v.prevodi ?? {}) as Record<string, unknown>;
   const prevodi: PodatkiSurovine["prevodi"] = {};
   for (const j of ["en"] as const) {
     const t = typeof pv[j] === "string" ? (pv[j] as string).trim().slice(0, 120) : "";
     if (t) prevodi[j] = t;
   }
-  return { ime, enota, kategorija, alergeni: [...new Set(alergeni)], opomba, prevodi };
+  return { ime, enota, kategorija, alergeni: [...new Set(alergeni)], opomba, prevodi, vrsta, pakiranje };
 }
 
 async function zNapako<T>(fn: () => Promise<T>) {
@@ -76,7 +83,12 @@ export async function dodajSurovino(u: Uporabnik, vhod: unknown) {
 export async function posodobiSurovino(u: Uporabnik, id: string, vhod: unknown) {
   samoAdmin(u);
   const p = await podatki();
-  return zNapako(() => p.posodobiSurovino(id, preveriSurovino(vhod)));
+  const nova = preveriSurovino(vhod);
+  const stara = (await p.seznamSurovin()).find((x) => x.id === id);
+  if (stara && stara.enota !== nova.enota && (await p.ceneSurovin()).some((c) => c.surovinaId === id)) {
+    throw new NapakaRecepta(["Enote ni mogoče spremeniti, ker ima surovina že vneseno ceno."]);
+  }
+  return zNapako(() => p.posodobiSurovino(id, nova));
 }
 
 /** Arhiv namesto brisanja: neaktivne surovine ni več za nove recepte. */

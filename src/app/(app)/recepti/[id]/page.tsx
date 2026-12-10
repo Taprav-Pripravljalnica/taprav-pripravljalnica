@@ -5,6 +5,7 @@ import { vJeziku } from "@/lib/prevod-streznik";
 import { besedila } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
 import { zahtevajPrijavo } from "@/lib/seja";
+import { podatkiStroska } from "@/lib/stroski-streznik";
 import { PregledRecepta } from "./pregled-recepta";
 
 export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
@@ -51,7 +52,7 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
           <Play size={30} /> {B.izvedba.zacniIzvedbo}
         </Link>
       )}
-      <PregledRecepta recept={await vJeziku(r)} />
+      <PregledRecepta recept={await vJeziku(r)} strosek={await podatkiStroska(u)} />
     </section>
   );
 }

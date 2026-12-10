@@ -216,3 +216,8 @@ export function casDogodkaNaStrezniku(
   if (Math.abs(zdajStreznik - casNaprave) < 10_000) return zdajStreznik;
   return Math.min(zdajStreznik, Math.max(zacetekIzvedbe, casNaprave));
 }
+
+/** Dogodek, kot je shranjen v bazi, v obliko dnevnika izvedbe. */
+export function vDogodek(d: { id: string; zapSt: number; vrsta: string; podatki: Record<string, unknown>; cas: number }) {
+  return { ...d.podatki, vrsta: d.vrsta, id: d.id, zapSt: d.zapSt, cas: d.cas } as Dogodek;
+}

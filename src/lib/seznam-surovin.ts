@@ -1,0 +1,118 @@
+// Tedenski seznam surovin (Dopolnilo 2, točka 6): čista logika brez baze.
+// Potrebno = vsota po nalogah tedna (recept × naročena količina), vključno z materialom pri embalaži
+// (npr. omačnice, nalepke). Naročilo = potrebno − zaloga, zaokroženo navzgor na pakiranje.
+
+import type { NarociloKolicine, ReceptVsebina } from "./podatki/tipi";
+import { preracunaj } from "./preracun";
+
+export interface NalogaZaSeznam {
+  id: string;
+  datum: string;
+  receptId: string | null;
+  ime: string; // za izpis opozoril
+  narocilo: NarociloKolicine | null;
+}
+
+export interface Potrebno {
+  /** surovinaId, ali "ime:…" za sestavino brez povezave na šifrant. */
+  kljuc: string;
+  surovinaId: string | null;
+  ime: string;
+  enota: "g" | "kos";
+  kolicina: number;
+}
+
+export interface VrsticaNarocila extends Potrebno {
+  zaloga: number;
+  manjka: number;
+  pakiranje: number | null;
+  /** Število pakiranj za naročilo (null, če pakiranje ni vpisano). */
+  pakiranj: number | null;
+  naroci: number;
+}
+
+const r3 = (n: number) => Math.round(n * 1000) / 1000;
+
+export function potrebneSurovine(
+  naloge: readonly NalogaZaSeznam[],
+  recepti: ReadonlyMap<string, ReceptVsebina>,
+  surovine: ReadonlyMap<string, { ime: string; enota: "g" | "kos" }>,
+) {
+  const vsota = new Map<string, Potrebno>();
+  const brezKolicine: string[] = [];
+  const brezRecepta: string[] = [];
+  const dodaj = (surovinaId: string | null | undefined, ime: string, enotaRezerva: "g" | "kos", kolicina: number) => {
+    const s = surovinaId ? surovine.get(surovinaId) : undefined;
+    const kljuc = surovinaId && s ? surovinaId : `ime:${ime.trim().toLocaleLowerCase("sl")}`;
+    const o = vsota.get(kljuc) ?? { kljuc, surovinaId: surovinaId && s ? surovinaId : null, ime: s?.ime ?? ime, enota: s?.enota ?? enotaRezerva, kolicina: 0 };
+    o.kolicina += kolicina;
+    vsota.set(kljuc, o);
+  };
+
+  for (const n of naloge) {
+    const r = n.receptId ? recepti.get(n.receptId) : undefined;
+    if (!r) {
+      brezRecepta.push(n.ime);
+      continue;
+    }
+    if (!n.narocilo) {
+      brezKolicine.push(n.ime);
+      continue;
+    }
+    const p = preracunaj(r, n.narocilo);
+    r.sestavine.forEach((s, i) => dodaj(s.surovinaId, s.ime, "g", p.sestavine[i]?.g ?? 0));
+    for (const e of r.embalaza) {
+      const kosi = p.embalaza.find((x) => x.kljuc === e.kljuc)?.kosi ?? 0;
+      if (!kosi) continue;
+      for (const m of e.material ?? []) dodaj(m.surovinaId, "?", "kos", m.kolicina * kosi);
+    }
+  }
+  const potrebno = [...vsota.values()]
+    .map((v) => ({ ...v, kolicina: r3(v.kolicina) }))
+    .filter((v) => v.kolicina > 0)
+    .sort((a, b) => a.ime.localeCompare(b.ime, "sl"));
+  return { potrebno, brezKolicine, brezRecepta };
+}
+
+/** Naročilo: potrebno minus zaloga, zaokroženo navzgor na pakiranje (če je vpisano). */
+export function narociloSurovin(
+  potrebno: readonly Potrebno[],
+  zaloga: Readonly<Record<string, number>>,
+  pakiranja: ReadonlyMap<string, number | null>,
+): VrsticaNarocila[] {
+  return potrebno.map((v) => {
+    const imamo = v.surovinaId ? (zaloga[v.surovinaId] ?? 0) : 0;
+    const manjka = r3(Math.max(0, v.kolicina - imamo));
+    const pak = v.surovinaId ? (pakiranja.get(v.surovinaId) ?? null) : null;
+    const pakiranj = pak && manjka > 0 ? Math.ceil(manjka / pak - 1e-9) : pak ? 0 : null;
+    return { ...v, zaloga: imamo, manjka, pakiranje: pak, pakiranj, naroci: pak ? r3(pakiranj! * pak) : manjka };
+  });
+}
+
+/** Prstni odtis plana tedna (brez hasha): če se spremeni, potrjeni seznam ni več veljaven. */
+export function kanonicniPlan(
+  naloge: readonly (NalogaZaSeznam & { verzija: number | null })[],
+): string {
+  return [...naloge]
+    .map((n) => `${n.id}|${n.datum}|${n.receptId ?? ""}|${n.verzija ?? ""}|${n.narocilo ? JSON.stringify(n.narocilo) : ""}`)
+    .sort()
+    .join("\n");
+}
+
+const stevilo = (n: number, d = 2) => new Intl.NumberFormat("sl-SI", { maximumFractionDigits: d }).format(n);
+
+/** Količina za izpis: gramov od 1000 naprej v kg. */
+export function izpisKolicine(kolicina: number, enota: "g" | "kos"): string {
+  if (enota === "kos") return `${stevilo(kolicina, 0)} kos`;
+  return kolicina >= 1000 ? `${stevilo(kolicina / 1000)} kg` : `${stevilo(kolicina, 0)} g`;
+}
+
+/** Besedilo za kopiranje ali deljenje (samo to, kar je treba naročiti). */
+export function besediloNarocila(vrstice: readonly VrsticaNarocila[], naslov: string): string {
+  const potrebne = vrstice.filter((v) => v.naroci > 0);
+  const deli = potrebne.map((v) => {
+    const pak = v.pakiranje && v.pakiranj ? ` (${v.pakiranj} × ${izpisKolicine(v.pakiranje, v.enota)})` : "";
+    return `- ${v.ime}: ${izpisKolicine(v.naroci, v.enota)}${pak}`;
+  });
+  return [naslov, ...deli].join("\n");
+}

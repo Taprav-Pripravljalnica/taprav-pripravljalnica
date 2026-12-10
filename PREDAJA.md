@@ -35,6 +35,13 @@ Pomembna načela iz speca (prosim upoštevaj):
    3. `…000003_surovine.sql`
    4. `…000004_fiksne_naloge.sql`
    5. `…000005_jeziki.sql`
+   6. `20261210000006_pravice.sql`
+   7. `…000007_cene_surovin.sql`
+   8. `…000008_strosek.sql`
+   9. `…000009_izvedbe_stroski.sql`
+   10. `…000010_kupci_ceniki.sql`
+   11. `…000011_narocila_izdaje.sql`
+   12. `…000012_tedenski_seznam.sql`
 3. RLS je vklopljen na vseh tabelah **brez politik** → dostop ima samo povezava z vlogo `postgres` (strežnik). Ne dodajaj politik za `anon`/`authenticated`, razen če se kasneje odločimo za Realtime v brskalniku.
 4. Povezava: **Project Settings → Database → Connection string → Transaction pooler (vrata 6543)**. To gre v `DATABASE_URL`. (Gonilnik uporablja `prepare: false`, kar transaction pooler zahteva.)
 5. Varnostne kopije: preveri, kaj ima izbrani paket (dnevne kopije / PITR). Podatki so HACCP evidenca – priporočam vsaj dnevne kopije.

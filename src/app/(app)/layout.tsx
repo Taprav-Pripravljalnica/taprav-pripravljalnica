@@ -44,7 +44,7 @@ export default async function AppOgrodje({ children }: LayoutProps<"/">) {
       {opozorila && <Opozorilnik cakajoce={opozorila.cakajoce} casStreznika={opozorila.casStreznika} />}
       <main className="flex flex-1 flex-col p-4">{children}</main>
 
-      <Navigacija vloga={u?.vloga ?? null} />
+      <Navigacija vloga={u?.vloga ?? null} pravice={u?.pravice ?? []} />
     </div>
   );
 }

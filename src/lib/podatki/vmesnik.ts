@@ -4,6 +4,15 @@ import type {
   IzvedbaZaRezultate,
   FiksnaNaloga,
   NovaFiksnaNaloga,
+  CenaSurovine,
+  CenikVnos,
+  PotrditevTedna,
+  Izdaja,
+  NarociloKupca,
+  StatusNarocila,
+  Kupec,
+  Nastavitve,
+  PosnetekStroska,
   PodatkiSurovine,
   Surovina,
   NovaPlanNaloga,
@@ -19,6 +28,7 @@ import type {
   ReceptPovzetek,
   ReceptVerzija,
   ReceptVsebina,
+  Pravica,
   Uporabnik,
   Vloga,
 } from "./tipi";
@@ -36,8 +46,11 @@ export interface Podatki {
   uporabnikPoPinu(pin: string): Promise<Uporabnik | null>;
   /** Vrže napako, če PIN ni 4 števke ali ga že ima drug uporabnik. */
   ustvariUporabnika(v: { ime: string; vloga: Vloga; pin: string }): Promise<Uporabnik>;
-  /** Spremeni ime, vlogo ali aktivnost (arhiv namesto brisanja). */
-  posodobiUporabnika(id: string, v: { ime?: string; vloga?: Vloga; aktiven?: boolean }): Promise<Uporabnik>;
+  /** Spremeni ime, vlogo, pravice ali aktivnost (arhiv namesto brisanja). Neznane pravice se zavržejo. */
+  posodobiUporabnika(
+    id: string,
+    v: { ime?: string; vloga?: Vloga; aktiven?: boolean; pravice?: Pravica[] },
+  ): Promise<Uporabnik>;
   /** Nov PIN; vrže napako, če ni 4 števke ali ga ima že nekdo drug. */
   nastaviPin(id: string, pin: string): Promise<void>;
   nastaviJezik(id: string, jezik: Jezik): Promise<void>;
@@ -65,6 +78,76 @@ export interface Podatki {
   /** Vrže napako, če surovina s tem imenom že obstaja. */
   dodajSurovino(v: PodatkiSurovine): Promise<Surovina>;
   posodobiSurovino(id: string, v: Partial<PodatkiSurovine> & { aktivna?: boolean }): Promise<Surovina>;
+  // --- Tedenski seznam surovin ---------------------------------------------
+  /** Ročno vnesena zaloga za teden (ponedeljek): količina po surovini. */
+  zalogaTedna(teden: string): Promise<Record<string, number>>;
+  nastaviZalogoTedna(teden: string, surovinaId: string, kolicina: number, uporabnikId: string): Promise<void>;
+  /** Doda potrditev plana za teden; stare ostanejo. */
+  potrdiTeden(v: { teden: string; podpis: string; posnetek: unknown; potrdilId: string }): Promise<PotrditevTedna>;
+  /** Potrditve tedna, najnovejša prva. */
+  potrditveTedna(teden: string): Promise<PotrditevTedna[]>;
+
+  // --- Naročila strank in izdaje ------------------------------------------
+  /** Vsa naročila (novejša najprej), z do zdaj izdano količino. */
+  seznamNarocil(): Promise<NarociloKupca[]>;
+  dodajNarocilo(v: {
+    kupecId: string;
+    receptId: string;
+    embalazaKljuc: string;
+    kolicina: number;
+    rok: string | null;
+    opomba: string | null;
+    ustvarilId: string;
+  }): Promise<NarociloKupca>;
+  nastaviStatusNarocila(id: string, status: StatusNarocila): Promise<NarociloKupca>;
+  /** Vse izdaje, najnovejše (po datumu, nato vnosu) najprej. */
+  seznamIzdaj(): Promise<Izdaja[]>;
+  dodajIzdajo(v: {
+    kupecId: string;
+    receptId: string;
+    embalazaKljuc: string;
+    kolicina: number;
+    datum: string;
+    narociloId: string | null;
+    opomba: string | null;
+    vneselId: string;
+  }): Promise<Izdaja>;
+  /** Doda storno vnos (negativna količina). Vrže napako, če je izdaja že stornirana ali je sama storno. */
+  stornirajIzdajo(id: string, vneselId: string): Promise<Izdaja>;
+
+  // --- Kupci in ceniki ----------------------------------------------------
+  /** Vsi kupci (tudi arhivirani), po imenu. */
+  seznamKupcev(): Promise<Kupec[]>;
+  /** Vrže napako, če kupec s tem imenom že obstaja. */
+  dodajKupca(v: { ime: string; opomba: string | null }): Promise<Kupec>;
+  posodobiKupca(id: string, v: { ime?: string; opomba?: string | null; aktiven?: boolean }): Promise<Kupec>;
+  /** Vsi vnosi cenikov, najnovejši (po datumu velja od, nato vnosu) najprej. */
+  cenikVnosi(): Promise<CenikVnos[]>;
+  dodajCenikVnos(v: {
+    kupecId: string | null;
+    receptId: string;
+    embalazaKljuc: string;
+    cenaEur: number;
+    veljaOd: string;
+    kajCe: boolean;
+    vneselId: string;
+  }): Promise<CenikVnos>;
+  /** Doda nov posnetek stroška izvedbe (stari ostanejo). */
+  shraniPosnetekStroska(izvedbaId: string, strosek: unknown, izracunalId: string | null): Promise<void>;
+  /** Najnovejši posnetek stroška za vsako od izvedb (izvedbe brez posnetka ni v rezultatu). */
+  posnetkiStroskov(izvedbaIds: string[]): Promise<Record<string, PosnetekStroska>>;
+  nastavitve(): Promise<Nastavitve>;
+  shraniNastavitve(v: Nastavitve, uporabnikId: string): Promise<Nastavitve>;
+  /** Vse cene vseh surovin, najnovejše (po datumu veljavnosti, nato vnosu) najprej. */
+  ceneSurovin(): Promise<CenaSurovine[]>;
+  /** Doda novo ceno (stare ostanejo). cenaNaEnoto = € na g ali € na kos. */
+  dodajCenoSurovine(v: {
+    surovinaId: string;
+    cenaNaEnoto: number;
+    veljaOd: string;
+    dobavitelj: string | null;
+    vneselId: string;
+  }): Promise<CenaSurovine>;
 
   // --- Izvedbe --------------------------------------------------------------
   ustvariIzvedbo(v: NovaIzvedba): Promise<string>;

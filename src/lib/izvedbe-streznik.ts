@@ -5,11 +5,13 @@ import {
   casDogodkaNaStrezniku,
   naCakanju,
   stanjeIzDnevnika,
+  vDogodek,
   type Dogodek,
   type DogodekVsebina,
 } from "@/lib/izvedba";
 import { preracunaj, type Narocilo } from "@/lib/preracun";
 import { SL as B } from "@/lib/besedila";
+import { posnemiStrosekVarno } from "@/lib/stroski-izvedb-streznik";
 
 // Strežniški del izvedbe: preveri lastništvo, zapiše dogodke s časom
 // strežnika in iz dnevnika izračuna korake, pavze in izplen.
@@ -83,9 +85,6 @@ export function preveriDogodek(x: unknown): Dogodek | null {
   return v ? { ...v, ...osnova } : null;
 }
 
-function vDogodek(d: { id: string; zapSt: number; vrsta: string; podatki: Record<string, unknown>; cas: number }) {
-  return { ...d.podatki, vrsta: d.vrsta, id: d.id, zapSt: d.zapSt, cas: d.cas } as Dogodek;
-}
 
 export async function zacniIzvedbo(
   u: Uporabnik,
@@ -220,6 +219,7 @@ export async function zapisiDogodke(u: Uporabnik, izvedbaId: string, prejeti: un
     koraki: s.koraki,
     pavze: s.pavze,
   });
+  if (s.status === "koncano") await posnemiStrosekVarno(izvedbaId, u.id);
   // Naloga v planu sledi izvedbi (v delu / na čakanju / končano / nazaj na prevzeto)
   if (izvedba.planNalogaId) {
     const n = await p.planNalogaPoId(izvedba.planNalogaId);
@@ -240,8 +240,11 @@ export async function dodajOdpisIzvedbe(
   izvedbaId: string,
   v: { izdelekAliSurovina: string; kolicina: number; enota: "g" | "kos"; razlog: string; opomba: string },
 ) {
-  const { p } = await mojaIzvedba(u, izvedbaId);
-  return dodajOdpisPreverjeno(p, u, izvedbaId, v);
+  const { p, izvedba } = await mojaIzvedba(u, izvedbaId);
+  const odpis = await dodajOdpisPreverjeno(p, u, izvedbaId, v);
+  // Odpis po zaključku spremeni dejanski strošek: nov posnetek (stari ostane)
+  if (izvedba.status === "koncano") await posnemiStrosekVarno(izvedbaId, u.id);
+  return odpis;
 }
 
 /** Odpis izven recepta (zavihek Odpisi). */

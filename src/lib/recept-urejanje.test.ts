@@ -3,7 +3,7 @@ import { SMETANOVA_OMAKA, TESTNE_SUROVINE } from "./podatki/testni-podatki";
 import type { Surovina } from "./podatki/tipi";
 import { NapakaRecepta, kljucIzImena, preveriRecept, razlikeVerzij } from "./recept-urejanje";
 
-const surovine: Surovina[] = TESTNE_SUROVINE.map((s, i) => ({ ...s, id: `s${i}`, aktivna: true }));
+const surovine: Surovina[] = TESTNE_SUROVINE.map((s, i) => ({ ...s, id: `s${i}`, aktivna: true, vrsta: "surovina" as const, pakiranje: null }));
 const recept = {
   ...SMETANOVA_OMAKA,
   sestavine: SMETANOVA_OMAKA.sestavine.map((s) => ({ ...s, surovinaId: surovine.find((x) => x.ime === s.ime)!.id })),
@@ -23,6 +23,21 @@ describe("ključi spremenljivk", () => {
     expect(kljucIzImena("Grški jogurt 10%")).toBe("grski_jogurt_10");
     expect(kljucIzImena("Sol", ["sol"])).toBe("sol_2");
     expect(kljucIzImena("50 g omačnica")).toBe("x_50_g_omacnica");
+  });
+});
+
+describe("material pri embalaži", () => {
+  const sVrecko = (material: unknown) => ({
+    ...recept,
+    embalaza: recept.embalaza.map((e, i) => (i === 0 ? { ...e, material } : e)),
+  });
+  it("veljaven material gre skozi, neznana surovina, ničelna količina in dvojnik so napake", () => {
+    const id = surovine[0].id;
+    expect(napake(sVrecko([{ surovinaId: id, kolicina: 1 }]))).toEqual([]);
+    expect(preveriRecept(sVrecko([{ surovinaId: id, kolicina: 2.5 }]), surovine).embalaza[0].material).toEqual([{ surovinaId: id, kolicina: 2.5 }]);
+    expect(napake(sVrecko([{ surovinaId: "ni", kolicina: 1 }])).join(" ")).toMatch(/izberi surovino/);
+    expect(napake(sVrecko([{ surovinaId: id, kolicina: 0 }])).join(" ")).toMatch(/večja od 0/);
+    expect(napake(sVrecko([{ surovinaId: id, kolicina: 1 }, { surovinaId: id, kolicina: 1 }])).join(" ")).toMatch(/dvakrat/);
   });
 });
 

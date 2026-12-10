@@ -16,7 +16,8 @@ const uid = () => `u${++stevec}`;
 
 type Vrsta = { uid: string; t: string };
 type SestavinaU = { uid: string; kljuc: string; kljucAuto: boolean; surovinaId: string; kolicinaG: string };
-type EmbalazaU = { uid: string; kljuc: string; kljucAuto: boolean; ime: string; vsebinaG: string; kupec: string; nalepka: boolean };
+type MaterialU = { uid: string; surovinaId: string; kolicina: string };
+type EmbalazaU = { uid: string; kljuc: string; kljucAuto: boolean; ime: string; vsebinaG: string; kupec: string; nalepka: boolean; material: MaterialU[] };
 type KorakU = {
   uid: string;
   faza: Faza;
@@ -78,6 +79,7 @@ function zacetnoStanje(r: Recept | null): Stanje {
       vsebinaG: s2(e.vsebinaG),
       kupec: e.kupec,
       nalepka: e.nalepka,
+      material: (e.material ?? []).map((m) => ({ uid: uid(), surovinaId: m.surovinaId, kolicina: s2(m.kolicina) })),
     })),
     koraki: (r?.koraki ?? []).map((k) => ({
       uid: uid(),
@@ -122,6 +124,7 @@ function vVsebino(s: Stanje, surovine: Surovina[]) {
       vsebinaG: st(e.vsebinaG) ?? 0,
       kupec: e.kupec,
       nalepka: e.nalepka,
+      material: e.material.map((m) => ({ surovinaId: m.surovinaId, kolicina: st(m.kolicina) ?? 0 })),
     })),
     koraki: s.koraki.map((k) => ({
       faza: k.faza,
@@ -251,7 +254,9 @@ export function Urejevalnik({ recept, surovine: zacetneSurovine }: { recept: Rec
   ].filter((a) => !vpisaniAlergeni.some((v) => v.toLocaleLowerCase("sl") === a.toLocaleLowerCase("sl")));
 
   const aktivne = surovine.filter((x) => x.aktivna || s.sestavine.some((y) => y.surovinaId === x.id));
-  const kategorije = [...new Set(aktivne.map((x) => x.kategorija ?? "Drugo"))].sort((a, b) => a.localeCompare(b, "sl"));
+  // Sestavine so samo prave surovine; embalaža in nalepke gredo v »material« pri embalaži.
+  const zaSestavine = aktivne.filter((x) => x.vrsta === "surovina" || s.sestavine.some((y) => y.surovinaId === x.id));
+  const kategorije = [...new Set(zaSestavine.map((x) => x.kategorija ?? "Drugo"))].sort((a, b) => a.localeCompare(b, "sl"));
 
   function izberiSurovino(u: string, surovinaId: string) {
     setS((x) => {
@@ -357,7 +362,7 @@ export function Urejevalnik({ recept, surovine: zacetneSurovine }: { recept: Rec
                 <option value="">{B.urejevalnik.izberiSurovino}</option>
                 {kategorije.map((kat) => (
                   <optgroup key={kat} label={kat}>
-                    {aktivne
+                    {zaSestavine
                       .filter((y) => (y.kategorija ?? "Drugo") === kat)
                       .map((y) => (
                         <option key={y.id} value={y.id}>
@@ -451,6 +456,55 @@ export function Urejevalnik({ recept, surovine: zacetneSurovine }: { recept: Rec
                 <input type="checkbox" checked={e.nalepka} onChange={(ev) => spremeni({ nalepka: ev.target.checked })} className="h-7 w-7" />
                 {B.urejevalnik.embNalepka}
               </label>
+              <div className="flex w-full flex-col gap-2 rounded-lg border border-gray-300 bg-white p-3">
+                <span className="text-lg font-semibold">{B.urejevalnik.embMaterial}</span>
+                {e.material.map((m) => {
+                  const spremeniM = (v: Partial<MaterialU>) =>
+                    spremeni({ material: e.material.map((y) => (y.uid === m.uid ? { ...y, ...v } : y)) });
+                  return (
+                    <div key={m.uid} className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={m.surovinaId}
+                        onChange={(ev) => spremeniM({ surovinaId: ev.target.value })}
+                        aria-label={B.urejevalnik.izberiSurovino}
+                        className={`${polje} min-w-0 flex-1 md:max-w-md`}
+                      >
+                        <option value="">{B.urejevalnik.izberiSurovino}</option>
+                        {[...aktivne]
+                          .sort((a, b) => Number(a.vrsta === "surovina") - Number(b.vrsta === "surovina") || a.ime.localeCompare(b.ime, "sl"))
+                          .map((x) => (
+                            <option key={x.id} value={x.id}>
+                              {x.ime} ({B.surovine.vrste[x.vrsta]})
+                            </option>
+                          ))}
+                      </select>
+                      <input
+                        inputMode="decimal"
+                        value={m.kolicina}
+                        onChange={(ev) => spremeniM({ kolicina: ev.target.value })}
+                        aria-label={B.urejevalnik.matKolicina}
+                        placeholder={B.urejevalnik.matKolicina}
+                        className={`${polje} w-28`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => spremeni({ material: e.material.filter((y) => y.uid !== m.uid) })}
+                        aria-label={B.urejevalnik.odstrani}
+                        className="flex min-h-14 min-w-14 items-center justify-center rounded-xl bg-gray-200"
+                      >
+                        <Trash2 size={22} />
+                      </button>
+                    </div>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => spremeni({ material: [...e.material, { uid: uid(), surovinaId: "", kolicina: "1" }] })}
+                  className={dodajGumb}
+                >
+                  <Plus size={22} /> {B.urejevalnik.dodajMaterial}
+                </button>
+              </div>
               <Premikanje
                 i={i}
                 n={s.embalaza.length}
@@ -463,7 +517,7 @@ export function Urejevalnik({ recept, surovine: zacetneSurovine }: { recept: Rec
         <button
           type="button"
           onClick={() =>
-            nastavi("embalaza", [...s.embalaza, { uid: uid(), kljuc: "", kljucAuto: true, ime: "", vsebinaG: "", kupec: "Taprav", nalepka: true }])
+            nastavi("embalaza", [...s.embalaza, { uid: uid(), kljuc: "", kljucAuto: true, ime: "", vsebinaG: "", kupec: "Taprav", nalepka: true, material: [] }])
           }
           className={dodajGumb}
         >

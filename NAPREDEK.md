@@ -107,6 +107,39 @@
 - [ ] Sporočila o napakah s strežnika so še samo v slovenščini; izvozi CSV ostanejo v slovenščini.
 - [ ] Opomba: če admin pozneje doda/premakne korake, preveri prevode (vezani so na vrstni red korakov).
 
+## Dopolnilo 2 – stroški, ceniki, promet, tedenski seznam surovin – stanje
+
+Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka → 4 kupci in ceniki → 5 promet in izdaje → 6 tedenski seznam surovin.
+
+- [x] 1. Pravice po osebi
+  - Admin → Uporabniki → gumb »Pravice« (samo za vlogo uporabnik): `vidi_cene` (cene, stroški, marže, promet), `ureja_zalogo`, `potrdi_plan`. Admin ima vse pravice vedno.
+  - Privzeto nima uporabnik nobene. Shranjeno v stolpcu `uporabniki.pravice` (migracija `20261210000006_pravice.sql`).
+  - V kodi: `imaPravico(u, "vidi_cene")` (`src/lib/pravice.ts`), `zahtevajPravico(...)` (`src/lib/seja.ts`). Naslednji koraki jo uporabijo za skrivanje cen.
+- [x] 2. Surovine s cenami – ročni vnos (Jaka, 10. 12. 2026: tabela RVC je neurejena, uvoz pride pozneje)
+  - Admin → Surovine: stolpca »Vrsta« in »Cena«; pri Uredi razdelek »Cena«: cena na kg (surovine v g) ali na kos, datum »velja od« (privzeto danes), dobavitelj (neobvezno).
+  - Nova cena doda nov zapis, stare ostanejo v zgodovini cen (kdo in kdaj je vnesel). »Popravek« = nov vnos.
+  - Vrsta zapisa: surovina / embalaža / nalepka (embalaža in nalepke so v šifrantu s ceno na kos).
+  - Cene vidi in ureja samo admin (`vidi_cene` za branje, vnos samo admin). Migracija `20261210000007_cene_surovin.sql`.
+  - Enote ni mogoče spremeniti, ko ima surovina ceno.
+  - [ ] Uvoz iz obstoječe tabele (CSV/XLSX): pozneje, ko bo struktura urejena. Model je pripravljen (nov vnos cene s datumom in dobaviteljem).
+- [x] 3. Strošek izdelka (planirani in dejanski)
+  - [x] Admin → Nastavitve stroškov: ena skupna urna postavka (€/h) in režijski pribitek (%). Migracija `20261210000008_strosek.sql`.
+  - [x] Material na enoto artikla: pri vsaki embalaži recepta (urejevalnik) seznam surovin iz šifranta + količina (npr. omačnica 50 g: 1 × omačnica + 1 × nalepka). Ročno, brez AI. Shrani se v verzijo recepta. Izbirnik sestavin kaže samo prave surovine.
+  - [x] Planirani strošek na pregledu recepta (admin ali pravica »vidi cene«): surovine, embalaža in nalepke, delo (standardni čas izvedbe × urna postavka), režija (% na surovine+embalažo+delo), skupaj, na kg, na enoto embalaže. Za izbrano količino. Čista logika: `src/lib/strosek.ts`.
+  - [x] Manjkajoča cena se ne računa kot 0 €: prikaže se opozorilo »strošek je nepopoln« s seznamom surovin brez cene.
+  - [x] Dejanski strošek: ob zaključku izvedbe se shrani posnetek planiranega in dejanskega stroška (`izvedbe_stroski`, migracija `20261210000009`) po cenah, ki so veljale na dan zaključka. Dejansko = surovine po naročeni količini, embalaža po dejansko napolnjenih kosih, delo po dejanskem času (brez pavz in čakanja), odpis ovrednoten, režija; na kg po dejanskem izplenu.
+  - Odpis se vrednoti po imenu: surovina/embalaža iz šifranta (enaka enota) = količina × cena; izdelek te izvedbe (v g) = količina × strošek izdelka na g. Ostalo je »neovrednoteno« in strošek je »nepopoln«.
+  - Rezultati: stolpec Strošek (plan / dejanski, na kg, oznaka »nepopoln« z razlogom v opisu), samo za admina ali pravico »vidi cene«. Izvoz CSV ima dodatne stolpce.
+  - Admin: gumb »Preračunaj« pri izvedbi brez posnetka ali z nepopolnim (npr. po vnosu manjkajoče cene z datumom izvedbe). Nov izračun doda nov zapis, stari ostanejo. Odpis, dodan po zaključku, sproži nov posnetek.
+  - Pomembno: cena velja od datuma, ki ga vpišeš (privzeto danes). Za starejše izvedbe vpiši ceno z ustreznim datumom.
+- [x] 4. Kupci in ceniki (admin: Kupci in ceniki; kupci z arhivom, cena na enoto embalaže z datumom »velja od«, zgodovina vnosov, marža v € in % glede na planirani strošek, »kaj če« cene brez kupca)
+- [x] 5. Promet in izdaje
+  - Odločitev: plan dela je samo proizvodnja (na zalogo), kupci so šele pri izdaji. »Narejeno« se bere iz zaključenih izvedb (izplen), ročnega vnosa ni. Naše podjetje ne potrebuje izdaje (vse gre v skladišče).
+  - [x] Naročila strank in izdaje: zavihek »Izdaja« (pravica »ureja zalogo«), naročilo z rokom, delna izdaja, samodejno zapiranje naročila, storno z negativnim vnosom (nič se ne briše), preklic naročila. Migracija `20261210000011`.
+  - [x] Pregledi za admina (Admin → Promet): narejeno in izdano po tednu/mesecu/letu, po izdelku in kupcu, razvrstitev (promet, marža, količina, ime), izvoz CSV za vsak pogled in vse izdaje. Promet = količina × cena na dan izdaje, marža = promet − planirani strošek; izdaje brez cene ali stroška so posebej označene, nikoli tiho 0.
+  - [ ] (pozneje) Zaloga gotovih izdelkov = narejeno − izdano, z začetnim stanjem.
+- [x] 6. Tedenski seznam surovin (Plan → Teden → »Seznam surovin«; cel teden skupaj; potrebno iz nalog tedna vključno z materialom pri embalaži; zaloga za teden ročno v kg/kosih; naročilo = potrebno − zaloga, navzgor na pakiranje, ki se vpiše pri surovini; »Potrdi plan« (pravica potrdi_plan) shrani posnetek in prstni odtis plana, ob spremembi plana opozorilo »seznam ni več veljaven«; zgodovina potrditev; kopiraj, deli, natisni/PDF; naloge brez količine ali recepta so posebej navedene)
+
 ## Naslednji korak
 
 Možnosti (Jaka izbere):

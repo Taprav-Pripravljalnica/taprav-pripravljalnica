@@ -3,6 +3,7 @@ import { podatki } from "@/lib/podatki";
 import type { Uporabnik } from "@/lib/podatki/tipi";
 import { danes, dodajDni, polnocLjubljana, veljavenDatum } from "@/lib/datum";
 import { povprecja, vrsticaRezultata, type Standard } from "@/lib/rezultati";
+import { posnetkiStroskov } from "@/lib/stroski-izvedb-streznik";
 
 export interface FilterVnos {
   od?: unknown; // YYYY-MM-DD
@@ -44,5 +45,7 @@ export async function rezultati(u: Uporabnik, f: ReturnType<typeof preberiFilter
     standardi.set(k, s && s.priprava + s.delo + s.pospravljanje > 0 ? s : null);
   }
   const vrstice = surovi.map((r) => vrsticaRezultata(r, standardi.get(`${r.izvedba.receptId}:${r.izvedba.receptVerzija}`) ?? null));
-  return { vrstice, povprecja: povprecja(vrstice), uporabnikId };
+  // Strošek (planiran in dejanski) samo za tiste, ki smejo videti cene
+  const stroski = await posnetkiStroskov(u, vrstice.map((v) => v.id));
+  return { vrstice, povprecja: povprecja(vrstice), uporabnikId, stroski };
 }
