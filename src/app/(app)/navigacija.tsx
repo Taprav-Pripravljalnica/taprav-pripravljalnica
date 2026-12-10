@@ -51,7 +51,7 @@ export function Navigacija({ vloga, pravice }: { vloga: "admin" | "uporabnik" | 
             href={zaklenjen ? `/prijava?nazaj=${encodeURIComponent(href)}` : href}
             aria-current={aktiven ? "page" : undefined}
             className={`relative flex min-h-[72px] flex-1 flex-col items-center justify-center gap-1 px-1 text-center text-xs font-semibold leading-tight md:flex-none md:py-4 md:text-sm
-              ${aktiven ? "bg-green-100 text-green-900" : "text-gray-700"} ${zaklenjen ? "opacity-50" : ""}`}
+              ${aktiven ? "bg-green-100 text-black rounded-2xl m-1" : "text-gray-700"} ${zaklenjen ? "opacity-50" : ""}`}
           >
             <Ikona size={30} strokeWidth={aktiven ? 2.5 : 2} />
             <span>{B.zavihki[ime]}</span>
