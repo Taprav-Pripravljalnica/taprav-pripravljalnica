@@ -20,11 +20,15 @@ export default async function PlanDela() {
   const dan = danes();
   await zagotoviFiksne(dan, konecTedna(dan), dan);
   const naloge = await p.planNaloge(dan, konecTedna(dan));
+  // Neopravljene naloge iz prejšnjih dni (zadnjih 30) se prikažejo danes kot »nujno«.
+  const zamujene = (await p.planNaloge(dodajDni(dan, -30), dodajDni(dan, -1))).filter(
+    (n) => n.status !== "koncano",
+  );
 
   // Količine kot besedilo (potrebujemo recepte)
   const recepti = new Map(
     await Promise.all(
-      [...new Set(naloge.map((n) => n.receptId).filter((x): x is string => !!x))].map(
+      [...new Set([...naloge, ...zamujene].map((n) => n.receptId).filter((x): x is string => !!x))].map(
         async (id) => {
           const r = await p.receptPoId(id);
           return [id, r ? await vJeziku(r) : null] as const;
@@ -48,7 +52,8 @@ export default async function PlanDela() {
   };
 
   const danasnje = naloge.filter((n) => n.datum === dan);
-  const razdelki: { naslov: string; naloge: PlanNaloga[] }[] = [
+  const razdelki: { naslov: string; naloge: PlanNaloga[]; nujno?: boolean }[] = [
+    ...(zamujene.length ? [{ naslov: B.plan.nujnoNaslov, naloge: zamujene, nujno: true }] : []),
     { naslov: B.plan.danesOdprto, naloge: danasnje.filter((n) => n.status === "odprto") },
     {
       naslov: B.plan.danesVDelu,
@@ -59,9 +64,10 @@ export default async function PlanDela() {
   const prihodnji = naloge.filter((n) => n.datum > dan);
   const dnevi = [...new Set(prihodnji.map((n) => n.datum))];
 
-  const kartica = (n: PlanNaloga) => (
+  const kartica = (n: PlanNaloga, nujno = false) => (
     <li key={n.id}>
       <NalogaKartica
+        nujno={nujno}
         naloga={prikaz(n)}
         jaz={u ? { id: u.id, vloga: u.vloga } : null}
         uporabniki={uporabniki.map((x) => ({ id: x.id, ime: x.ime }))}
@@ -93,15 +99,15 @@ export default async function PlanDela() {
         )}
       </div>
 
-      {razdelki.map(({ naslov, naloge: seznam }) => (
+      {razdelki.map(({ naslov, naloge: seznam, nujno }) => (
         <div key={naslov} className="flex flex-col gap-3">
-          <h2 className="text-2xl font-bold">
-            {naslov} <span className="text-gray-500">({seznam.length})</span>
+          <h2 className={`text-2xl font-bold ${nujno ? "text-red-700" : ""}`}>
+            {naslov} <span className={nujno ? "text-red-500" : "text-gray-500"}>({seznam.length})</span>
           </h2>
           {seznam.length === 0 ? (
             <p className="text-lg text-gray-500">{B.plan.prazno}</p>
           ) : (
-            <ul className="flex flex-col gap-3">{seznam.map(kartica)}</ul>
+            <ul className="flex flex-col gap-3">{seznam.map((n) => kartica(n, nujno))}</ul>
           )}
         </div>
       ))}
@@ -119,7 +125,7 @@ export default async function PlanDela() {
                 </Link>
               )}
             </h3>
-            <ul className="flex flex-col gap-3">{prihodnji.filter((n) => n.datum === d).map(kartica)}</ul>
+            <ul className="flex flex-col gap-3">{prihodnji.filter((n) => n.datum === d).map((n) => kartica(n))}</ul>
           </div>
         ))}
         {u?.vloga === "admin" && dnevi.length === 0 && dan !== konecTedna(dan) && (

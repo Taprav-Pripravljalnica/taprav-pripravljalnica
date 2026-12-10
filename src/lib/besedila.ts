@@ -59,6 +59,8 @@ export const sl = {
   },
 
   plan: {
+    nujno: "Nujno – ni bilo končano",
+    nujnoNaslov: "Nujno – iz prejšnjih dni",
     danesOdprto: "Danes – odprto",
     danesVDelu: "Danes – v delu",
     koncanoDanes: "Končano danes",

@@ -2,7 +2,7 @@ import { vJeziku } from "@/lib/prevod-streznik";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { besedila } from "@/lib/jezik";
-import { danes, imeDneva, konecTedna } from "@/lib/datum";
+import { danes, dodajDni, imeDneva, konecTedna } from "@/lib/datum";
 import { podatki } from "@/lib/podatki";
 import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { zahtevajPrijavo } from "@/lib/seja";
@@ -22,7 +22,7 @@ export default async function MojeNaloge() {
   const { cakajoce, casStreznika } = await opozorilaCakanja(u);
   const recepti = new Map((await p.seznamReceptov()).map((r) => [r.id, r.ime]));
   const dan = danes();
-  const moje = (await p.planNaloge(dan, konecTedna(dan))).filter(
+  const moje = (await p.planNaloge(dodajDni(dan, -30), konecTedna(dan))).filter(
     (n) => n.prevzelId === u.id && n.status !== "koncano",
   );
   const polniRecepti = new Map(
@@ -87,6 +87,7 @@ export default async function MojeNaloge() {
             <li key={n.id} className="flex flex-col gap-1">
               {n.datum !== dan && <span className="text-lg font-semibold text-gray-600 first-letter:uppercase">{imeDneva(n.datum, false, B.locale)}</span>}
               <NalogaKartica
+                nujno={n.datum < dan}
                 naloga={{
                   ...n,
                   receptIme: r?.ime ?? n.receptIme,

@@ -55,6 +55,8 @@ export const en: DelniPrevod = {
   ogled: { pasica: "View only. Log in with your PIN to take tasks and use the other tabs." },
 
   plan: {
+    nujno: "Urgent – not finished",
+    nujnoNaslov: "Urgent – from previous days",
     danesOdprto: "Today – open",
     danesVDelu: "Today – in progress",
     koncanoDanes: "Done today",

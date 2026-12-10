@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, Check, Hand, Play, Trash2, Undo2, UserCheck } from "lucide-react";
+import { AlertTriangle, BookOpen, Check, Hand, Play, Trash2, Undo2, UserCheck } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { PlanNaloga } from "@/lib/podatki/tipi";
 import {
@@ -31,7 +31,9 @@ export function NalogaKartica({
   naloga: n,
   jaz,
   uporabniki,
+  nujno = false,
 }: {
+  nujno?: boolean;
   naloga: NalogaPrikaz;
   jaz: { id: string; vloga: "admin" | "uporabnik" } | null;
   uporabniki: { id: string; ime: string }[];
@@ -55,7 +57,16 @@ export function NalogaKartica({
   const ime = n.receptIme ?? n.besedilo ?? "";
 
   return (
-    <article className={`flex flex-col gap-3 rounded-xl border-2 p-4 ${BARVE[n.status]}`}>
+    <article
+      className={`flex flex-col gap-3 rounded-xl border-2 p-4 ${BARVE[n.status]} ${
+        nujno ? "!border-4 !border-red-600 !bg-red-50" : ""
+      }`}
+    >
+      {nujno && (
+        <span className="flex items-center gap-2 self-start rounded-full bg-red-600 px-3 py-1 text-sm font-bold uppercase text-white">
+          <AlertTriangle size={18} /> {B.plan.nujno}
+        </span>
+      )}
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col">
           <span className="flex items-center gap-2 text-xl font-bold">
