@@ -16,6 +16,12 @@
   --font-sans: var(--font-osnovna), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-osnovna), ui-sans-serif, system-ui, sans-serif;
 
+  /* debeline kot v referenci: lahka osnova, naslovi srednje do polkrepko */
+  --font-weight-medium: 400;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 500;
+  --font-weight-extrabold: 600;
+
   /* "zelena" v aplikaciji je zdaj modrozelena (gumbi, oznake) */
   --color-green-50: #eef6f6;
   --color-green-100: #e1f0f0;
@@ -76,4 +82,18 @@ section.rounded-xl,
 :focus-visible {
   outline: 3px solid var(--primarna);
   outline-offset: 2px;
+}
+
+@layer base {
+  b,
+  strong,
+  th {
+    font-weight: 500;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 500;
+  }
 }
