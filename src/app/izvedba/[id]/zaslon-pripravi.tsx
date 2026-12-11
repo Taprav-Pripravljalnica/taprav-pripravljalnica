@@ -91,7 +91,7 @@ export function ZaslonPripravi(s: Skupno) {
         <button
           type="button"
           onClick={() => setPreklic(true)}
-          className="mt-6 min-h-14 self-center rounded-xl px-4 text-lg text-red-800 underline"
+          className="mt-6 min-h-10 self-center rounded-xl px-4 text-lg text-red-800 underline"
         >
           {B.izvedba.preklici}
         </button>
@@ -110,14 +110,14 @@ export function ZaslonPripravi(s: Skupno) {
             <button
               type="button"
               onClick={() => iz.dodaj({ vrsta: "preklici" })}
-              className="min-h-16 rounded-2xl bg-red-700 text-2xl font-bold text-white"
+              className="min-h-11 rounded-2xl bg-red-700 text-2xl font-bold text-white"
             >
               {B.izvedba.da}
             </button>
             <button
               type="button"
               onClick={() => setPreklic(false)}
-              className="min-h-16 rounded-2xl bg-gray-200 text-2xl font-bold"
+              className="min-h-11 rounded-2xl bg-gray-200 text-2xl font-bold"
             >
               {B.izvedba.ne}
             </button>

@@ -9,8 +9,8 @@ import { preracunaj, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
 import { dodajFiksnoAkcija, nastaviFiksnoAkcija } from "../../plan-akcije";
 
-const izbira = (a: boolean) => `min-h-14 rounded-xl px-4 text-lg font-semibold text-left ${a ? "bg-green-800 text-white" : "bg-gray-200"}`;
-const gumb = "flex min-h-14 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold";
+const izbira = (a: boolean) => `min-h-10 rounded-xl px-4 text-lg font-semibold text-left ${a ? "bg-green-800 text-white" : "bg-gray-200"}`;
+const gumb = "flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold";
 
 export function FiksneNaloge({
   fiksne,
@@ -59,7 +59,7 @@ export function FiksneNaloge({
     });
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {!odprto ? (
         <button type="button" onClick={() => setOdprto(true)} className={`${gumb} self-start bg-green-800 text-white`}>
           <Plus size={24} /> {B.fiksne.nova}
@@ -94,7 +94,7 @@ export function FiksneNaloge({
                   </button>
                 ))}
               </div>
-              <label className="flex min-h-14 items-center gap-3 text-xl">
+              <label className="flex min-h-10 items-center gap-3 text-xl">
                 <input type="checkbox" checked={zKolicino} onChange={(e) => setZKolicino(e.target.checked)} className="h-8 w-8" />
                 {B.plan.vpisiKolicino}
               </label>
@@ -108,7 +108,7 @@ export function FiksneNaloge({
               onChange={(e) => setBesedilo(e.target.value)}
               placeholder={B.plan.besedilo}
               aria-label={B.plan.besedilo}
-              className="h-14 rounded-xl border-2 border-gray-400 px-3 text-xl"
+              className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
             />
           )}
           <input
@@ -116,7 +116,7 @@ export function FiksneNaloge({
             onChange={(e) => setOpomba(e.target.value)}
             placeholder={B.plan.opomba}
             aria-label={B.plan.opomba}
-            className="h-14 rounded-xl border-2 border-gray-400 px-3 text-xl"
+            className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
           />
           {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
           <div className="flex gap-2">

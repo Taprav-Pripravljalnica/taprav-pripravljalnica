@@ -63,7 +63,7 @@ export default async function MojeNaloge() {
           <li key={i.id}>
             <Link
               href={`/izvedba/${i.id}`}
-              className="flex min-h-[72px] items-center gap-4 rounded-xl border-2 border-green-800 bg-green-50 p-4 active:bg-green-100"
+              className="flex min-h-10 items-center gap-4 rounded-xl border-2 border-green-800 bg-green-50 p-4 active:bg-green-100"
             >
               <span className="flex flex-1 flex-col">
                 <span className="text-xl font-bold">{polniRecepti.get(i.receptId)?.ime ?? recepti.get(i.receptId) ?? "Recept"}</span>

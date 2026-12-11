@@ -62,7 +62,7 @@ export function IzberiKolicino({
               if (r && !r.ok) setNapaka(r.napaka);
             })
           }
-          className="flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
+          className="flex min-h-11 w-full items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
         >
           <Play size={30} /> {B.izvedba.zacniPripravo}
         </button>

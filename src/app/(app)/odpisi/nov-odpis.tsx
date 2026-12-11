@@ -27,7 +27,7 @@ export function NovOdpis({ moznosti }: { moznosti: string[] }) {
             setOdprt(true);
             setShranjeno(false);
           }}
-          className="flex min-h-16 items-center justify-center gap-2 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900"
+          className="flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900"
         >
           <Plus size={30} /> {B.odpis.nov}
         </button>
@@ -42,7 +42,7 @@ export function NovOdpis({ moznosti }: { moznosti: string[] }) {
         <button
           type="button"
           onClick={() => setOdprt(false)}
-          className="min-h-14 rounded-xl bg-gray-200 px-4 text-lg font-semibold"
+          className="min-h-10 rounded-xl bg-gray-200 px-4 text-lg font-semibold"
         >
           {B.izvedba.zapri}
         </button>

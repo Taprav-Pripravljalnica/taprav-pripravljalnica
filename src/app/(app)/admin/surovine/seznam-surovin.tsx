@@ -38,8 +38,8 @@ const vPodatke = ({ en, pakiranje, ...o }: Osnutek) => {
   };
 };
 
-const polje = "h-14 min-w-0 rounded-xl border-2 border-gray-400 px-3 text-lg";
-const gumb = "flex min-h-14 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold";
+const polje = "h-10 min-w-0 rounded-xl border border-gray-300 px-3 text-lg";
+const gumb = "flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold";
 
 /** Šifrant surovin: na telefonu kartice, na računalniku tabela. */
 /** Cena za prikaz: surovine v g na kg, ostalo na kos. */
@@ -182,7 +182,7 @@ export function SeznamSurovin({ surovine, cene }: { surovine: Surovina[]; cene: 
             role="radio"
             aria-checked={osnutek.vrsta === v}
             onClick={() => setOsnutek({ ...osnutek, vrsta: v, enota: v === "surovina" ? osnutek.enota : "kos" })}
-            className={`min-h-14 flex-1 rounded-xl px-3 text-lg font-semibold ${osnutek.vrsta === v ? "bg-green-800 text-white" : "bg-gray-200"}`}
+            className={`min-h-10 flex-1 rounded-xl px-3 text-lg font-semibold ${osnutek.vrsta === v ? "bg-green-800 text-white" : "bg-gray-200"}`}
           >
             {B.surovine.vrste[v]}
           </button>
@@ -272,7 +272,7 @@ export function SeznamSurovin({ surovine, cene }: { surovine: Surovina[]; cene: 
           aria-label={B.surovine.iskanje}
           className={`${polje} flex-1`}
         />
-        <label className="flex min-h-14 items-center gap-2 text-lg">
+        <label className="flex min-h-10 items-center gap-2 text-lg">
           <input type="checkbox" checked={arhiv} onChange={(e) => setArhiv(e.target.checked)} className="h-7 w-7" />
           {B.surovine.prikaziArhiv}
         </label>

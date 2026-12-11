@@ -59,7 +59,7 @@ export function OdpisObrazec({
     });
 
   const izbira = (aktivna: boolean) =>
-    `min-h-14 rounded-xl px-4 text-lg font-semibold ${aktivna ? "bg-green-800 text-white" : "bg-gray-200"}`;
+    `min-h-10 rounded-xl px-4 text-lg font-semibold ${aktivna ? "bg-green-800 text-white" : "bg-gray-200"}`;
 
   return (
     <div className="flex flex-col gap-4">
@@ -81,7 +81,7 @@ export function OdpisObrazec({
           onChange={(e) => setKaj(e.target.value)}
           aria-label={B.odpis.kaj}
           placeholder={B.odpis.kaj}
-          className="h-14 rounded-xl border-2 border-gray-400 px-3 text-xl"
+          className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
         />
       </fieldset>
 
@@ -93,7 +93,7 @@ export function OdpisObrazec({
             value={kolicina}
             onChange={(e) => setKolicina(e.target.value)}
             aria-label={B.odpis.kolicina}
-            className="h-14 w-36 rounded-xl border-2 border-gray-400 px-3 text-center text-2xl font-bold"
+            className="h-10 w-36 rounded-xl border border-gray-300 px-3 text-center text-2xl font-bold"
           />
           {(["g", "kos"] as const).map((e) => (
             <button key={e} type="button" onClick={() => setEnota(e)} className={izbira(enota === e)}>
@@ -119,7 +119,7 @@ export function OdpisObrazec({
         onChange={(e) => setOpomba(e.target.value)}
         placeholder={razlog === "drugo" ? `${B.odpis.opomba} *` : B.odpis.opomba}
         aria-label={B.odpis.opomba}
-        className="h-14 rounded-xl border-2 border-gray-400 px-3 text-xl"
+        className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
       />
 
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
@@ -128,7 +128,7 @@ export function OdpisObrazec({
         type="button"
         onClick={oddaj}
         disabled={shranjujem}
-        className="min-h-16 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
+        className="min-h-11 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
       >
         {B.odpis.shrani}
       </button>

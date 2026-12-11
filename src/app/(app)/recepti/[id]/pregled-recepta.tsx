@@ -33,7 +33,7 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
   const stdSkupaj = r.stdCasPripravaMin + r.stdCasDeloMin + r.stdCasPospravljanjeMin;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <header>
         <h1 className="text-3xl font-bold">
           {r.stevilka !== null && <span className="text-green-900">{r.stevilka}. </span>}
@@ -199,7 +199,7 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
                   </ul>
                 )}
                 {k.videoUrl && (
-                  <a href={k.videoUrl} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 text-lg text-green-900 underline">
+                  <a href={k.videoUrl} target="_blank" rel="noreferrer" className="flex min-h-10 items-center gap-2 text-lg text-green-900 underline">
                     <PlayCircle size={24} /> {B.recepti.video}
                   </a>
                 )}

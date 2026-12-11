@@ -24,6 +24,10 @@
   --text-3xl: 1.5rem;
   --text-4xl: 1.75rem;
 
+  --radius-lg: 0.5rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 1rem;
+
   /* debeline kot v referenci: lahka osnova, naslovi srednje do polkrepko */
   --font-weight-medium: 400;
   --font-weight-semibold: 500;
@@ -84,7 +88,7 @@ h3 {
 article,
 section.rounded-xl,
 .rounded-xl {
-  border-radius: 1.25rem;
+  border-radius: 0.75rem;
 }
 
 :focus-visible {

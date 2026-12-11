@@ -27,7 +27,7 @@ export default async function Recepti() {
         {u.vloga === "admin" && (
           <Link
             href="/recepti/nov"
-            className="flex min-h-14 items-center gap-2 rounded-xl bg-green-800 px-5 text-lg font-bold text-white active:bg-green-900"
+            className="flex min-h-10 items-center gap-2 rounded-xl bg-green-800 px-4 text-lg font-bold text-white active:bg-green-900"
           >
             <Plus size={24} /> {B.urejevalnik.nov}
           </Link>
@@ -39,10 +39,10 @@ export default async function Recepti() {
           <li key={r.id}>
             <Link
               href={`/recepti/${r.id}`}
-              className="flex min-h-[72px] items-center gap-4 rounded-xl border border-gray-300 p-4 active:bg-green-50"
+              className="flex min-h-10 items-center gap-4 rounded-xl border border-gray-300 p-4 active:bg-green-50"
             >
               {r.stevilka !== null && (
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-green-900 text-xl font-bold text-white">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-900 text-xl font-bold text-white">
                   {r.stevilka}
                 </span>
               )}

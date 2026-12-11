@@ -23,7 +23,7 @@ function zacetno(r: Recept, jezik: "en"): Stanje {
   };
 }
 
-const polje = "min-h-14 w-full rounded-xl border-2 border-gray-400 px-3 py-2 text-lg";
+const polje = "min-h-10 w-full rounded-xl border border-gray-300 px-3 py-2 text-lg";
 
 /** Vrstica: slovenski izvirnik (siv) + polje za prevod. */
 function Vrstica({ izvirnik, vrednost, onChange, dolgo }: { izvirnik: string; vrednost: string; onChange: (v: string) => void; dolgo?: boolean }) {
@@ -74,7 +74,7 @@ export function UrejanjePrevodov({ recept: r, jezik }: { recept: Recept; jezik: 
     });
 
   return (
-    <div className="flex flex-col gap-5 pb-28">
+    <div className="flex flex-col gap-4 pb-28">
       <div className="hidden gap-3 text-lg font-bold text-gray-600 md:grid md:grid-cols-2">
         <span>{B.prevodi.izvirnik}</span>
         <span>{B.jezik.imena[jezik]}</span>
@@ -139,7 +139,7 @@ export function UrejanjePrevodov({ recept: r, jezik }: { recept: Recept; jezik: 
           type="button"
           onClick={shrani}
           disabled={poteka}
-          className="flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white disabled:opacity-40"
+          className="flex min-h-11 w-full items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white disabled:opacity-40"
         >
           <Save size={28} /> {B.prevodi.shrani}
         </button>

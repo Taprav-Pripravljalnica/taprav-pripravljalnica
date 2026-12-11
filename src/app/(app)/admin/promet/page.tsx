@@ -5,7 +5,7 @@ import { zahtevajAdmina } from "@/lib/seja";
 import { preberiFilterPrometa, pregledPrometa } from "@/lib/promet-streznik";
 import { OBDOBJA, RAZVRSTITVE, type Vsota } from "@/lib/promet";
 
-const polje = "h-12 rounded-xl border-2 border-gray-400 px-3 text-lg";
+const polje = "h-10 rounded-xl border border-gray-300 px-3 text-lg";
 
 export default async function Promet({ searchParams }: PageProps<"/admin/promet">) {
   const B = await besedila();
@@ -61,7 +61,7 @@ export default async function Promet({ searchParams }: PageProps<"/admin/promet"
   );
 
   return (
-    <section className="flex flex-col gap-5">
+    <section className="flex flex-col gap-4">
       <h1 className="text-3xl font-bold">{B.admin.promet}</h1>
       <form className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-base font-semibold">
@@ -88,7 +88,7 @@ export default async function Promet({ searchParams }: PageProps<"/admin/promet"
             ))}
           </select>
         </label>
-        <button type="submit" className="min-h-12 rounded-xl bg-green-800 px-5 text-lg font-bold text-white">{B.promet.prikazi}</button>
+        <button type="submit" className="min-h-10 rounded-xl bg-green-800 px-4 text-lg font-bold text-white">{B.promet.prikazi}</button>
       </form>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

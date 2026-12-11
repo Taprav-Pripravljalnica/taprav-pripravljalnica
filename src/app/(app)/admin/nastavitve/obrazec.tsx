@@ -7,7 +7,7 @@ import { useB } from "@/components/jezik";
 import type { Nastavitve } from "@/lib/podatki/tipi";
 import { shraniNastavitveAkcija } from "./akcije";
 
-const polje = "h-14 w-40 rounded-xl border-2 border-gray-400 px-3 text-lg";
+const polje = "h-10 w-40 rounded-xl border border-gray-300 px-3 text-lg";
 const sv = (n: number) => String(n).replace(".", ",");
 
 export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
@@ -47,7 +47,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
             router.refresh();
           })
         }
-        className="min-h-14 self-start rounded-xl bg-green-800 px-6 text-lg font-bold text-white disabled:opacity-40"
+        className="min-h-10 self-start rounded-xl bg-green-800 px-5 text-lg font-bold text-white disabled:opacity-40"
       >
         {B.nastavitve.shrani}
       </button>

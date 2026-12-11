@@ -8,8 +8,8 @@ import type { PodatkiIzdaj } from "@/lib/izdaje-streznik";
 import type { NarociloKupca, StatusNarocila } from "@/lib/podatki/tipi";
 import { dodajNarociloAkcija, izdajAkcija, nastaviStatusNarocilaAkcija, stornirajIzdajoAkcija, type RezultatIzdaj } from "./akcije";
 
-const polje = "h-12 rounded-xl border-2 border-gray-400 px-3 text-lg font-normal";
-const gumb = "min-h-12 rounded-xl bg-green-800 px-5 text-lg font-bold text-white disabled:opacity-40";
+const polje = "h-10 max-w-full rounded-xl border border-gray-300 px-3 text-lg font-normal";
+const gumb = "min-h-10 rounded-xl bg-green-800 px-4 text-lg font-bold text-white disabled:opacity-40";
 const manjsi = "flex min-h-11 items-center gap-1 rounded-lg bg-gray-200 px-3 text-base font-semibold disabled:opacity-40";
 const datumKratko = (d: string) => `${Number(d.slice(8, 10))}. ${Number(d.slice(5, 7))}.`;
 
@@ -82,7 +82,7 @@ export function Izdaje({ podatki, danes }: { podatki: PodatkiIzdaj; danes: strin
   if (aktivni.length === 0) return <p className="rounded-xl bg-amber-100 p-4 text-lg">{B.izdaje.brezKupcev}</p>;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
 
       <div className="flex flex-col gap-3 rounded-xl border-2 border-green-800 p-4">

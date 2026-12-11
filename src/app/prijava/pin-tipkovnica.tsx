@@ -66,8 +66,8 @@ export function PinTipkovnica({ nazaj }: { nazaj: string }) {
         : " ";
 
   return (
-    <div className="flex w-full max-w-sm flex-col items-center gap-6">
-      <div className="flex gap-5" aria-label={`Vpisanih ${pin.length} od 4 števk`}>
+    <div className="flex w-full max-w-sm flex-col items-center gap-5">
+      <div className="flex gap-4" aria-label={`Vpisanih ${pin.length} od 4 števk`}>
         {[0, 1, 2, 3].map((i) => (
           <span
             key={i}
@@ -91,7 +91,7 @@ export function PinTipkovnica({ nazaj }: { nazaj: string }) {
               onClick={() => pritisni(t)}
               disabled={preverjam || zaklenjeno}
               aria-label={t === "brisi" ? B.prijava.brisi : t}
-              className="flex h-20 items-center justify-center rounded-2xl bg-white/15 text-4xl font-bold active:bg-white/40 disabled:opacity-40"
+              className="flex h-14 items-center justify-center rounded-2xl bg-white/15 text-4xl font-bold active:bg-white/40 disabled:opacity-40"
             >
               {t === "brisi" ? <Delete size={36} /> : t}
             </button>

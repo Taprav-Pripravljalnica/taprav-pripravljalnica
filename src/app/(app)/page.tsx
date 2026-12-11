@@ -76,7 +76,7 @@ export default async function PlanDela() {
   );
 
   return (
-    <section className="flex flex-col gap-5">
+    <section className="flex flex-col gap-4">
       <Osvezevalec />
       {!u && (
         <p className="flex items-center gap-3 rounded-xl bg-amber-100 p-4 text-lg font-semibold text-amber-900">
@@ -92,7 +92,7 @@ export default async function PlanDela() {
         {u?.vloga === "admin" && (
           <Link
             href={`/plan/nova?datum=${dan}`}
-            className="flex min-h-14 items-center gap-2 rounded-xl bg-green-800 px-5 text-lg font-bold text-white active:bg-green-900"
+            className="flex min-h-10 items-center gap-2 rounded-xl bg-green-800 px-4 text-lg font-bold text-white active:bg-green-900"
           >
             <Plus size={26} /> {B.plan.dodaj}
           </Link>
@@ -120,7 +120,7 @@ export default async function PlanDela() {
             <h3 className="flex items-center justify-between text-xl font-semibold text-gray-700 first-letter:uppercase">
               {imeDneva(d, false, B.locale)}
               {u?.vloga === "admin" && (
-                <Link href={`/plan/nova?datum=${d}`} className="flex min-h-12 items-center gap-1 px-2 text-base text-green-900">
+                <Link href={`/plan/nova?datum=${d}`} className="flex min-h-10 items-center gap-1 px-2 text-base text-green-900">
                   <Plus size={22} /> {B.plan.dodaj}
                 </Link>
               )}

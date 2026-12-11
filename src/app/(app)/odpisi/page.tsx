@@ -35,10 +35,10 @@ export default async function Odpisi({ searchParams }: PageProps<"/odpisi">) {
     timeZone: "Europe/Ljubljana",
   });
   const jeTaMesec = mesec === taMesec();
-  const puscica = "flex h-14 w-14 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300";
+  const puscica = "flex h-10 w-11 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300";
 
   return (
-    <section className="flex flex-col gap-5">
+    <section className="flex flex-col gap-4">
       <h1 className="sr-only">{B.zavihki.odpisi}</h1>
       <NovOdpis moznosti={moznosti} />
 
@@ -50,7 +50,7 @@ export default async function Odpisi({ searchParams }: PageProps<"/odpisi">) {
           {admin ? B.odpis.vsi : B.odpis.moji} · {imeMeseca(mesec, B.locale)}
         </h2>
         {jeTaMesec ? (
-          <span className="h-14 w-14" />
+          <span className="h-10 w-11" />
         ) : (
           <Link href={`/odpisi?mesec=${dodajMesece(mesec, 1)}`} aria-label={B.odpis.naslednji} className={puscica}>
             <ChevronRight size={30} />
@@ -61,7 +61,7 @@ export default async function Odpisi({ searchParams }: PageProps<"/odpisi">) {
       {admin && odpisi.length > 0 && (
         <a
           href={`/odpisi/csv?mesec=${mesec}`}
-          className="flex min-h-14 items-center justify-center gap-2 self-start rounded-xl bg-gray-200 px-5 text-lg font-bold active:bg-gray-300"
+          className="flex min-h-10 items-center justify-center gap-2 self-start rounded-xl bg-gray-200 px-4 text-lg font-bold active:bg-gray-300"
         >
           <Download size={24} /> {B.odpis.izvoz}
         </a>

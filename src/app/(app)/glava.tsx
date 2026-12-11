@@ -24,7 +24,7 @@ export function Glava({ prijavljen, ime }: { prijavljen: boolean; ime?: string }
   const naslov = najden ? B.zavihki[najden.ime] : B.zavihki.plan;
 
   return (
-    <header className="sticky top-0 z-10 flex min-h-16 items-center justify-between gap-3 border-b border-gray-300 bg-white px-4 text-gray-900">
+    <header className="sticky top-0 z-10 flex min-h-14 items-center justify-between gap-3 border-b border-gray-300 bg-white px-4 text-gray-900">
       <span className="min-w-0 truncate text-xl font-bold">{naslov}</span>
       <div className="flex items-center gap-2">
         <IzbiraJezika temno={false} />
@@ -33,7 +33,7 @@ export function Glava({ prijavljen, ime }: { prijavljen: boolean; ime?: string }
             <button
               type="submit"
               aria-label={`${B.prijava.odjava} (${ime ?? ""})`}
-              className="flex min-h-12 min-w-12 items-center justify-center rounded-xl text-gray-700 active:bg-gray-100"
+              className="flex min-h-10 min-w-10 items-center justify-center rounded-xl text-gray-700 active:bg-gray-100"
             >
               <UserRound size={26} />
             </button>
@@ -41,7 +41,7 @@ export function Glava({ prijavljen, ime }: { prijavljen: boolean; ime?: string }
         ) : (
           <Link
             href="/prijava"
-            className="flex min-h-12 items-center gap-2 rounded-xl bg-green-700 px-4 text-base font-semibold text-white active:bg-green-800"
+            className="flex min-h-10 items-center gap-2 rounded-xl bg-green-700 px-4 text-base font-semibold text-white active:bg-green-800"
           >
             <LogIn size={22} /> {B.prijava.gumb}
           </Link>

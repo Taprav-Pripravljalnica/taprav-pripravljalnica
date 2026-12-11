@@ -8,7 +8,7 @@ import type { PodatkiCenikov } from "@/lib/ceniki-streznik";
 import { izracunajMarzo, veljavnaCena } from "@/lib/ceniki";
 import { dodajKupcaAkcija, arhivirajKupcaAkcija, nastaviCenoAkcija, type RezultatCenikov } from "./akcije";
 
-const polje = "h-12 rounded-xl border-2 border-gray-400 px-3 text-lg";
+const polje = "h-10 rounded-xl border border-gray-300 px-3 text-lg";
 const KAJ_CE = "kaj-ce";
 const evro = (n: number) => new Intl.NumberFormat("sl-SI", { style: "currency", currency: "EUR" }).format(n);
 const stevilo = (s: string) => {
@@ -38,7 +38,7 @@ export function Ceniki({ podatki, danes }: { podatki: PodatkiCenikov; danes: str
     });
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
 
       <div className="flex flex-col gap-3 rounded-xl border border-gray-300 p-4">
@@ -76,7 +76,7 @@ export function Ceniki({ podatki, danes }: { podatki: PodatkiCenikov; danes: str
             type="button"
             disabled={poteka || !ime.trim()}
             onClick={() => izvedi(() => dodajKupcaAkcija(ime, opomba), () => { setIme(""); setOpomba(""); })}
-            className="min-h-12 rounded-xl bg-green-800 px-5 text-lg font-bold text-white disabled:opacity-40"
+            className="min-h-10 rounded-xl bg-green-800 px-4 text-lg font-bold text-white disabled:opacity-40"
           >
             {B.ceniki.dodajKupca}
           </button>
@@ -163,7 +163,7 @@ function VrsticaCene({
           type="button"
           disabled={poteka || !spremenjeno}
           onClick={() => shrani(cena, datum)}
-          className="min-h-12 rounded-xl bg-green-800 px-5 text-lg font-bold text-white disabled:opacity-40"
+          className="min-h-10 rounded-xl bg-green-800 px-4 text-lg font-bold text-white disabled:opacity-40"
         >
           {B.ceniki.shrani}
         </button>

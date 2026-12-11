@@ -8,7 +8,7 @@ import type { PodatkiTedna, PosnetekSeznama } from "@/lib/seznam-streznik";
 import { besediloNarocila, izpisKolicine, type VrsticaNarocila } from "@/lib/seznam-surovin";
 import { nastaviZalogoAkcija, potrdiTedenAkcija } from "./akcije";
 
-const gumb = "flex min-h-12 items-center gap-2 rounded-xl px-4 text-lg font-bold disabled:opacity-40";
+const gumb = "flex min-h-10 items-center gap-2 rounded-xl px-4 text-lg font-bold disabled:opacity-40";
 const datumCas = (iso: string) =>
   new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Ljubljana" }).format(new Date(iso));
 
@@ -105,7 +105,7 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
                           defaultValue={zalogaVnos(v)}
                           aria-label={`${B.seznam.imamo}: ${v.ime}`}
                           onBlur={(e) => e.target.value !== zalogaVnos(v) && shrani(v.surovinaId!, e.target.value)}
-                          className="h-11 w-24 rounded-lg border-2 border-gray-400 px-2 text-right text-lg"
+                          className="h-11 w-24 rounded-lg border border-gray-300 px-2 text-right text-lg"
                         />
                         <span className="text-base text-gray-600">{v.enota === "g" ? "kg" : "kos"}</span>
                       </span>

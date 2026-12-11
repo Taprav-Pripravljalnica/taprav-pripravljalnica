@@ -26,7 +26,7 @@ export default async function NovaIzvedba({ params, searchParams }: PageProps<"/
     <main className="flex flex-col gap-4 p-4 pb-32">
       <Link
         href={izPlana ? "/" : `/recepti/${receptId}`}
-        className="flex min-h-14 items-center gap-1 self-start text-lg font-semibold text-green-900"
+        className="flex min-h-10 items-center gap-1 self-start text-lg font-semibold text-green-900"
       >
         <ChevronLeft size={28} /> {izPlana ? "Plan dela" : recept.ime}
       </Link>

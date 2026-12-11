@@ -43,7 +43,7 @@ export function ZaslonZakljucek(s: Skupno) {
   return (
     <div className="flex h-dvh flex-col">
       <Glava s={s} faza={B.izvedba.zakljucek} />
-      <main className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
+      <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
         <section className="flex flex-col gap-3 rounded-xl border-2 border-green-900 p-4">
           <h2 className="text-2xl font-bold">{B.izvedba.izplen}</h2>
           {imaEmbalazo ? (
@@ -104,7 +104,7 @@ export function ZaslonZakljucek(s: Skupno) {
             value={komentar}
             onChange={(e) => setKomentar(e.target.value)}
             rows={3}
-            className="rounded-xl border-2 border-gray-400 p-3 text-xl"
+            className="rounded-xl border border-gray-300 p-3 text-xl"
           />
         </section>
 

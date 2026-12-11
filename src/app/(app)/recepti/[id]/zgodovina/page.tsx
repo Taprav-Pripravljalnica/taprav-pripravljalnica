@@ -27,7 +27,7 @@ export default async function Zgodovina({ params }: PageProps<"/recepti/[id]/zgo
 
   return (
     <section className="flex flex-col gap-4">
-      <Link href={`/recepti/${id}`} className="flex min-h-14 items-center gap-1 self-start text-lg font-semibold text-green-900">
+      <Link href={`/recepti/${id}`} className="flex min-h-10 items-center gap-1 self-start text-lg font-semibold text-green-900">
         <ChevronLeft size={28} /> {recept.ime}
       </Link>
       <h1 className="text-3xl font-bold">{B.urejevalnik.zgodovina}</h1>

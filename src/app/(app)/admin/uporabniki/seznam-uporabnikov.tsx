@@ -14,9 +14,9 @@ import {
   type Rezultat,
 } from "./akcije";
 
-const polje = "h-14 min-w-0 rounded-xl border-2 border-gray-400 px-3 text-lg";
-const gumb = "flex min-h-14 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold";
-const izbira = (a: boolean) => `min-h-14 flex-1 rounded-xl px-3 text-lg font-semibold ${a ? "bg-green-800 text-white" : "bg-gray-200"}`;
+const polje = "h-10 min-w-0 rounded-xl border border-gray-300 px-3 text-lg";
+const gumb = "flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold";
+const izbira = (a: boolean) => `min-h-10 flex-1 rounded-xl px-3 text-lg font-semibold ${a ? "bg-green-800 text-white" : "bg-gray-200"}`;
 
 /** Naključen 4-mestni PIN (strežnik preveri, da ga nima nihče drug). */
 const nakljucenPin = () => String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, "0");
@@ -125,7 +125,7 @@ export function SeznamUporabnikov({ uporabniki, jazId }: { uporabniki: Uporabnik
         </button>
       )}
 
-      <label className="flex min-h-14 items-center gap-2 text-lg">
+      <label className="flex min-h-10 items-center gap-2 text-lg">
         <input type="checkbox" checked={arhiv} onChange={(e) => setArhiv(e.target.checked)} className="h-7 w-7" />
         {B.uporabniki.prikaziArhiv}
       </label>
@@ -194,7 +194,7 @@ export function SeznamUporabnikov({ uporabniki, jazId }: { uporabniki: Uporabnik
                     <>
                       <p className="text-gray-700">{B.uporabniki.pravicePojasnilo}</p>
                       {PRAVICE.map((p) => (
-                        <label key={p} className="flex min-h-14 items-center gap-3 text-lg">
+                        <label key={p} className="flex min-h-10 items-center gap-3 text-lg">
                           <input
                             type="checkbox"
                             checked={pravice.includes(p)}

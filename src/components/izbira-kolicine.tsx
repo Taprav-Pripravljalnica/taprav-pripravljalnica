@@ -46,7 +46,7 @@ export function IzbiraKolicine({
             role="radio"
             aria-checked={narocilo.nacin === n}
             onClick={() => zamenjajNacin(n)}
-            className={`min-h-14 rounded-xl px-2 text-lg font-semibold ${
+            className={`min-h-10 rounded-xl px-2 text-lg font-semibold ${
               narocilo.nacin === n ? "bg-green-900 text-white" : "bg-gray-200"
             }`}
           >

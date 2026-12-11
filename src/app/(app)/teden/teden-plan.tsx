@@ -120,7 +120,7 @@ function Stolpec({ dan, ids, naloge, admin }: { dan: Dan; ids: string[]; naloge:
         )}
       </h2>
       <SortableContext id={dan.datum} items={ids} strategy={verticalListSortingStrategy}>
-        <ul ref={setNodeRef} className="flex min-h-16 flex-col gap-2">
+        <ul ref={setNodeRef} className="flex min-h-11 flex-col gap-2">
           {ids.map((id) => {
             const n = naloge.get(id)!;
             return <PremakljivaKartica key={id} n={n} onemogoceno={!admin || dan.preteklo || !premakljiva(n)} />;

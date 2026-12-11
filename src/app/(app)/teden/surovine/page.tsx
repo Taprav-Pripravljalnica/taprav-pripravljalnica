@@ -18,7 +18,7 @@ export default async function SeznamTedna({ searchParams }: PageProps<"/teden/su
   if (!d) redirect("/teden");
 
   const fmt = (x: string) => new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", timeZone: "UTC" }).format(new Date(`${x}T12:00:00Z`));
-  const puscica = "flex h-14 w-14 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300";
+  const puscica = "flex h-10 w-11 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300";
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">

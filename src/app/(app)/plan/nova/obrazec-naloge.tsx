@@ -10,7 +10,7 @@ import { IzbiraKolicine } from "@/components/izbira-kolicine";
 import { dodajNalogo } from "../../plan-akcije";
 
 const izbira = (aktivna: boolean) =>
-  `min-h-14 rounded-xl px-4 text-lg font-semibold text-left ${aktivna ? "bg-green-800 text-white" : "bg-gray-200"}`;
+  `min-h-10 rounded-xl px-4 text-lg font-semibold text-left ${aktivna ? "bg-green-800 text-white" : "bg-gray-200"}`;
 
 export function ObrazecNaloge({ recepti, zacetniDatum }: { recepti: Recept[]; zacetniDatum: string }) {
   const B = useB();
@@ -44,14 +44,14 @@ export function ObrazecNaloge({ recepti, zacetniDatum }: { recepti: Recept[]; za
     });
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <label className="flex flex-col gap-2">
         <span className="text-xl font-bold">{B.plan.datum}</span>
         <input
           type="date"
           value={datum}
           onChange={(e) => setDatum(e.target.value)}
-          className="h-14 rounded-xl border-2 border-gray-400 px-3 text-xl"
+          className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
         />
       </label>
 
@@ -77,7 +77,7 @@ export function ObrazecNaloge({ recepti, zacetniDatum }: { recepti: Recept[]; za
               </button>
             ))}
           </div>
-          <label className="flex min-h-14 items-center gap-3 text-xl">
+          <label className="flex min-h-10 items-center gap-3 text-xl">
             <input
               type="checkbox"
               checked={zKolicino}
@@ -96,7 +96,7 @@ export function ObrazecNaloge({ recepti, zacetniDatum }: { recepti: Recept[]; za
           onChange={(e) => setBesedilo(e.target.value)}
           placeholder={B.plan.besedilo}
           aria-label={B.plan.besedilo}
-          className="h-14 rounded-xl border-2 border-gray-400 px-3 text-xl"
+          className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
         />
       )}
 
@@ -105,7 +105,7 @@ export function ObrazecNaloge({ recepti, zacetniDatum }: { recepti: Recept[]; za
         onChange={(e) => setOpomba(e.target.value)}
         placeholder={B.plan.opomba}
         aria-label={B.plan.opomba}
-        className="h-14 rounded-xl border-2 border-gray-400 px-3 text-xl"
+        className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
       />
 
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
@@ -114,7 +114,7 @@ export function ObrazecNaloge({ recepti, zacetniDatum }: { recepti: Recept[]; za
         type="button"
         onClick={shrani}
         disabled={shranjujem}
-        className="flex min-h-16 items-center justify-center gap-2 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
+        className="flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
       >
         <Plus size={28} /> {B.plan.shrani}
       </button>

@@ -16,7 +16,7 @@ export default async function Prevodi({ params }: PageProps<"/recepti/[id]/prevo
 
   return (
     <section className="flex flex-col gap-4">
-      <Link href={`/recepti/${id}`} className="flex min-h-14 items-center gap-1 self-start text-lg font-semibold text-green-900">
+      <Link href={`/recepti/${id}`} className="flex min-h-10 items-center gap-1 self-start text-lg font-semibold text-green-900">
         <ChevronLeft size={28} /> {r.ime}
       </Link>
       <h1 className="text-3xl font-bold">{B.prevodi.naslov}</h1>

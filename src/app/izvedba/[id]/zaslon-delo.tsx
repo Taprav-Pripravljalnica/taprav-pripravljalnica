@@ -72,7 +72,7 @@ export function ZaslonDelo(s: Skupno) {
               href={k.videoUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex min-h-14 items-center gap-2 text-xl font-semibold text-green-900 underline"
+              className="flex min-h-10 items-center gap-2 text-xl font-semibold text-green-900 underline"
             >
               <PlayCircle size={28} /> {B.recepti.video}
             </a>
@@ -126,7 +126,7 @@ function KorakTimer({ s, korakSt, minut }: { s: Skupno; korakSt: number; minut: 
       <button
         type="button"
         onClick={() => s.iz.nastaviTimer(kljuc, s.iz.zdaj)}
-        className="flex min-h-16 items-center justify-center gap-3 rounded-2xl bg-blue-700 text-2xl font-bold text-white active:bg-blue-800"
+        className="flex min-h-11 items-center justify-center gap-3 rounded-2xl bg-blue-700 text-2xl font-bold text-white active:bg-blue-800"
       >
         <Timer size={30} /> {B.izvedba.timerZazeni(minut)}
       </button>
@@ -144,7 +144,7 @@ function KorakTimer({ s, korakSt, minut }: { s: Skupno; korakSt: number; minut: 
       <button
         type="button"
         onClick={() => s.iz.nastaviTimer(kljuc, null)}
-        className="min-h-14 rounded-xl bg-white/80 px-4 text-lg font-semibold text-gray-900"
+        className="min-h-10 rounded-xl bg-white/80 px-4 text-lg font-semibold text-gray-900"
       >
         {B.izvedba.timerUstavi}
       </button>

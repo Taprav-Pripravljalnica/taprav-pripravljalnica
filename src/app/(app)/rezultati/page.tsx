@@ -60,7 +60,7 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
         {fmt(pct, 1)} %
       </span>
     );
-  const polje = "h-14 rounded-xl border-2 border-gray-400 px-3 text-lg";
+  const polje = "h-10 rounded-xl border border-gray-300 px-3 text-lg";
   const iskalni = new URLSearchParams({
     od: f.od,
     do: f.do,
@@ -69,7 +69,7 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
   }).toString();
 
   return (
-    <section className="flex flex-col gap-5">
+    <section className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold">
         <span className="sr-only">{B.zavihki.rezultati} · </span>
         {admin ? B.rezultati.vse : B.rezultati.moji}
@@ -108,7 +108,7 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
             ))}
           </select>
         </label>
-        <button type="submit" className="min-h-14 rounded-xl bg-green-800 px-5 text-lg font-bold text-white">
+        <button type="submit" className="min-h-10 rounded-xl bg-green-800 px-4 text-lg font-bold text-white">
           {B.rezultati.prikazi}
         </button>
       </form>
@@ -116,7 +116,7 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
       {admin && vrstice.length > 0 && (
         <a
           href={`/rezultati/csv?${iskalni}`}
-          className="flex min-h-14 items-center gap-2 self-start rounded-xl bg-gray-200 px-5 text-lg font-bold active:bg-gray-300"
+          className="flex min-h-10 items-center gap-2 self-start rounded-xl bg-gray-200 px-4 text-lg font-bold active:bg-gray-300"
         >
           <Download size={24} /> {B.rezultati.izvoz}
         </a>

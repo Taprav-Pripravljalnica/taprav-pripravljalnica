@@ -50,10 +50,10 @@ export function Navigacija({ vloga, pravice }: { vloga: "admin" | "uporabnik" | 
             key={href}
             href={zaklenjen ? `/prijava?nazaj=${encodeURIComponent(href)}` : href}
             aria-current={aktiven ? "page" : undefined}
-            className={`relative flex min-h-[72px] flex-1 flex-col items-center justify-center gap-1 px-1 text-center text-xs font-medium leading-tight md:flex-none md:py-4 md:text-sm
+            className={`relative flex min-h-10 flex-1 flex-col items-center justify-center gap-1 px-1 text-center text-xs font-medium leading-tight md:flex-none md:py-4 md:text-sm
               ${aktiven ? "text-[#c0522d]" : "text-gray-600"} ${zaklenjen ? "opacity-50" : ""}`}
           >
-            <Ikona size={28} strokeWidth={aktiven ? 2 : 1.75} />
+            <Ikona size={24} strokeWidth={aktiven ? 2 : 1.75} />
             <span>{B.zavihki[ime]}</span>
             {zaklenjen && <Lock size={14} className="absolute top-2 right-2" aria-label="zahteva prijavo" />}
           </Link>

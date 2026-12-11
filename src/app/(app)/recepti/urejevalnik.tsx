@@ -148,10 +148,10 @@ function premakni<T>(a: T[], i: number, d: -1 | 1): T[] {
 
 // --- Gradniki -----------------------------------------------------------------
 
-const polje = "h-14 min-w-0 rounded-xl border-2 border-gray-400 px-3 text-lg";
+const polje = "h-10 min-w-0 rounded-xl border border-gray-300 px-3 text-lg";
 const majhenGumb =
-  "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300 disabled:opacity-30";
-const dodajGumb = "flex min-h-14 items-center justify-center gap-2 self-start rounded-xl bg-gray-200 px-4 text-lg font-bold";
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300 disabled:opacity-30";
+const dodajGumb = "flex min-h-10 items-center justify-center gap-2 self-start rounded-xl bg-gray-200 px-4 text-lg font-bold";
 
 function Polje({ oznaka, children, siroko }: { oznaka: string; children: React.ReactNode; siroko?: boolean }) {
   return (
@@ -303,7 +303,7 @@ export function Urejevalnik({ recept, surovine: zacetneSurovine }: { recept: Rec
   const prikazNapak = napake.length ? napake : poskus ? sprotneNapake : [];
 
   return (
-    <div className="flex flex-col gap-5 pb-28">
+    <div className="flex flex-col gap-4 pb-28">
       <Razdelek naslov={B.urejevalnik.osnovno}>
         <div className="grid gap-3 md:grid-cols-2">
           <Polje oznaka={B.urejevalnik.ime} siroko>
@@ -348,7 +348,7 @@ export function Urejevalnik({ recept, surovine: zacetneSurovine }: { recept: Rec
             </Polje>
           ))}
         </div>
-        <label className="flex min-h-14 items-center gap-3 text-lg">
+        <label className="flex min-h-10 items-center gap-3 text-lg">
           <input type="checkbox" checked={s.aktiven} onChange={(e) => nastavi("aktiven", e.target.checked)} className="h-7 w-7" />
           {B.urejevalnik.aktiven}
         </label>
@@ -452,7 +452,7 @@ export function Urejevalnik({ recept, surovine: zacetneSurovine }: { recept: Rec
               <Polje oznaka={B.urejevalnik.spremenljivka}>
                 <input value={e.kljuc} onChange={(ev) => spremeni({ kljuc: ev.target.value, kljucAuto: false })} className={`${polje} font-mono md:w-40`} />
               </Polje>
-              <label className="flex min-h-14 items-center gap-2 text-lg">
+              <label className="flex min-h-10 items-center gap-2 text-lg">
                 <input type="checkbox" checked={e.nalepka} onChange={(ev) => spremeni({ nalepka: ev.target.checked })} className="h-7 w-7" />
                 {B.urejevalnik.embNalepka}
               </label>
@@ -490,7 +490,7 @@ export function Urejevalnik({ recept, surovine: zacetneSurovine }: { recept: Rec
                         type="button"
                         onClick={() => spremeni({ material: e.material.filter((y) => y.uid !== m.uid) })}
                         aria-label={B.urejevalnik.odstrani}
-                        className="flex min-h-14 min-w-14 items-center justify-center rounded-xl bg-gray-200"
+                        className="flex min-h-10 min-w-11 items-center justify-center rounded-xl bg-gray-200"
                       >
                         <Trash2 size={22} />
                       </button>
@@ -556,7 +556,7 @@ export function Urejevalnik({ recept, surovine: zacetneSurovine }: { recept: Rec
                 rows={3}
                 aria-label={`${B.urejevalnik.besedilo} ${i + 1}`}
                 placeholder={B.urejevalnik.besedilo}
-                className="rounded-xl border-2 border-gray-400 p-3 text-lg"
+                className="rounded-xl border border-gray-300 p-3 text-lg"
               />
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-base text-gray-700">{B.urejevalnik.vstavi}</span>
@@ -613,7 +613,7 @@ export function Urejevalnik({ recept, surovine: zacetneSurovine }: { recept: Rec
           type="button"
           onClick={shrani}
           disabled={shranjujem}
-          className="flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
+          className="flex min-h-11 w-full items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
         >
           <Save size={28} /> {B.urejevalnik.shrani}
         </button>

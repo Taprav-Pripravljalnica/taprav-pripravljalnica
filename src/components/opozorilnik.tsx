@@ -62,11 +62,11 @@ export function Opozorilnik({ cakajoce, casStreznika }: { cakajoce: Cakajoca[]; 
             <button
               type="button"
               onClick={() => setUtisano((u) => [...u, `${c.izvedbaId}:${c.do}`])}
-              className="min-h-12 rounded-xl bg-white/20 px-4 text-lg font-semibold"
+              className="min-h-10 rounded-xl bg-white/20 px-4 text-lg font-semibold"
             >
               {B.izvedba.utisaj}
             </button>
-            <Link href={`/izvedba/${c.izvedbaId}`} className="flex min-h-12 items-center rounded-xl bg-white px-4 text-lg font-bold text-red-800">
+            <Link href={`/izvedba/${c.izvedbaId}`} className="flex min-h-10 items-center rounded-xl bg-white px-4 text-lg font-bold text-red-800">
               {B.izvedba.odpri}
             </Link>
           </span>

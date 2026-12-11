@@ -27,7 +27,7 @@ export function Cakajoce({ cakajoce, casStreznika }: { cakajoce: Cakajoca[]; cas
           <li key={c.izvedbaId}>
             <Link
               href={`/izvedba/${c.izvedbaId}`}
-              className={`flex min-h-[72px] items-center gap-4 rounded-xl border-2 p-4 ${
+              className={`flex min-h-10 items-center gap-4 rounded-xl border-2 p-4 ${
                 poteklo ? "animate-pulse border-red-700 bg-red-600 text-white" : "border-blue-500 bg-blue-50"
               }`}
             >

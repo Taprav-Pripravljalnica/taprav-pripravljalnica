@@ -25,7 +25,7 @@ const BARVE: Record<PlanNaloga["status"], string> = {
   koncano: "border-gray-200 bg-gray-50 opacity-70",
 };
 
-const gumb = "flex min-h-14 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold";
+const gumb = "flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold";
 
 export function NalogaKartica({
   naloga: n,
@@ -145,7 +145,7 @@ export function NalogaKartica({
               value=""
               disabled={poteka}
               onChange={(e) => e.target.value && izvedi(() => dodeliNalogo(n.id, e.target.value))}
-              className="min-h-14 rounded-xl border-2 border-gray-300 bg-white px-3 text-lg"
+              className="min-h-10 rounded-xl border-2 border-gray-300 bg-white px-3 text-lg"
             >
               <option value="">{B.plan.dodeli}</option>
               {uporabniki

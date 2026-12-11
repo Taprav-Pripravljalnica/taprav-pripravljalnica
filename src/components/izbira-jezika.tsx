@@ -27,7 +27,7 @@ export function IzbiraJezika({ temno = true }: { temno?: boolean }) {
             router.refresh();
           })
         }
-        className={`min-h-12 bg-transparent text-lg font-bold uppercase ${temno ? "text-white [&>option]:text-black" : ""}`}
+        className={`min-h-10 bg-transparent text-lg font-bold uppercase ${temno ? "text-white [&>option]:text-black" : ""}`}
       >
         {JEZIKI.map((j) => (
           <option key={j} value={j} label={j.toUpperCase()}>

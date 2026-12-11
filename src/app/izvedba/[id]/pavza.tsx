@@ -32,7 +32,7 @@ export function IzbiraPavze({ s, zapri }: { s: Skupno; zapri: () => void }) {
               key={m}
               type="button"
               onClick={() => setMinut(m)}
-              className={`min-h-14 min-w-16 rounded-xl px-3 text-xl font-bold ${minut === m ? "bg-blue-700 text-white" : "bg-gray-200"}`}
+              className={`min-h-10 min-w-12 rounded-xl px-3 text-xl font-bold ${minut === m ? "bg-blue-700 text-white" : "bg-gray-200"}`}
             >
               {m}
             </button>
@@ -47,7 +47,7 @@ export function IzbiraPavze({ s, zapri }: { s: Skupno; zapri: () => void }) {
           onChange={(e) => setRazlog(e.target.value)}
           placeholder={B.izvedba.razlogCakanja}
           aria-label={B.izvedba.razlogCakanja}
-          className="h-14 rounded-xl border-2 border-gray-400 px-3 text-xl"
+          className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
         />
         <button
           type="button"
@@ -56,7 +56,7 @@ export function IzbiraPavze({ s, zapri }: { s: Skupno; zapri: () => void }) {
             s.iz.dodaj({ vrsta: "na_cakanje", minut: Math.round(minut), razlog: razlog.trim() });
             zapri();
           }}
-          className="flex min-h-16 items-center justify-center gap-3 rounded-2xl bg-blue-700 text-2xl font-bold text-white active:bg-blue-800 disabled:opacity-40"
+          className="flex min-h-11 items-center justify-center gap-3 rounded-2xl bg-blue-700 text-2xl font-bold text-white active:bg-blue-800 disabled:opacity-40"
         >
           <Hourglass size={30} /> {B.izvedba.postaviNaCakanje}
         </button>
@@ -75,7 +75,7 @@ export function IzbiraPavze({ s, zapri }: { s: Skupno; zapri: () => void }) {
               s.iz.dodaj({ vrsta: "pavza", tip: v });
               zapri();
             }}
-            className="flex min-h-16 items-center gap-3 rounded-2xl bg-amber-100 px-5 text-2xl font-bold text-amber-950 active:bg-amber-200"
+            className="flex min-h-11 items-center gap-3 rounded-2xl bg-amber-100 px-4 text-2xl font-bold text-amber-950 active:bg-amber-200"
           >
             <Coffee size={30} /> {B.izvedba.vrstePavze[v]}
           </button>
@@ -83,7 +83,7 @@ export function IzbiraPavze({ s, zapri }: { s: Skupno; zapri: () => void }) {
         <button
           type="button"
           onClick={() => setCakanje(true)}
-          className="flex min-h-16 items-center gap-3 rounded-2xl bg-blue-100 px-5 text-2xl font-bold text-blue-950 active:bg-blue-200"
+          className="flex min-h-11 items-center gap-3 rounded-2xl bg-blue-100 px-4 text-2xl font-bold text-blue-950 active:bg-blue-200"
         >
           <Hourglass size={30} /> {B.izvedba.naCakanje}
         </button>
@@ -98,7 +98,7 @@ export function PavzaPrekrivalo({ iz }: { iz: ReturnType<typeof useIzvedba> }) {
   const p = iz.stanje.vPavzi!;
   if (p.vrsta === "cakanje") return <CakanjePrekrivalo iz={iz} />;
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-8 bg-amber-100 p-6 text-center">
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-8 bg-amber-100 p-5 text-center">
       <Coffee size={80} className="text-amber-800" />
       <h1 className="text-4xl font-bold text-amber-950">
         {B.izvedba.vPavzi}: {B.izvedba.vrstePavze[p.vrsta]}
@@ -107,7 +107,7 @@ export function PavzaPrekrivalo({ iz }: { iz: ReturnType<typeof useIzvedba> }) {
       <button
         type="button"
         onClick={() => iz.dodaj({ vrsta: "nadaljuj" })}
-        className="flex min-h-20 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-green-800 text-3xl font-bold text-white active:bg-green-900"
+        className="flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-green-800 text-3xl font-bold text-white active:bg-green-900"
       >
         <Play size={36} /> {B.izvedba.nadaljuj}
       </button>
@@ -131,7 +131,7 @@ function CakanjePrekrivalo({ iz }: { iz: ReturnType<typeof useIzvedba> }) {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 p-6 text-center ${
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 p-5 text-center ${
         poteklo ? "animate-pulse bg-red-600 text-white" : "bg-blue-100 text-blue-950"
       }`}
     >
@@ -145,14 +145,14 @@ function CakanjePrekrivalo({ iz }: { iz: ReturnType<typeof useIzvedba> }) {
       <button
         type="button"
         onClick={() => iz.dodaj({ vrsta: "nadaljuj" })}
-        className="flex min-h-20 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-green-800 text-3xl font-bold text-white active:bg-green-900"
+        className="flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-green-800 text-3xl font-bold text-white active:bg-green-900"
       >
         <Play size={36} /> {B.izvedba.nadaljujZdaj}
       </button>
       {!poteklo && (
         <Link
           href="/moje-naloge"
-          className="flex min-h-16 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-white text-2xl font-bold text-blue-950"
+          className="flex min-h-11 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-white text-2xl font-bold text-blue-950"
         >
           <ListTodo size={30} /> {B.izvedba.drugaNaloga}
         </Link>
