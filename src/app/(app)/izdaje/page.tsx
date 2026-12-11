@@ -10,7 +10,7 @@ export default async function IzdajeStran() {
   const d = (await podatkiIzdaj(u))!;
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{B.izdaje.naslov}</h1>
+      <h1 className="sr-only">{B.izdaje.naslov}</h1>
       <Izdaje podatki={d} danes={danes()} />
     </section>
   );

@@ -47,7 +47,7 @@ export default async function MojeNaloge() {
   return (
     <section className="flex flex-col gap-4">
       <Osvezevalec />
-      <h1 className="text-3xl font-bold">{B.zavihki.mojeNaloge}</h1>
+      <h1 className="sr-only">{B.zavihki.mojeNaloge}</h1>
 
       {cakajoce.length > 0 && (
         <>

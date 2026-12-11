@@ -39,7 +39,7 @@ export default async function Odpisi({ searchParams }: PageProps<"/odpisi">) {
 
   return (
     <section className="flex flex-col gap-5">
-      <h1 className="text-3xl font-bold">{B.zavihki.odpisi}</h1>
+      <h1 className="sr-only">{B.zavihki.odpisi}</h1>
       <NovOdpis moznosti={moznosti} />
 
       <div className="flex items-center justify-between gap-2">

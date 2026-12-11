@@ -1,15 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Fira_Sans, Fira_Sans_Condensed } from "next/font/google";
+import { Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { JezikPonudnik } from "@/components/jezik";
 import { trenutniJezik } from "@/lib/jezik";
 
-const fira = Fira_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "600", "700"], variable: "--font-fira" });
-const firaCond = Fira_Sans_Condensed({
-  subsets: ["latin", "latin-ext"],
-  weight: ["500", "700", "800"],
-  variable: "--font-fira-cond",
-});
+const osnovna = Space_Grotesk({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--font-osnovna" });
 
 export const metadata: Metadata = {
   title: "Taprav Pripravljalnica",
@@ -18,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#1d6f7a",
   width: "device-width",
   initialScale: 1,
 };
@@ -26,7 +21,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const jezik = await trenutniJezik();
   return (
-    <html lang={jezik} className={`h-full antialiased ${fira.variable} ${firaCond.variable}`}>
+    <html lang={jezik} className={`h-full antialiased ${osnovna.variable}`}>
       <body className="min-h-full flex flex-col">
         <JezikPonudnik jezik={jezik}>{children}</JezikPonudnik>
       </body>

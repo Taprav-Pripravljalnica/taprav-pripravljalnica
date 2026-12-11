@@ -1,43 +1,62 @@
 @import "tailwindcss";
 
-/* Oblikovni jezik po vzoru taprav.si: bela podlaga, črn tekst in gumbi,
-   rumena Taprav znamka, pastelne zaobljene ploščice, Fira Sans (Condensed). */
+/* Oblikovni jezik po vzoru referenčne aplikacije za urnike:
+   topla kremna podlaga, modrozelena glavna barva, terakota za aktivno stanje,
+   zaobljene kartice z bež robom. */
 :root {
-  --background: #ffffff;
+  --background: #f9f7f4;
   --foreground: #1f2937;
-  --taprav-rumena: #ffc20e;
+  --primarna: #1d6f7a;
+  --poudarek: #c0522d;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-fira), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fira-cond), Tahoma, sans-serif;
+  --font-sans: var(--font-osnovna), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-osnovna), ui-sans-serif, system-ui, sans-serif;
 
-  /* "zelena" v aplikaciji je zdaj črnilo (gumbi, glava) in rumena (poudarki) */
-  --color-green-50: #fff8d6;
-  --color-green-100: #ffe566;
-  --color-green-200: #ffeea0;
-  --color-green-600: #ffc20e;
-  --color-green-700: #111111;
-  --color-green-800: #111111;
-  --color-green-900: #111111;
-  --color-green-950: #000000;
+  /* "zelena" v aplikaciji je zdaj modrozelena (gumbi, oznake) */
+  --color-green-50: #eef6f6;
+  --color-green-100: #e1f0f0;
+  --color-green-200: #bfdfe0;
+  --color-green-600: #1d6f7a;
+  --color-green-700: #1d6f7a;
+  --color-green-800: #175a63;
+  --color-green-900: #134a52;
+  --color-green-950: #0d363c;
 
-  /* opozorila: topla pastelna oranžna iz ploščice Drive-in */
-  --color-amber-50: #fff1e8;
-  --color-amber-100: #ffdcc8;
-  --color-amber-200: #ffc4a3;
-  --color-amber-300: #ffd84d;
-  --color-amber-400: #ffc20e;
-  --color-amber-500: #ff9a6b;
+  /* modra (stanje »prevzeto«, časovniki) je v istem modrozelenem tonu */
+  --color-blue-50: #eef6f6;
+  --color-blue-100: #e1f0f0;
+  --color-blue-200: #bfdfe0;
+  --color-blue-400: #5aa3aa;
+  --color-blue-500: #2f8590;
+  --color-blue-700: #1d6f7a;
+  --color-blue-800: #175a63;
+  --color-blue-900: #134a52;
+  --color-blue-950: #0d363c;
+
+  /* sivine so tople (bež robovi, kremne ploskve) */
+  --color-gray-100: #f1ece4;
+  --color-gray-200: #ece4d9;
+  --color-gray-300: #e5dccf;
+  --color-gray-400: #d6c9b8;
+
+  /* opozorila: topla pastelna */
+  --color-amber-50: #fef6d9;
+  --color-amber-100: #fdeeb4;
+  --color-amber-200: #fbe38a;
+  --color-amber-300: #f7d65e;
+  --color-amber-400: #f2c230;
+  --color-amber-500: #e0a020;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  font-size: 18px;
+  font-size: 17px;
 }
 
 h1,
@@ -55,6 +74,6 @@ section.rounded-xl,
 }
 
 :focus-visible {
-  outline: 3px solid var(--taprav-rumena);
+  outline: 3px solid var(--primarna);
   outline-offset: 2px;
 }

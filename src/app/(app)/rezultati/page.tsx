@@ -70,8 +70,9 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
 
   return (
     <section className="flex flex-col gap-5">
-      <h1 className="text-3xl font-bold">
-        {B.zavihki.rezultati} · {admin ? B.rezultati.vse : B.rezultati.moji}
+      <h1 className="text-2xl font-semibold">
+        <span className="sr-only">{B.zavihki.rezultati} · </span>
+        {admin ? B.rezultati.vse : B.rezultati.moji}
       </h1>
 
       <form className="grid gap-3 rounded-xl bg-gray-100 p-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end" method="get">

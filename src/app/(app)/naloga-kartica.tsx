@@ -63,7 +63,7 @@ export function NalogaKartica({
       }`}
     >
       {nujno && (
-        <span className="flex items-center gap-2 self-start rounded-full bg-red-600 px-3 py-1 text-sm font-bold uppercase text-white">
+        <span className="flex items-center gap-2 self-start rounded-full bg-red-600 px-3 py-1 text-sm font-semibold text-white">
           <AlertTriangle size={18} /> {B.plan.nujno}
         </span>
       )}
@@ -76,7 +76,7 @@ export function NalogaKartica({
           <span className="text-lg text-gray-700">{n.kolicina ?? (n.receptId ? B.plan.brezKolicine : "")}</span>
           {n.opomba && <span className="text-lg italic text-gray-700">{n.opomba}</span>}
         </div>
-        <span className="shrink-0 rounded-full bg-white/70 px-3 py-1 text-sm font-bold uppercase">
+        <span className="shrink-0 rounded-full bg-white/70 px-3 py-1 text-sm font-semibold">
           {B.plan.status[n.status]}
         </span>
       </div>

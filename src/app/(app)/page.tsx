@@ -86,7 +86,7 @@ export default async function PlanDela() {
       <PogledPlana aktiven="danes" />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">{B.zavihki.plan}</h1>
+          <h1 className="sr-only">{B.zavihki.plan}</h1>
           <p className="text-xl text-gray-600 first-letter:uppercase">{imeDneva(dan, false, B.locale)}</p>
         </div>
         {u?.vloga === "admin" && (

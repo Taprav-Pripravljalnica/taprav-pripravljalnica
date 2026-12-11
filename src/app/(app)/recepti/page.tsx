@@ -22,8 +22,8 @@ export default async function Recepti() {
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{B.zavihki.recepti}</h1>
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <h1 className="sr-only">{B.zavihki.recepti}</h1>
         {u.vloga === "admin" && (
           <Link
             href="/recepti/nov"

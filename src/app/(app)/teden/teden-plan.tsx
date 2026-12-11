@@ -66,7 +66,7 @@ function Kartica({ n, rocaj }: { n: NalogaVTednu; rocaj?: React.ReactNode }) {
         {n.kolicina && <span className="text-sm text-gray-700">{n.kolicina}</span>}
         {n.opomba && <span className="text-sm italic text-gray-700">{n.opomba}</span>}
         <span className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
-          <span className="uppercase">{B.plan.status[n.status]}</span>
+          <span>{B.plan.status[n.status]}</span>
           {n.oseba && <span className="text-blue-900">· {n.oseba}</span>}
           {n.fiksna && (
             <span className="flex items-center gap-0.5 text-gray-500" title={B.plan.fiksna}>
