@@ -45,7 +45,7 @@ interface Dan {
 
 const BARVE: Record<StatusNaloge, string> = {
   odprto: "border-gray-300 bg-white",
-  prevzeto: "border-blue-400 bg-blue-50",
+  prevzeto: "border-green-400 bg-green-50",
   v_delu: "border-green-700 bg-green-50",
   na_cakanju: "border-amber-500 bg-amber-50",
   koncano: "border-gray-200 bg-gray-50 text-gray-500",
@@ -58,7 +58,7 @@ function Kartica({ n, rocaj, uredi }: { n: NalogaVTednu; rocaj?: React.ReactNode
   return (
     <div className={`flex gap-2 rounded-xl border-2 p-3 ${BARVE[n.status]}`}>
       {rocaj}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex items-start gap-1 text-lg font-bold leading-tight">
           {n.recept && <BookOpen size={18} className="mt-1 shrink-0 text-green-900" />}
           <span className="min-w-0 break-words">{n.ime}</span>
@@ -67,9 +67,9 @@ function Kartica({ n, rocaj, uredi }: { n: NalogaVTednu; rocaj?: React.ReactNode
         {n.opomba && <span className="text-sm italic text-gray-700">{n.opomba}</span>}
         <span className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
           <span>{B.plan.status[n.status]}</span>
-          {n.oseba && <span className="text-blue-900">· {n.oseba}</span>}
+          {n.oseba && <span className="text-green-900">· {n.oseba}</span>}
           {n.fiksna && (
-            <span className="flex items-center gap-0.5 text-gray-500" title={B.plan.fiksna}>
+            <span className="flex items-center gap-1 text-gray-500" title={B.plan.fiksna}>
               <Repeat size={14} /> {B.plan.fiksna}
             </span>
           )}

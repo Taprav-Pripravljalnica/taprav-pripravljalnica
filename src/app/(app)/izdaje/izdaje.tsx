@@ -82,7 +82,7 @@ export function Izdaje({ podatki, danes }: { podatki: PodatkiIzdaj; danes: strin
   if (aktivni.length === 0) return <p className="rounded-xl bg-amber-100 p-4 text-lg">{B.izdaje.brezKupcev}</p>;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
 
       <div className="flex flex-col gap-3 rounded-xl border-2 border-green-800 p-4">

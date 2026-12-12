@@ -22,7 +22,7 @@ export type NalogaPrikaz = NalogaZLastnikom & { kolicina: string | null; izvedba
 
 const BARVE: Record<PlanNaloga["status"], string> = {
   odprto: "border-gray-300 bg-white",
-  prevzeto: "border-blue-400 bg-blue-50",
+  prevzeto: "border-green-400 bg-green-50",
   v_delu: "border-green-700 bg-green-50",
   na_cakanju: "border-amber-500 bg-amber-50",
   koncano: "border-gray-200 bg-gray-50 opacity-70",
@@ -86,11 +86,11 @@ export function NalogaKartica({
       </div>
 
       {n.prevzelIme && n.status !== "koncano" && (
-        <p className="flex items-center gap-2 text-lg font-semibold text-blue-900">
+        <p className="flex items-center gap-2 text-lg font-semibold text-green-900">
           <UserCheck size={22} /> {n.samodejni ? `${n.prevzelIme} · ${n.vlogaIme}` : B.plan.prevzel(n.prevzelIme)}
         </p>
       )}
-      {n.zaVlogo && <p className="text-lg font-semibold text-blue-900">{B.plan.zaVlogo(n.zaVlogo)}</p>}
+      {n.zaVlogo && <p className="text-lg font-semibold text-green-900">{B.plan.zaVlogo(n.zaVlogo)}</p>}
       {n.vlogaIme && !n.samodejni && !n.zaVlogo && (
         <p className="text-lg text-gray-700">
           {B.plan.privzeto(n.privzetiLastnikIme ? `${n.vlogaIme} (${n.privzetiLastnikIme})` : n.vlogaIme)}

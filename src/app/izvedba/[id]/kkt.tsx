@@ -45,7 +45,7 @@ export function KktVrstica({ iz, kkt, brezKljukice = false }: { iz: Izvedba; kkt
   if (odstopanje)
     return (
       <div className="flex items-start gap-3 rounded-xl border-2 border-red-700 bg-red-50 px-4 py-3 text-xl text-red-950">
-        <TriangleAlert size={30} className="mt-0.5 shrink-0 text-red-700" />
+        <TriangleAlert size={30} className="mt-1 shrink-0 text-red-700" />
         <div className="flex min-w-0 flex-col break-words">
           <b>{zapis}</b>
           <span className="text-lg">

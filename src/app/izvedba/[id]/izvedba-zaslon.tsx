@@ -27,7 +27,7 @@ export interface SkupnoIzvedbe {
 export function IzvedbaZaslon(props: SkupnoIzvedbe & { dnevnik: Dogodek[]; casStreznika: number }) {
   // Stanje je shranjeno v napravi, zato se zaslon izriše šele v brskalniku.
   const vBrskalniku = useSyncExternalStore(brezNarocnine, naStrani, naStrezniku);
-  if (!vBrskalniku) return <p className="p-5 text-xl">…</p>;
+  if (!vBrskalniku) return <p className="p-4 text-xl">…</p>;
   return <Izvedba {...props} />;
 }
 
@@ -60,7 +60,7 @@ function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, oprema, casS
       {status === "delo" && <ZaslonDelo {...skupno} />}
       {status === "zakljucek" && <ZaslonZakljucek {...skupno} />}
       {(status === "koncano" || status === "preklicano") && (
-        <main className="flex flex-1 flex-col items-center justify-center gap-5 p-5 text-center">
+        <main className="flex flex-1 flex-col items-center justify-center gap-4 p-4 text-center">
           {status === "koncano" && <CheckCircle2 size={96} className="text-green-700" />}
           <h1 className="text-3xl font-bold">
             {status === "koncano" ? B.izvedba.koncano : B.izvedba.preklicano}

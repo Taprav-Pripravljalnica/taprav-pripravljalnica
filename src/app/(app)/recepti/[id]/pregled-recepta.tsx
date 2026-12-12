@@ -174,7 +174,7 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
           <ul className="flex flex-col gap-1 text-xl">
             {r.kktPredZacetkom.map((k) => (
               <li key={k} className="flex items-start gap-2">
-                <CheckCircle2 size={24} className="mt-0.5 shrink-0 text-green-800" /> {k}
+                <CheckCircle2 size={24} className="mt-1 shrink-0 text-green-800" /> {k}
               </li>
             ))}
           </ul>
@@ -203,7 +203,7 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
                   <ul className="flex flex-col gap-1">
                     {k.kkt.map((x, j) => (
                       <li key={x} className="flex items-start gap-2 text-lg text-green-900">
-                        <CheckCircle2 size={22} className="mt-0.5 shrink-0" /> {B.recepti.kkt}: {x}
+                        <CheckCircle2 size={22} className="mt-1 shrink-0" /> {B.recepti.kkt}: {x}
                         {k.kktMeje?.[j] ? ` (${opisMeje(k.kktMeje[j])})` : ""}
                       </li>
                     ))}

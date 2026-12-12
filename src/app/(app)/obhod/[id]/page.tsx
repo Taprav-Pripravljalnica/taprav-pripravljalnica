@@ -28,6 +28,7 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-3xl font-bold">{B.zaloga.obhod}</h1>
+      {skupine.length === 0 && <p className="text-lg text-gray-500">{B.niVnosov}</p>}
       {!n.stetje ? (
         <ObrazecObhoda nalogaId={n.id} skupine={skupine} />
       ) : (

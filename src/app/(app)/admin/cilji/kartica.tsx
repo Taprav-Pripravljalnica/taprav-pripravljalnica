@@ -61,14 +61,14 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
         <p className="rounded-lg bg-amber-100 p-2 font-semibold text-amber-900">{B.cilji.prevec(i.rokDni!, i.najvec)}</p>
       )}
       {i.predlog && (
-        <div className="flex flex-col gap-2 rounded-lg bg-blue-50 p-2 text-blue-950">
+        <div className="flex flex-col gap-2 rounded-lg bg-green-50 p-2 text-green-950">
           <p className="font-semibold">{B.cilji.predlog(i.predlog.poraba, i.predlog.cilj, i.predlog.minimum)}</p>
           <div className="flex gap-2">
             <button
               type="button"
               disabled={poteka}
               onClick={() => poslji(() => predlogAkcija(i.kljuc, true))}
-              className="min-h-11 flex-1 rounded-xl bg-blue-800 font-bold text-white disabled:opacity-40"
+              className="min-h-11 flex-1 rounded-xl bg-green-800 font-bold text-white disabled:opacity-40"
             >
               {B.cilji.potrdi}
             </button>

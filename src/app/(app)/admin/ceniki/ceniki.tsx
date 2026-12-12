@@ -38,7 +38,7 @@ export function Ceniki({ podatki, danes }: { podatki: PodatkiCenikov; danes: str
     });
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
 
       <div className="flex flex-col gap-3 rounded-xl border border-gray-300 p-4">

@@ -38,7 +38,7 @@ export default async function Zgodovina({ params }: PageProps<"/recepti/[id]/zgo
               <h2 className="text-xl font-bold">
                 {B.urejevalnik.verzija(v.verzija)}
                 {v.verzija === recept.trenutnaVerzija && (
-                  <span className="ml-2 rounded-full bg-green-100 px-2 py-0.5 text-sm text-green-900">{B.urejevalnik.trenutna}</span>
+                  <span className="ml-2 rounded-full bg-green-100 px-2 py-1 text-sm text-green-900">{B.urejevalnik.trenutna}</span>
                 )}
               </h2>
               <span className="text-lg text-gray-700">

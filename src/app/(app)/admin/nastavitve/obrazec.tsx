@@ -74,7 +74,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
             router.refresh();
           })
         }
-        className="min-h-10 self-start rounded-xl bg-green-800 px-5 text-lg font-bold text-white disabled:opacity-40"
+        className="min-h-10 self-start rounded-xl bg-green-800 px-4 text-lg font-bold text-white disabled:opacity-40"
       >
         {B.nastavitve.shrani}
       </button>

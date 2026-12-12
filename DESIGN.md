@@ -5,7 +5,7 @@ Veljajo za vsako spremembo zaslona. Razlog je zapisan ob pravilu.
 ## Splošna
 
 - Obrobe ob fokusu nikoli ne odstrani brez nadomestne (sicer s tipkovnico ne veš, kje si).
-- Ena lestvica razmikov: 4 / 8 / 16 / 24 / 32 px, v Tailwindu `1 / 2 / 4 / 6 / 8`; brez naključnih px (enaki razmiki dajo miren zaslon).
+- Ena lestvica razmikov: 4 / 8 / 12 / 16 / 24 / 32 px, v Tailwindu `1 / 2 / 3 / 4 / 6 / 8`; brez naključnih px (enaki razmiki dajo miren zaslon). Izjema so odmiki za spodnji in stranski meni.
 - Ena poudarjena barva; pomenske barve samo za stanje (barva mora nekaj povedati).
 - Vsak seznam in obrazec ima izpisano prazno stanje, nalaganje in napako (uporabnik mora vedeti, kaj se dogaja).
 - Brez nove knjižnice ali nabora komponent brez vprašanja (vsaka je nekaj, kar je treba vzdrževati).

@@ -188,3 +188,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] (12. 12. 2026) Promet: strošek in marža iz dejanskega stroška serij po FIFO (upošteva porabo, ki jo pokaže obhod); »Preračunaj« ohrani urno postavko in režijo serije. Brez spremembe v bazi.
 - [x] (12. 12. 2026) Pasica po čakanju in zaslon Meritve izpišeta količine tudi tam, kjer so bile še oznake v oglatih oklepajih (starejša čakanja). Brez spremembe v bazi.
 - [x] 12. 12. 2026 – `DESIGN.md`, razlogi ob pravilih v `CLAUDE.md`, zaslon ob napaki in med nalaganjem.
+- [x] 12. 12. 2026 – grafična podoba po `DESIGN.md`: enake ploščice v Adminu, barve na enem mestu, urejeni razmiki, prazna stanja (ciljna zaloga, obhod), berljivejša kartica čakanja.

@@ -28,16 +28,16 @@ export function Cakajoce({ cakajoce, casStreznika }: { cakajoce: Cakajoca[]; cas
             <Link
               href={`/izvedba/${c.izvedbaId}`}
               className={`flex min-h-10 items-center gap-4 rounded-xl border-2 p-4 ${
-                poteklo ? "animate-pulse border-red-700 bg-red-600 text-white" : "border-blue-500 bg-blue-50"
+                poteklo ? "animate-pulse border-red-700 bg-red-600 text-white" : "border-green-500 bg-green-50"
               }`}
             >
-              {poteklo ? <BellRing size={32} /> : <Hourglass size={32} className="text-blue-800" />}
+              {poteklo ? <BellRing size={32} /> : <Hourglass size={32} className="text-green-800" />}
               <span className="flex flex-1 flex-col">
                 <span className="text-xl font-bold">{c.ime}</span>
                 <span className="text-lg">{B.izvedba.cakaSe(c.razlog)}</span>
-              </span>
-              <span className="font-mono text-2xl font-bold tabular-nums">
-                {poteklo ? B.izvedba.cakanjeKoncano : formatCas(preostalo)}
+                <span className="font-mono text-2xl font-bold tabular-nums">
+                  {poteklo ? B.izvedba.cakanjeKoncano : formatCas(preostalo)}
+                </span>
               </span>
               <ChevronRight size={28} />
             </Link>

@@ -66,7 +66,7 @@ export function PinTipkovnica({ nazaj }: { nazaj: string }) {
         : " ";
 
   return (
-    <div className="flex w-full max-w-sm flex-col items-center gap-5">
+    <div className="flex w-full max-w-sm flex-col items-center gap-4">
       <div className="flex gap-4" aria-label={`Vpisanih ${pin.length} od 4 števk`}>
         {[0, 1, 2, 3].map((i) => (
           <span

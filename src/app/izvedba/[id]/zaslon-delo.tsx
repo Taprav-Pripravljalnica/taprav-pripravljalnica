@@ -87,7 +87,7 @@ export function ZaslonDelo(s: Skupno) {
             <button
               type="button"
               onClick={() => iz.dodaj({ vrsta: "na_cakanje", minut: Math.max(1, Math.round(cakanje)), razlog: besediloKoraka(k.besedilo, recept, preracun).map((d) => d.vsebina).join("").slice(0, 40) })}
-              className="flex min-h-11 items-center justify-center gap-3 rounded-2xl bg-blue-700 text-2xl font-bold text-white active:bg-blue-800"
+              className="flex min-h-11 items-center justify-center gap-3 rounded-2xl bg-green-700 text-2xl font-bold text-white active:bg-green-800"
             >
               <Hourglass size={30} /> {B.izvedba.postaviNaCakanje} ({cakanje} min)
             </button>
@@ -110,7 +110,7 @@ export function ZaslonDelo(s: Skupno) {
         </section>
 
         {vzporedni.length > 0 && (
-          <div className="rounded-2xl bg-blue-100 p-4 text-xl text-blue-950">
+          <div className="rounded-2xl bg-green-100 p-4 text-xl text-green-950">
             <p className="font-bold">{B.izvedba.lahkoZacnes}</p>
             <ul>
               {vzporedni.map((n) => (
@@ -167,7 +167,7 @@ function KorakTimer({ s, korakSt, minut }: { s: Skupno; korakSt: number; minut: 
       <button
         type="button"
         onClick={() => s.iz.nastaviTimer(kljuc, s.iz.zdaj)}
-        className="flex min-h-11 items-center justify-center gap-3 rounded-2xl bg-blue-700 text-2xl font-bold text-white active:bg-blue-800"
+        className="flex min-h-11 items-center justify-center gap-3 rounded-2xl bg-green-700 text-2xl font-bold text-white active:bg-green-800"
       >
         <Timer size={30} /> {B.izvedba.timerZazeni(minut)}
       </button>
@@ -176,7 +176,7 @@ function KorakTimer({ s, korakSt, minut }: { s: Skupno; korakSt: number; minut: 
   return (
     <div
       className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 ${
-        poteklo ? "animate-pulse bg-red-600 text-white" : "bg-blue-100 text-blue-950"
+        poteklo ? "animate-pulse bg-red-600 text-white" : "bg-green-100 text-green-950"
       }`}
     >
       <span className="font-mono text-5xl font-bold tabular-nums">

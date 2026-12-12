@@ -11,7 +11,7 @@ import type { PogledOsnutka } from "@/lib/osnutek-streznik";
 import { potrdiAkcija, sestaviAkcija, urediAkcija, type RezultatOsnutka } from "./akcije";
 
 const izbira = "h-10 min-w-0 rounded-xl border border-gray-300 bg-white px-2 text-base";
-const glavni = "min-h-10 rounded-xl bg-green-800 px-5 text-lg font-bold text-white disabled:opacity-40";
+const glavni = "min-h-10 rounded-xl bg-green-800 px-4 text-lg font-bold text-white disabled:opacity-40";
 const ure = (min: number) => `${(Math.round(min / 6) / 10).toLocaleString("sl-SI")} h`;
 
 function Stolpec({ datum, sprejema, children }: { datum: string; sprejema: boolean; children: ReactNode }) {

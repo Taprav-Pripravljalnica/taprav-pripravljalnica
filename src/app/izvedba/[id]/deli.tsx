@@ -127,7 +127,7 @@ export function Dialog({ naslov, zapri, children }: { naslov: string; zapri: () 
       <div
         role="dialog"
         aria-label={naslov}
-        className="flex max-h-[92dvh] w-full max-w-xl flex-col gap-4 overflow-y-auto rounded-t-3xl bg-white p-5 md:rounded-3xl"
+        className="flex max-h-[92dvh] w-full max-w-xl flex-col gap-4 overflow-y-auto rounded-t-3xl bg-white p-4 md:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-4">
