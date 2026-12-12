@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, History, Languages, Pencil, Play } from "lucide-react";
+import { ChevronLeft, History, Languages, Pencil, Play, Timer } from "lucide-react";
 import { vJeziku } from "@/lib/prevod-streznik";
 import { besedila } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
@@ -28,6 +28,12 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
               className="flex min-h-10 items-center gap-2 rounded-xl bg-gray-200 px-4 text-lg font-bold"
             >
               <History size={22} /> {B.urejevalnik.zgodovina}
+            </Link>
+            <Link
+              href={`/recepti/${r.id}/meritve`}
+              className="flex min-h-10 items-center gap-2 rounded-xl bg-gray-200 px-4 text-lg font-bold"
+            >
+              <Timer size={22} /> {B.meritve.naslov}
             </Link>
             <Link
               href={`/recepti/${r.id}/prevodi`}

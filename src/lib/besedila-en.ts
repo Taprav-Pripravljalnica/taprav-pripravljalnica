@@ -161,6 +161,7 @@ export const en: DelniPrevod = {
     naCakanjePojasnilo: "The task is waiting (e.g. cooling). Waiting time does not count as work. You can start another task meanwhile.",
     razlogCakanja: "Reason (e.g. cooling, proving)",
     minut: "Minutes",
+    lahkoZacnes: "You can already start:",
     postaviNaCakanje: "Put on hold",
     cakaSe: (razlog: string) => `Waiting${razlog ? `: ${razlog}` : ""}`,
     preostalo: "",
@@ -429,6 +430,19 @@ export const en: DelniPrevod = {
       "Overheads (energy, rent, other) are added as a % mark-up on raw materials, packaging and labour. Labour = time × hourly rate.",
     shrani: "Save settings",
     shranjeno: "Settings saved.",
+  },
+
+  meritve: {
+    naslov: "Timings",
+    pojasnilo:
+      "Every finished run is a new timing of the step (without breaks, per 1 batch). After 3 timings you can confirm the median or type your own value; timing continues.",
+    standard: (min: string | null) => (min ? `Standard: ${min} min` : "Standard: not set"),
+    meri: (n: number, od: number) => `Timing ${n}/${od}`,
+    mediana: (min: string, n: number) => `Median: ${min} min (timings: ${n})`,
+    spremenjen: (datum: string) => `Step changed on ${datum}.`,
+    razlika: (prej: string, zdaj: string, pct: number) => `Before ${prej} min, since then ${zdaj} min (${pct > 0 ? "+" : ""}${pct} %).`,
+    svoja: "Own value (min)",
+    potrdi: (min: string) => `Confirm median ${min} min`,
   },
 
   korak: {

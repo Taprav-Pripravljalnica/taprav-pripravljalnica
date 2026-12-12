@@ -461,7 +461,7 @@ export interface IzvedbaZaRezultate {
   izvedba: IzvedbaPodatki;
   uporabnikIme: string;
   receptIme: string;
-  koraki: { faza: Faza; zacetek: number; konec: number | null }[];
+  koraki: { korakSt?: number | null; faza: Faza; zacetek: number; konec: number | null }[];
   pavze: { vrsta: string; zacetek: number; konec: number | null }[];
   odpisG: number;
   odpisKos: number;

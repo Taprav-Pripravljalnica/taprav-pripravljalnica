@@ -629,7 +629,7 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       const rez = await p.koncaneIzvedbe({ ...okno, uporabnikId: null, receptId: null });
       expect(rez).toHaveLength(1);
       expect(rez[0]).toMatchObject({ uporabnikIme: u.ime, receptIme: "Smetanova omaka z zelišči", odpisG: 120, odpisKos: 0 });
-      expect(rez[0].koraki).toEqual([{ faza: "priprava", zacetek, konec: zacetek + 60_000 }]);
+      expect(rez[0].koraki).toEqual([{ korakSt: null, faza: "priprava", zacetek, konec: zacetek + 60_000 }]);
       expect(rez[0].pavze).toEqual([{ vrsta: "malica", zacetek: zacetek + 60_000, konec: zacetek + 120_000 }]);
       expect(await p.koncaneIzvedbe({ ...okno, uporabnikId: drugi.id, receptId: null })).toEqual([]);
       expect(await p.koncaneIzvedbe({ ...okno, uporabnikId: null, receptId })).toHaveLength(1);

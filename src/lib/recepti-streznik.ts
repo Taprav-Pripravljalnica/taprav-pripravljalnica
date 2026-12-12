@@ -23,6 +23,21 @@ export async function shraniRecept(u: Uporabnik, id: string | null, vhod: unknow
   return (await p.shraniRecept({ ...v, prevodi: obstojec?.prevodi ?? {} }, u.id, id ?? undefined)).id;
 }
 
+/** Standardni čas enega koraka (potrjena mediana ali lastna vrednost) – nova verzija. */
+export async function shraniStdCasKoraka(u: Uporabnik, id: string, korakId: string, min: unknown) {
+  samoAdmin(u);
+  if (typeof min !== "number" || !(min > 0 && min <= 100_000)) throw new NapakaRecepta(["Vpiši čas v minutah, večji od 0."]);
+  const p = await podatki();
+  const r = await p.receptPoId(id);
+  if (!r) throw new NapakaRecepta(["Recept ne obstaja."]);
+  if (!r.koraki.some((k) => k.id === korakId)) throw new NapakaRecepta(["Recept je bil medtem spremenjen. Osveži stran."]);
+  const { id: _id, trenutnaVerzija: _v, ...vsebina } = r;
+  void _id;
+  void _v;
+  const koraki = r.koraki.map((k) => (k.id === korakId ? { ...k, stdCasMin: Math.round(min * 10) / 10 } : k));
+  await p.shraniRecept({ ...vsebina, koraki }, u.id, id);
+}
+
 /** Shrani prevod recepta v en jezik (nova verzija). */
 export async function shraniPrevode(u: Uporabnik, id: string, jezik: Jezik, vhod: unknown) {
   samoAdmin(u);

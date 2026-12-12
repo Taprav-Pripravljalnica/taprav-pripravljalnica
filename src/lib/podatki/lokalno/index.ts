@@ -1289,7 +1289,7 @@ export class LokalniPodatki implements Podatki {
       )
       .all(...vrednosti) as Vrstica[];
     const ms = (x: unknown) => (x ? Date.parse(x as string) : null);
-    const koraki = this.db.prepare("select faza, zacetek, konec from izvedbe_koraki where izvedba_id = ?");
+    const koraki = this.db.prepare("select korak_st, faza, zacetek, konec from izvedbe_koraki where izvedba_id = ?");
     const pavze = this.db.prepare("select vrsta, zacetek, konec from pavze where izvedba_id = ?");
     const odpisi = this.db.prepare("select enota, sum(kolicina) as s from odpisi where izvedba_id = ? group by enota");
     return vrstice.map((v) => {
@@ -1299,6 +1299,7 @@ export class LokalniPodatki implements Podatki {
         uporabnikIme: v.uporabnik_ime as string,
         receptIme: v.recept_ime as string,
         koraki: (koraki.all(v.id as string) as Vrstica[]).map((k) => ({
+          korakSt: (k.korak_st as number | null) ?? null,
           faza: k.faza as Faza,
           zacetek: ms(k.zacetek)!,
           konec: ms(k.konec),

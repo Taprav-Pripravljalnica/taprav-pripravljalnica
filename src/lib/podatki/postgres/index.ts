@@ -1263,7 +1263,7 @@ export class PostgresPodatki implements Podatki {
     const ids = vrstice.map((v) => v.id);
     const vIds = "(select (jsonb_array_elements_text($1::jsonb))::uuid)";
     const [koraki, pavze, odpisi] = await Promise.all([
-      this.db.q(`select izvedba_id, faza, zacetek, konec from izvedbe_koraki where izvedba_id in ${vIds}`, [ids]),
+      this.db.q(`select izvedba_id, korak_st, faza, zacetek, konec from izvedbe_koraki where izvedba_id in ${vIds}`, [ids]),
       this.db.q(`select izvedba_id, vrsta, zacetek, konec from pavze where izvedba_id in ${vIds}`, [ids]),
       this.db.q(
         `select izvedba_id, enota, sum(kolicina) as s from odpisi where izvedba_id in ${vIds} group by izvedba_id, enota`,
@@ -1276,7 +1276,7 @@ export class PostgresPodatki implements Podatki {
       receptIme: v.recept_ime as string,
       koraki: koraki
         .filter((k) => k.izvedba_id === v.id)
-        .map((k) => ({ faza: k.faza as Faza, zacetek: ms(k.zacetek)!, konec: ms(k.konec) })),
+        .map((k) => ({ korakSt: k.korak_st === null ? null : Number(k.korak_st), faza: k.faza as Faza, zacetek: ms(k.zacetek)!, konec: ms(k.konec) })),
       pavze: pavze
         .filter((k) => k.izvedba_id === v.id)
         .map((k) => ({ vrsta: k.vrsta as string, zacetek: ms(k.zacetek)!, konec: ms(k.konec) })),

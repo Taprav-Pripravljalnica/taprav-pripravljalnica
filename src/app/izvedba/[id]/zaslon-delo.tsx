@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Check, ChevronRight, PlayCircle, Timer } from "lucide-react";
+import { Check, ChevronRight, Hourglass, PlayCircle, Timer } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { formatCas } from "@/lib/izvedba";
 import { besediloKoraka } from "@/lib/preracun";
+import { lahkoZacne } from "@/lib/meritve";
 import { alarm } from "@/lib/alarm";
 import type { Skupno } from "./izvedba-zaslon";
 import { GlavniGumb, Glava, SpodnjaVrstica } from "./deli";
@@ -37,6 +38,12 @@ export function ZaslonDelo(s: Skupno) {
   }, [i]);
 
   if (!k) return null;
+
+  // Čakanje, med katerim se lahko dela drug izdelek: en klik postavi nalogo na čakanje.
+  const zacetekKoraka = iz.stanje.koraki.findLast((x) => x.korakSt === k.korakSt)?.zacetek ?? 0;
+  const zeCakal = iz.stanje.pavze.some((x) => x.vrsta === "cakanje" && x.zacetek >= zacetekKoraka);
+  const cakanje = k.tip === "cakanje" && k.vzporedno?.includes("drugi") && k.timerMin ? k.timerMin : null;
+  const vzporedni = lahkoZacne(koraki, i);
 
   const besedilo = (t: string) =>
     besediloKoraka(t, recept, preracun).map((d, j) =>
@@ -76,7 +83,17 @@ export function ZaslonDelo(s: Skupno) {
         {/* Trenutni korak */}
         <section className="flex flex-col gap-4 rounded-2xl border-4 border-green-800 p-4">
           <p className="text-[32px] leading-snug font-semibold md:text-[40px]">{besedilo(k.besedilo)}</p>
-          {k.timerMin ? <KorakTimer s={s} korakSt={k.korakSt} minut={k.timerMin} /> : null}
+          {cakanje && !zeCakal ? (
+            <button
+              type="button"
+              onClick={() => iz.dodaj({ vrsta: "na_cakanje", minut: Math.max(1, Math.round(cakanje)), razlog: k.besedilo.slice(0, 40) })}
+              className="flex min-h-11 items-center justify-center gap-3 rounded-2xl bg-blue-700 text-2xl font-bold text-white active:bg-blue-800"
+            >
+              <Hourglass size={30} /> {B.izvedba.postaviNaCakanje} ({cakanje} min)
+            </button>
+          ) : k.timerMin && !cakanje ? (
+            <KorakTimer s={s} korakSt={k.korakSt} minut={k.timerMin} />
+          ) : null}
           {k.videoUrl && (
             <a
               href={k.videoUrl}
@@ -91,6 +108,19 @@ export function ZaslonDelo(s: Skupno) {
             <KktVrstica key={`${x.korakSt}:${x.kktSt}`} iz={iz} kkt={x} brezKljukice={kkt.length === 1} />
           ))}
         </section>
+
+        {vzporedni.length > 0 && (
+          <div className="rounded-2xl bg-blue-100 p-4 text-xl text-blue-950">
+            <p className="font-bold">{B.izvedba.lahkoZacnes}</p>
+            <ul>
+              {vzporedni.map((n) => (
+                <li key={n.korakSt}>
+                  {koraki.indexOf(n) + 1}. {besedilo(n.besedilo)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {/* Naslednja koraka: manjša in bleda */}
         {koraki.slice(i + 1, i + 3).map((n, j) => (

@@ -171,6 +171,7 @@ export const sl = {
     naCakanjePojasnilo: "Naloga čaka (npr. hlajenje). Čas čakanja se ne šteje kot delo. Vmes lahko začneš drugo nalogo.",
     razlogCakanja: "Razlog (npr. hlajenje, vzhajanje)",
     minut: "Minut",
+    lahkoZacnes: "Lahko že začneš:",
     postaviNaCakanje: "Postavi na čakanje",
     cakaSe: (razlog: string) => `Na čakanju${razlog ? `: ${razlog}` : ""}`,
     preostalo: "Še",
@@ -440,6 +441,19 @@ export const sl = {
       "Režija (energija, najemnina, ostalo) se prišteje kot pribitek v % na surovine, embalažo in delo. Delo = čas × urna postavka.",
     shrani: "Shrani nastavitve",
     shranjeno: "Nastavitve so shranjene.",
+  },
+
+  meritve: {
+    naslov: "Meritve",
+    pojasnilo:
+      "Vsaka končana izvedba je nova meritev koraka (čas brez pavz, preračunan na 1 šaržo). Po 3 meritvah lahko potrdiš mediano ali vpišeš svojo vrednost; meri se naprej.",
+    standard: (min: string | null) => (min ? `Standard: ${min} min` : "Standard: še ni vpisan"),
+    meri: (n: number, od: number) => `Meri še ${n}/${od}`,
+    mediana: (min: string, n: number) => `Mediana: ${min} min (meritev: ${n})`,
+    spremenjen: (datum: string) => `Korak spremenjen ${datum}.`,
+    razlika: (prej: string, zdaj: string, pct: number) => `Prej ${prej} min, od takrat ${zdaj} min (${pct > 0 ? "+" : ""}${pct} %).`,
+    svoja: "Svoja vrednost (min)",
+    potrdi: (min: string) => `Potrdi mediano ${min} min`,
   },
 
   korak: {

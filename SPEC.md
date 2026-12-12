@@ -285,5 +285,7 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 - **Korak recepta:** tip (aktivno / čakanje), najmanj oseb (0 pri čakanju), standardni čas za 1 šaržo, skaliranje, stroj z minutami in zasedeno kapaciteto, »pred tem končano« (samo koraki višje na seznamu), »lahko vzporedno z« (koraki ali drugi izdelki); pri čakanju najmanjši čas (polje timer) in »lahko traja dlje«.
 - **Skaliranje:** fiksno = čas na vsako polnitev največje šarže; sorazmerno = čas × količina / osnovna šarža; po turah = čas × število polnitev stroja. Stari koraki so »fiksno« (obnašanje kot prej).
 - **Ure oseb:** če imajo vsi aktivni koraki vpisan čas, se seštejejo (s skaliranjem × najmanj oseb), sicer veljajo standardni časi recepta.
-- **Meritve (2. del):** po 3 meritvah aplikacija predlaga mediano; admin jo potrdi ali vpiše svojo vrednost. Meri se vedno naprej. Ob spremembi koraka se vidi datum spremembe in sprememba časa od takrat.
+- **Meritve (Recept → Meritve, samo admin):** vsaka končana izvedba je meritev koraka: čas brez pavz (pri koraku čakanja se čakanje šteje), preračunan na 1 šaržo. Od 3 meritev naprej aplikacija predlaga mediano; admin jo potrdi ali vpiše svojo vrednost (nova verzija recepta). Meri se vedno naprej.
+- **Sprememba koraka** (besedilo, tip, število oseb, skaliranje, stroj): meritve se od nje štejejo znova, stare ostanejo; vidi se datum, mediana prej in od takrat ter razlika v %.
+- **Delovni način:** korak čakanja, ki teče vzporedno z drugimi izdelki in ima najmanjši čas, ima gumb »Postavi na čakanje«; pri koraku se izpišejo poznejši vzporedni koraki (»Lahko že začneš«), ko je njihovo »pred tem« končano.
 - **Še ni narejeno:** razdelitev recepta na dva dni (glej NAPREDEK.md).
