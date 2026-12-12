@@ -667,5 +667,22 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       await p.posodobiNalogo(id, { narocilo: null });
       expect((await naloga()).narocilo).toBeNull();
     });
+
+    it("oprema in stroj pri koraku recepta", async () => {
+      const p = await nova();
+      const u = (await p.seznamUporabnikov())[0];
+      const z = await p.shraniOpremo({ ime: "Zamrzovalnica", ureNaDan: 24, nadomestekId: null, aktivna: true });
+      const id = await p.shraniOpremo({ ime: "Šoker", ureNaDan: 7.5, nadomestekId: z, aktivna: true });
+      expect((await p.seznamOpreme()).map((o) => o.ime)).toEqual(["Zamrzovalnica", "Šoker"]);
+      await p.shraniOpremo({ ime: "Šoker 2", ureNaDan: 8, nadomestekId: null, aktivna: false }, id);
+      expect((await p.seznamOpreme())[1]).toEqual({ id, ime: "Šoker 2", ureNaDan: 8, nadomestekId: null, aktivna: false });
+
+      const r = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
+      expect(r.koraki[0]).toMatchObject({ opremaId: null, opremaMin: null });
+      const koraki = r.koraki.map((k, i) => (i === 0 ? { ...k, opremaId: id, opremaMin: 45 } : k));
+      await p.shraniRecept({ ...r, koraki }, u.id, r.id);
+      expect((await p.receptPoId(r.id))!.koraki[0]).toMatchObject({ opremaId: id, opremaMin: 45 });
+      expect((await p.receptVerzija(r.id, r.trenutnaVerzija + 1))!.koraki[0]).toMatchObject({ opremaId: id, opremaMin: 45 });
+    });
   });
 }

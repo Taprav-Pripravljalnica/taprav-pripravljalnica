@@ -12,7 +12,7 @@ export default async function NovRecept() {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-3xl font-bold">{B.urejevalnik.nov}</h1>
-      <Urejevalnik recept={null} surovine={surovine} vloge={vloge} />
+      <Urejevalnik recept={null} surovine={surovine} vloge={vloge} oprema={await p.seznamOpreme()} />
     </section>
   );
 }

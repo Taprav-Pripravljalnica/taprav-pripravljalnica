@@ -159,6 +159,17 @@ export interface Korak {
   stdCasMin: number | null;
   kkt: string[]; // KKT preverjanja v koraku
   kktMeje?: (MejaKkt | null)[]; // po vrstnem redu kkt; null = navadna kljukica
+  opremaId?: string | null; // stroj, ki ga korak zasede
+  opremaMin?: number | null; // koliko minut ga zasede (ena šarža)
+}
+
+/** Stroj (Dopolnilo 3 G). */
+export interface Oprema {
+  id: string;
+  ime: string;
+  ureNaDan: number;
+  nadomestekId: string | null;
+  aktivna: boolean;
 }
 
 /** Vsebina recepta, kot jo ureja admin (brez id-ja in verzije). */

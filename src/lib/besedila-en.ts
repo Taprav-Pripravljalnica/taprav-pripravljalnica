@@ -252,6 +252,8 @@ export const en: DelniPrevod = {
     uporabniki: "Users and PINs",
     uporabnikiOpis: "Add people, change PIN, archive",
     urnik: "Roles and schedule",
+    oprema: "Equipment",
+    opremaOpis: "Machines, hours per day and backup machine",
     urnikOpis: "Work roles, who works when, absences",
     nastavitve: "Cost settings",
     nastavitveOpis: "Hourly rate and overhead mark-up",
@@ -400,6 +402,23 @@ export const en: DelniPrevod = {
       "Overheads (energy, rent, other) are added as a % mark-up on raw materials, packaging and labour. Labour = time × hourly rate.",
     shrani: "Save settings",
     shranjeno: "Settings saved.",
+  },
+
+  oprema: {
+    pojasnilo: "Machines and how many hours a day they are available. Pick a machine on a recipe step; daily load is shown in the weekly ingredient list.",
+    ime: "Machine name",
+    ureNaDan: "Hours per day",
+    nadomestek: "Backup machine",
+    brez: "none",
+    nov: "New machine",
+    prazno: "No machines yet.",
+    zasedenost: "Equipment load",
+    ure: (rabi: number, ima: number) => {
+      const f = (n: number) => String(Math.round(n * 10) / 10);
+      return `${f(rabi)} of ${f(ima)} h`;
+    },
+    prezasedeno: "overbooked",
+    uporabi: (ime: string) => `use ${ime}`,
   },
 
   urnik: {
@@ -637,6 +656,8 @@ export const en: DelniPrevod = {
     vstavi: "Insert:",
     pogoj: "Condition (optional, e.g. st_vrecka_kt > 0)",
     timer: "Timer (min)",
+    stroj: "Machine",
+    strojMin: "Busy (min per batch)",
     video: "Video / picture (link)",
     kkt: "CCP in step",
     predogled: "Preview (1 batch):",

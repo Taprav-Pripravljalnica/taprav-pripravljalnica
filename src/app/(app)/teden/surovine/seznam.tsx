@@ -157,6 +157,24 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
         </div>
       )}
 
+      {podatki.oprema.length > 0 && (
+        <section className="flex flex-col gap-2 print:hidden">
+          <h2 className="text-xl font-bold">{B.oprema.zasedenost}</h2>
+          <ul className="flex flex-col gap-1">
+            {podatki.oprema.map((z) => {
+              const prevec = z.minute > z.naVoljoMin;
+              return (
+                <li key={`${z.datum}${z.opremaId}`} className={`rounded-lg p-2 text-lg ${prevec ? "bg-red-100 font-semibold text-red-900" : "bg-gray-100"}`}>
+                  {z.datum.slice(8)}.{z.datum.slice(5, 7)}. · {z.ime}: {B.oprema.ure(z.minute / 60, z.naVoljoMin / 60)}
+                  {prevec && ` – ${B.oprema.prezasedeno}`}
+                  {z.nadomestek && `, ${B.oprema.uporabi(z.nadomestek)}`}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
       <div className="flex flex-wrap gap-2 print:hidden">
         {podatki.smePotrditi && (
           <button

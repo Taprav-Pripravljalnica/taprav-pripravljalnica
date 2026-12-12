@@ -49,6 +49,7 @@ Pomembna načela iz speca (prosim upoštevaj):
    17. `20261212000017_cilji_zaloge.sql` (ciljna in minimalna zaloga izdelkov)
    18. `20261212000018_vrste_nalog.sql` (vrsta naloge, velikost šarže in najzgodnejši dan pri receptu)
    19. `20261212000019_cikel.sql` (teden cikla pri fiksni nalogi; nastavitev cikla je v tabeli nastavitve)
+   20. `20261212000020_oprema.sql` (stroji; stroj in minute pri koraku recepta)
 3. RLS je vklopljen na vseh tabelah **brez politik** → dostop ima samo povezava z vlogo `postgres` (strežnik). Ne dodajaj politik za `anon`/`authenticated`, razen če se kasneje odločimo za Realtime v brskalniku.
 4. Povezava: **Project Settings → Database → Connection string → Transaction pooler (vrata 6543)**. To gre v `DATABASE_URL`. (Gonilnik uporablja `prepare: false`, kar transaction pooler zahteva.)
 5. Varnostne kopije: preveri, kaj ima izbrani paket (dnevne kopije / PITR). Podatki so HACCP evidenca – priporočam vsaj dnevne kopije.

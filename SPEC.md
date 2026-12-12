@@ -262,3 +262,10 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 - **Količino** naloge z receptom lahko admin spremeni, dokler se delo ne začne.
 - **Admin → Ciklični plan:** dolžina cikla (privzeto 6 tednov), kateri teden je zdaj, prosti (rezervni) dnevi in naloge po tednu in dnevu. Naloge se v plan dodajajo same, kot fiksne. Sprememba cikla že dodanih nalog ne premakne.
 - **Zaloga kot varovalka** (po obhodu, samo recepti z vpisano tedensko porabo v »Ciljni zalogi«): če zaloga ne zdrži do naslednjega termina, predlog dodatnega termina na zadnji prosti dan pred koncem zaloge (brez prostih dni: jutri). Če zdrži do termina za njim, predlog izpusta; če je do tja potrebnega manj kot 80 % planirane količine, predlog manjše šarže. Nič se ne spremeni brez potrditve. Ciklični recepti nimajo predloga po manjku do cilja.
+
+## Dopolnilo 3, del G (Jaka, 12. 12. 2026) – oprema (ozka grla)
+
+- **Admin → Oprema:** ime stroja, razpoložljive ure na dan, neobvezni nadomestni stroj (npr. za šoker zamrzovalnica), arhiv. Dva enaka stroja se vpišeta kot en z dvojnimi urami.
+- **Korak recepta** ima lahko stroj in čas zasedenosti v minutah na eno šaržo (en stroj na korak).
+- **Zasedenost po dnevih** je v Teden → Seznam surovin (kjer se potrdi plan). Štejejo vse naloge z receptom tisti dan; koraki z neizpolnjenim pogojem ne. Naloga, večja od največje šarže recepta, šteje večkrat; brez največje šarže ali brez količine enkrat.
+- Prezaseden stroj je rdeč. Če ima nadomestni stroj za presežek še prostor, piše »uporabi …«. Aplikacija samo opozori: ničesar ne premakne in potrditve ne prepreči.

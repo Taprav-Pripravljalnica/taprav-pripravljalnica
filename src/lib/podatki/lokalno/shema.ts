@@ -131,6 +131,11 @@ create table if not exists embalaza (
   unique (recept_id, kljuc)
 );
 
+create table if not exists oprema (
+  id text primary key, ime text not null, ure_na_dan real not null check (ure_na_dan > 0),
+  nadomestek_id text references oprema(id), aktivna integer not null default 1, ustvarjeno text not null
+);
+
 create table if not exists koraki (
   id text primary key, recept_id text not null references recepti(id) on delete cascade,
   vrstni_red integer not null default 0,
@@ -259,6 +264,8 @@ export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: st
   ["recepti", "sarza_max_kg", "real check (sarza_max_kg > 0)"],
   ["recepti", "najzgodneje_dan", "integer check (najzgodneje_dan between 1 and 7)"],
   ["fiksne_naloge", "teden_cikla", "integer check (teden_cikla between 1 and 52)"],
+  ["koraki", "oprema_id", "text references oprema(id)"],
+  ["koraki", "oprema_min", "real check (oprema_min > 0)"],
 ];
 
 /** Indeksi, ki se ustvarijo po dopolnitvah. */

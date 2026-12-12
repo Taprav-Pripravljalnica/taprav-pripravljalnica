@@ -263,6 +263,8 @@ export const sl = {
     uporabniki: "Uporabniki in PIN-i",
     uporabnikiOpis: "Dodajanje ljudi, menjava PIN-a, arhiv",
     urnik: "Vloge in urnik",
+    oprema: "Oprema",
+    opremaOpis: "Stroji, ure na dan in nadomestni stroj",
     urnikOpis: "Delovne vloge, kdaj kdo dela, odsotnosti",
     nastavitve: "Nastavitve stroškov",
     nastavitveOpis: "Urna postavka in režijski pribitek",
@@ -411,6 +413,23 @@ export const sl = {
       "Režija (energija, najemnina, ostalo) se prišteje kot pribitek v % na surovine, embalažo in delo. Delo = čas × urna postavka.",
     shrani: "Shrani nastavitve",
     shranjeno: "Nastavitve so shranjene.",
+  },
+
+  oprema: {
+    pojasnilo: "Stroji in koliko ur na dan so na voljo. Pri koraku recepta izbereš stroj; zasedenost po dnevih vidiš v seznamu surovin tedna.",
+    ime: "Ime stroja",
+    ureNaDan: "Ur na dan",
+    nadomestek: "Nadomestni stroj",
+    brez: "brez",
+    nov: "Nov stroj",
+    prazno: "Ni še nobenega stroja.",
+    zasedenost: "Zasedenost opreme",
+    ure: (rabi: number, ima: number) => {
+      const f = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
+      return `${f(rabi)} od ${f(ima)} h`;
+    },
+    prezasedeno: "prezasedeno",
+    uporabi: (ime: string) => `uporabi ${ime}`,
   },
 
   urnik: {
@@ -649,6 +668,8 @@ export const sl = {
     vstavi: "Vstavi:",
     pogoj: "Pogoj (neobvezno, npr. st_vrecka_kt > 0)",
     timer: "Timer (min)",
+    stroj: "Stroj",
+    strojMin: "Zaseden (min na šaržo)",
     video: "Video / slika (povezava)",
     kkt: "KKT v koraku",
     predogled: "Predogled (1 šarža):",

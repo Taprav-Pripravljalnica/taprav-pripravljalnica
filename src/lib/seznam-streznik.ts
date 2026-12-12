@@ -7,6 +7,7 @@ import { imaPravico } from "@/lib/pravice";
 import { zagotoviFiksne } from "@/lib/plan-streznik";
 import { stanjeUrnika } from "@/lib/vloge-streznik";
 import { lastnikiVloge } from "@/lib/urnik";
+import { zasedenost, type Zasedenost } from "@/lib/oprema";
 import {
   kanonicniPlan,
   narociloSurovin,
@@ -49,6 +50,7 @@ export interface PodatkiTedna {
   stanje: StanjeTedna;
   potrditve: PotrditevTedna[];
   smePotrditi: boolean;
+  oprema: Zasedenost[];
   smePrejeti: boolean;
   /** Prejem po zadnji potrditvi: kaj je bilo naročeno in kdaj je prišlo (null = še ne). */
   prejem: { potrditevId: string; prejeto: string | null; vrstice: VrsticaNarocila[] } | null;
@@ -108,13 +110,14 @@ async function sestavi(teden: string) {
   const brezLastnika = naloge
     .filter((n) => n.status === "odprto" && n.vlogaId && n.datum >= danes() && !lastnikiVloge(n.vlogaId, n.datum, urnik).length)
     .map((n) => ({ datum: n.datum, ime: n.receptIme ?? n.besedilo ?? "?", vloga: n.vlogaIme ?? "?" }));
-  return { p, posnetek, podpis, steviloNalog: naloge.length, brezLastnika };
+  const oprema = zasedenost(naloge, recepti, await p.seznamOpreme());
+  return { p, posnetek, podpis, steviloNalog: naloge.length, brezLastnika, oprema };
 }
 
 export async function pripraviTeden(u: Uporabnik, teden: unknown): Promise<PodatkiTedna | null> {
   if (!smeVideti(u)) return null;
   const t = preveriTeden(teden);
-  const { p, posnetek, podpis, steviloNalog, brezLastnika } = await sestavi(t);
+  const { p, posnetek, podpis, steviloNalog, brezLastnika, oprema } = await sestavi(t);
   const potrditve = await p.potrditveTedna(t);
   const stanje: StanjeTedna = !potrditve.length ? "nepotrjen" : potrditve[0].podpis === podpis ? "potrjen" : "spremenjen";
   const zadnja = potrditve[0];
@@ -134,6 +137,7 @@ export async function pripraviTeden(u: Uporabnik, teden: unknown): Promise<Podat
     brezKolicine: posnetek.brezKolicine,
     brezRecepta: posnetek.brezRecepta,
     brezLastnika,
+    oprema,
     stanje,
     potrditve,
     smePotrditi: imaPravico(u, "potrdi_plan"),

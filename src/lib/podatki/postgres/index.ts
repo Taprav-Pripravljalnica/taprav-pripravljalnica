@@ -50,6 +50,7 @@ import type {
   Uporabnik,
   Vloga,
   DelovnaVloga,
+  Oprema,
   Urnik,
   Odsotnost,
   VrstaOdsotnosti,
@@ -268,6 +269,28 @@ export class PostgresPodatki implements Podatki {
     await this.db.q("update uporabniki set pin_hash = $1 where id = $2", [await bcrypt.hash(pin, BCRYPT_KROGI), id]);
   }
 
+  // --- Oprema -------------------------------------------------------------
+
+  async seznamOpreme(): Promise<Oprema[]> {
+    return (await this.db.q("select * from oprema order by ustvarjeno, id")).map((v) => ({
+      id: v.id as string,
+      ime: v.ime as string,
+      ureNaDan: Number(v.ure_na_dan),
+      nadomestekId: (v.nadomestek_id as string | null) ?? null,
+      aktivna: v.aktivna === true,
+    }));
+  }
+
+  async shraniOpremo(v: Omit<Oprema, "id">, id?: string): Promise<string> {
+    const polja = [v.ime, v.ureNaDan, v.nadomestekId, v.aktivna];
+    if (id) {
+      await this.db.q("update oprema set ime = $1, ure_na_dan = $2, nadomestek_id = $3, aktivna = $4 where id = $5", [...polja, id]);
+      return id;
+    }
+    const [n] = await this.db.q("insert into oprema (ime, ure_na_dan, nadomestek_id, aktivna) values ($1,$2,$3,$4) returning id", polja);
+    return n.id as string;
+  }
+
   // --- Delovne vloge in urnik ---------------------------------------------
 
   async seznamVlog(): Promise<DelovnaVloga[]> {
@@ -461,6 +484,8 @@ export class PostgresPodatki implements Podatki {
           timerMin: st(k.timer_min),
           videoUrl: (k.video_url as string | null) ?? null,
           stdCasMin: st(k.std_cas_min),
+          opremaId: (k.oprema_id as string | null) ?? null,
+          opremaMin: st(k.oprema_min),
           kkt: preverjanja.map((x) => x.besedilo as string),
           ...mejeIzVrstic(preverjanja),
         };
@@ -527,9 +552,9 @@ export class PostgresPodatki implements Podatki {
         );
       for (const [i, k] of v.koraki.entries()) {
         const [kr] = await t.q(
-          `insert into koraki (recept_id, vrstni_red, faza, besedilo, pogoj, timer_min, video_url, std_cas_min)
-           values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
-          [rid, i, k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.stdCasMin],
+          `insert into koraki (recept_id, vrstni_red, faza, besedilo, pogoj, timer_min, video_url, std_cas_min, oprema_id, oprema_min)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`,
+          [rid, i, k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.stdCasMin, k.opremaId ?? null, k.opremaMin ?? null],
         );
         for (const [j, b] of k.kkt.entries())
           await t.q(

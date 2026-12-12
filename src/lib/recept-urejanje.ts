@@ -179,6 +179,7 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
       timerMin: neobvezno(k.timerMin),
       videoUrl,
       stdCasMin: neobvezno(k.stdCasMin),
+      ...stroj(k, i, napake),
       kkt: kkt.map((x) => x.b),
       ...(kkt.some((x) => x.meja) ? { kktMeje: kkt.map((x) => x.meja) } : {}),
     };
@@ -186,6 +187,14 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
 
   if (napake.length) throw new NapakaRecepta([...new Set(napake)]);
   return { ...osnova, koraki };
+}
+
+/** Stroj pri koraku: brez stroja ni minut, s strojem so obvezne. */
+function stroj(k: Record<string, unknown>, i: number, napake: string[]) {
+  const opremaId = typeof k.opremaId === "string" && k.opremaId ? k.opremaId.slice(0, 60) : null;
+  const opremaMin = opremaId ? Number(k.opremaMin) : null;
+  if (opremaMin !== null && !(opremaMin > 0)) napake.push(`Korak ${i + 1}: vpiši, koliko minut je stroj zaseden.`);
+  return { opremaId, opremaMin };
 }
 
 /** Kaj se je spremenilo med dvema verzijama (za zgodovino). */
@@ -235,7 +244,7 @@ export function razlikeVerzij(stara: ReceptVsebina | null, nova: ReceptVsebina):
   seznam("Embalaža –", stara.embalaza.map(opisE), nova.embalaza.map(opisE));
 
   const opisK = (k: ReceptVsebina["koraki"][number]) =>
-    JSON.stringify([k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.kkt, k.kktMeje]);
+    JSON.stringify([k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.kkt, k.kktMeje, k.opremaId ?? null, k.opremaMin ?? null]);
   const n = Math.max(stara.koraki.length, nova.koraki.length);
   for (let i = 0; i < n; i++) {
     const a = stara.koraki[i];

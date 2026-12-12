@@ -35,6 +35,7 @@ import type {
   Uporabnik,
   Vloga,
   DelovnaVloga,
+  Oprema,
   Urnik,
   Odsotnost,
   ZalogaVnos,
@@ -62,6 +63,12 @@ export interface Podatki {
   /** Nov PIN; vrže napako, če ni 4 števke ali ga ima že nekdo drug. */
   nastaviPin(id: string, pin: string): Promise<void>;
   nastaviJezik(id: string, jezik: Jezik): Promise<void>;
+
+  // --- Oprema -------------------------------------------------------------
+  /** Vsi stroji (tudi arhivirani), po vrstnem redu nastanka. */
+  seznamOpreme(): Promise<Oprema[]>;
+  /** Brez id doda nov stroj, z id ga spremeni. */
+  shraniOpremo(v: Omit<Oprema, "id">, id?: string): Promise<string>;
 
   // --- Delovne vloge in urnik ---------------------------------------------
   /** Vse vloge (tudi arhivirane), po vrstnem redu nastanka. */

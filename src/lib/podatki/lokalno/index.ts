@@ -53,6 +53,7 @@ import type {
   Uporabnik,
   Vloga,
   DelovnaVloga,
+  Oprema,
   Urnik,
   Odsotnost,
   VrstaOdsotnosti,
@@ -223,6 +224,31 @@ export class LokalniPodatki implements Podatki {
       if (await bcrypt.compare(pin, v.pin_hash as string)) throw new Error("Ta PIN že uporablja nekdo drug.");
     }
     this.db.prepare("update uporabniki set pin_hash = ? where id = ?").run(await bcrypt.hash(pin, BCRYPT_KROGI), id);
+  }
+
+  // --- Oprema -------------------------------------------------------------
+
+  async seznamOpreme(): Promise<Oprema[]> {
+    return (this.db.prepare("select * from oprema order by ustvarjeno, rowid").all() as Vrstica[]).map((v) => ({
+      id: v.id as string,
+      ime: v.ime as string,
+      ureNaDan: v.ure_na_dan as number,
+      nadomestekId: (v.nadomestek_id as string | null) ?? null,
+      aktivna: v.aktivna === 1,
+    }));
+  }
+
+  async shraniOpremo(v: Omit<Oprema, "id">, id?: string): Promise<string> {
+    const polja = [v.ime, v.ureNaDan, v.nadomestekId, v.aktivna ? 1 : 0];
+    if (id) {
+      this.db.prepare("update oprema set ime = ?, ure_na_dan = ?, nadomestek_id = ?, aktivna = ? where id = ?").run(...polja, id);
+      return id;
+    }
+    const nov = randomUUID();
+    this.db
+      .prepare("insert into oprema (ime, ure_na_dan, nadomestek_id, aktivna, id, ustvarjeno) values (?,?,?,?,?,?)")
+      .run(...polja, nov, new Date().toISOString());
+    return nov;
   }
 
   // --- Delovne vloge in urnik ---------------------------------------------
@@ -421,6 +447,8 @@ export class LokalniPodatki implements Podatki {
           timerMin: (k.timer_min as number | null) ?? null,
           videoUrl: (k.video_url as string | null) ?? null,
           stdCasMin: (k.std_cas_min as number | null) ?? null,
+          opremaId: (k.oprema_id as string | null) ?? null,
+          opremaMin: (k.oprema_min as number | null) ?? null,
           kkt: preverjanja.map((x) => x.besedilo as string),
           ...mejeIzVrstic(preverjanja),
         };
@@ -512,9 +540,9 @@ export class LokalniPodatki implements Podatki {
         const kid = randomUUID();
         this.db
           .prepare(
-            "insert into koraki (id, recept_id, vrstni_red, faza, besedilo, pogoj, timer_min, video_url, std_cas_min) values (?,?,?,?,?,?,?,?,?)",
+            "insert into koraki (id, recept_id, vrstni_red, faza, besedilo, pogoj, timer_min, video_url, std_cas_min, oprema_id, oprema_min) values (?,?,?,?,?,?,?,?,?,?,?)",
           )
-          .run(kid, r, i, k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.stdCasMin);
+          .run(kid, r, i, k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.stdCasMin, k.opremaId ?? null, k.opremaMin ?? null);
         k.kkt.forEach((b, j) =>
           this.db
             .prepare("insert into koraki_kkt (id, korak_id, besedilo, vrstni_red, enota, meja_min, meja_max) values (?,?,?,?,?,?,?)")

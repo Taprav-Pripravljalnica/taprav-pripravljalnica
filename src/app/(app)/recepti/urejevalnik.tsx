@@ -4,7 +4,7 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from "lucide-react";
 import { useB } from "@/components/jezik";
-import { SKLADISCA, VRSTE_NALOG, type DelovnaVloga, type Faza, type Recept, type ReceptVsebina, type Surovina } from "@/lib/podatki/tipi";
+import { SKLADISCA, VRSTE_NALOG, type DelovnaVloga, type Faza, type Oprema, type Recept, type ReceptVsebina, type Surovina } from "@/lib/podatki/tipi";
 import { besediloKoraka, fmt, preracunaj, razpolozljiveSpremenljivke } from "@/lib/preracun";
 import { NapakaRecepta, kljucIzImena, preveriRecept } from "@/lib/recept-urejanje";
 import { dodajSurovinoAkcija, shraniReceptAkcija } from "./akcije";
@@ -26,6 +26,8 @@ type KorakU = {
   pogoj: string;
   timerMin: string;
   videoUrl: string;
+  opremaId: string;
+  opremaMin: string;
   kkt: Vrsta[];
 };
 type Stanje = {
@@ -101,6 +103,8 @@ function zacetnoStanje(r: Recept | null): Stanje {
       pogoj: k.pogoj ?? "",
       timerMin: s2(k.timerMin),
       videoUrl: k.videoUrl ?? "",
+      opremaId: k.opremaId ?? "",
+      opremaMin: s2(k.opremaMin),
       kkt: vrste(k.kkt).map((x, j) => {
         const m = k.kktMeje?.[j];
         return { ...x, meja: m ? { enota: m.enota, min: s2(m.min), max: s2(m.max) } : null };
@@ -155,6 +159,8 @@ function vVsebino(s: Stanje, surovine: Surovina[]) {
       timerMin: st(k.timerMin),
       videoUrl: k.videoUrl || null,
       stdCasMin: null,
+      opremaId: k.opremaId || null,
+      opremaMin: st(k.opremaMin),
       kkt: k.kkt.map((x) => x.t),
       kktMeje: k.kkt.map((x) => (x.meja ? { enota: x.meja.enota, min: st(x.meja.min), max: st(x.meja.max) } : null)),
     })),
@@ -278,10 +284,12 @@ export function Urejevalnik({
   recept,
   surovine: zacetneSurovine,
   vloge,
+  oprema,
 }: {
   recept: Recept | null;
   surovine: Surovina[];
   vloge: DelovnaVloga[];
+  oprema: Oprema[];
 }) {
   const B = useB();
   const router = useRouter();
@@ -685,6 +693,21 @@ export function Urejevalnik({
                   <input value={k.videoUrl} onChange={(e) => spremeni({ videoUrl: e.target.value })} className={polje} />
                 </Polje>
               </div>
+              <div className="grid gap-3 md:grid-cols-3">
+                <Polje oznaka={B.urejevalnik.stroj}>
+                  <select value={k.opremaId} onChange={(e) => spremeni({ opremaId: e.target.value })} className={polje}>
+                    <option value="">–</option>
+                    {oprema.filter((o) => o.aktivna || o.id === k.opremaId).map((o) => (
+                      <option key={o.id} value={o.id}>{o.ime}</option>
+                    ))}
+                  </select>
+                </Polje>
+                {k.opremaId && (
+                  <Polje oznaka={B.urejevalnik.strojMin}>
+                    <input inputMode="decimal" value={k.opremaMin} onChange={(e) => spremeni({ opremaMin: e.target.value })} className={polje} />
+                  </Polje>
+                )}
+              </div>
               <span className="text-base font-semibold text-gray-700">{B.urejevalnik.kkt}</span>
               <SeznamBesedil stevilcne vrednost={k.kkt} onChange={(v) => spremeni({ kkt: v })} oznaka={B.urejevalnik.kkt} />
             </div>
@@ -692,7 +715,7 @@ export function Urejevalnik({
         })}
         <button
           type="button"
-          onClick={() => nastavi("koraki", [...s.koraki, { uid: uid(), faza: "delo", besedilo: "", pogoj: "", timerMin: "", videoUrl: "", kkt: [] }])}
+          onClick={() => nastavi("koraki", [...s.koraki, { uid: uid(), faza: "delo", besedilo: "", pogoj: "", timerMin: "", videoUrl: "", opremaId: "", opremaMin: "", kkt: [] }])}
           className={dodajGumb}
         >
           <Plus size={22} /> {B.urejevalnik.dodajKorak}

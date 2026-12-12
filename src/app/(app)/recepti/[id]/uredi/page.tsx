@@ -22,7 +22,7 @@ export default async function UrediRecept({ params }: PageProps<"/recepti/[id]/u
       <h1 className="text-3xl font-bold">
         {B.urejevalnik.uredi} · {B.urejevalnik.verzija(recept.trenutnaVerzija)}
       </h1>
-      <Urejevalnik recept={recept} surovine={await p.seznamSurovin()} vloge={vloge} />
+      <Urejevalnik recept={recept} surovine={await p.seznamSurovin()} vloge={vloge} oprema={await p.seznamOpreme()} />
     </section>
   );
 }
