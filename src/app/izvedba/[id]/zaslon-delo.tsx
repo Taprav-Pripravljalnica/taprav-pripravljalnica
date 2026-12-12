@@ -86,7 +86,7 @@ export function ZaslonDelo(s: Skupno) {
           {cakanje && !zeCakal ? (
             <button
               type="button"
-              onClick={() => iz.dodaj({ vrsta: "na_cakanje", minut: Math.max(1, Math.round(cakanje)), razlog: k.besedilo.slice(0, 40) })}
+              onClick={() => iz.dodaj({ vrsta: "na_cakanje", minut: Math.max(1, Math.round(cakanje)), razlog: besediloKoraka(k.besedilo, recept, preracun).map((d) => d.vsebina).join("").slice(0, 40) })}
               className="flex min-h-11 items-center justify-center gap-3 rounded-2xl bg-blue-700 text-2xl font-bold text-white active:bg-blue-800"
             >
               <Hourglass size={30} /> {B.izvedba.postaviNaCakanje} ({cakanje} min)
