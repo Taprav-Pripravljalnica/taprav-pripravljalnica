@@ -127,15 +127,26 @@ describe("tedenski plan in fiksne naloge", () => {
     await plan.dodajFiksno(jaka, { danVTednu: 3, receptId: null, besedilo: "Čiščenje hladilnice", narocilo: null, opomba: "" });
 
     // Teden 14.–20. 12. 2026, »danes« je sreda 16. 12.: ponedeljek je že mimo
-    expect(await plan.zagotoviFiksne("2026-12-14", "2026-12-20", "2026-12-16")).toBe(1);
-    expect(await plan.zagotoviFiksne("2026-12-14", "2026-12-20", "2026-12-16")).toBe(0);
+    expect(await plan.zagotoviFiksne(jaka, "2026-12-14", "2026-12-20", "2026-12-16")).toBe(1);
+    expect(await plan.zagotoviFiksne(jaka, "2026-12-14", "2026-12-20", "2026-12-16")).toBe(0);
     const teden = await p.planNaloge("2026-12-14", "2026-12-20");
     expect(teden.filter((n) => n.fiksnaNalogaId).map((n) => [n.datum, n.besedilo])).toEqual([["2026-12-16", "Čiščenje hladilnice"]]);
     // naslednji teden oba
-    expect(await plan.zagotoviFiksne("2026-12-21", "2026-12-27", "2026-12-16")).toBe(2);
+    expect(await plan.zagotoviFiksne(jaka, "2026-12-21", "2026-12-27", "2026-12-16")).toBe(2);
 
     await plan.nastaviFiksno(jaka, pon, false);
-    expect(await plan.zagotoviFiksne("2026-12-28", "2027-01-03", "2026-12-16")).toBe(1);
+    expect(await plan.zagotoviFiksne(jaka, "2026-12-28", "2027-01-03", "2026-12-16")).toBe(1);
+  });
+
+  it("ogled brez prijave ne zapiše ničesar; prijavljen največ 8 tednov naprej", async () => {
+    const p = await podatki();
+    expect(await plan.zagotoviFiksne(null, "2027-01-04", "2027-01-10", "2026-12-16")).toBe(0);
+    expect(await p.planNaloge("2027-01-04", "2027-01-10")).toEqual([]);
+    expect(await plan.zagotoviFiksne(ana, "2027-01-04", "2027-01-10", "2026-12-16")).toBe(1);
+    // zadnji dovoljeni teden se začne 8. 2. 2027
+    expect(await plan.zagotoviFiksne(ana, "2027-02-08", "2027-02-14", "2026-12-16")).toBe(1);
+    expect(await plan.zagotoviFiksne(ana, "2027-02-15", "2027-02-21", "2026-12-16")).toBe(0);
+    expect(await plan.zagotoviFiksne(ana, "2028-05-01", "2028-05-07", "2026-12-16")).toBe(0);
   });
 
   it("premik nalog: samo admin, naloga v delu ne more na drug dan", async () => {

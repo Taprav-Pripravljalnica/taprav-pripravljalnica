@@ -22,7 +22,7 @@ export default async function Teden({ searchParams }: PageProps<"/teden">) {
   const dan = danes();
   const pon = zacetekTedna(veljavenDatum(od) ? od : dan);
   const ned = dodajDni(pon, 6);
-  await zagotoviFiksne(pon, ned, dan);
+  await zagotoviFiksne(u, pon, ned, dan);
 
   const p = await podatki();
   const naloge = await zLastniki(await p.planNaloge(pon, ned));

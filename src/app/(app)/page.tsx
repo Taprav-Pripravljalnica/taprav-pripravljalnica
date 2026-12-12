@@ -22,7 +22,7 @@ export default async function PlanDela() {
   const u = await trenutniUporabnik();
   const p = await podatki();
   const dan = danes();
-  await zagotoviFiksne(dan, konecTedna(dan), dan);
+  await zagotoviFiksne(u, dan, konecTedna(dan), dan);
   const naloge = await zLastniki(await p.planNaloge(dan, konecTedna(dan)));
   // Neopravljene naloge iz prejšnjih dni (zadnjih 30) se prikažejo danes kot »nujno«.
   const zamujene = (await zLastniki(await p.planNaloge(dodajDni(dan, -30), dodajDni(dan, -1)))).filter(

@@ -129,18 +129,24 @@ export async function dodaj(
 
 // --- Tedenski plan in fiksne naloge -------------------------------------------
 
+const FIKSNE_TEDNOV_NAPREJ = 8;
+
 /**
  * Fiksne naloge samodejno doda v plan za dneve od danes do »do_« (vključno).
- * Za pretekle dni se nič ne dodaja. Varno za večkratni klic.
+ * Za pretekle dni in več kot 8 tednov naprej se nič ne dodaja. Varno za večkratni klic.
+ * Brez prijave (u = null) ne zapiše ničesar: ogled plana je odprt vsakomur.
  */
-export async function zagotoviFiksne(od: string, do_: string, danesDatum: string): Promise<number> {
+export async function zagotoviFiksne(u: Uporabnik | null, od: string, do_: string, danesDatum: string): Promise<number> {
+  if (!u) return 0;
+  const meja = dodajDni(zacetekTedna(danesDatum), 7 * FIKSNE_TEDNOV_NAPREJ + 6);
+  const zadnji = do_ < meja ? do_ : meja;
   const p = await podatki();
   const fiksne = (await p.seznamFiksnih()).filter((f) => f.aktivna);
   if (!fiksne.length) return 0;
   const cikel = fiksne.some((f) => f.tedenCikla) ? (await p.nastavitve()).cikel : null;
   const veljaTeden = (f: FiksnaNaloga, d: string) => !f.tedenCikla || (!!cikel && tedenCikla(d, cikel) === f.tedenCikla);
   let dodanih = 0;
-  for (let d = od < danesDatum ? danesDatum : od; d <= do_; d = dodajDni(d, 1)) {
+  for (let d = od < danesDatum ? danesDatum : od; d <= zadnji; d = dodajDni(d, 1)) {
     const dan = danVTednu(d);
     for (const f of fiksne.filter((x) => x.danVTednu === dan && veljaTeden(x, d))) {
       if (await p.dodajIzFiksne(f, d)) dodanih++;

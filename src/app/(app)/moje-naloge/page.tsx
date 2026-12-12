@@ -25,7 +25,7 @@ export default async function MojeNaloge() {
   const { cakajoce, casStreznika } = await opozorilaCakanja(u);
   const recepti = new Map((await p.seznamReceptov()).map((r) => [r.id, r.ime]));
   const dan = danes();
-  await zagotoviFiksne(dan, konecTedna(dan), dan);
+  await zagotoviFiksne(u, dan, konecTedna(dan), dan);
   const moje = (await zLastniki(await p.planNaloge(dodajDni(dan, -30), konecTedna(dan)))).filter(
     (n) => (n.prevzelId === u.id || n.kandidati?.includes(u.id)) && n.status !== "koncano",
   );

@@ -60,11 +60,11 @@ export interface PodatkiTedna {
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 
 /** Seznam potrebnih surovin za teden iz trenutnega plana, z zalogo in naročilom. */
-async function sestavi(teden: string) {
+async function sestavi(u: Uporabnik, teden: string) {
   const p = await podatki();
   const ned = dodajDni(teden, 6);
   const dan = danes();
-  await zagotoviFiksne(teden > dan ? dan : teden, ned, dan);
+  await zagotoviFiksne(u, teden > dan ? dan : teden, ned, dan);
   // obhod in izdaja ne porabita surovin
   const naloge = (await p.planNaloge(teden, ned)).filter((n) => !n.vrsta);
   // odprte naloge od danes do tega tedna bodo porabile zalogo še pred njim
@@ -121,7 +121,7 @@ async function sestavi(teden: string) {
 export async function pripraviTeden(u: Uporabnik, teden: unknown): Promise<PodatkiTedna | null> {
   if (!smeVideti(u)) return null;
   const t = preveriTeden(teden);
-  const { p, posnetek, podpis, steviloNalog, brezLastnika, oprema } = await sestavi(t);
+  const { p, posnetek, podpis, steviloNalog, brezLastnika, oprema } = await sestavi(u, t);
   const potrditve = await p.potrditveTedna(t);
   const stanje: StanjeTedna = !potrditve.length ? "nepotrjen" : potrditve[0].podpis === podpis ? "potrjen" : "spremenjen";
   const zadnja = potrditve[0];
@@ -168,6 +168,6 @@ export async function nastaviZalogo(u: Uporabnik, teden: unknown, surovinaId: st
 export async function potrdiTeden(u: Uporabnik, teden: unknown): Promise<PotrditevTedna> {
   if (!imaPravico(u, "potrdi_plan")) throw new NapakaSeznama("Za potrditev plana nimaš pravice.");
   const t = preveriTeden(teden);
-  const { p, posnetek, podpis } = await sestavi(t);
+  const { p, posnetek, podpis } = await sestavi(u, t);
   return p.potrdiTeden({ teden: t, podpis, posnetek, potrdilId: u.id });
 }

@@ -172,7 +172,7 @@ export async function dodajPredlog(u: Uporabnik, receptId: string) {
 }
 
 /** Po obhodu: za ciklične recepte predlog glede na zalogo in porabo iz »Ciljne zaloge«. */
-export async function predlogiCikla(): Promise<Map<string, CiklicniPredlog & { fiksnaId: string }>> {
+export async function predlogiCikla(u: Uporabnik): Promise<Map<string, CiklicniPredlog & { fiksnaId: string }>> {
   const p = await podatki();
   const dan = danes();
   const rezultat = new Map<string, CiklicniPredlog & { fiksnaId: string }>();
@@ -188,7 +188,7 @@ export async function predlogiCikla(): Promise<Map<string, CiklicniPredlog & { f
     if (!termini.length) continue;
     const vrstica = svoje.find((s) => datumiTerminov([s], cikel, dan)[0] === termini[0])!;
     // termin naj bo v planu; če ga ni, je bil premaknjen ali odstranjen
-    await zagotoviFiksne(termini[0], termini[0], dan);
+    await zagotoviFiksne(u, termini[0], termini[0], dan);
     const naloge = (await p.planNaloge(dodajDni(dan, -7), termini[0])).filter((n) => n.receptId === receptId && n.status !== "koncano");
     const termin = naloge.find((n) => n.fiksnaNalogaId === vrstica.id && n.datum === termini[0]);
     const predlog = ciklicniPredlog(
@@ -209,7 +209,7 @@ export async function predlogiCikla(): Promise<Map<string, CiklicniPredlog & { f
 /** Admin potrdi predlog cikla: dodan zgodnejši termin, manjša šarža ali izpust (nalogo arhivira). */
 export async function potrdiCiklicniPredlog(u: Uporabnik, receptId: string) {
   if (u.vloga !== "admin") throw new NapakaZaloge("Plan pripravi admin.");
-  const predlog = (await predlogiCikla()).get(receptId);
+  const predlog = (await predlogiCikla(u)).get(receptId);
   if (!predlog) throw new NapakaZaloge("Predloga ni več. Osveži stran.");
   const p = await podatki();
   if (predlog.vrsta === "zgodaj") {

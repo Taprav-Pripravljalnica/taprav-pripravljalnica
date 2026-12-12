@@ -164,8 +164,8 @@ describe("ciklične naloge (Dopolnilo 3 F)", () => {
     const cez1 = dodajDni(zacetekTedna(danes()), 7); // ponedeljek 2. tedna
     await plan.dodajFiksno(jaka, { danVTednu: 1, tedenCikla: 2, receptId: recept.id, besedilo: "", narocilo: null, opomba: "" });
 
-    await plan.zagotoviFiksne(cez1, cez1, danes());
-    await plan.zagotoviFiksne(dodajDni(cez1, 7), dodajDni(cez1, 7), danes());
+    await plan.zagotoviFiksne(jaka, cez1, cez1, danes());
+    await plan.zagotoviFiksne(jaka, dodajDni(cez1, 7), dodajDni(cez1, 7), danes());
     const vPlanu = async (d: string) => (await p.planNaloge(d, d)).filter((n) => n.receptId === recept.id);
     expect(await vPlanu(cez1)).toHaveLength(1);
     expect(await vPlanu(dodajDni(cez1, 7))).toHaveLength(0);
@@ -174,9 +174,9 @@ describe("ciklične naloge (Dopolnilo 3 F)", () => {
     const kljuc = `${recept.id}|${e.kljuc}`;
     await zs.shraniInventuro(jaka, {}, { [kljuc]: "50" });
     await zs.shraniCilj(jaka, kljuc, { cilj: "0", minimum: "0", poraba: "0,001" });
-    expect((await zs.predlogiCikla()).get(recept.id)).toMatchObject({ vrsta: "izpust", datum: cez1 });
+    expect((await zs.predlogiCikla(jaka)).get(recept.id)).toMatchObject({ vrsta: "izpust", datum: cez1 });
     await zs.potrdiCiklicniPredlog(jaka, recept.id);
     expect(await vPlanu(cez1)).toHaveLength(0);
-    expect((await zs.predlogiCikla()).has(recept.id)).toBe(false);
+    expect((await zs.predlogiCikla(jaka)).has(recept.id)).toBe(false);
   });
 });

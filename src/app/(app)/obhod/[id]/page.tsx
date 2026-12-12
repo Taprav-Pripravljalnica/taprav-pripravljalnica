@@ -20,7 +20,7 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
   if (!n || n.arhivirano || n.vrsta !== "obhod") notFound();
   const izdelki = await cilji(vJeziku);
   const predlogi = n.stetje && u.vloga === "admin" ? await predlogiPlana() : null;
-  const ciklus = predlogi ? await predlogiCikla() : null;
+  const ciklus = predlogi ? await predlogiCikla(u) : null;
   const skupine = [...SKLADISCA, null]
     .map((s) => ({ ime: s ? B.zaloga.skladisca[s] : B.zaloga.skladisca.brez, izdelki: izdelki.filter((i) => i.skladisce === s) }))
     .filter((s) => s.izdelki.length);

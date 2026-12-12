@@ -69,7 +69,7 @@ export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
   // nove naloge samo na delovne dni; ročno jih admin lahko prestavi kamorkoli
   const dnevi = prihodnji.filter((d) => delovniDnevi.includes(danVTednu(d)));
   if (!dnevi.length) throw new NapakaOsnutka("Ta teden nima več delovnih dni. Izberi naslednji teden.");
-  await zagotoviFiksne(dan, ned, dan);
+  await zagotoviFiksne(u, dan, ned, dan);
   const vPlanu = new Set(
     (await p.planNaloge(dodajDni(dan, -7), ned)).filter((n) => !n.vrsta && n.status !== "koncano").map((n) => n.receptId),
   );
@@ -99,7 +99,7 @@ export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
     );
   }
   // ciklični recepti: samo dodatni (rezervni) termin; manjša šarža in izpust ostaneta pri obhodu
-  for (const [receptId, c] of await predlogiCikla()) {
+  for (const [receptId, c] of await predlogiCikla(u)) {
     if (c.vrsta !== "zgodaj" || !prihodnji.includes(c.datum)) continue;
     const f = fiksne.find((x) => x.id === c.fiksnaId)!;
     novi.push({
@@ -226,7 +226,7 @@ export async function potrdiOsnutek(u: Uporabnik, teden: unknown) {
 
 export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: ReceptVsebina & { id: string; trenutnaVerzija: number }) => Promise<ReceptVsebina>) {
   const { dan, pon, ned, dnevi } = preveri(u, teden);
-  await zagotoviFiksne(dan, ned, dan);
+  await zagotoviFiksne(u, dan, ned, dan);
   const p = await podatki();
   const osnutek = await p.osnutek(pon);
   const nove = osnutek && !osnutek.potrjeno ? osnutek.naloge : [];

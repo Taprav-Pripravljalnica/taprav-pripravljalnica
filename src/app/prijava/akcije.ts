@@ -2,6 +2,8 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { danes, dodajDni, zacetekTedna } from "@/lib/datum";
+import { zagotoviFiksne } from "@/lib/plan-streznik";
 import { podatki } from "@/lib/podatki";
 import { MAKS_NAPACNIH_PRIJAV } from "@/lib/podatki/vmesnik";
 import { SEJA_PISKOTEK, SEJA_TRAJANJE_S, ustvariZeton, varnaPot } from "@/lib/seja";
@@ -41,6 +43,9 @@ export async function prijava(pin: string, nazaj: string): Promise<StanjePrijave
     maxAge: SEJA_TRAJANJE_S,
     path: "/",
   });
+  // fiksne naloge za ta in naslednji teden, da jih vidi tudi plan brez prijave
+  const dan = danes();
+  await zagotoviFiksne(u, dan, dodajDni(zacetekTedna(dan), 13), dan);
   redirect(varnaPot(nazaj));
 }
 
