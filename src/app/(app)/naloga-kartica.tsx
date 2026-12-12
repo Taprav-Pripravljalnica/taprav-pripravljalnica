@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, BookOpen, Check, Hand, Play, Trash2, Undo2, UserCheck } from "lucide-react";
+import { AlertTriangle, BookOpen, Check, Hand, Pencil, Play, Trash2, Undo2, UserCheck } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { PlanNaloga } from "@/lib/podatki/tipi";
 import type { NalogaZLastnikom } from "@/lib/urnik";
@@ -196,6 +196,12 @@ export function NalogaKartica({
                   </option>
                 ))}
             </select>
+          )}
+
+          {admin && n.receptId && (n.status === "odprto" || n.status === "prevzeto") && (
+            <Link href={`/plan/${n.id}`} className={`${gumb} bg-gray-200`}>
+              <Pencil size={22} /> {B.plan.kolicina}
+            </Link>
           )}
 
           {admin && n.status !== "v_delu" && (

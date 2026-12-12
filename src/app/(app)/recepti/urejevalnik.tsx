@@ -4,7 +4,7 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from "lucide-react";
 import { useB } from "@/components/jezik";
-import { SKLADISCA, type DelovnaVloga, type Faza, type Recept, type ReceptVsebina, type Surovina } from "@/lib/podatki/tipi";
+import { SKLADISCA, VRSTE_NALOG, type DelovnaVloga, type Faza, type Recept, type ReceptVsebina, type Surovina } from "@/lib/podatki/tipi";
 import { besediloKoraka, fmt, preracunaj, razpolozljiveSpremenljivke } from "@/lib/preracun";
 import { NapakaRecepta, kljucIzImena, preveriRecept } from "@/lib/recept-urejanje";
 import { dodajSurovinoAkcija, shraniReceptAkcija } from "./akcije";
@@ -42,6 +42,10 @@ type Stanje = {
   aktiven: boolean;
   lastnikVlogaId: string;
   skladisce: string;
+  vrstaNaloge: string;
+  sarzaMinKg: string;
+  sarzaMaxKg: string;
+  najzgodnejeDan: string;
   sestavine: SestavinaU[];
   pripomocki: Vrsta[];
   kktPredZacetkom: Vrsta[];
@@ -67,6 +71,10 @@ function zacetnoStanje(r: Recept | null): Stanje {
     aktiven: r?.aktiven ?? true,
     lastnikVlogaId: r?.lastnikVlogaId ?? "",
     skladisce: r?.skladisce ?? "",
+    vrstaNaloge: r?.vrstaNaloge ?? "",
+    sarzaMinKg: s2(r?.sarzaMinKg),
+    sarzaMaxKg: s2(r?.sarzaMaxKg),
+    najzgodnejeDan: s2(r?.najzgodnejeDan),
     sestavine: (r?.sestavine ?? []).map((s) => ({
       uid: uid(),
       kljuc: s.kljuc,
@@ -120,6 +128,10 @@ function vVsebino(s: Stanje, surovine: Surovina[]) {
     aktiven: s.aktiven,
     lastnikVlogaId: s.lastnikVlogaId || null,
     skladisce: SKLADISCA.find((x) => x === s.skladisce) ?? null,
+    vrstaNaloge: VRSTE_NALOG.find((x) => x === s.vrstaNaloge) ?? null,
+    sarzaMinKg: st(s.sarzaMinKg),
+    sarzaMaxKg: st(s.sarzaMaxKg),
+    najzgodnejeDan: st(s.najzgodnejeDan),
     sestavine: s.sestavine.map((x) => ({
       kljuc: x.kljuc,
       surovinaId: x.surovinaId || null,
@@ -378,6 +390,28 @@ export function Urejevalnik({
               <option value="">{B.zaloga.skladisca.brez}</option>
               {SKLADISCA.map((x) => (
                 <option key={x} value={x}>{B.zaloga.skladisca[x]}</option>
+              ))}
+            </select>
+          </Polje>
+          <Polje oznaka={B.vrsteNalog.vrsta}>
+            <select value={s.vrstaNaloge} onChange={(e) => nastavi("vrstaNaloge", e.target.value)} className={polje}>
+              <option value="">{B.vrsteNalog.brez}</option>
+              {VRSTE_NALOG.map((x) => (
+                <option key={x} value={x}>{B.vrsteNalog.imena[x]}</option>
+              ))}
+            </select>
+          </Polje>
+          <Polje oznaka={B.vrsteNalog.min}>
+            <input inputMode="decimal" value={s.sarzaMinKg} onChange={(e) => nastavi("sarzaMinKg", e.target.value)} className={polje} />
+          </Polje>
+          <Polje oznaka={B.vrsteNalog.max}>
+            <input inputMode="decimal" value={s.sarzaMaxKg} onChange={(e) => nastavi("sarzaMaxKg", e.target.value)} className={polje} />
+          </Polje>
+          <Polje oznaka={B.vrsteNalog.dan}>
+            <select value={s.najzgodnejeDan} onChange={(e) => nastavi("najzgodnejeDan", e.target.value)} className={polje}>
+              <option value="">{B.vrsteNalog.brezDneva}</option>
+              {B.vrsteNalog.dnevi.map((ime, i) => (
+                <option key={ime} value={i + 1}>{ime}</option>
               ))}
             </select>
           </Polje>

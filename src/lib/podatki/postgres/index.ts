@@ -429,6 +429,10 @@ export class PostgresPodatki implements Podatki {
       prevodi: (r.prevodi as Recept["prevodi"]) ?? {},
       lastnikVlogaId: (r.lastnik_vloga_id as string | null) ?? null,
       skladisce: (r.skladisce as ReceptVsebina["skladisce"]) ?? null,
+      vrstaNaloge: (r.vrsta_naloge as ReceptVsebina["vrstaNaloge"]) ?? null,
+      sarzaMinKg: st(r.sarza_min_kg),
+      sarzaMaxKg: st(r.sarza_max_kg),
+      najzgodnejeDan: st(r.najzgodneje_dan),
       sestavine: sestavine.map((s) => ({
         kljuc: s.kljuc as string,
         surovinaId: (s.surovina_id as string | null) ?? null,
@@ -498,9 +502,14 @@ export class PostgresPodatki implements Podatki {
           [...polja, verzija, rid],
         );
       }
-      await t.q("update recepti set lastnik_vloga_id = $1, skladisce = $2 where id = $3", [
-        v.lastnikVlogaId ?? null, v.skladisce ?? null, rid,
-      ]);
+      await t.q(
+        `update recepti set lastnik_vloga_id = $1, skladisce = $2, vrsta_naloge = $3, sarza_min_kg = $4,
+         sarza_max_kg = $5, najzgodneje_dan = $6 where id = $7`,
+        [
+          v.lastnikVlogaId ?? null, v.skladisce ?? null, v.vrstaNaloge ?? null, v.sarzaMinKg ?? null,
+          v.sarzaMaxKg ?? null, v.najzgodnejeDan ?? null, rid,
+        ],
+      );
       for (const [i, s] of v.sestavine.entries())
         await t.q(
           "insert into sestavine (recept_id, kljuc, surovina_id, ime, kolicina_g, vrstni_red) values ($1,$2,$3,$4,$5,$6)",
@@ -1095,6 +1104,8 @@ export class PostgresPodatki implements Podatki {
       );
     if (s.privzetiLastnikId !== undefined)
       await this.db.q("update plan_naloge set privzeti_lastnik_id=$1 where id=$2", [s.privzetiLastnikId, id]);
+    if (s.narocilo !== undefined)
+      await this.db.q("update plan_naloge set razdelitev=$1 where id=$2", [js(s.narocilo), id]);
     if (s.koncalId !== undefined)
       await this.db.q(
         "update plan_naloge set koncal_id=$1, koncal_cas=case when $1::uuid is null then null else now() end where id=$2",

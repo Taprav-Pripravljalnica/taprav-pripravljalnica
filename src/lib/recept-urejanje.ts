@@ -2,7 +2,7 @@
 // in opis razlik med verzijami. Čista logika – uporablja jo strežnik
 // (pred shranjevanjem) in urejevalnik (sproti, za opozorila).
 
-import { SKLADISCA, type Faza, type MejaKkt, type ReceptVsebina, type Surovina } from "./podatki/tipi";
+import { SKLADISCA, VRSTE_NALOG, type Faza, type MejaKkt, type ReceptVsebina, type Surovina } from "./podatki/tipi";
 import { razpolozljiveSpremenljivke } from "./preracun";
 
 /** "Česen v prahu" -> "cesen_v_prahu" (ime spremenljivke za korake). */
@@ -102,7 +102,19 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
   const seznam = (x: unknown, max = 300) =>
     (Array.isArray(x) ? x : []).map((y) => besedilo(y, max)).filter(Boolean);
 
+  const vrstaNaloge = VRSTE_NALOG.find((x) => x === v.vrstaNaloge) ?? null;
+  const sarza = (x: unknown) => (x === null || x === undefined || x === "" ? null : stevilo(x));
+  const [sarzaMinKg, sarzaMaxKg] = [sarza(v.sarzaMinKg), sarza(v.sarzaMaxKg)];
+  if ([sarzaMinKg, sarzaMaxKg].some((x) => x !== null && !(x > 0))) napake.push("Šarža v kg mora biti večja od 0.");
+  if (sarzaMinKg !== null && sarzaMaxKg !== null && sarzaMinKg > sarzaMaxKg)
+    napake.push("Najmanjša šarža je večja od največje.");
+  const dan = stevilo(v.najzgodnejeDan);
+
   const osnova = {
+    vrstaNaloge,
+    sarzaMinKg,
+    sarzaMaxKg,
+    najzgodnejeDan: Number.isInteger(dan) && dan >= 1 && dan <= 7 ? dan : null,
     stevilka: Number.isInteger(stevilo(v.stevilka)) && stevilo(v.stevilka) > 0 ? stevilo(v.stevilka) : null,
     ime,
     kategorija: besedilo(v.kategorija, 60) || null,
@@ -198,6 +210,8 @@ export function razlikeVerzij(stara: ReceptVsebina | null, nova: ReceptVsebina):
   }
   if ((stara.skladisce ?? null) !== (nova.skladisce ?? null)) r.push("Spremenjeno skladišče.");
   if ((stara.lastnikVlogaId ?? null) !== (nova.lastnikVlogaId ?? null)) r.push("Spremenjena vloga lastnika naloge.");
+  const nalogaR = (x: ReceptVsebina) => [x.vrstaNaloge, x.sarzaMinKg, x.sarzaMaxKg, x.najzgodnejeDan].map((y) => y ?? "").join();
+  if (nalogaR(stara) !== nalogaR(nova)) r.push("Spremenjene nastavitve naloge (vrsta, šarža, dan).");
   const stareS = new Map(stara.sestavine.map((s) => [s.kljuc, s]));
   const noveS = new Map(nova.sestavine.map((s) => [s.kljuc, s]));
   for (const [k, s] of noveS) {

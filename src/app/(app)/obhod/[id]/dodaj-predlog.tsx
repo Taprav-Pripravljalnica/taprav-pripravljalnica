@@ -1,0 +1,33 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Plus } from "lucide-react";
+import { useB } from "@/components/jezik";
+import { dodajPredlogAkcija } from "../akcije";
+
+export function DodajPredlog({ receptId }: { receptId: string }) {
+  const B = useB();
+  const router = useRouter();
+  const [napaka, setNapaka] = useState<string | null>(null);
+  const [poteka, zacni] = useTransition();
+  return (
+    <span className="flex flex-col items-end gap-1">
+      <button
+        type="button"
+        disabled={poteka}
+        onClick={() =>
+          zacni(async () => {
+            const r = await dodajPredlogAkcija(receptId);
+            setNapaka(r.ok ? null : r.napaka);
+            router.refresh();
+          })
+        }
+        className="flex min-h-10 items-center gap-1 rounded-xl bg-green-800 px-4 text-lg font-bold text-white disabled:opacity-40"
+      >
+        <Plus size={22} /> {B.zaloga.dodajVPlan}
+      </button>
+      {napaka && <span className="rounded-lg bg-red-100 p-2 font-semibold text-red-900">{napaka}</span>}
+    </span>
+  );
+}

@@ -254,3 +254,10 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 - **Manjko:** na tej strani in pri »Pripravi plan dela« po obhodu piše, koliko manjka do cilja; pod minimumom »nujno«. Nalog ne dodaja sama.
 - **Predlog:** ko se povprečje izdaj zadnjih 4 tednov od vpisane porabe razlikuje za več kot 15 %, predlaga novo porabo in sorazmeren cilj. Admin potrdi ali zavrne; zavrnjen predlog se vrne šele, ko se povprečje spet opazno spremeni. Samo za izdelke, ki se izdajajo vsaj 4 tedne.
 - **Rok uporabe:** če je cilj večji od porabe v roku uporabe, je na kartici opozorilo (shraniti vseeno dovoli).
+
+## Dopolnilo 3, del F (Jaka, 12. 12. 2026) – vrste nalog (1. del)
+
+- **Recept** ima neobvezno: vrsto naloge (tedenska fiksna / ciklična / po potrebi), najmanjšo in največjo šaržo v kg in »najzgodneje na dan«. Shrani se z verzijo recepta.
+- **Po obhodu** (»Pripravi plan dela«): za recepte z manjkom do ciljne zaloge predlog šarž (manjko po embalaži, zaokrožen med najmanjšo in največjo šaržo). Več šarž gre na zaporedne dni od jutri; dnevi pred »najzgodneje na dan« se preskočijo. V plan gre šele s klikom »Dodaj v plan«. Če je recept v planu že v naslednjih 7 dneh, predloga ni mogoče dodati.
+- **Količino** naloge z receptom lahko admin spremeni, dokler se delo ne začne.
+- **Ciklične naloge:** 2. del (še ni narejen).

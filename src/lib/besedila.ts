@@ -59,6 +59,7 @@ export const sl = {
   },
 
   plan: {
+    kolicina: "Spremeni količino",
     nujno: "Nujno – ni bilo končano",
     nujnoNaslov: "Nujno – iz prejšnjih dni",
     danesOdprto: "Danes – odprto",
@@ -464,12 +465,26 @@ export const sl = {
     kolicina: "Izdana količina",
     naZalogi: (n: number) => `na zalogi ${n}`,
     skladisce: "Skladišče (za obhod)",
+    shraniKolicino: "Shrani količino",
+    dodajVPlan: "Dodaj v plan",
+    zeVPlanu: (d: string) => `že v planu: ${d}`,
     skladisca: { hladilnica: "Hladilnica", zamrzovalnik: "Zamrzovalnik", suho: "Suho skladišče", brez: "Brez skladišča" },
     opozorila: "Rok uporabe",
     pretekla: (d: string) => `rok je potekel: ${d}`,
     potece: (d: string) => `rok poteče: ${d}`,
     odpisi: "Vpiši odpis",
     dniPrej: "Opozorilo pred iztekom roka (dni)",
+  },
+
+  vrsteNalog: {
+    vrsta: "Vrsta naloge",
+    brez: "Ni določena",
+    imena: { fiksna: "Tedenska fiksna", ciklicna: "Ciklična", po_potrebi: "Po potrebi (iz obhoda)" },
+    min: "Najmanjša šarža (kg)",
+    max: "Največja šarža (kg)",
+    dan: "Najzgodneje na dan",
+    brezDneva: "Kateri koli dan",
+    dnevi: ["Ponedeljek", "Torek", "Sreda", "Četrtek", "Petek", "Sobota", "Nedelja"],
   },
 
   cilji: {

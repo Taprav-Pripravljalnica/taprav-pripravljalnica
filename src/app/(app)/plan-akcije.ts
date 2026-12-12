@@ -47,6 +47,9 @@ export async function dodajNalogo(v: {
 }) {
   return izvedi((u) => plan.dodaj(u, v));
 }
+export async function spremeniKolicinoAkcija(id: string, narocilo: unknown) {
+  return izvedi((u) => plan.spremeniKolicino(u, id, narocilo));
+}
 export async function razporediNaloge(spremembe: { datum: string; ids: string[] }[]) {
   return izvedi((u) => plan.razporedi(u, spremembe));
 }

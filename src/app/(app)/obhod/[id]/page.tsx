@@ -5,9 +5,11 @@ import { besedila } from "@/lib/jezik";
 import { zahtevajPravico } from "@/lib/seja";
 import { podatki } from "@/lib/podatki";
 import { SKLADISCA } from "@/lib/podatki/tipi";
-import { danes, dodajDni } from "@/lib/datum";
+import { danes, dodajDni, imeDneva } from "@/lib/datum";
+import { fmt } from "@/lib/preracun";
+import { DodajPredlog } from "./dodaj-predlog";
 import { vJeziku } from "@/lib/prevod-streznik";
-import { cilji } from "@/lib/zaloga-streznik";
+import { cilji, predlogiPlana } from "@/lib/zaloga-streznik";
 import { ObrazecObhoda } from "./obrazec";
 
 export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
@@ -17,6 +19,7 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
   const n = await (await podatki()).planNalogaPoId(id);
   if (!n || n.arhivirano || n.vrsta !== "obhod") notFound();
   const izdelki = await cilji(vJeziku);
+  const predlogi = n.stetje && u.vloga === "admin" ? await predlogiPlana() : null;
   const skupine = [...SKLADISCA, null]
     .map((s) => ({ ime: s ? B.zaloga.skladisca[s] : B.zaloga.skladisca.brez, izdelki: izdelki.filter((i) => i.skladisce === s) }))
     .filter((s) => s.izdelki.length);
@@ -50,6 +53,11 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
                   <li key={receptId} className="flex flex-wrap items-center justify-between gap-2">
                     <span className="flex flex-col">
                       <b className="text-lg">{ime}</b>
+                      {!predlogi?.get(receptId)?.vPlanu && predlogi?.get(receptId)?.serije.map((s) => (
+                        <span key={s.datum} className="font-semibold text-green-900">
+                          {imeDneva(s.datum, true, B.locale)}: {fmt(s.kg, 1)} kg
+                        </span>
+                      ))}
                       {izdelki
                         .filter((i) => i.receptId === receptId)
                         .map((i) => (
@@ -60,12 +68,18 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
                           </span>
                         ))}
                     </span>
-                    <Link
-                      href={`/plan/nova?datum=${dodajDni(danes(), 1)}&recept=${receptId}&nazaj=/obhod/${n.id}`}
-                      className="flex min-h-10 items-center gap-1 rounded-xl bg-green-800 px-4 text-lg font-bold text-white"
-                    >
-                      <Plus size={22} /> {B.plan.shrani}
-                    </Link>
+                    {predlogi?.get(receptId)?.vPlanu ? (
+                      <b className="text-lg text-gray-700">{B.zaloga.zeVPlanu(imeDneva(predlogi.get(receptId)!.vPlanu!, true, B.locale))}</b>
+                    ) : predlogi?.has(receptId) ? (
+                      <DodajPredlog receptId={receptId} />
+                    ) : (
+                      <Link
+                        href={`/plan/nova?datum=${dodajDni(danes(), 1)}&recept=${receptId}&nazaj=/obhod/${n.id}`}
+                        className="flex min-h-10 items-center gap-1 rounded-xl bg-gray-200 px-4 text-lg font-bold"
+                      >
+                        <Plus size={22} /> {B.plan.shrani}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

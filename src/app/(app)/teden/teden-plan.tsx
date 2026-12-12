@@ -19,7 +19,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { BookOpen, GripVertical, Plus, Repeat } from "lucide-react";
+import { BookOpen, GripVertical, Pencil, Plus, Repeat } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { StatusNaloge } from "@/lib/podatki/tipi";
 import { razporediNaloge } from "../plan-akcije";
@@ -53,7 +53,7 @@ const BARVE: Record<StatusNaloge, string> = {
 
 const premakljiva = (n: NalogaVTednu) => n.status === "odprto" || n.status === "prevzeto";
 
-function Kartica({ n, rocaj }: { n: NalogaVTednu; rocaj?: React.ReactNode }) {
+function Kartica({ n, rocaj, uredi }: { n: NalogaVTednu; rocaj?: React.ReactNode; uredi?: boolean }) {
   const B = useB();
   return (
     <div className={`flex gap-2 rounded-xl border-2 p-3 ${BARVE[n.status]}`}>
@@ -74,18 +74,24 @@ function Kartica({ n, rocaj }: { n: NalogaVTednu; rocaj?: React.ReactNode }) {
             </span>
           )}
         </span>
+        {uredi && n.recept && premakljiva(n) && (
+          <Link href={`/plan/${n.id}`} className="flex min-h-10 items-center gap-1 self-start text-sm font-semibold text-green-900 underline">
+            <Pencil size={14} /> {B.plan.kolicina}
+          </Link>
+        )}
       </div>
     </div>
   );
 }
 
-function PremakljivaKartica({ n, onemogoceno }: { n: NalogaVTednu; onemogoceno: boolean }) {
+function PremakljivaKartica({ n, onemogoceno, admin }: { n: NalogaVTednu; onemogoceno: boolean; admin: boolean }) {
   const B = useB();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: n.id, disabled: onemogoceno });
   return (
     <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={isDragging ? "opacity-30" : ""}>
       <Kartica
         n={n}
+        uredi={admin}
         rocaj={
           onemogoceno ? undefined : (
             <button
@@ -123,7 +129,7 @@ function Stolpec({ dan, ids, naloge, admin }: { dan: Dan; ids: string[]; naloge:
         <ul ref={setNodeRef} className="flex min-h-11 flex-col gap-2">
           {ids.map((id) => {
             const n = naloge.get(id)!;
-            return <PremakljivaKartica key={id} n={n} onemogoceno={!admin || dan.preteklo || !premakljiva(n)} />;
+            return <PremakljivaKartica key={id} n={n} admin={admin} onemogoceno={!admin || dan.preteklo || !premakljiva(n)} />;
           })}
           {ids.length === 0 && <li className="px-1 text-base text-gray-500">{B.plan.prazno}</li>}
         </ul>

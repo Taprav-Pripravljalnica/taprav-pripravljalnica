@@ -386,6 +386,10 @@ export class LokalniPodatki implements Podatki {
       prevodi: JSON.parse((r.prevodi as string) || "{}"),
       lastnikVlogaId: (r.lastnik_vloga_id as string | null) ?? null,
       skladisce: (r.skladisce as ReceptVsebina["skladisce"]) ?? null,
+      vrstaNaloge: (r.vrsta_naloge as ReceptVsebina["vrstaNaloge"]) ?? null,
+      sarzaMinKg: (r.sarza_min_kg as number | null) ?? null,
+      sarzaMaxKg: (r.sarza_max_kg as number | null) ?? null,
+      najzgodnejeDan: (r.najzgodneje_dan as number | null) ?? null,
       sestavine: vse("sestavine").map((s) => ({
         kljuc: s.kljuc as string,
         surovinaId: (s.surovina_id as string | null) ?? null,
@@ -472,8 +476,14 @@ export class LokalniPodatki implements Podatki {
 
       const r = rid;
       this.db
-        .prepare("update recepti set lastnik_vloga_id = ?, skladisce = ? where id = ?")
-        .run(v.lastnikVlogaId ?? null, v.skladisce ?? null, r);
+        .prepare(
+          `update recepti set lastnik_vloga_id = ?, skladisce = ?, vrsta_naloge = ?, sarza_min_kg = ?,
+           sarza_max_kg = ?, najzgodneje_dan = ? where id = ?`,
+        )
+        .run(
+          v.lastnikVlogaId ?? null, v.skladisce ?? null, v.vrstaNaloge ?? null, v.sarzaMinKg ?? null,
+          v.sarzaMaxKg ?? null, v.najzgodnejeDan ?? null, r,
+        );
       v.sestavine.forEach((s, i) =>
         this.db
           .prepare(
@@ -1109,6 +1119,10 @@ export class LokalniPodatki implements Podatki {
         .run(s.koncalId, s.koncalId ? zdaj : null, id);
     if (s.privzetiLastnikId !== undefined)
       this.db.prepare("update plan_naloge set privzeti_lastnik_id=? where id=?").run(s.privzetiLastnikId, id);
+    if (s.narocilo !== undefined)
+      this.db
+        .prepare("update plan_naloge set razdelitev=? where id=?")
+        .run(s.narocilo ? JSON.stringify(s.narocilo) : null, id);
   }
 
   async razporediDan(datum: string, ids: string[]) {

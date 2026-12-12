@@ -55,6 +55,7 @@ export const en: DelniPrevod = {
   ogled: { pasica: "View only. Log in with your PIN to take tasks and use the other tabs." },
 
   plan: {
+    kolicina: "Change quantity",
     zaVlogo: (v: string) => `For: ${v}`,
     privzeto: (v: string) => `Default: ${v}`,
     nujno: "Urgent – not finished",
@@ -453,12 +454,26 @@ export const en: DelniPrevod = {
     kolicina: "Issued quantity",
     naZalogi: (n: number) => `in stock ${n}`,
     skladisce: "Storage (for stock round)",
+    shraniKolicino: "Save quantity",
+    dodajVPlan: "Add to plan",
+    zeVPlanu: (d: string) => `already planned: ${d}`,
     skladisca: { hladilnica: "Fridge", zamrzovalnik: "Freezer", suho: "Dry storage", brez: "No storage set" },
     opozorila: "Use-by date",
     pretekla: (d: string) => `expired: ${d}`,
     potece: (d: string) => `expires: ${d}`,
     odpisi: "Record waste",
     dniPrej: "Warning before expiry (days)",
+  },
+
+  vrsteNalog: {
+    vrsta: "Task type",
+    brez: "Not set",
+    imena: { fiksna: "Weekly fixed", ciklicna: "Cyclic", po_potrebi: "As needed (from stock round)" },
+    min: "Smallest batch (kg)",
+    max: "Largest batch (kg)",
+    dan: "Earliest day",
+    brezDneva: "Any day",
+    dnevi: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
   },
 
   cilji: {

@@ -636,5 +636,26 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect(await p.dodajIzFiksne(fiksna, "2031-01-13")).toBe(true);
       expect((await p.planNaloge("2031-01-13", "2031-01-13")).find((x) => x.fiksnaNalogaId === f)!.vrsta).toBe("obhod");
     });
+
+    it("vrsta naloge in šarža pri receptu, količina pri nalogi", async () => {
+      const p = await nova();
+      const u = (await p.seznamUporabnikov())[0];
+      const r = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
+      expect(r).toMatchObject({ vrstaNaloge: null, sarzaMinKg: null, sarzaMaxKg: null, najzgodnejeDan: null });
+      const dodatki = { vrstaNaloge: "ciklicna" as const, sarzaMinKg: 2.5, sarzaMaxKg: 12.5, najzgodnejeDan: 3 };
+      await p.shraniRecept({ ...r, ...dodatki }, u.id, r.id);
+      expect(await p.receptPoId(r.id)).toMatchObject(dodatki);
+      expect((await p.receptVerzija(r.id, r.trenutnaVerzija + 1))!).toMatchObject(dodatki);
+
+      const id = await p.dodajPlanNalogo({ datum: "2031-02-03", receptId: r.id, besedilo: null, narocilo: null, opomba: null });
+      const narocilo = { nacin: "kg" as const, kg: 7.5, kosi: {} };
+      await p.posodobiNalogo(id, { narocilo });
+      const naloga = async () => (await p.planNaloge("2031-02-03", "2031-02-03")).find((x) => x.id === id)!;
+      expect((await naloga()).narocilo).toEqual(narocilo);
+      await p.posodobiNalogo(id, { status: "prevzeto" }); // brez narocilo = nespremenjeno
+      expect((await naloga()).narocilo).toEqual(narocilo);
+      await p.posodobiNalogo(id, { narocilo: null });
+      expect((await naloga()).narocilo).toBeNull();
+    });
   });
 }

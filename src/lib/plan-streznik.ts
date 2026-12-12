@@ -68,6 +68,15 @@ export async function dodeli(u: Uporabnik, id: string, komu: string) {
   await p.posodobiNalogo(id, { status: "prevzeto", prevzelId: komu });
 }
 
+/** Nova količina naloge z receptom, dokler se delo ne začne. */
+export async function spremeniKolicino(u: Uporabnik, id: string, narocilo: unknown) {
+  samoAdmin(u);
+  const { p, n } = await naloga(id);
+  if (!n.receptId) throw new NapakaPlana("Ta naloga nima recepta.");
+  if (n.status !== "odprto" && n.status !== "prevzeto") throw new NapakaPlana("Naloga je že v delu ali končana.");
+  await p.posodobiNalogo(id, { narocilo: preveriNarocilo(narocilo) });
+}
+
 /** Odstrani iz plana = arhiviraj (nič se ne briše). Naloge v delu ni mogoče odstraniti. */
 export async function odstrani(u: Uporabnik, id: string) {
   samoAdmin(u);

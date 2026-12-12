@@ -121,3 +121,33 @@ describe("ciljna zaloga (strežnik)", () => {
     await expect(zs.odgovoriNaPredlog(jaka, kljuc, true)).rejects.toThrow(/Predloga ni/);
   });
 });
+
+describe("predlogi nalog po obhodu (Dopolnilo 3 F)", () => {
+  it("manjko do cilja gre v plan v šaržah; drugič ne več; količino se da spremeniti", async () => {
+    const p = await podatki();
+    const u = await p.seznamUporabnikov();
+    const jaka = u.find((x) => x.vloga === "admin")!;
+    const ana = u.find((x) => x.ime === "Ana")!;
+    const recept = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
+    // odstrani morebitne odprte naloge recepta iz prejšnjih testov
+    for (const n of await p.planNaloge("2000-01-01", "2100-01-01")) {
+      if (n.receptId === recept.id && n.status !== "koncano") await p.arhivirajPlanNalogo(n.id, jaka.id);
+    }
+    const e = recept.embalaza[0];
+    const stanje = (await zs.zalogaZdaj()).find((i) => i.kljuc === `${recept.id}|${e.kljuc}`)!.stanje;
+    await zs.shraniCilj(jaka, `${recept.id}|${e.kljuc}`, { cilj: String(stanje + 100), minimum: "0", poraba: "" });
+
+    const predlog = (await zs.predlogiPlana()).get(recept.id)!;
+    expect(predlog.vPlanu).toBeNull();
+    expect(predlog.serije.length).toBeGreaterThan(0);
+    await expect(zs.dodajPredlog(ana, recept.id)).rejects.toThrow(/admin/);
+    await zs.dodajPredlog(jaka, recept.id);
+    await expect(zs.dodajPredlog(jaka, recept.id)).rejects.toThrow(/že v planu/);
+
+    const naloga = (await p.planNaloge(predlog.serije[0].datum, predlog.serije[0].datum)).find((n) => n.receptId === recept.id)!;
+    expect(naloga.narocilo).toEqual(predlog.serije[0].narocilo);
+    await expect(plan.spremeniKolicino(ana, naloga.id, { nacin: "kg", kg: 2, kosi: {} })).rejects.toThrow(/admin/);
+    await plan.spremeniKolicino(jaka, naloga.id, { nacin: "kg", kg: 2, kosi: {} });
+    expect((await p.planNalogaPoId(naloga.id))!.narocilo).toMatchObject({ nacin: "kg", kg: 2 });
+  });
+});

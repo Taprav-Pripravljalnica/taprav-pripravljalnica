@@ -1,7 +1,8 @@
 import "server-only";
 import { podatki } from "@/lib/podatki";
 import type { CiljZaloge, PlanNaloga, Recept, Skladisce, Surovina, Uporabnik } from "@/lib/podatki/tipi";
-import { danes } from "@/lib/datum";
+import { danes, dodajDni } from "@/lib/datum";
+import { predlogSarz, type SerijaPredloga } from "@/lib/vrste-nalog";
 import { imaPravico } from "@/lib/pravice";
 import { porabaRecepta } from "@/lib/seznam-surovin";
 import { kljucIzdelka, najvecjiCilj, povprecjeIzdaj, predlogCilja, serije, zaOpozorilo, zalogaIzdelkov, zalogaSurovin, type DogodekSurovine, type Serija } from "@/lib/zaloga";
@@ -131,6 +132,39 @@ export async function odgovoriNaPredlog(u: Uporabnik, kljuc: string, sprejmi: bo
     sprejmi ? { ...i.cilj, ...i.predlog, zavrnjenoPovprecje: null } : { ...i.cilj, zavrnjenoPovprecje: i.povprecje },
     u.id,
   );
+}
+
+export interface PredlogNaloge {
+  serije: SerijaPredloga[];
+  vPlanu: string | null; // datum nedokončane naloge za ta recept v tem tednu; takrat se ne dodaja
+}
+
+/** Po obhodu: predlog nalog za recepte z manjkom do ciljne zaloge (Dopolnilo 3 F). */
+export async function predlogiPlana(): Promise<Map<string, PredlogNaloge>> {
+  const p = await podatki();
+  const dan = danes();
+  const [izdelki, naloge] = await Promise.all([cilji(), p.planNaloge(dodajDni(dan, -7), dodajDni(dan, 7))]);
+  const rezultat = new Map<string, PredlogNaloge>();
+  for (const receptId of new Set(izdelki.filter((i) => i.manjka > 0).map((i) => i.receptId))) {
+    const r = await p.receptPoId(receptId);
+    if (!r) continue;
+    const manjka = Object.fromEntries(izdelki.filter((i) => i.receptId === receptId).map((i) => [i.embalazaKljuc, i.manjka]));
+    const vPlanu = naloge.find((n) => n.receptId === receptId && n.status !== "koncano" && !n.vrsta)?.datum ?? null;
+    rezultat.set(receptId, { serije: predlogSarz(r, manjka, dan), vPlanu });
+  }
+  return rezultat;
+}
+
+/** Admin potrdi predlog: šarže gredo v plan. Izračuna se znova na strežniku. */
+export async function dodajPredlog(u: Uporabnik, receptId: string) {
+  if (u.vloga !== "admin") throw new NapakaZaloge("Plan pripravi admin.");
+  const predlog = (await predlogiPlana()).get(receptId);
+  if (!predlog) throw new NapakaZaloge("Predloga ni več. Osveži stran.");
+  if (predlog.vPlanu) throw new NapakaZaloge("Ta recept je že v planu.");
+  const p = await podatki();
+  for (const s of predlog.serije) {
+    await p.dodajPlanNalogo({ datum: s.datum, receptId, besedilo: null, narocilo: s.narocilo, opomba: null });
+  }
 }
 
 const VSE = { od: "1970-01-01T00:00:00.000Z", do_: "9999-01-01T00:00:00.000Z" };

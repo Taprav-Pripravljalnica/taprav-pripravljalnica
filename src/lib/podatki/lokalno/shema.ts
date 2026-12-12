@@ -254,6 +254,10 @@ export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: st
   ["plan_naloge", "stetje", "text"],
   ["fiksne_naloge", "vrsta", "text check (vrsta = 'obhod')"],
   ["recepti", "skladisce", "text check (skladisce in ('hladilnica','zamrzovalnik','suho'))"],
+  ["recepti", "vrsta_naloge", "text check (vrsta_naloge in ('fiksna','ciklicna','po_potrebi'))"],
+  ["recepti", "sarza_min_kg", "real check (sarza_min_kg > 0)"],
+  ["recepti", "sarza_max_kg", "real check (sarza_max_kg > 0)"],
+  ["recepti", "najzgodneje_dan", "integer check (najzgodneje_dan between 1 and 7)"],
 ];
 
 /** Indeksi, ki se ustvarijo po dopolnitvah. */

@@ -176,7 +176,14 @@ export interface ReceptVsebina {
   prevodi?: Partial<Record<Jezik, PrevodRecepta>>;
   /** Privzeta delovna vloga lastnika naloge (neobvezno). */
   lastnikVlogaId?: string | null;
+  vrstaNaloge?: VrstaNaloge | null;
+  sarzaMinKg?: number | null; // kg, > 0
+  sarzaMaxKg?: number | null; // kg, > 0
+  najzgodnejeDan?: number | null; // 1 = ponedeljek … 7 = nedelja
 }
+
+export const VRSTE_NALOG = ["fiksna", "ciklicna", "po_potrebi"] as const;
+export type VrstaNaloge = (typeof VRSTE_NALOG)[number];
 
 export interface Recept extends ReceptVsebina {
   id: string;
@@ -379,6 +386,7 @@ export interface SpremembaNaloge {
   prevzelId?: string | null;
   koncalId?: string | null;
   privzetiLastnikId?: string | null;
+  narocilo?: NarociloKolicine | null;
 }
 
 // --- Rezultati ---------------------------------------------------------------
