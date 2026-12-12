@@ -74,6 +74,13 @@ create table if not exists plan_potrditve (
 );
 create index if not exists plan_potrditve_idx on plan_potrditve (teden, potrjeno desc);
 
+create table if not exists zaloga_vnosi (
+  id text primary key, vrsta text not null check (vrsta in ('inventura','prejem')), cas text not null,
+  surovine text not null default '[]', izdelki text not null default '[]',
+  potrditev_id text unique references plan_potrditve(id), vnesel_id text references uporabniki(id)
+);
+create index if not exists zaloga_vnosi_cas_idx on zaloga_vnosi (cas);
+
 create table if not exists nastavitve (
   kljuc text primary key, vrednost text not null, spremenil_id text references uporabniki(id), spremenjeno text not null
 );

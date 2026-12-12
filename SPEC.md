@@ -243,3 +243,7 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 - **Serije** so zaključene izvedbe; kar je na zalogi, pripada najnovejšim (najprej se porabi najstarejše). Rok = datum izdelave + rok uporabe iz recepta.
 - **Opozorilo na rok** (prijavljenim na domačem zaslonu): pretečene serije, in tiste, ki potečejo v N dneh (nastavitve, privzeto 2) in novejše serije še ni.
 - **Izdaja:** naročilo kupca ustvari nalogo »Pripravi izdajo« na dan roka (brez roka ali z zamujenim rokom: danes). Gumb »Izdano« s količino zapiše izdajo; delna izdaja pusti nalogo odprto. Takojšnja izdaja brez naročila ostane v zavihku Izdaja.
+- **Zaloga surovin** (tudi embalaža in nalepke) = zadnje štetje + prejeto − poraba v zaključenih izvedbah (sestavine po receptu, material po dejansko napolnjenih kosih) − odpisi surovin (po imenu iz šifranta in enaki enoti). Stanje obstaja šele po prvem štetju ali prejemu in ni nikoli pod 0.
+- **Inventura** (pravica »ureja zalogo«; gumb v zavihku Izdaja in na seznamu surovin): vpiše se samo prešteto, tudi izdelki. Razlika do izračuna se shrani.
+- **Prejem:** na potrjenem seznamu surovin so vpisane naročene količine; po popravku jih »Prejeto« prišteje k zalogi. Vsaka potrditev se prejme enkrat.
+- **Tedenski seznam:** »imamo« je izračunana zaloga; popravek velja kot štetje. Končane naloge niso več med »potrebno«. Pri prihodnjem tednu se v »manjka« upošteva še poraba odprtih nalog do tedna.

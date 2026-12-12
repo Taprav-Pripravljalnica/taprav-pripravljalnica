@@ -11,9 +11,11 @@ import {
   kanonicniPlan,
   narociloSurovin,
   potrebneSurovine,
+  type Potrebno,
   type NalogaZaSeznam,
   type VrsticaNarocila,
 } from "@/lib/seznam-surovin";
+import { vOsnovno, zalogaSurovinZdaj } from "@/lib/zaloga-streznik";
 
 // Tedenski seznam surovin: ogled in zaloga za tiste, ki urejajo zalogo ali potrjujejo plan,
 // potrditev pa samo s pravico »potrdi plan« (admin ima vse).
@@ -47,6 +49,9 @@ export interface PodatkiTedna {
   stanje: StanjeTedna;
   potrditve: PotrditevTedna[];
   smePotrditi: boolean;
+  smePrejeti: boolean;
+  /** Prejem po zadnji potrditvi: kaj je bilo naročeno in kdaj je prišlo (null = še ne). */
+  prejem: { potrditevId: string; prejeto: string | null; vrstice: VrsticaNarocila[] } | null;
 }
 
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -55,12 +60,15 @@ const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 async function sestavi(teden: string) {
   const p = await podatki();
   const ned = dodajDni(teden, 6);
-  await zagotoviFiksne(teden, ned, danes());
+  const dan = danes();
+  await zagotoviFiksne(teden > dan ? dan : teden, ned, dan);
   // obhod in izdaja ne porabita surovin
   const naloge = (await p.planNaloge(teden, ned)).filter((n) => !n.vrsta);
+  // odprte naloge od danes do tega tedna bodo porabile zalogo še pred njim
+  const prejNaloge = teden > dan ? (await p.planNaloge(dan, dodajDni(teden, -1))).filter((n) => !n.vrsta && n.status !== "koncano") : [];
   const recepti = new Map<string, ReceptVsebina>();
   const verzije = new Map<string, number>();
-  for (const id of new Set(naloge.map((n) => n.receptId).filter((x): x is string => !!x))) {
+  for (const id of new Set([...naloge, ...prejNaloge].map((n) => n.receptId).filter((x): x is string => !!x))) {
     const r = await p.receptPoId(id);
     if (r) {
       recepti.set(id, r);
@@ -68,23 +76,27 @@ async function sestavi(teden: string) {
     }
   }
   const surovine = await p.seznamSurovin();
-  const zaSeznam = naloge.map(
-    (n): NalogaZaSeznam & { verzija: number | null } => ({
-      id: n.id,
-      datum: n.datum,
-      receptId: n.receptId,
-      ime: n.receptIme ?? n.besedilo ?? "?",
-      narocilo: n.narocilo,
-      verzija: n.receptId ? (verzije.get(n.receptId) ?? null) : null,
-    }),
-  );
+  const vNalogo = (n: (typeof naloge)[number]): NalogaZaSeznam & { verzija: number | null } => ({
+    id: n.id,
+    datum: n.datum,
+    receptId: n.receptId,
+    ime: n.receptIme ?? n.besedilo ?? "?",
+    narocilo: n.narocilo,
+    verzija: n.receptId ? (verzije.get(n.receptId) ?? null) : null,
+  });
+  const zaSeznam = naloge.map(vNalogo);
+  const sifrant = new Map(surovine.map((s) => [s.id, { ime: s.ime, enota: s.enota }]));
+  // končane naloge so zalogo že zmanjšale, zato niso več »potrebno«
   const { potrebno, brezKolicine, brezRecepta } = potrebneSurovine(
-    zaSeznam,
+    naloge.filter((n) => n.status !== "koncano").map(vNalogo),
     recepti,
-    new Map(surovine.map((s) => [s.id, { ime: s.ime, enota: s.enota }])),
+    sifrant,
   );
-  const zaloga = await p.zalogaTedna(teden);
-  const vrstice = narociloSurovin(potrebno, zaloga, new Map(surovine.map((s) => [s.id, s.pakiranje])));
+  const prej = Object.fromEntries(
+    potrebneSurovine(prejNaloge.map(vNalogo), recepti, sifrant).potrebno.map((v: Potrebno) => [v.kljuc, v.kolicina]),
+  );
+  const zaloga = Object.fromEntries(await zalogaSurovinZdaj());
+  const vrstice = narociloSurovin(potrebno, zaloga, new Map(surovine.map((s) => [s.id, s.pakiranje])), prej);
   const podpis = hash(kanonicniPlan(zaSeznam));
   const posnetek: PosnetekSeznama = {
     naloge: zaSeznam.map((n) => ({ datum: n.datum, ime: n.ime })).sort((a, b) => a.datum.localeCompare(b.datum)),
@@ -105,7 +117,17 @@ export async function pripraviTeden(u: Uporabnik, teden: unknown): Promise<Podat
   const { p, posnetek, podpis, steviloNalog, brezLastnika } = await sestavi(t);
   const potrditve = await p.potrditveTedna(t);
   const stanje: StanjeTedna = !potrditve.length ? "nepotrjen" : potrditve[0].podpis === podpis ? "potrjen" : "spremenjen";
+  const zadnja = potrditve[0];
+  const vnos = zadnja && (await p.zalogaVnosi()).find((v) => v.potrditevId === zadnja.id);
   return {
+    prejem: zadnja
+      ? {
+          potrditevId: zadnja.id,
+          prejeto: vnos ? new Date(vnos.cas).toISOString() : null,
+          vrstice: (zadnja.posnetek as PosnetekSeznama).vrstice.filter((v) => v.surovinaId && v.naroci > 0),
+        }
+      : null,
+    smePrejeti: imaPravico(u, "ureja_zalogo"),
     teden: t,
     steviloNalog,
     vrstice: posnetek.vrstice,
@@ -118,16 +140,20 @@ export async function pripraviTeden(u: Uporabnik, teden: unknown): Promise<Podat
   };
 }
 
-/** Zaloga: za surovine v g vnesi kg (npr. 2,5), za kose število. */
+/** Popravek »koliko imamo«: velja kot štetje te surovine (kg za g, sicer kosi). */
 export async function nastaviZalogo(u: Uporabnik, teden: unknown, surovinaId: string, vnos: unknown) {
   if (!smeVideti(u)) throw new NapakaSeznama("Za to nimaš pravice.");
-  const t = preveriTeden(teden);
-  const s = (await (await podatki()).seznamSurovin()).find((x) => x.id === surovinaId);
+  preveriTeden(teden);
+  const p = await podatki();
+  const s = (await p.seznamSurovin()).find((x) => x.id === surovinaId);
   if (!s) throw new NapakaSeznama("Surovina ne obstaja.");
-  const n = typeof vnos === "number" ? vnos : typeof vnos === "string" && vnos.trim() ? Number(vnos.trim().replace(",", ".")) : NaN;
-  if (!Number.isFinite(n) || n < 0 || n > 10_000_000) throw new NapakaSeznama("Vpiši količino (število, npr. 2,5).");
-  const osnovna = s.enota === "g" ? n * 1000 : n;
-  await (await podatki()).nastaviZalogoTedna(t, surovinaId, Math.round(osnovna * 1000) / 1000, u.id);
+  const kolicina = vOsnovno(s.enota, vnos);
+  if (kolicina === null) throw new NapakaSeznama("Vpiši količino (število, npr. 2,5).");
+  const izracunano = (await zalogaSurovinZdaj()).get(surovinaId) ?? null;
+  await p.shraniZalogaVnos(
+    { cas: Date.now(), vrsta: "inventura", surovine: [{ surovinaId, kolicina, izracunano }], izdelki: [], potrditevId: null },
+    u.id,
+  );
 }
 
 /** Potrdi plan za teden: shrani posnetek seznama in prstni odtis plana. */

@@ -34,6 +34,9 @@ export default async function SeznamTedna({ searchParams }: PageProps<"/teden/su
           <ChevronRight size={30} />
         </Link>
       </div>
+      {d.smePrejeti && (
+        <Link href="/inventura" className="self-start text-lg text-green-900 underline">{B.zaloga.inventura}</Link>
+      )}
       <SeznamSurovin key={`${pon}:${d.potrditve[0]?.id ?? ""}:${d.vrstice.map((v) => `${v.kljuc}${v.zaloga}`).join()}`} podatki={d} />
     </section>
   );

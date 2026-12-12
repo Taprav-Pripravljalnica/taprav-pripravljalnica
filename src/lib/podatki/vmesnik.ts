@@ -37,6 +37,7 @@ import type {
   DelovnaVloga,
   Urnik,
   Odsotnost,
+  ZalogaVnos,
 } from "./tipi";
 
 /**
@@ -100,9 +101,10 @@ export interface Podatki {
   dodajSurovino(v: PodatkiSurovine): Promise<Surovina>;
   posodobiSurovino(id: string, v: Partial<PodatkiSurovine> & { aktivna?: boolean }): Promise<Surovina>;
   // --- Tedenski seznam surovin ---------------------------------------------
-  /** Ročno vnesena zaloga za teden (ponedeljek): količina po surovini. */
-  zalogaTedna(teden: string): Promise<Record<string, number>>;
-  nastaviZalogoTedna(teden: string, surovinaId: string, kolicina: number, uporabnikId: string): Promise<void>;
+  /** Vsi vnosi zaloge (inventure in prejemi), po času naraščajoče. */
+  zalogaVnosi(): Promise<ZalogaVnos[]>;
+  /** Doda vnos zaloge; false, če je ta potrditevId že prejet (nič se ne shrani). */
+  shraniZalogaVnos(v: ZalogaVnos, uporabnikId: string): Promise<boolean>;
   /** Doda potrditev plana za teden; stare ostanejo. */
   potrdiTeden(v: { teden: string; podpis: string; posnetek: unknown; potrdilId: string }): Promise<PotrditevTedna>;
   /** Potrditve tedna, najnovejša prva. */

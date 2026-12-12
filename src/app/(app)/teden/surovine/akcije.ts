@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { trenutniUporabnik } from "@/lib/seja";
 import { NapakaSeznama, nastaviZalogo, potrdiTeden } from "@/lib/seznam-streznik";
+import { NapakaZaloge, shraniPrejem } from "@/lib/zaloga-streznik";
 
 export type RezultatSeznama = { ok: true } | { ok: false; napaka: string };
 
@@ -13,7 +14,7 @@ async function izvedi(fn: (u: NonNullable<Awaited<ReturnType<typeof trenutniUpor
     await fn(u);
     return { ok: true };
   } catch (e) {
-    if (e instanceof NapakaSeznama) return { ok: false, napaka: e.message };
+    if (e instanceof NapakaSeznama || e instanceof NapakaZaloge) return { ok: false, napaka: e.message };
     throw e;
   }
 }
@@ -24,4 +25,8 @@ export async function nastaviZalogoAkcija(teden: string, surovinaId: string, vno
 
 export async function potrdiTedenAkcija(teden: string) {
   return izvedi((u) => potrdiTeden(u, teden));
+}
+
+export async function shraniPrejemAkcija(teden: string, potrditevId: string, vpisano: Record<string, string>) {
+  return izvedi((u) => shraniPrejem(u, teden, potrditevId, vpisano));
 }

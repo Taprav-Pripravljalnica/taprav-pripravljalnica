@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { serije, zaOpozorilo, zalogaIzdelkov, type IzdajaZaZalogo } from "./zaloga";
+import { serije, zaOpozorilo, zalogaIzdelkov, zalogaSurovin, type IzdajaZaZalogo } from "./zaloga";
 
 const dan = (d: number) => Date.parse(`2026-12-${String(d).padStart(2, "0")}T10:00:00Z`);
 const izdaja = (id: string, cas: number, kolicina: number, stornoOd: string | null = null): IzdajaZaZalogo =>
@@ -32,5 +32,17 @@ describe("zaloga izdelkov", () => {
     expect(zaOpozorilo(s, "2026-12-17", 2)).toMatchObject([{ pretecena: true }, { kolicina: 20, pretecena: false }]);
     expect(serije("r|e", 0, proizvodnja, 14)).toEqual([]);
     expect(zaOpozorilo(serije("r|e", 5, proizvodnja, null), "2027-01-01", 2)).toEqual([]);
+  });
+});
+
+describe("zaloga surovin", () => {
+  it("štetje postavi stanje, prejem prišteje, poraba odšteje; nikoli pod 0, neznane ni", () => {
+    const d = [
+      { cas: 3, surovinaId: "A", sprememba: -700 },
+      { cas: 1, surovinaId: "A", steto: 500 },
+      { cas: 4, surovinaId: "A", sprememba: 200 },
+      { cas: 2, surovinaId: "B", sprememba: -5 },
+    ];
+    expect([...zalogaSurovin(d, new Set(["A"]))]).toEqual([["A", 200]]);
   });
 });

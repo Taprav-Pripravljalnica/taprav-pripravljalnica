@@ -42,6 +42,7 @@ import type {
   OdpisPrikaz,
   OdstopanjePrikaz,
   Stetje,
+  ZalogaVnos,
   ShranjenDogodek,
   Recept,
   ReceptPovzetek,
@@ -582,21 +583,27 @@ export class LokalniPodatki implements Podatki {
 
   // --- Tedenski seznam surovin ---------------------------------------------
 
-  async zalogaTedna(teden: string) {
-    const r: Record<string, number> = {};
-    for (const v of this.db.prepare("select surovina_id, kolicina from teden_zaloga where teden = ?").all(teden) as Vrstica[]) {
-      r[v.surovina_id as string] = Number(v.kolicina);
-    }
-    return r;
+  async zalogaVnosi(): Promise<ZalogaVnos[]> {
+    return (this.db.prepare("select * from zaloga_vnosi order by cas, rowid").all() as Vrstica[]).map((v) => ({
+      cas: Date.parse(v.cas as string),
+      vrsta: v.vrsta as ZalogaVnos["vrsta"],
+      surovine: JSON.parse(v.surovine as string),
+      izdelki: JSON.parse(v.izdelki as string),
+      potrditevId: (v.potrditev_id as string | null) ?? null,
+    }));
   }
 
-  async nastaviZalogoTedna(teden: string, surovinaId: string, kolicina: number, uporabnikId: string) {
-    this.db
+  async shraniZalogaVnos(v: ZalogaVnos, uporabnikId: string) {
+    const r = this.db
       .prepare(
-        `insert into teden_zaloga (teden, surovina_id, kolicina, vnesel_id, vneseno) values (?,?,?,?,?)
-         on conflict (teden, surovina_id) do update set kolicina = excluded.kolicina, vnesel_id = excluded.vnesel_id, vneseno = excluded.vneseno`,
+        `insert into zaloga_vnosi (id, vrsta, cas, surovine, izdelki, potrditev_id, vnesel_id) values (?,?,?,?,?,?,?)
+         on conflict (potrditev_id) do nothing`,
       )
-      .run(teden, surovinaId, kolicina, uporabnikId, new Date().toISOString());
+      .run(
+        randomUUID(), v.vrsta, new Date(v.cas).toISOString(), JSON.stringify(v.surovine), JSON.stringify(v.izdelki),
+        v.potrditevId, uporabnikId,
+      );
+    return r.changes > 0;
   }
 
   private static vPotrditev(v: Vrstica): PotrditevTedna {

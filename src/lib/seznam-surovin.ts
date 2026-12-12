@@ -24,6 +24,8 @@ export interface Potrebno {
 
 export interface VrsticaNarocila extends Potrebno {
   zaloga: number;
+  /** Kar bodo do začetka tedna še porabile odprte naloge. */
+  prej: number;
   manjka: number;
   pakiranje: number | null;
   /** Število pakiranj za naročilo (null, če pakiranje ni vpisano). */
@@ -32,6 +34,24 @@ export interface VrsticaNarocila extends Potrebno {
 }
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
+
+/** Poraba po receptu: sestavine po preračunu in material pri embalaži po številu kosov. */
+export function porabaRecepta(
+  r: ReceptVsebina,
+  narocilo: NarociloKolicine,
+  kosiPoEmbalazi?: Readonly<Record<string, number>>, // dejansko napolnjeni; brez: po preračunu
+) {
+  const p = preracunaj(r, narocilo);
+  const porabljeno: { surovinaId: string | null; ime: string; enota: "g" | "kos"; kolicina: number }[] = r.sestavine.map(
+    (s, i) => ({ surovinaId: s.surovinaId ?? null, ime: s.ime, enota: "g", kolicina: p.sestavine[i]?.g ?? 0 }),
+  );
+  for (const e of r.embalaza) {
+    const kosi = kosiPoEmbalazi ? (kosiPoEmbalazi[e.kljuc] ?? 0) : (p.embalaza.find((x) => x.kljuc === e.kljuc)?.kosi ?? 0);
+    if (!kosi) continue;
+    for (const m of e.material ?? []) porabljeno.push({ surovinaId: m.surovinaId, ime: "?", enota: "kos", kolicina: m.kolicina * kosi });
+  }
+  return porabljeno;
+}
 
 export function potrebneSurovine(
   naloge: readonly NalogaZaSeznam[],
@@ -59,13 +79,7 @@ export function potrebneSurovine(
       brezKolicine.push(n.ime);
       continue;
     }
-    const p = preracunaj(r, n.narocilo);
-    r.sestavine.forEach((s, i) => dodaj(s.surovinaId, s.ime, "g", p.sestavine[i]?.g ?? 0));
-    for (const e of r.embalaza) {
-      const kosi = p.embalaza.find((x) => x.kljuc === e.kljuc)?.kosi ?? 0;
-      if (!kosi) continue;
-      for (const m of e.material ?? []) dodaj(m.surovinaId, "?", "kos", m.kolicina * kosi);
-    }
+    for (const m of porabaRecepta(r, n.narocilo)) dodaj(m.surovinaId, m.ime, m.enota, m.kolicina);
   }
   const potrebno = [...vsota.values()]
     .map((v) => ({ ...v, kolicina: r3(v.kolicina) }))
@@ -74,18 +88,20 @@ export function potrebneSurovine(
   return { potrebno, brezKolicine, brezRecepta };
 }
 
-/** Naročilo: potrebno minus zaloga, zaokroženo navzgor na pakiranje (če je vpisano). */
+/** Naročilo: potrebno (in poraba do tedna) minus zaloga, zaokroženo navzgor na pakiranje (če je vpisano). */
 export function narociloSurovin(
   potrebno: readonly Potrebno[],
   zaloga: Readonly<Record<string, number>>,
   pakiranja: ReadonlyMap<string, number | null>,
+  prej: Readonly<Record<string, number>> = {},
 ): VrsticaNarocila[] {
   return potrebno.map((v) => {
     const imamo = v.surovinaId ? (zaloga[v.surovinaId] ?? 0) : 0;
-    const manjka = r3(Math.max(0, v.kolicina - imamo));
+    const doTedna = r3(prej[v.kljuc] ?? 0);
+    const manjka = r3(Math.max(0, v.kolicina + doTedna - imamo));
     const pak = v.surovinaId ? (pakiranja.get(v.surovinaId) ?? null) : null;
     const pakiranj = pak && manjka > 0 ? Math.ceil(manjka / pak - 1e-9) : pak ? 0 : null;
-    return { ...v, zaloga: imamo, manjka, pakiranje: pak, pakiranj, naroci: pak ? r3(pakiranj! * pak) : manjka };
+    return { ...v, zaloga: imamo, prej: doTedna, manjka, pakiranje: pak, pakiranj, naroci: pak ? r3(pakiranj! * pak) : manjka };
   });
 }
 

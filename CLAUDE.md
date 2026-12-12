@@ -74,3 +74,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK.md` in v dopolnilih v
 | 12. 12. 2026 | Spletna verzija je zaenkrat samo testna: objavi se lahko tudi pred zagonom migracije na Supabase. |
 | 12. 12. 2026 | Del D: obhod je naloga v planu dela (brez svoje tabele), iz nje se pripravi plan. Zaloga izdelkov = zadnje štetje + narejeno (samodejno iz izvedb) − izdaje; obhod preveri in popravi, kar je vmes odšlo. Izdelki izven obhoda se štejejo ob mesečni inventuri. |
 | 12. 12. 2026 | Modeli: Sonnet medium za vse; za bazo in kadar se zatakne, pomočnik Opus medium. |
+| 12. 12. 2026 | Popravek »koliko imamo« na seznamu surovin velja kot štetje in popravi zalogo. Pri seznamu vnaprej se upošteva še poraba odprtih nalog do tistega tedna. |

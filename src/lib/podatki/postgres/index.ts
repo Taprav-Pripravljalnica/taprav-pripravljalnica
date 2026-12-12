@@ -39,6 +39,7 @@ import type {
   OdpisPrikaz,
   OdstopanjePrikaz,
   Stetje,
+  ZalogaVnos,
   Recept,
   ReceptPovzetek,
   ReceptVerzija,
@@ -602,20 +603,24 @@ export class PostgresPodatki implements Podatki {
 
   // --- Tedenski seznam surovin ---------------------------------------------
 
-  async zalogaTedna(teden: string) {
-    const r: Record<string, number> = {};
-    for (const v of await this.db.q("select surovina_id, kolicina from teden_zaloga where teden = $1", [teden])) {
-      r[v.surovina_id as string] = Number(v.kolicina);
-    }
-    return r;
+  async zalogaVnosi(): Promise<ZalogaVnos[]> {
+    return (await this.db.q("select * from zaloga_vnosi order by cas, zap")).map((v) => ({
+      cas: new Date(v.cas as string | Date).getTime(),
+      vrsta: v.vrsta as ZalogaVnos["vrsta"],
+      surovine: v.surovine as ZalogaVnos["surovine"],
+      izdelki: v.izdelki as ZalogaVnos["izdelki"],
+      potrditevId: (v.potrditev_id as string | null) ?? null,
+    }));
   }
 
-  async nastaviZalogoTedna(teden: string, surovinaId: string, kolicina: number, uporabnikId: string) {
-    await this.db.q(
-      `insert into teden_zaloga (teden, surovina_id, kolicina, vnesel_id) values ($1,$2,$3,$4)
-       on conflict (teden, surovina_id) do update set kolicina = excluded.kolicina, vnesel_id = excluded.vnesel_id, vneseno = now()`,
-      [teden, surovinaId, kolicina, uporabnikId],
+  async shraniZalogaVnos(v: ZalogaVnos, uporabnikId: string) {
+    // JSON.stringify: gonilnik bi JS tabelo poslal kot Postgres array, ne kot JSON
+    const r = await this.db.q(
+      `insert into zaloga_vnosi (vrsta, cas, surovine, izdelki, potrditev_id, vnesel_id)
+       values ($1, $2, $3::jsonb, $4::jsonb, $5, $6) on conflict (potrditev_id) do nothing returning id`,
+      [v.vrsta, new Date(v.cas).toISOString(), JSON.stringify(v.surovine), JSON.stringify(v.izdelki), v.potrditevId, uporabnikId],
     );
+    return r.length > 0;
   }
 
   private static vPotrditev(v: Vrstica): PotrditevTedna {

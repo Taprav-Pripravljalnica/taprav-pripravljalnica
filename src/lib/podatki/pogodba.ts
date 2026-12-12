@@ -195,24 +195,46 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       await expect(p.nastaviStatusNarocila("00000000-0000-4000-8000-000000000000", "zaprto")).rejects.toThrow(/ne obstaja/);
     });
 
-    it("tedenski seznam: zaloga tedna se povozi, potrditve se kopičijo, pakiranje surovine", async () => {
+    it("tedenski seznam: potrditve se kopičijo, pakiranje surovine", async () => {
       const p = await nova();
       const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
       const [s1] = await p.seznamSurovin();
       expect(s1.pakiranje).toBeNull();
       expect((await p.posodobiSurovino(s1.id, { pakiranje: 2500 })).pakiranje).toBe(2500);
       expect((await p.posodobiSurovino(s1.id, { pakiranje: null })).pakiranje).toBeNull();
-      expect(await p.zalogaTedna("2026-12-07")).toEqual({});
-      await p.nastaviZalogoTedna("2026-12-07", s1.id, 1500, jaka.id);
-      await p.nastaviZalogoTedna("2026-12-07", s1.id, 800.5, jaka.id);
-      expect(await p.zalogaTedna("2026-12-07")).toEqual({ [s1.id]: 800.5 });
-      expect(await p.zalogaTedna("2026-12-14")).toEqual({});
       expect(await p.potrditveTedna("2026-12-07")).toEqual([]);
       const a = await p.potrdiTeden({ teden: "2026-12-07", podpis: "x", posnetek: { vrstice: [1] }, potrdilId: jaka.id });
       expect(a).toMatchObject({ teden: "2026-12-07", podpis: "x", potrdil: jaka.ime, posnetek: { vrstice: [1] } });
       const b = await p.potrdiTeden({ teden: "2026-12-07", podpis: "y", posnetek: { vrstice: [] }, potrdilId: jaka.id });
       expect((await p.potrditveTedna("2026-12-07")).map((x) => x.id)).toEqual([b.id, a.id]); // najnovejša prva
       expect(await p.potrditveTedna("2026-12-14")).toEqual([]);
+    });
+
+    it("zaloga: inventura in prejem, vsaka potrditev tedna se prejme enkrat", async () => {
+      const p = await nova();
+      const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
+      const [s1] = await p.seznamSurovin();
+      const r = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
+      const pot = await p.potrdiTeden({ teden: "2026-12-07", podpis: "x", posnetek: {}, potrdilId: jaka.id });
+      expect(await p.zalogaVnosi()).toEqual([]);
+      const prejem = {
+        cas: 2_000_000, vrsta: "prejem" as const, potrditevId: pot.id,
+        surovine: [{ surovinaId: s1.id, kolicina: 2500, izracunano: null }], izdelki: [],
+      };
+      const inventura = {
+        cas: 1_000_000, vrsta: "inventura" as const, potrditevId: null,
+        surovine: [{ surovinaId: s1.id, kolicina: 800.5, izracunano: 1000 }],
+        izdelki: [{ receptId: r.id, embalazaKljuc: r.embalaza[0].kljuc, kolicina: 3, izracunano: null }],
+      };
+      expect(await p.shraniZalogaVnos(prejem, jaka.id)).toBe(true);
+      expect(await p.shraniZalogaVnos(inventura, jaka.id)).toBe(true);
+      expect(await p.zalogaVnosi()).toEqual([inventura, prejem]); // po času naraščajoče
+      expect(await p.shraniZalogaVnos({ ...prejem, cas: 3_000_000 }, jaka.id)).toBe(false);
+      expect(await p.zalogaVnosi()).toHaveLength(2);
+      const prejemBrez = { ...prejem, cas: 4_000_000, potrditevId: null };
+      expect(await p.shraniZalogaVnos(prejemBrez, jaka.id)).toBe(true);
+      expect(await p.shraniZalogaVnos({ ...prejemBrez, cas: 5_000_000 }, jaka.id)).toBe(true);
+      expect(await p.zalogaVnosi()).toHaveLength(4);
     });
 
     it("posnetek stroška izvedbe: shrani se trajno, nov zapis povozi prikaz, stari ostanejo", async () => {

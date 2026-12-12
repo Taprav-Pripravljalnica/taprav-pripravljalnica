@@ -91,3 +91,22 @@ export function zaOpozorilo(s: readonly Serija[], dan: string, dniPrej: number):
     return pretecena || kmalu ? [{ ...x, pretecena }] : [];
   });
 }
+
+/** Sprememba zaloge surovine: štetje postavi stanje, sicer prejem (+) ali poraba (−). */
+export interface DogodekSurovine {
+  cas: number;
+  surovinaId: string;
+  steto?: number;
+  sprememba?: number;
+}
+
+/** Stanje surovin. Samo tiste, ki so bile kdaj preštete ali prejete; nikoli pod 0. */
+export function zalogaSurovin(dogodki: readonly DogodekSurovine[], znane: ReadonlySet<string>): Map<string, number> {
+  const stanje = new Map<string, number>();
+  for (const d of [...dogodki].sort((a, b) => a.cas - b.cas)) {
+    if (!znane.has(d.surovinaId)) continue;
+    const novo = d.steto ?? (stanje.get(d.surovinaId) ?? 0) + d.sprememba!;
+    stanje.set(d.surovinaId, Math.max(0, Math.round(novo * 1000) / 1000));
+  }
+  return stanje;
+}

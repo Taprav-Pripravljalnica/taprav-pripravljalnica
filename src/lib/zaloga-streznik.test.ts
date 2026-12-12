@@ -7,7 +7,8 @@ const { podatki } = await import("@/lib/podatki");
 const zs = await import("./zaloga-streznik");
 const iz = await import("./izdaje-streznik");
 const plan = await import("./plan-streznik");
-const { danes } = await import("./datum");
+const sz = await import("./seznam-streznik");
+const { danes, dodajDni, zacetekTedna } = await import("./datum");
 
 describe("obhod in naloga izdaje (strežnik)", () => {
   it("naročilo naredi nalogo, izdaja jo zapre; obhod popravi zalogo", async () => {
@@ -47,5 +48,59 @@ describe("obhod in naloga izdaje (strežnik)", () => {
     expect((await p.nalogaNarocila(n.id))!.status).toBe("prevzeto");
     await iz.nastaviStatusNarocila(jaka, n.id, "preklicano");
     expect(await p.nalogaNarocila(n.id)).toBeNull();
+  });
+});
+
+describe("zaloga surovin: inventura, poraba, odpis, prejem (strežnik)", () => {
+  it("stanje in tedenski seznam", async () => {
+    const p = await podatki();
+    const jaka = (await p.seznamUporabnikov()).find((x) => x.vloga === "admin")!;
+    const recept = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
+    const sest = recept.sestavine[0];
+    const id = sest.surovinaId!;
+    const ime = (await p.seznamSurovin()).find((s) => s.id === id)!.ime;
+    const stanje = async () => (await zs.zalogaSurovinZdaj()).get(id);
+    const pocakaj = () => new Promise((r) => setTimeout(r, 5));
+    const narocilo = { nacin: "sarze" as const, sarze: 1, kosi: {} };
+    const izvedi = async () => {
+      const izvedba = await p.ustvariIzvedbo({
+        uporabnikId: jaka.id, receptId: recept.id, receptVerzija: recept.trenutnaVerzija, planNalogaId: null,
+        faktor: 1, narocilo, planiranoG: recept.osnovnaSarzaG, zacetek: Date.now(),
+      });
+      await p.shraniIzracunIzvedbe(izvedba, {
+        uporabnikId: jaka.id, status: "koncano", konec: Date.now(), izplenKosi: {}, izplenG: 0, izplenPct: 0,
+        komentar: null, koraki: [], pavze: [], odstopanja: [],
+      });
+    };
+
+    await izvedi(); // pred prvo inventuro: stanja ni
+    expect(await stanje()).toBeUndefined();
+
+    await pocakaj();
+    await expect(zs.shraniInventuro(jaka, {}, {})).rejects.toThrow(/Nič/);
+    await expect(zs.shraniInventuro(jaka, { [id]: "abc" }, {})).rejects.toThrow(/količino/);
+    await zs.shraniInventuro(jaka, { [id]: "100" }, {}); // 100 kg
+    expect(await stanje()).toBe(100_000);
+
+    await pocakaj();
+    await izvedi();
+    await p.dodajOdpis({ uporabnikId: jaka.id, izvedbaId: null, izdelekAliSurovina: ime.toUpperCase(), kolicina: 500, enota: "g", razlog: "pokvarjeno", opomba: null });
+    const po = 100_000 - sest.kolicinaG - 500;
+    expect(await stanje()).toBeCloseTo(po, 1);
+
+    // seznam tedna: »imamo« je izračunan, prejem po potrditvi prišteje, a samo enkrat
+    const teden = zacetekTedna(dodajDni(danes(), 7));
+    await p.dodajPlanNalogo({ datum: teden, receptId: recept.id, besedilo: null, narocilo: { ...narocilo, sarze: 50 }, opomba: null });
+    await p.dodajPlanNalogo({ datum: danes(), receptId: recept.id, besedilo: null, narocilo, opomba: null });
+    const vrstica = async () => (await sz.pripraviTeden(jaka, teden))!.vrstice.find((v) => v.surovinaId === id)!;
+    expect((await vrstica()).zaloga).toBeCloseTo(po, 1);
+    expect((await vrstica()).prej).toBeCloseTo(sest.kolicinaG, 1); // današnja odprta naloga
+
+    const potrditev = await sz.potrdiTeden(jaka, teden);
+    await pocakaj();
+    await zs.shraniPrejem(jaka, teden, potrditev.id, { [id]: "20" });
+    expect(await stanje()).toBeCloseTo(po + 20_000, 1);
+    await expect(zs.shraniPrejem(jaka, teden, potrditev.id, { [id]: "20" })).rejects.toThrow(/že prejet/);
+    expect((await sz.pripraviTeden(jaka, teden))!.prejem!.prejeto).not.toBeNull();
   });
 });

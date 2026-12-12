@@ -1,0 +1,96 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useB } from "@/components/jezik";
+import { shraniInventuroAkcija } from "./akcije";
+
+export interface Vrstica {
+  id: string;
+  ime: string;
+  opis: string;
+  enota: string;
+}
+export interface Skupina {
+  ime: string;
+  vrstice: Vrstica[];
+}
+
+export function ObrazecInventure({ skupine, izdelki }: { skupine: Skupina[]; izdelki: Vrstica[] }) {
+  const B = useB();
+  const router = useRouter();
+  const [surovine, setSurovine] = useState<Record<string, string>>({});
+  const [vpisaniIzdelki, setVpisaniIzdelki] = useState<Record<string, string>>({});
+  const [sporocilo, setSporocilo] = useState<{ ok: boolean; besedilo: string } | null>(null);
+  const [poteka, zacni] = useTransition();
+
+  const polja = (vrstice: Vrstica[], vpisano: Record<string, string>, set: (v: Record<string, string>) => void, mode: "decimal" | "numeric") =>
+    vrstice.map((v) => (
+      <label key={v.id} className="flex items-center justify-between gap-3 rounded-xl border border-gray-300 p-3">
+        <span className="flex flex-col">
+          <b className="text-lg">{v.ime}</b>
+          <span className="text-gray-700">{v.opis}</span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1">
+          <input
+            inputMode={mode}
+            enterKeyHint="next"
+            value={vpisano[v.id] ?? ""}
+            onChange={(e) => set({ ...vpisano, [v.id]: e.target.value })}
+            className="h-14 w-24 rounded-xl border-2 border-gray-300 text-center text-2xl font-bold"
+          />
+          <span className="w-8 text-gray-600">{v.enota}</span>
+        </span>
+      </label>
+    ));
+
+  return (
+    // Enter (»naprej« na telefonu) skoči v naslednje polje namesto shranjevanja.
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => e.preventDefault()}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" || !(e.target instanceof HTMLInputElement)) return;
+        e.preventDefault();
+        const vsa = [...e.currentTarget.querySelectorAll("input")];
+        vsa[vsa.indexOf(e.target) + 1]?.focus();
+      }}
+    >
+      <p className="text-lg text-gray-700">{B.zaloga.inventuraPojasnilo}</p>
+      {skupine.map((s) => (
+        <fieldset key={s.ime} className="flex flex-col gap-2">
+          <legend className="mb-2 text-2xl font-bold">{s.ime}</legend>
+          {polja(s.vrstice, surovine, setSurovine, "decimal")}
+        </fieldset>
+      ))}
+      {izdelki.length > 0 && (
+        <details>
+          <summary className="min-h-10 cursor-pointer text-2xl font-bold">{B.zaloga.izdelki}</summary>
+          <div className="mt-2 flex flex-col gap-2">{polja(izdelki, vpisaniIzdelki, setVpisaniIzdelki, "numeric")}</div>
+        </details>
+      )}
+      {sporocilo && (
+        <p className={`rounded-lg p-3 text-lg font-semibold ${sporocilo.ok ? "bg-green-100 text-green-900" : "bg-red-100 text-red-900"}`}>
+          {sporocilo.besedilo}
+        </p>
+      )}
+      <button
+        type="button"
+        disabled={poteka}
+        onClick={() =>
+          zacni(async () => {
+            const r = await shraniInventuroAkcija(surovine, vpisaniIzdelki);
+            if (!r.ok) return setSporocilo({ ok: false, besedilo: r.napaka });
+            setSurovine({});
+            setVpisaniIzdelki({});
+            setSporocilo({ ok: true, besedilo: B.zaloga.inventuraShranjena });
+            router.refresh();
+          })
+        }
+        className="min-h-11 rounded-2xl bg-green-800 text-2xl font-bold text-white disabled:opacity-40"
+      >
+        {B.zaloga.inventuraShrani}
+      </button>
+    </form>
+  );
+}

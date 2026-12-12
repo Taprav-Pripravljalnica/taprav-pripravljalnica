@@ -111,6 +111,19 @@ export interface Stetje {
   vrstice: { receptId: string; embalazaKljuc: string; kolicina: number }[];
 }
 
+/**
+ * Vnos zaloge: inventura (prešteto stanje) ali prejem (prejeta količina).
+ * Količine v osnovni enoti (g ali kos); inventura: prešteto stanje, prejem: prejeta količina.
+ * izracunano = stanje po izračunu ob vnosu (null, če ga ni).
+ */
+export interface ZalogaVnos {
+  cas: number; // ms
+  vrsta: "inventura" | "prejem";
+  surovine: { surovinaId: string; kolicina: number; izracunano: number | null }[];
+  izdelki: { receptId: string; embalazaKljuc: string; kolicina: number; izracunano: number | null }[];
+  potrditevId: string | null; // pri prejemu: potrditev tedna (plan_potrditve), po kateri je prišlo blago
+}
+
 /** Meje številčne KKT (npr. temperatura); vsaj ena je vpisana. */
 export interface MejaKkt {
   enota: string;
