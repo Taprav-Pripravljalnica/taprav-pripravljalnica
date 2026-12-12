@@ -43,6 +43,7 @@ import type {
   OdstopanjePrikaz,
   Stetje,
   ZalogaVnos,
+  CiljZaloge,
   ShranjenDogodek,
   Recept,
   ReceptPovzetek,
@@ -604,6 +605,36 @@ export class LokalniPodatki implements Podatki {
         v.potrditevId, uporabnikId,
       );
     return r.changes > 0;
+  }
+
+  async cilji(): Promise<CiljZaloge[]> {
+    return (
+      this.db
+        .prepare(
+          `select * from cilji_zaloge c where rowid = (select max(rowid) from cilji_zaloge
+           where recept_id = c.recept_id and embalaza_kljuc = c.embalaza_kljuc) order by rowid`,
+        )
+        .all() as Vrstica[]
+    ).map((v) => ({
+      receptId: v.recept_id as string,
+      embalazaKljuc: v.embalaza_kljuc as string,
+      cilj: v.cilj as number,
+      minimum: v.minimum as number,
+      poraba: (v.poraba as number | null) ?? null,
+      zavrnjenoPovprecje: (v.zavrnjeno_povprecje as number | null) ?? null,
+    }));
+  }
+
+  async shraniCilj(c: CiljZaloge, uporabnikId: string) {
+    this.db
+      .prepare(
+        `insert into cilji_zaloge (id, recept_id, embalaza_kljuc, cilj, minimum, poraba, zavrnjeno_povprecje, cas, vnesel_id)
+         values (?,?,?,?,?,?,?,?,?)`,
+      )
+      .run(
+        randomUUID(), c.receptId, c.embalazaKljuc, c.cilj, c.minimum, c.poraba, c.zavrnjenoPovprecje,
+        new Date().toISOString(), uporabnikId,
+      );
   }
 
   private static vPotrditev(v: Vrstica): PotrditevTedna {

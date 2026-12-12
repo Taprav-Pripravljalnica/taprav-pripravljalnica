@@ -472,6 +472,22 @@ export const sl = {
     dniPrej: "Opozorilo pred iztekom roka (dni)",
   },
 
+  cilji: {
+    naslov: "Ciljna zaloga",
+    opis: "Koliko izdelkov želimo imeti po obhodu",
+    pojasnilo: "Količine so v enotah embalaže. Pod minimalno zalogo je nujno. Tedenska poraba ni obvezna.",
+    polja: { cilj: "Cilj", minimum: "Minimum", poraba: "Poraba / teden" },
+    shrani: "Shrani",
+    nujno: "nujno",
+    manjka: (n: number) => `manjka ${n} do cilja`,
+    povprecje: (n: number) => `izdaje ${n.toLocaleString("sl-SI")} / teden (4 tedni)`,
+    prevec: (dni: number, najvec: number) => `Preveč za rok uporabe: v ${dni} dneh porabimo največ ${najvec}.`,
+    predlog: (poraba: number, cilj: number, minimum: number) =>
+      `Izdaje so se spremenile. Predlog: poraba ${poraba.toLocaleString("sl-SI")} / teden, cilj ${cilj}, minimum ${minimum}.`,
+    potrdi: "Potrdi",
+    zavrni: "Zavrni",
+  },
+
   uporabniki: {
     delovneVloge: "Delovne vloge",
     nov: "Nov uporabnik",

@@ -104,3 +104,20 @@ describe("zaloga surovin: inventura, poraba, odpis, prejem (strežnik)", () => {
     expect((await sz.pripraviTeden(jaka, teden))!.prejem!.prejeto).not.toBeNull();
   });
 });
+
+describe("ciljna zaloga (strežnik)", () => {
+  it("vnos, manjko in pravice", async () => {
+    const p = await podatki();
+    const u = await p.seznamUporabnikov();
+    const jaka = u.find((x) => x.vloga === "admin")!;
+    const ana = u.find((x) => x.ime === "Ana")!;
+    const { kljuc, stanje } = (await zs.cilji())[0];
+    const vnos = { cilj: String(stanje + 10), minimum: String(stanje + 1), poraba: "7,5" };
+
+    await expect(zs.shraniCilj(ana, kljuc, vnos)).rejects.toThrow(/admin/);
+    await expect(zs.shraniCilj(jaka, kljuc, { ...vnos, cilj: "0" })).rejects.toThrow(/večja/);
+    await zs.shraniCilj(jaka, kljuc, vnos);
+    expect((await zs.cilji()).find((i) => i.kljuc === kljuc)).toMatchObject({ manjka: 10, nujno: true, cilj: { poraba: 7.5 } });
+    await expect(zs.odgovoriNaPredlog(jaka, kljuc, true)).rejects.toThrow(/Predloga ni/);
+  });
+});

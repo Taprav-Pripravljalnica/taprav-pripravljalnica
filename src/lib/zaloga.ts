@@ -3,7 +3,7 @@
 // izvedbe; kar je na zalogi, pripada najnovejšim (najprej se porabi najstarejše).
 
 import { danes, dodajDni } from "./datum";
-import type { Stetje } from "./podatki/tipi";
+import type { CiljZaloge, Stetje } from "./podatki/tipi";
 
 export const kljucIzdelka = (receptId: string, embalazaKljuc: string) => `${receptId}|${embalazaKljuc}`;
 
@@ -91,6 +91,36 @@ export function zaOpozorilo(s: readonly Serija[], dan: string, dniPrej: number):
     return pretecena || kmalu ? [{ ...x, pretecena }] : [];
   });
 }
+
+/** Povprečne tedenske izdaje zadnjih 4 tednov; samo izdelki, ki se izdajajo vsaj 4 tedne. */
+export function povprecjeIzdaj(
+  izdaje: readonly { receptId: string; embalazaKljuc: string; kolicina: number; datum: string }[],
+  dan: string,
+): Map<string, number> {
+  const od = dodajDni(dan, -28);
+  const stari = new Set(izdaje.filter((i) => i.datum <= od).map((i) => kljucIzdelka(i.receptId, i.embalazaKljuc)));
+  return new Map(
+    [...stari].map((kljuc) => {
+      const vsota = izdaje
+        .filter((i) => i.datum > od && i.datum <= dan && kljucIzdelka(i.receptId, i.embalazaKljuc) === kljuc)
+        .reduce((v, i) => v + i.kolicina, 0);
+      return [kljuc, Math.max(0, Math.round((vsota / 4) * 10) / 10)];
+    }),
+  );
+}
+
+/** Predlog, ko se povprečje izdaj od vpisane porabe razlikuje za več kot 15 %. */
+export function predlogCilja(c: CiljZaloge, povprecje: number | undefined) {
+  if (!c.poraba || povprecje === undefined) return null;
+  const opazno = (od: number) => Math.abs(povprecje - od) > 0.15 * od;
+  if (!opazno(c.poraba) || (c.zavrnjenoPovprecje !== null && !opazno(c.zavrnjenoPovprecje))) return null;
+  const cilj = Math.round((c.cilj * povprecje) / c.poraba);
+  return { poraba: povprecje, cilj, minimum: Math.min(c.minimum, cilj) };
+}
+
+/** Največji smiseln cilj: poraba v roku uporabe. null, če ni porabe ali roka. */
+export const najvecjiCilj = (tedenska: number | null | undefined, rokDni: number | null) =>
+  tedenska == null || rokDni === null ? null : Math.floor((tedenska * rokDni) / 7);
 
 /** Sprememba zaloge surovine: štetje postavi stanje, sicer prejem (+) ali poraba (−). */
 export interface DogodekSurovine {

@@ -1,10 +1,10 @@
 import "server-only";
 import { podatki } from "@/lib/podatki";
-import type { PlanNaloga, Recept, Skladisce, Surovina, Uporabnik } from "@/lib/podatki/tipi";
+import type { CiljZaloge, PlanNaloga, Recept, Skladisce, Surovina, Uporabnik } from "@/lib/podatki/tipi";
 import { danes } from "@/lib/datum";
 import { imaPravico } from "@/lib/pravice";
 import { porabaRecepta } from "@/lib/seznam-surovin";
-import { kljucIzdelka, serije, zaOpozorilo, zalogaIzdelkov, zalogaSurovin, type DogodekSurovine, type Serija } from "@/lib/zaloga";
+import { kljucIzdelka, najvecjiCilj, povprecjeIzdaj, predlogCilja, serije, zaOpozorilo, zalogaIzdelkov, zalogaSurovin, type DogodekSurovine, type Serija } from "@/lib/zaloga";
 
 // Zaloga izdelkov in surovin, obhod skladišč, inventura in prejem (Dopolnilo 3 D).
 
@@ -19,6 +19,7 @@ export interface IzdelekZaloge {
   skladisce: Skladisce | null;
   stanje: number;
   serije: Serija[];
+  rokDni: number | null;
 }
 
 /** Trenutna zaloga vseh izdelkov (aktivni recepti). `prevedi` za prikaz v jeziku osebe. */
@@ -60,11 +61,76 @@ export async function zalogaZdaj(prevedi: (r: Recept) => Promise<Recept> = async
         embalaza: e.ime,
         skladisce: r.skladisce ?? null,
         stanje,
+        rokDni: r.rokUporabeDni,
         serije: serije(kljuc, stanje, proizvodnja, r.rokUporabeDni),
       });
     }
   }
   return rezultat;
+}
+
+export interface IzdelekSCiljem extends IzdelekZaloge {
+  cilj: CiljZaloge | null;
+  manjka: number; // do cilja
+  nujno: boolean; // pod minimumom
+  povprecje: number | null; // tedenske izdaje zadnjih 4 tednov
+  predlog: ReturnType<typeof predlogCilja>;
+  najvec: number | null; // poraba v roku uporabe; null, če je ni mogoče izračunati
+}
+
+/** Zaloga izdelkov s cilji, manjkom in predlogi (Dopolnilo 3 E). */
+export async function cilji(prevedi?: (r: Recept) => Promise<Recept>): Promise<IzdelekSCiljem[]> {
+  const p = await podatki();
+  const [izdelki, vnosi, izdaje] = await Promise.all([zalogaZdaj(prevedi), p.cilji(), p.seznamIzdaj()]);
+  const poKljucu = new Map(vnosi.map((c) => [kljucIzdelka(c.receptId, c.embalazaKljuc), c]));
+  const povprecja = povprecjeIzdaj(izdaje, danes());
+  return izdelki.map((i) => {
+    const cilj = poKljucu.get(i.kljuc) ?? null;
+    const povprecje = povprecja.get(i.kljuc) ?? null;
+    return {
+      ...i,
+      cilj,
+      povprecje,
+      manjka: cilj ? Math.max(0, cilj.cilj - i.stanje) : 0,
+      nujno: !!cilj && i.stanje < cilj.minimum,
+      predlog: cilj && predlogCilja(cilj, povprecje ?? undefined),
+      najvec: najvecjiCilj(cilj?.poraba ?? povprecje, i.rokDni),
+    };
+  });
+}
+
+async function izdelekSCiljem(u: Uporabnik, kljuc: string) {
+  if (u.vloga !== "admin") throw new NapakaZaloge("Cilje nastavlja admin.");
+  const i = (await cilji()).find((x) => x.kljuc === kljuc);
+  if (!i) throw new NapakaZaloge("Izdelek ne obstaja več. Osveži stran.");
+  return i;
+}
+
+/** Ročni vnos cilja; prazno polje cilja ali minimuma pomeni 0 (brez cilja). */
+export async function shraniCilj(u: Uporabnik, kljuc: string, vpisano: { cilj: string; minimum: string; poraba: string }) {
+  const i = await izdelekSCiljem(u, kljuc);
+  const stevilo = (x: unknown) => Number((String(x ?? "").trim() || "0").replace(",", "."));
+  const [cilj, minimum] = [stevilo(vpisano.cilj), stevilo(vpisano.minimum)];
+  if (![cilj, minimum].every((n) => Number.isInteger(n) && n >= 0 && n <= 100_000)) {
+    throw new NapakaZaloge("Vpiši cela števila od 0 do 100000.");
+  }
+  if (minimum > cilj) throw new NapakaZaloge("Minimalna zaloga ne sme biti večja od ciljne.");
+  const poraba = String(vpisano.poraba ?? "").trim() ? stevilo(vpisano.poraba) : null;
+  if (poraba !== null && !(poraba >= 0 && poraba <= 100_000)) throw new NapakaZaloge("Poraba mora biti število, npr. 12,5.");
+  await (await podatki()).shraniCilj(
+    { receptId: i.receptId, embalazaKljuc: i.embalazaKljuc, cilj, minimum, poraba, zavrnjenoPovprecje: null },
+    u.id,
+  );
+}
+
+/** Admin potrdi ali zavrne predlog; brez tega se cilj ne spremeni. */
+export async function odgovoriNaPredlog(u: Uporabnik, kljuc: string, sprejmi: boolean) {
+  const i = await izdelekSCiljem(u, kljuc);
+  if (!i.cilj || !i.predlog) throw new NapakaZaloge("Predloga ni več. Osveži stran.");
+  await (await podatki()).shraniCilj(
+    sprejmi ? { ...i.cilj, ...i.predlog, zavrnjenoPovprecje: null } : { ...i.cilj, zavrnjenoPovprecje: i.povprecje },
+    u.id,
+  );
 }
 
 const VSE = { od: "1970-01-01T00:00:00.000Z", do_: "9999-01-01T00:00:00.000Z" };

@@ -40,6 +40,7 @@ import type {
   OdstopanjePrikaz,
   Stetje,
   ZalogaVnos,
+  CiljZaloge,
   Recept,
   ReceptPovzetek,
   ReceptVerzija,
@@ -621,6 +622,31 @@ export class PostgresPodatki implements Podatki {
       [v.vrsta, new Date(v.cas).toISOString(), JSON.stringify(v.surovine), JSON.stringify(v.izdelki), v.potrditevId, uporabnikId],
     );
     return r.length > 0;
+  }
+
+  async cilji(): Promise<CiljZaloge[]> {
+    const vStevilo = (x: unknown) => (x == null ? null : Number(x)); // numeric pride kot niz
+    return (
+      await this.db.q(
+        `select * from (select distinct on (recept_id, embalaza_kljuc) * from cilji_zaloge
+         order by recept_id, embalaza_kljuc, zap desc) c order by zap`,
+      )
+    ).map((v) => ({
+      receptId: v.recept_id as string,
+      embalazaKljuc: v.embalaza_kljuc as string,
+      cilj: Number(v.cilj),
+      minimum: Number(v.minimum),
+      poraba: vStevilo(v.poraba),
+      zavrnjenoPovprecje: vStevilo(v.zavrnjeno_povprecje),
+    }));
+  }
+
+  async shraniCilj(c: CiljZaloge, uporabnikId: string) {
+    await this.db.q(
+      `insert into cilji_zaloge (recept_id, embalaza_kljuc, cilj, minimum, poraba, zavrnjeno_povprecje, vnesel_id)
+       values ($1, $2, $3, $4, $5, $6, $7)`,
+      [c.receptId, c.embalazaKljuc, c.cilj, c.minimum, c.poraba, c.zavrnjenoPovprecje, uporabnikId],
+    );
   }
 
   private static vPotrditev(v: Vrstica): PotrditevTedna {

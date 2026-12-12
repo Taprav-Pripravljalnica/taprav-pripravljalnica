@@ -1,0 +1,26 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { trenutniUporabnik } from "@/lib/seja";
+import type { Uporabnik } from "@/lib/podatki/tipi";
+import { NapakaZaloge, odgovoriNaPredlog, shraniCilj } from "@/lib/zaloga-streznik";
+
+async function izvedi(dejanje: (u: Uporabnik) => Promise<void>) {
+  const u = await trenutniUporabnik();
+  if (!u) redirect("/prijava?nazaj=%2Fadmin%2Fcilji");
+  try {
+    await dejanje(u);
+    return { ok: true as const };
+  } catch (e) {
+    if (e instanceof NapakaZaloge) return { ok: false as const, napaka: e.message };
+    throw e;
+  }
+}
+
+export async function shraniCiljAkcija(kljuc: string, vpisano: { cilj: string; minimum: string; poraba: string }) {
+  return izvedi((u) => shraniCilj(u, kljuc, vpisano));
+}
+
+export async function predlogAkcija(kljuc: string, sprejmi: boolean) {
+  return izvedi((u) => odgovoriNaPredlog(u, kljuc, sprejmi));
+}

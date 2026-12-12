@@ -237,6 +237,22 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect(await p.zalogaVnosi()).toHaveLength(4);
     });
 
+    it("cilji zaloge: vnosi se dodajajo, velja zadnji po izdelku", async () => {
+      const p = await nova();
+      const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
+      const r = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
+      const kljuc = r.embalaza[0].kljuc;
+      expect(await p.cilji()).toEqual([]);
+      const prvi = { receptId: r.id, embalazaKljuc: kljuc, cilj: 10, minimum: 4, poraba: 7.5, zavrnjenoPovprecje: null };
+      const drugi = { receptId: r.id, embalazaKljuc: "drugo", cilj: 3, minimum: 0, poraba: null, zavrnjenoPovprecje: 2.25 };
+      await p.shraniCilj(prvi, jaka.id);
+      await p.shraniCilj(drugi, jaka.id);
+      expect(await p.cilji()).toEqual([prvi, drugi]);
+      const nov = { ...prvi, cilj: 12, poraba: null, zavrnjenoPovprecje: 6.5 };
+      await p.shraniCilj(nov, jaka.id);
+      expect(await p.cilji()).toEqual([drugi, nov]);
+    });
+
     it("posnetek stroška izvedbe: shrani se trajno, nov zapis povozi prikaz, stari ostanejo", async () => {
       const p = await nova();
       const [{ id: receptId }] = await p.seznamReceptov();

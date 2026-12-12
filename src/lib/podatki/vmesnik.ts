@@ -38,6 +38,7 @@ import type {
   Urnik,
   Odsotnost,
   ZalogaVnos,
+  CiljZaloge,
 } from "./tipi";
 
 /**
@@ -105,6 +106,10 @@ export interface Podatki {
   zalogaVnosi(): Promise<ZalogaVnos[]>;
   /** Doda vnos zaloge; false, če je ta potrditevId že prejet (nič se ne shrani). */
   shraniZalogaVnos(v: ZalogaVnos, uporabnikId: string): Promise<boolean>;
+  /** Ciljne zaloge: veljavni (zadnji) vnos po izdelku (recept + embalaža). */
+  cilji(): Promise<CiljZaloge[]>;
+  /** Doda nov vnos cilja; stari ostanejo. */
+  shraniCilj(c: CiljZaloge, uporabnikId: string): Promise<void>;
   /** Doda potrditev plana za teden; stare ostanejo. */
   potrdiTeden(v: { teden: string; podpis: string; posnetek: unknown; potrdilId: string }): Promise<PotrditevTedna>;
   /** Potrditve tedna, najnovejša prva. */

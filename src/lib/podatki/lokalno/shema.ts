@@ -81,6 +81,14 @@ create table if not exists zaloga_vnosi (
 );
 create index if not exists zaloga_vnosi_cas_idx on zaloga_vnosi (cas);
 
+create table if not exists cilji_zaloge (
+  id text primary key, recept_id text not null references recepti(id), embalaza_kljuc text not null,
+  cilj integer not null check (cilj >= 0), minimum integer not null check (minimum >= 0),
+  poraba real check (poraba >= 0), zavrnjeno_povprecje real, cas text not null,
+  vnesel_id text references uporabniki(id)
+);
+create index if not exists cilji_zaloge_idx on cilji_zaloge (recept_id, embalaza_kljuc);
+
 create table if not exists nastavitve (
   kljuc text primary key, vrednost text not null, spremenil_id text references uporabniki(id), spremenjeno text not null
 );

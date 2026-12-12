@@ -124,6 +124,16 @@ export interface ZalogaVnos {
   potrditevId: string | null; // pri prejemu: potrditev tedna (plan_potrditve), po kateri je prišlo blago
 }
 
+/** Ciljna zaloga izdelka (Dopolnilo 3 E). Vnosi se ne brišejo, velja zadnji. Količine v enotah embalaže. */
+export interface CiljZaloge {
+  receptId: string;
+  embalazaKljuc: string;
+  cilj: number;
+  minimum: number;
+  poraba: number | null; // predvidena tedenska poraba
+  zavrnjenoPovprecje: number | null; // povprečje izdaj, pri katerem je admin zavrnil predlog
+}
+
 /** Meje številčne KKT (npr. temperatura); vsaj ena je vpisana. */
 export interface MejaKkt {
   enota: string;

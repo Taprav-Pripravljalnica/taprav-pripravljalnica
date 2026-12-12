@@ -7,7 +7,7 @@ import { podatki } from "@/lib/podatki";
 import { SKLADISCA } from "@/lib/podatki/tipi";
 import { danes, dodajDni } from "@/lib/datum";
 import { vJeziku } from "@/lib/prevod-streznik";
-import { zalogaZdaj } from "@/lib/zaloga-streznik";
+import { cilji } from "@/lib/zaloga-streznik";
 import { ObrazecObhoda } from "./obrazec";
 
 export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
@@ -16,7 +16,7 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
   const u = await zahtevajPravico("obhod", `/obhod/${id}`);
   const n = await (await podatki()).planNalogaPoId(id);
   if (!n || n.arhivirano || n.vrsta !== "obhod") notFound();
-  const izdelki = await zalogaZdaj(vJeziku);
+  const izdelki = await cilji(vJeziku);
   const skupine = [...SKLADISCA, null]
     .map((s) => ({ ime: s ? B.zaloga.skladisca[s] : B.zaloga.skladisca.brez, izdelki: izdelki.filter((i) => i.skladisce === s) }))
     .filter((s) => s.izdelki.length);
@@ -50,9 +50,15 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
                   <li key={receptId} className="flex flex-wrap items-center justify-between gap-2">
                     <span className="flex flex-col">
                       <b className="text-lg">{ime}</b>
-                      <span className="text-gray-700">
-                        {izdelki.filter((i) => i.receptId === receptId).map((i) => `${i.embalaza}: ${i.stanje}`).join(" · ")}
-                      </span>
+                      {izdelki
+                        .filter((i) => i.receptId === receptId)
+                        .map((i) => (
+                          <span key={i.kljuc} className="text-gray-700">
+                            {i.embalaza}: {i.stanje}
+                            {i.manjka > 0 && <b> · {B.cilji.manjka(i.manjka)}</b>}
+                            {i.nujno && <b className="text-red-700"> · {B.cilji.nujno}</b>}
+                          </span>
+                        ))}
                     </span>
                     <Link
                       href={`/plan/nova?datum=${dodajDni(danes(), 1)}&recept=${receptId}&nazaj=/obhod/${n.id}`}

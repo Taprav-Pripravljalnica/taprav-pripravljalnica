@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { serije, zaOpozorilo, zalogaIzdelkov, zalogaSurovin, type IzdajaZaZalogo } from "./zaloga";
+import { najvecjiCilj, povprecjeIzdaj, predlogCilja, serije, zaOpozorilo, zalogaIzdelkov, zalogaSurovin, type IzdajaZaZalogo } from "./zaloga";
 
 const dan = (d: number) => Date.parse(`2026-12-${String(d).padStart(2, "0")}T10:00:00Z`);
 const izdaja = (id: string, cas: number, kolicina: number, stornoOd: string | null = null): IzdajaZaZalogo =>
@@ -44,5 +44,30 @@ describe("zaloga surovin", () => {
       { cas: 2, surovinaId: "B", sprememba: -5 },
     ];
     expect([...zalogaSurovin(d, new Set(["A"]))]).toEqual([["A", 200]]);
+  });
+});
+
+describe("ciljna zaloga", () => {
+  const iz = (datum: string, kolicina: number) => ({ receptId: "r", embalazaKljuc: "e", kolicina, datum });
+  const cilj = { receptId: "r", embalazaKljuc: "e", cilj: 100, minimum: 30, poraba: 50, zavrnjenoPovprecje: null };
+
+  it("povprečje 4 tednov šele po 4 tednih izdaj", () => {
+    expect(povprecjeIzdaj([iz("2026-12-01", 40)], "2026-12-12").size).toBe(0);
+    expect(povprecjeIzdaj([iz("2026-11-01", 999), iz("2026-12-01", 40)], "2026-12-12").get("r|e")).toBe(10);
+  });
+
+  it("predlog nad 15 % razlike; zavrnjen se ne ponavlja", () => {
+    expect(predlogCilja(cilj, 56)).toBeNull();
+    expect(predlogCilja(cilj, 25)).toEqual({ poraba: 25, cilj: 50, minimum: 30 });
+    expect(predlogCilja(cilj, 10)).toEqual({ poraba: 10, cilj: 20, minimum: 20 });
+    expect(predlogCilja({ ...cilj, zavrnjenoPovprecje: 25 }, 27)).toBeNull();
+    expect(predlogCilja({ ...cilj, zavrnjenoPovprecje: 25 }, 40)).not.toBeNull();
+    expect(predlogCilja({ ...cilj, poraba: null }, 25)).toBeNull();
+  });
+
+  it("cilj ne sme preseči porabe v roku uporabe", () => {
+    expect(najvecjiCilj(70, 5)).toBe(50);
+    expect(najvecjiCilj(null, 5)).toBeNull();
+    expect(najvecjiCilj(70, null)).toBeNull();
   });
 });

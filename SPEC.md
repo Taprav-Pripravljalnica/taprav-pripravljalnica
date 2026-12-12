@@ -247,3 +247,10 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 - **Inventura** (pravica »ureja zalogo«; gumb v zavihku Izdaja in na seznamu surovin): vpiše se samo prešteto, tudi izdelki. Razlika do izračuna se shrani.
 - **Prejem:** na potrjenem seznamu surovin so vpisane naročene količine; po popravku jih »Prejeto« prišteje k zalogi. Vsaka potrditev se prejme enkrat.
 - **Tedenski seznam:** »imamo« je izračunana zaloga; popravek velja kot štetje. Končane naloge niso več med »potrebno«. Pri prihodnjem tednu se v »manjka« upošteva še poraba odprtih nalog do tedna.
+
+## Dopolnilo 3, del E (Jaka, 12. 12. 2026) – ciljna zaloga izdelkov
+
+- **Admin → Ciljna zaloga:** za vsak izdelek (recept in embalaža) ciljna zaloga po obhodu in minimalna zaloga v enotah embalaže, neobvezno tedenska poraba. Nič se ne briše, velja zadnji vnos.
+- **Manjko:** na tej strani in pri »Pripravi plan dela« po obhodu piše, koliko manjka do cilja; pod minimumom »nujno«. Nalog ne dodaja sama.
+- **Predlog:** ko se povprečje izdaj zadnjih 4 tednov od vpisane porabe razlikuje za več kot 15 %, predlaga novo porabo in sorazmeren cilj. Admin potrdi ali zavrne; zavrnjen predlog se vrne šele, ko se povprečje spet opazno spremeni. Samo za izdelke, ki se izdajajo vsaj 4 tedne.
+- **Rok uporabe:** če je cilj večji od porabe v roku uporabe, je na kartici opozorilo (shraniti vseeno dovoli).

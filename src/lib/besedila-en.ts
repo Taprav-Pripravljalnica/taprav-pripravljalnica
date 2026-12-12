@@ -461,6 +461,22 @@ export const en: DelniPrevod = {
     dniPrej: "Warning before expiry (days)",
   },
 
+  cilji: {
+    naslov: "Target stock",
+    opis: "How much of each product we want after a stock round",
+    pojasnilo: "Quantities are in packaging units. Below minimum stock is urgent. Weekly use is optional.",
+    polja: { cilj: "Target", minimum: "Minimum", poraba: "Use / week" },
+    shrani: "Save",
+    nujno: "urgent",
+    manjka: (n: number) => `${n} short of target`,
+    povprecje: (n: number) => `issued ${n} / week (4 weeks)`,
+    prevec: (dni: number, najvec: number) => `Too much for the shelf life: we use at most ${najvec} in ${dni} days.`,
+    predlog: (poraba: number, cilj: number, minimum: number) =>
+      `Issues have changed. Suggestion: use ${poraba} / week, target ${cilj}, minimum ${minimum}.`,
+    potrdi: "Confirm",
+    zavrni: "Reject",
+  },
+
   uporabniki: {
     delovneVloge: "Work roles",
     nov: "New user",
