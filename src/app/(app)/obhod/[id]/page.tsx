@@ -9,7 +9,7 @@ import { danes, dodajDni, imeDneva } from "@/lib/datum";
 import { fmt } from "@/lib/preracun";
 import { DodajPredlog } from "./dodaj-predlog";
 import { vJeziku } from "@/lib/prevod-streznik";
-import { cilji, predlogiPlana } from "@/lib/zaloga-streznik";
+import { cilji, predlogiCikla, predlogiPlana } from "@/lib/zaloga-streznik";
 import { ObrazecObhoda } from "./obrazec";
 
 export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
@@ -20,6 +20,7 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
   if (!n || n.arhivirano || n.vrsta !== "obhod") notFound();
   const izdelki = await cilji(vJeziku);
   const predlogi = n.stetje && u.vloga === "admin" ? await predlogiPlana() : null;
+  const ciklus = predlogi ? await predlogiCikla() : null;
   const skupine = [...SKLADISCA, null]
     .map((s) => ({ ime: s ? B.zaloga.skladisca[s] : B.zaloga.skladisca.brez, izdelki: izdelki.filter((i) => i.skladisce === s) }))
     .filter((s) => s.izdelki.length);
@@ -58,6 +59,20 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
                           {imeDneva(s.datum, true, B.locale)}: {fmt(s.kg, 1)} kg
                         </span>
                       ))}
+                      {ciklus?.has(receptId) &&
+                        (() => {
+                          const c = ciklus.get(receptId)!;
+                          const d = imeDneva(c.datum, true, B.locale);
+                          return (
+                            <span className="font-semibold text-green-900">
+                              {c.vrsta === "zgodaj"
+                                ? B.cikel.zgodaj(imeDneva(c.zmanjka, true, B.locale), d)
+                                : c.vrsta === "manj"
+                                  ? B.cikel.manj(d, fmt(c.kg, 1))
+                                  : B.cikel.izpust(d)}
+                            </span>
+                          );
+                        })()}
                       {izdelki
                         .filter((i) => i.receptId === receptId)
                         .map((i) => (
@@ -68,7 +83,9 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
                           </span>
                         ))}
                     </span>
-                    {predlogi?.get(receptId)?.vPlanu ? (
+                    {ciklus?.has(receptId) ? (
+                      <DodajPredlog receptId={receptId} ciklicni napis={B.cikel.gumb[ciklus.get(receptId)!.vrsta]} />
+                    ) : predlogi?.get(receptId)?.vPlanu ? (
                       <b className="text-lg text-gray-700">{B.zaloga.zeVPlanu(imeDneva(predlogi.get(receptId)!.vPlanu!, true, B.locale))}</b>
                     ) : predlogi?.has(receptId) ? (
                       <DodajPredlog receptId={receptId} />

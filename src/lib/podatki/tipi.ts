@@ -100,6 +100,14 @@ export interface Nastavitve {
   urnaPostavkaEur: number; // ena skupna urna postavka
   rezijaPct: number; // režijski pribitek v %
   opozoriloRokDni?: number; // koliko dni pred iztekom serije opozorimo (privzeto 2)
+  cikel?: Cikel | null; // null = cikel ni nastavljen
+}
+
+/** Cikel tednov za ciklične naloge. */
+export interface Cikel {
+  tednov: number;
+  zacetek: string; // ponedeljek (YYYY-MM-DD) nekega 1. tedna cikla
+  prosti: { teden: number; dan: number }[]; // rezervna mesta, dan 1 = pon … 7 = ned
 }
 
 export const SKLADISCA = ["hladilnica", "zamrzovalnik", "suho"] as const;
@@ -366,6 +374,7 @@ export interface FiksnaNaloga {
   opomba: string | null;
   aktivna: boolean;
   vrsta?: "obhod" | null;
+  tedenCikla?: number | null; // null = vsak teden; 1..52 = samo v tem tednu cikla
 }
 
 export type NovaFiksnaNaloga = Omit<FiksnaNaloga, "id" | "receptIme" | "aktivna">;

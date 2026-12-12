@@ -60,8 +60,12 @@ export async function dodajFiksnoAkcija(v: {
   narocilo: unknown;
   opomba: string;
   vrsta?: "obhod";
+  tedenCikla?: number | null;
 }) {
   return izvedi((u) => plan.dodajFiksno(u, v));
+}
+export async function shraniCikelAkcija(v: { tednov: string; trenutni: string; prosti: { teden: number; dan: number }[] }) {
+  return izvedi((u) => plan.shraniCikel(u, v));
 }
 export async function nastaviFiksnoAkcija(id: string, aktivna: boolean) {
   return izvedi((u) => plan.nastaviFiksno(u, id, aktivna));

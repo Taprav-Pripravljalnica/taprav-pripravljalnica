@@ -465,6 +465,25 @@ export const en: DelniPrevod = {
     dniPrej: "Warning before expiry (days)",
   },
 
+  cikel: {
+    naslov: "Cycle plan",
+    opis: "Tasks that repeat every few weeks",
+    pojasnilo: "A task has a cycle week and a day; it is added to the plan automatically. If you change the current week or length, tasks already in the plan stay.",
+    tednov: "Cycle length (weeks)",
+    trenutni: "This is week",
+    prosti: "Free (reserve) days",
+    teden: "Cycle week",
+    tedenSt: (n: number) => `Week ${n}`,
+    shrani: "Save cycle",
+    nova: "New cycle task",
+    shraniNalogo: "Save task",
+    ni: "No cycle tasks yet.",
+    zgodaj: (zmanjka: string, d: string) => `Stock runs out ${zmanjka} – suggestion: extra date ${d}`,
+    manj: (d: string, kg: string) => `Enough stock – make less on ${d}: ${kg} kg`,
+    izpust: (d: string) => `Enough stock – you can skip ${d}`,
+    gumb: { zgodaj: "Add to plan", manj: "Reduce", izpust: "Skip" },
+  },
+
   vrsteNalog: {
     vrsta: "Task type",
     brez: "Not set",

@@ -151,3 +151,32 @@ describe("predlogi nalog po obhodu (Dopolnilo 3 F)", () => {
     expect((await p.planNalogaPoId(naloga.id))!.narocilo).toMatchObject({ nacin: "kg", kg: 2 });
   });
 });
+
+describe("ciklične naloge (Dopolnilo 3 F)", () => {
+  it("termin cikla gre v plan le v svojem tednu; ob dovolj zaloge predlog izpusta", async () => {
+    const p = await podatki();
+    const jaka = (await p.seznamUporabnikov()).find((x) => x.vloga === "admin")!;
+    const recept = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
+    for (const n of await p.planNaloge("2000-01-01", "2100-01-01")) {
+      if (n.receptId === recept.id && n.status !== "koncano") await p.arhivirajPlanNalogo(n.id, jaka.id);
+    }
+    await plan.shraniCikel(jaka, { tednov: 6, trenutni: 1, prosti: [] });
+    const cez1 = dodajDni(zacetekTedna(danes()), 7); // ponedeljek 2. tedna
+    await plan.dodajFiksno(jaka, { danVTednu: 1, tedenCikla: 2, receptId: recept.id, besedilo: "", narocilo: null, opomba: "" });
+
+    await plan.zagotoviFiksne(cez1, cez1, danes());
+    await plan.zagotoviFiksne(dodajDni(cez1, 7), dodajDni(cez1, 7), danes());
+    const vPlanu = async (d: string) => (await p.planNaloge(d, d)).filter((n) => n.receptId === recept.id);
+    expect(await vPlanu(cez1)).toHaveLength(1);
+    expect(await vPlanu(dodajDni(cez1, 7))).toHaveLength(0);
+
+    const e = recept.embalaza[0];
+    const kljuc = `${recept.id}|${e.kljuc}`;
+    await zs.shraniInventuro(jaka, {}, { [kljuc]: "50" });
+    await zs.shraniCilj(jaka, kljuc, { cilj: "0", minimum: "0", poraba: "0,001" });
+    expect((await zs.predlogiCikla()).get(recept.id)).toMatchObject({ vrsta: "izpust", datum: cez1 });
+    await zs.potrdiCiklicniPredlog(jaka, recept.id);
+    expect(await vPlanu(cez1)).toHaveLength(0);
+    expect((await zs.predlogiCikla()).has(recept.id)).toBe(false);
+  });
+});

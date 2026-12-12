@@ -258,6 +258,7 @@ export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: st
   ["recepti", "sarza_min_kg", "real check (sarza_min_kg > 0)"],
   ["recepti", "sarza_max_kg", "real check (sarza_max_kg > 0)"],
   ["recepti", "najzgodneje_dan", "integer check (najzgodneje_dan between 1 and 7)"],
+  ["fiksne_naloge", "teden_cikla", "integer check (teden_cikla between 1 and 52)"],
 ];
 
 /** Indeksi, ki se ustvarijo po dopolnitvah. */

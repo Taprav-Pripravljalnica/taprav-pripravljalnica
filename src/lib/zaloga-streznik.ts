@@ -2,7 +2,8 @@ import "server-only";
 import { podatki } from "@/lib/podatki";
 import type { CiljZaloge, PlanNaloga, Recept, Skladisce, Surovina, Uporabnik } from "@/lib/podatki/tipi";
 import { danes, dodajDni } from "@/lib/datum";
-import { predlogSarz, type SerijaPredloga } from "@/lib/vrste-nalog";
+import { ciklicniPredlog, datumiTerminov, predlogSarz, type CiklicniPredlog, type SerijaPredloga } from "@/lib/vrste-nalog";
+import { preberiCikel, zagotoviFiksne } from "@/lib/plan-streznik";
 import { imaPravico } from "@/lib/pravice";
 import { porabaRecepta } from "@/lib/seznam-surovin";
 import { kljucIzdelka, najvecjiCilj, povprecjeIzdaj, predlogCilja, serije, zaOpozorilo, zalogaIzdelkov, zalogaSurovin, type DogodekSurovine, type Serija } from "@/lib/zaloga";
@@ -145,7 +146,9 @@ export async function predlogiPlana(): Promise<Map<string, PredlogNaloge>> {
   const dan = danes();
   const [izdelki, naloge] = await Promise.all([cilji(), p.planNaloge(dodajDni(dan, -7), dodajDni(dan, 7))]);
   const rezultat = new Map<string, PredlogNaloge>();
-  for (const receptId of new Set(izdelki.filter((i) => i.manjka > 0).map((i) => i.receptId))) {
+  const ciklicni = new Set((await p.seznamFiksnih()).filter((f) => f.aktivna && f.tedenCikla).map((f) => f.receptId));
+  // ciklični recepti imajo svoj predlog (predlogiCikla)
+  for (const receptId of new Set(izdelki.filter((i) => i.manjka > 0 && !ciklicni.has(i.receptId)).map((i) => i.receptId))) {
     const r = await p.receptPoId(receptId);
     if (!r) continue;
     const manjka = Object.fromEntries(izdelki.filter((i) => i.receptId === receptId).map((i) => [i.embalazaKljuc, i.manjka]));
@@ -165,6 +168,57 @@ export async function dodajPredlog(u: Uporabnik, receptId: string) {
   for (const s of predlog.serije) {
     await p.dodajPlanNalogo({ datum: s.datum, receptId, besedilo: null, narocilo: s.narocilo, opomba: null });
   }
+}
+
+/** Po obhodu: za ciklične recepte predlog glede na zalogo in porabo iz »Ciljne zaloge«. */
+export async function predlogiCikla(): Promise<Map<string, CiklicniPredlog & { fiksnaId: string }>> {
+  const p = await podatki();
+  const dan = danes();
+  const rezultat = new Map<string, CiklicniPredlog & { fiksnaId: string }>();
+  const vrstice = (await p.seznamFiksnih()).filter((f) => f.aktivna && f.tedenCikla && f.receptId);
+  if (!vrstice.length) return rezultat;
+  const [izdelki, cikel] = await Promise.all([cilji(), preberiCikel()]);
+  const prosti = datumiTerminov(cikel.prosti, cikel, dan);
+  for (const receptId of new Set(vrstice.map((f) => f.receptId!))) {
+    const r = await p.receptPoId(receptId);
+    if (!r?.aktiven) continue;
+    const svoje = vrstice.filter((f) => f.receptId === receptId).map((f) => ({ id: f.id, teden: f.tedenCikla!, dan: f.danVTednu, narocilo: f.narocilo }));
+    const termini = datumiTerminov(svoje, cikel, dan);
+    if (!termini.length) continue;
+    const vrstica = svoje.find((s) => datumiTerminov([s], cikel, dan)[0] === termini[0])!;
+    // termin naj bo v planu; če ga ni, je bil premaknjen ali odstranjen
+    await zagotoviFiksne(termini[0], termini[0], dan);
+    const naloge = (await p.planNaloge(dodajDni(dan, -7), termini[0])).filter((n) => n.receptId === receptId && n.status !== "koncano");
+    const termin = naloge.find((n) => n.fiksnaNalogaId === vrstica.id && n.datum === termini[0]);
+    const predlog = ciklicniPredlog(
+      r,
+      izdelki.filter((i) => i.receptId === receptId).map((i) => ({ kljuc: i.embalazaKljuc, stanje: i.stanje, poraba: i.cilj?.poraba ?? 0 })),
+      termini,
+      prosti,
+      termin?.narocilo ?? vrstica.narocilo,
+      dan,
+    );
+    if (!predlog) continue;
+    if (predlog.vrsta === "zgodaj" ? naloge.some((n) => n.datum < termini[0]) : termin?.status !== "odprto" && termin?.status !== "prevzeto") continue;
+    rezultat.set(receptId, { ...predlog, fiksnaId: vrstica.id });
+  }
+  return rezultat;
+}
+
+/** Admin potrdi predlog cikla: dodan zgodnejši termin, manjša šarža ali izpust (nalogo arhivira). */
+export async function potrdiCiklicniPredlog(u: Uporabnik, receptId: string) {
+  if (u.vloga !== "admin") throw new NapakaZaloge("Plan pripravi admin.");
+  const predlog = (await predlogiCikla()).get(receptId);
+  if (!predlog) throw new NapakaZaloge("Predloga ni več. Osveži stran.");
+  const p = await podatki();
+  if (predlog.vrsta === "zgodaj") {
+    const f = (await p.seznamFiksnih()).find((x) => x.id === predlog.fiksnaId)!;
+    await p.dodajPlanNalogo({ datum: predlog.datum, receptId, besedilo: null, narocilo: f.narocilo, opomba: f.opomba });
+    return;
+  }
+  const naloga = (await p.planNaloge(predlog.datum, predlog.datum)).find((n) => n.fiksnaNalogaId === predlog.fiksnaId)!;
+  if (predlog.vrsta === "manj") await p.posodobiNalogo(naloga.id, { narocilo: predlog.narocilo });
+  else await p.arhivirajPlanNalogo(naloga.id, u.id);
 }
 
 const VSE = { od: "1970-01-01T00:00:00.000Z", do_: "9999-01-01T00:00:00.000Z" };

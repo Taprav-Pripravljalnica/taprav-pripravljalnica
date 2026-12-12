@@ -476,6 +476,25 @@ export const sl = {
     dniPrej: "Opozorilo pred iztekom roka (dni)",
   },
 
+  cikel: {
+    naslov: "Ciklični plan",
+    opis: "Naloge, ki se ponavljajo na nekaj tednov",
+    pojasnilo: "Naloga ima teden v ciklu in dan; v plan se doda sama. Če spremeniš trenutni teden ali dolžino, že dodane naloge v planu ostanejo.",
+    tednov: "Dolžina cikla (tednov)",
+    trenutni: "Zdaj je teden",
+    prosti: "Prosti (rezervni) dnevi",
+    teden: "Teden v ciklu",
+    tedenSt: (n: number) => `${n}. teden`,
+    shrani: "Shrani cikel",
+    nova: "Nova naloga v ciklu",
+    shraniNalogo: "Shrani nalogo",
+    ni: "V ciklu še ni nalog.",
+    zgodaj: (zmanjka: string, d: string) => `Zaloge zmanjka ${zmanjka} – predlog: dodatni termin ${d}`,
+    manj: (d: string, kg: string) => `Zaloge je dovolj – ${d} naredi manj: ${kg} kg`,
+    izpust: (d: string) => `Zaloge je dovolj – termin ${d} lahko izpustiš`,
+    gumb: { zgodaj: "Dodaj v plan", manj: "Zmanjšaj", izpust: "Izpusti" },
+  },
+
   vrsteNalog: {
     vrsta: "Vrsta naloge",
     brez: "Ni določena",

@@ -15,7 +15,10 @@ const gumb = "flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 te
 export function FiksneNaloge({
   fiksne,
   recepti,
+  tednov,
 }: {
+  /** Dolžina cikla: naloge so vezane na teden cikla (Admin → Ciklični plan). */
+  tednov?: number;
   fiksne: (FiksnaNaloga & { kolicina: string | null })[];
   recepti: Recept[];
 }) {
@@ -23,6 +26,7 @@ export function FiksneNaloge({
   const router = useRouter();
   const [odprto, setOdprto] = useState(false);
   const [dan, setDan] = useState(1);
+  const [teden, setTeden] = useState(1);
   const [vrsta, setVrsta] = useState<"recept" | "prosta" | "obhod">(recepti.length ? "recept" : "prosta");
   const [receptId, setReceptId] = useState(recepti[0]?.id ?? "");
   const [besedilo, setBesedilo] = useState("");
@@ -38,6 +42,7 @@ export function FiksneNaloge({
     zacni(async () => {
       const r = await dodajFiksnoAkcija({
         danVTednu: dan,
+        tedenCikla: tednov ? teden : null,
         receptId: vrsta === "recept" ? receptId : null,
         besedilo: vrsta === "prosta" ? besedilo : "",
         narocilo: vrsta === "recept" && zKolicino ? narocilo : null,
@@ -63,10 +68,20 @@ export function FiksneNaloge({
     <div className="flex flex-col gap-4">
       {!odprto ? (
         <button type="button" onClick={() => setOdprto(true)} className={`${gumb} self-start bg-green-800 text-white`}>
-          <Plus size={24} /> {B.fiksne.nova}
+          <Plus size={24} /> {tednov ? B.cikel.nova : B.fiksne.nova}
         </button>
       ) : (
         <section className="flex flex-col gap-4 rounded-xl border-2 border-green-900 p-4">
+          {tednov && (
+            <label className="flex flex-col gap-2 text-xl font-bold">
+              {B.cikel.teden}
+              <select value={teden} onChange={(e) => setTeden(Number(e.target.value))} className="h-10 rounded-xl border border-gray-300 px-3 text-xl font-normal">
+                {Array.from({ length: tednov }, (_, i) => (
+                  <option key={i} value={i + 1}>{B.cikel.tedenSt(i + 1)}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-xl font-bold">{B.fiksne.dan}</legend>
             <div className="grid grid-cols-2 gap-2 md:grid-cols-7">
@@ -125,7 +140,7 @@ export function FiksneNaloge({
           {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
           <div className="flex gap-2">
             <button type="button" onClick={shrani} disabled={poteka} className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}>
-              {B.fiksne.shrani}
+              {tednov ? B.cikel.shraniNalogo : B.fiksne.shrani}
             </button>
             <button type="button" onClick={() => setOdprto(false)} className={`${gumb} bg-gray-200`}>
               {B.surovine.preklici}
@@ -134,13 +149,15 @@ export function FiksneNaloge({
         </section>
       )}
 
-      {fiksne.length === 0 && <p className="text-xl text-gray-600">{B.fiksne.ni}</p>}
-      {B.fiksne.dnevi.map((imeDneva, i) => {
-        const tega = fiksne.filter((f) => f.danVTednu === i + 1);
-        if (!tega.length) return null;
+      {fiksne.length === 0 && <p className="text-xl text-gray-600">{tednov ? B.cikel.ni : B.fiksne.ni}</p>}
+      {[...new Map(fiksne.map((f) => [(f.tedenCikla ?? 0) * 10 + f.danVTednu, f])).entries()].sort(([a], [b]) => a - b).map(([kljuc, prva]) => {
+        const tega = fiksne.filter((f) => (f.tedenCikla ?? 0) * 10 + f.danVTednu === kljuc);
+        const imeDneva = B.fiksne.dnevi[prva.danVTednu - 1];
         return (
-          <div key={imeDneva} className="flex flex-col gap-2">
-            <h2 className="text-2xl font-bold first-letter:uppercase">{imeDneva}</h2>
+          <div key={kljuc} className="flex flex-col gap-2">
+            <h2 className="text-2xl font-bold first-letter:uppercase">
+              {prva.tedenCikla ? `${B.cikel.tedenSt(prva.tedenCikla)} · ${imeDneva}` : imeDneva}
+            </h2>
             <ul className="flex flex-col gap-2">
               {tega.map((f) => (
                 <li

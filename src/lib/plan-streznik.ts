@@ -1,7 +1,8 @@
 import "server-only";
 import { podatki } from "@/lib/podatki";
-import type { NarociloKolicine, Uporabnik } from "@/lib/podatki/tipi";
-import { danVTednu, dodajDni, veljavenDatum } from "@/lib/datum";
+import type { Cikel, FiksnaNaloga, NarociloKolicine, Uporabnik } from "@/lib/podatki/tipi";
+import { danes, danVTednu, dodajDni, veljavenDatum, zacetekTedna } from "@/lib/datum";
+import { tedenCikla } from "@/lib/vrste-nalog";
 import { zabeleziPrivzetega } from "@/lib/vloge-streznik";
 
 // Pravila za plan dela (kdo sme kaj). Vsako dejanje se preveri na strežniku.
@@ -136,10 +137,12 @@ export async function zagotoviFiksne(od: string, do_: string, danesDatum: string
   const p = await podatki();
   const fiksne = (await p.seznamFiksnih()).filter((f) => f.aktivna);
   if (!fiksne.length) return 0;
+  const cikel = fiksne.some((f) => f.tedenCikla) ? (await p.nastavitve()).cikel : null;
+  const veljaTeden = (f: FiksnaNaloga, d: string) => !f.tedenCikla || (!!cikel && tedenCikla(d, cikel) === f.tedenCikla);
   let dodanih = 0;
   for (let d = od < danesDatum ? danesDatum : od; d <= do_; d = dodajDni(d, 1)) {
     const dan = danVTednu(d);
-    for (const f of fiksne.filter((x) => x.danVTednu === dan)) {
+    for (const f of fiksne.filter((x) => x.danVTednu === dan && veljaTeden(x, d))) {
       if (await p.dodajIzFiksne(f, d)) dodanih++;
     }
   }
@@ -169,7 +172,7 @@ export async function razporedi(u: Uporabnik, spremembe: unknown) {
 
 export async function dodajFiksno(
   u: Uporabnik,
-  v: { danVTednu: unknown; receptId: unknown; besedilo: unknown; narocilo: unknown; opomba: unknown; vrsta?: unknown },
+  v: { danVTednu: unknown; receptId: unknown; besedilo: unknown; narocilo: unknown; opomba: unknown; vrsta?: unknown; tedenCikla?: unknown },
 ) {
   samoAdmin(u);
   const dan = Number(v.danVTednu);
@@ -181,7 +184,16 @@ export async function dodajFiksno(
   if (!receptId && !besedilo) throw new NapakaPlana("Izberi recept ali vpiši nalogo.");
   if (receptId && !(await p.receptPoId(receptId))?.aktiven) throw new NapakaPlana("Recept ne obstaja.");
   const opomba = typeof v.opomba === "string" ? v.opomba.trim().slice(0, 500) : "";
+  let teden: number | null = null;
+  if (v.tedenCikla !== undefined && v.tedenCikla !== null) {
+    const cikel = await preberiCikel();
+    teden = Number(v.tedenCikla);
+    if (!Number.isInteger(teden) || teden < 1 || teden > cikel.tednov) throw new NapakaPlana("Izberi teden cikla.");
+    // prvi vpis v cikel: shrani privzeti začetek, da se tedni ne premikajo
+    if (!(await p.nastavitve()).cikel) await shraniCikelBrezPreverjanja(u, cikel);
+  }
   return p.dodajFiksno({
+    tedenCikla: teden,
     vrsta: obhod ? "obhod" : null,
     danVTednu: dan,
     receptId,
@@ -197,4 +209,30 @@ export async function nastaviFiksno(u: Uporabnik, id: string, aktivna: boolean) 
   const p = await podatki();
   if (!(await p.seznamFiksnih()).some((f) => f.id === id)) throw new NapakaPlana("Fiksna naloga ne obstaja.");
   await p.nastaviFiksnoAktivno(id, aktivna);
+}
+
+// --- Cikel --------------------------------------------------------------------
+
+/** Nastavitev cikla; dokler ni shranjena: 6 tednov, ta teden je prvi. */
+export async function preberiCikel(): Promise<Cikel> {
+  return (await (await podatki()).nastavitve()).cikel ?? { tednov: 6, zacetek: zacetekTedna(danes()), prosti: [] };
+}
+
+async function shraniCikelBrezPreverjanja(u: Uporabnik, cikel: Cikel) {
+  const p = await podatki();
+  await p.shraniNastavitve({ ...(await p.nastavitve()), cikel }, u.id);
+}
+
+/** Dolžina cikla, kateri teden je zdaj in prosti (rezervni) dnevi. */
+export async function shraniCikel(u: Uporabnik, v: { tednov: unknown; trenutni: unknown; prosti: unknown }) {
+  samoAdmin(u);
+  const tednov = Number(v.tednov);
+  if (!Number.isInteger(tednov) || tednov < 1 || tednov > 52) throw new NapakaPlana("Cikel ima od 1 do 52 tednov.");
+  const trenutni = Number(v.trenutni);
+  if (!Number.isInteger(trenutni) || trenutni < 1 || trenutni > tednov)
+    throw new NapakaPlana("Trenutni teden mora biti znotraj cikla.");
+  const prosti = (Array.isArray(v.prosti) ? v.prosti : [])
+    .map((x) => ({ teden: Number(x?.teden), dan: Number(x?.dan) }))
+    .filter((x) => Number.isInteger(x.teden) && x.teden >= 1 && x.teden <= tednov && Number.isInteger(x.dan) && x.dan >= 1 && x.dan <= 7);
+  await shraniCikelBrezPreverjanja(u, { tednov, zacetek: dodajDni(zacetekTedna(danes()), -7 * (trenutni - 1)), prosti });
 }

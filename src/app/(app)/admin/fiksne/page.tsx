@@ -11,7 +11,7 @@ export default async function Fiksne() {
   const recepti = (
     await Promise.all((await p.seznamReceptov()).filter((r) => r.aktiven).map((r) => p.receptPoId(r.id)))
   ).filter((r): r is Recept => !!r);
-  const fiksne = (await p.seznamFiksnih()).map((f) => {
+  const fiksne = (await p.seznamFiksnih()).filter((f) => !f.tedenCikla).map((f) => {
     const r = recepti.find((x) => x.id === f.receptId);
     return { ...f, kolicina: r && f.narocilo ? povzetekKolicine(r, f.narocilo) : null };
   });

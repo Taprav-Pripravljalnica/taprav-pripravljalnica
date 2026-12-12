@@ -169,6 +169,7 @@ function vFiksno(v: Vrstica): FiksnaNaloga {
     opomba: (v.opomba as string | null) ?? null,
     aktivna: v.aktivna === true,
     vrsta: (v.vrsta as "obhod" | null) ?? null,
+    tedenCikla: v.teden_cikla == null ? null : Number(v.teden_cikla),
   };
 }
 
@@ -903,6 +904,7 @@ export class PostgresPodatki implements Podatki {
       urnaPostavkaEur: Number(v.get("urna_postavka_eur") ?? 0),
       rezijaPct: Number(v.get("rezija_pct") ?? 0),
       opozoriloRokDni: Number(v.get("opozorilo_rok_dni") ?? 2),
+      cikel: v.get("cikel") ? JSON.parse(v.get("cikel") as string) : null,
     };
   }
 
@@ -911,6 +913,7 @@ export class PostgresPodatki implements Podatki {
       ["urna_postavka_eur", String(n.urnaPostavkaEur)],
       ["rezija_pct", String(n.rezijaPct)],
       ...(n.opozoriloRokDni === undefined ? [] : [["opozorilo_rok_dni", String(n.opozoriloRokDni)]]),
+      ...(n.cikel === undefined ? [] : [["cikel", JSON.stringify(n.cikel)]]),
     ]) {
       await this.db.q(
         `insert into nastavitve (kljuc, vrednost, spremenil_id, spremenjeno) values ($1,$2,$3, now())
@@ -1153,9 +1156,9 @@ export class PostgresPodatki implements Podatki {
 
   async dodajFiksno(v: NovaFiksnaNaloga) {
     const [r] = await this.db.q(
-      `insert into fiksne_naloge (dan_v_tednu, recept_id, besedilo, razdelitev, opomba, vrsta)
-       values ($1, $2, $3, $4::jsonb, $5, $6) returning id`,
-      [v.danVTednu, v.receptId, v.besedilo, js(v.narocilo), v.opomba, v.vrsta ?? null],
+      `insert into fiksne_naloge (dan_v_tednu, recept_id, besedilo, razdelitev, opomba, vrsta, teden_cikla)
+       values ($1, $2, $3, $4::jsonb, $5, $6, $7) returning id`,
+      [v.danVTednu, v.receptId, v.besedilo, js(v.narocilo), v.opomba, v.vrsta ?? null, v.tedenCikla ?? null],
     );
     return r.id as string;
   }

@@ -163,9 +163,9 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
   - [x] 2. del – surovine: inventura (tudi izdelki), poraba po receptih in odpisih, prejem naročila, vnaprej izpolnjen »koliko imamo« (delovanje: SPEC.md). Migracija `20261212000016_zaloga_surovin.sql` – **na Supabase še ni zagnana**.
 - [x] Del E (5/8) – »5 – Dopolnilo 3 E – ciljna zaloga« (delovanje: SPEC.md, »Dopolnilo 3, del E«)
   - Admin → Ciljna zaloga; manjko in »nujno« tudi pri »Pripravi plan dela«; predlog po izdajah 4 tednov; opozorilo na rok. Migracija `20261212000017_cilji_zaloge.sql` – **na Supabase še ni zagnana**.
-- [ ] Del F (6/8) – »6 – Dopolnilo 3 F – vrste nalog« (delovanje: SPEC.md, »Dopolnilo 3, del F«)
+- [x] Del F (6/8) – »6 – Dopolnilo 3 F – vrste nalog« (delovanje: SPEC.md, »Dopolnilo 3, del F«)
   - [x] 1. del – nastavitve pri receptu (vrsta naloge, šarža, najzgodnejši dan), predlogi šarž po obhodu, sprememba količine naloge. Migracija `20261212000018_vrste_nalog.sql` – **na Supabase še ni zagnana**.
-  - [ ] 2. del – ciklične naloge in varovalka zaloge.
+  - [x] 2. del – Admin → Ciklični plan, prosti dnevi, predlogi po zalogi (dodatni termin, manjša šarža, izpust). Migracija `20261212000019_cikel.sql` – **na Supabase še ni zagnana**.
 - [ ] Del G (7/8) – »7 – Dopolnilo 3 G – oprema«
 - [ ] Del H (8/8) – »8 – Dopolnilo 3 H – osnutek plana«
 

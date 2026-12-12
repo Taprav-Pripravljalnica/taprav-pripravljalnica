@@ -901,6 +901,7 @@ export class LokalniPodatki implements Podatki {
       urnaPostavkaEur: Number(v.get("urna_postavka_eur") ?? 0),
       rezijaPct: Number(v.get("rezija_pct") ?? 0),
       opozoriloRokDni: Number(v.get("opozorilo_rok_dni") ?? 2),
+      cikel: v.get("cikel") ? JSON.parse(v.get("cikel") as string) : null,
     };
   }
 
@@ -912,6 +913,7 @@ export class LokalniPodatki implements Podatki {
     q.run("urna_postavka_eur", String(n.urnaPostavkaEur), uporabnikId, zdaj);
     q.run("rezija_pct", String(n.rezijaPct), uporabnikId, zdaj);
     if (n.opozoriloRokDni !== undefined) q.run("opozorilo_rok_dni", String(n.opozoriloRokDni), uporabnikId, zdaj);
+    if (n.cikel !== undefined) q.run("cikel", JSON.stringify(n.cikel), uporabnikId, zdaj);
     return this.nastavitve();
   }
 
@@ -1167,12 +1169,12 @@ export class LokalniPodatki implements Podatki {
     const id = randomUUID();
     this.db
       .prepare(
-        `insert into fiksne_naloge (id, dan_v_tednu, recept_id, besedilo, razdelitev, opomba, aktivna, ustvarjeno, vrsta)
-         values (?,?,?,?,?,?,1,?,?)`,
+        `insert into fiksne_naloge (id, dan_v_tednu, recept_id, besedilo, razdelitev, opomba, aktivna, ustvarjeno, vrsta, teden_cikla)
+         values (?,?,?,?,?,?,1,?,?,?)`,
       )
       .run(
         id, v.danVTednu, v.receptId, v.besedilo, v.narocilo ? JSON.stringify(v.narocilo) : null, v.opomba,
-        new Date().toISOString(), v.vrsta ?? null,
+        new Date().toISOString(), v.vrsta ?? null, v.tedenCikla ?? null,
       );
     return id;
   }
@@ -1380,6 +1382,7 @@ function vFiksno(v: Vrstica): FiksnaNaloga {
     opomba: (v.opomba as string | null) ?? null,
     aktivna: v.aktivna === 1,
     vrsta: (v.vrsta as "obhod" | null) ?? null,
+    tedenCikla: (v.teden_cikla as number | null) ?? null,
   };
 }
 
