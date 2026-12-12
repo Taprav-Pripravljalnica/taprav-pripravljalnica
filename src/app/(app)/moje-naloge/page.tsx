@@ -9,6 +9,7 @@ import { zagotoviFiksne } from "@/lib/plan-streznik";
 import { zLastniki } from "@/lib/vloge-streznik";
 import { zahtevajPrijavo } from "@/lib/seja";
 import { NalogaKartica } from "../naloga-kartica";
+import { posebneNaloge } from "@/lib/zaloga-streznik";
 import { Osvezevalec } from "../osvezevalec";
 import { opozorilaCakanja } from "@/lib/izvedbe-streznik";
 import { Cakajoce } from "./cakajoce";
@@ -28,6 +29,7 @@ export default async function MojeNaloge() {
   const moje = (await zLastniki(await p.planNaloge(dodajDni(dan, -30), konecTedna(dan)))).filter(
     (n) => (n.prevzelId === u.id || n.kandidati?.includes(u.id)) && n.status !== "koncano",
   );
+  const posebne = await posebneNaloge(u, moje);
   const polniRecepti = new Map(
     await Promise.all(
       [...new Set(moje.map((n) => n.receptId).filter((x): x is string => !!x))].map(
@@ -96,6 +98,7 @@ export default async function MojeNaloge() {
                   receptIme: r?.ime ?? n.receptIme,
                   kolicina: r && n.narocilo ? povzetekKolicine(r, n.narocilo) : null,
                   izvedbaId: izvedbaNaloge.get(n.id) ?? null,
+                  posebna: posebne.get(n.id),
                 }}
                 jaz={{ id: u.id, vloga: u.vloga }}
                 uporabniki={[]}

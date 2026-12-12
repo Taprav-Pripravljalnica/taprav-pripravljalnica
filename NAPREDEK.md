@@ -159,6 +159,8 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
   - Admin → Vloge in urnik (vloge, urniki, odsotnosti); delovne vloge pri Uporabnikih; vloga lastnika v urejevalniku recepta.
   - Plan, Teden in Moje naloge kažejo lastnika; opozorilo pri »Potrdi plan«. Migracija `20261212000014_vloge_urnik.sql`.
 - [ ] Del D (4/8) – »4 – Dopolnilo 3 D – zaloga in serije«
+  - [x] 1. del – izdelki: obhod kot naloga v planu (tudi fiksna), štetje po skladiščih, »Pripravi plan dela«, zaloga, serije in opozorilo na rok, naloga »Pripravi izdajo« iz naročila. Pravica »obhod«. Migracija `20261212000015_zaloga.sql` – **na Supabase še ni zagnana**.
+  - [ ] 2. del – surovine: mesečna inventura (tudi izdelki izven obhoda), poraba po receptih in odpisih, prejem naročila, vnaprej izpolnjen »koliko imamo«.
 - [ ] Del E (5/8) – »5 – Dopolnilo 3 E – ciljna zaloga«
 - [ ] Del F (6/8) – »6 – Dopolnilo 3 F – vrste nalog«
 - [ ] Del G (7/8) – »7 – Dopolnilo 3 G – oprema«

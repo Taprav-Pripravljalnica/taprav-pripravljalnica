@@ -1,0 +1,93 @@
+// Zaloga izdelkov (Dopolnilo 3 D): čista logika brez baze.
+// Stanje = zadnje štetje + narejeno po njem − izdano po njem. Serije so zaključene
+// izvedbe; kar je na zalogi, pripada najnovejšim (najprej se porabi najstarejše).
+
+import { danes, dodajDni } from "./datum";
+import type { Stetje } from "./podatki/tipi";
+
+export const kljucIzdelka = (receptId: string, embalazaKljuc: string) => `${receptId}|${embalazaKljuc}`;
+
+export interface Proizvodnja {
+  cas: number;
+  receptId: string;
+  kosi: Record<string, number>;
+}
+
+export interface IzdajaZaZalogo {
+  id: string;
+  stornoOd: string | null;
+  receptId: string;
+  embalazaKljuc: string;
+  kolicina: number;
+  cas: number;
+}
+
+export interface Serija {
+  izdelano: string; // YYYY-MM-DD
+  izteka: string | null; // null, če recept nima roka uporabe
+  kolicina: number; // še na zalogi
+}
+
+/** Stanje po izdelku (ključ recept|embalaža). Nikoli pod 0. */
+export function zalogaIzdelkov(
+  stetja: readonly Stetje[],
+  proizvodnja: readonly Proizvodnja[],
+  izdaje: readonly IzdajaZaZalogo[],
+): Map<string, number> {
+  const casIzdaje = new Map(izdaje.map((i) => [i.id, i.cas]));
+  const dogodki: { cas: number; kljuc: string; sprememba?: number; steto?: number; stornoCas?: number }[] = [];
+  for (const s of stetja)
+    for (const v of s.vrstice) dogodki.push({ cas: s.cas, kljuc: kljucIzdelka(v.receptId, v.embalazaKljuc), steto: v.kolicina });
+  for (const p of proizvodnja)
+    for (const [e, n] of Object.entries(p.kosi)) dogodki.push({ cas: p.cas, kljuc: kljucIzdelka(p.receptId, e), sprememba: n });
+  for (const i of izdaje)
+    dogodki.push({
+      cas: i.cas,
+      kljuc: kljucIzdelka(i.receptId, i.embalazaKljuc),
+      sprememba: -i.kolicina,
+      stornoCas: i.stornoOd ? casIzdaje.get(i.stornoOd) : undefined,
+    });
+  const stanje = new Map<string, number>();
+  const presteto = new Map<string, number>();
+  for (const d of dogodki.sort((a, b) => a.cas - b.cas)) {
+    if (d.steto !== undefined) {
+      stanje.set(d.kljuc, d.steto);
+      presteto.set(d.kljuc, d.cas);
+      continue;
+    }
+    // Storno izdaje izpred štetja: štetje je že pokazalo pravo stanje.
+    if (d.stornoCas !== undefined && d.stornoCas <= (presteto.get(d.kljuc) ?? -Infinity)) continue;
+    stanje.set(d.kljuc, Math.max(0, (stanje.get(d.kljuc) ?? 0) + d.sprememba!));
+  }
+  return stanje;
+}
+
+/** Serije z ostankom, najstarejša prva. Stanje nad vsemi izvedbami (začetna zaloga) nima serije. */
+export function serije(
+  kljuc: string,
+  stanje: number,
+  proizvodnja: readonly Proizvodnja[],
+  rokDni: number | null,
+): Serija[] {
+  const [receptId, emb] = kljuc.split("|");
+  const rezultat: Serija[] = [];
+  let ostane = stanje;
+  for (const p of proizvodnja.filter((x) => x.receptId === receptId && x.kosi[emb] > 0).sort((a, b) => b.cas - a.cas)) {
+    if (ostane <= 0) break;
+    const kolicina = Math.min(ostane, p.kosi[emb]);
+    ostane -= kolicina;
+    const izdelano = danes(new Date(p.cas));
+    rezultat.unshift({ izdelano, izteka: rokDni === null ? null : dodajDni(izdelano, rokDni), kolicina });
+  }
+  return rezultat;
+}
+
+/** Serije, na katere je treba opozoriti: pretečene, ali tik pred rokom in brez novejše serije. */
+export function zaOpozorilo(s: readonly Serija[], dan: string, dniPrej: number): (Serija & { pretecena: boolean })[] {
+  return s.flatMap((x, i) => {
+    if (x.izteka === null) return [];
+    const pretecena = x.izteka < dan;
+    const kmalu = x.izteka <= dodajDni(dan, dniPrej) && i === s.length - 1;
+    return pretecena || kmalu ? [{ ...x, pretecena }] : [];
+  });
+}

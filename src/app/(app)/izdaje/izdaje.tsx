@@ -125,6 +125,18 @@ export function Izdaje({ podatki, danes }: { podatki: PodatkiIzdaj; danes: strin
         </div>
       </div>
 
+      <details className="rounded-xl border border-gray-300 p-3">
+        <summary className="cursor-pointer text-2xl font-bold">{B.zaloga.naslov}</summary>
+        <ul className="mt-2 flex flex-col gap-1">
+          {podatki.zaloga.map((i) => (
+            <li key={i.kljuc} className="flex justify-between gap-3 text-lg">
+              <span>{i.recept} · {i.embalaza}</span>
+              <b>{i.stanje}</b>
+            </li>
+          ))}
+        </ul>
+      </details>
+
       <div className="flex flex-col gap-2">
         <h2 className="text-2xl font-bold">{B.izdaje.odprtaNarocila}</h2>
         {odprta.length === 0 && <p className="text-gray-600">{B.izdaje.brezNarocil}</p>}

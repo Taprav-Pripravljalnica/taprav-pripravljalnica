@@ -13,11 +13,18 @@ export async function preberiNastavitve(u: Uporabnik): Promise<Nastavitve | null
   return imaPravico(u, "vidi_cene") ? (await podatki()).nastavitve() : null;
 }
 
-export async function shraniNastavitve(u: Uporabnik, vhod: { urnaPostavkaEur: unknown; rezijaPct: unknown }) {
+export async function shraniNastavitve(
+  u: Uporabnik,
+  vhod: { urnaPostavkaEur: unknown; rezijaPct: unknown; opozoriloRokDni?: unknown },
+) {
   if (u.vloga !== "admin") throw new NapakaNastavitev("To lahko naredi samo admin.");
   const urna = preberiCeno(vhod.urnaPostavkaEur);
   const rezija = preberiCeno(vhod.rezijaPct);
   if (urna === null || urna > 1000) throw new NapakaNastavitev("Urna postavka mora biti število od 0 do 1000 €.");
   if (rezija === null || rezija > 500) throw new NapakaNastavitev("Režijski pribitek mora biti število od 0 do 500 %.");
-  return (await podatki()).shraniNastavitve({ urnaPostavkaEur: urna, rezijaPct: rezija }, u.id);
+  const dni = vhod.opozoriloRokDni === undefined ? undefined : preberiCeno(vhod.opozoriloRokDni);
+  if (dni === null || (dni !== undefined && (!Number.isInteger(dni) || dni > 60))) {
+    throw new NapakaNastavitev("Dnevi za opozorilo morajo biti celo število od 0 do 60.");
+  }
+  return (await podatki()).shraniNastavitve({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni }, u.id);
 }

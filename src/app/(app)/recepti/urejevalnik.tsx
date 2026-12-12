@@ -4,7 +4,7 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from "lucide-react";
 import { useB } from "@/components/jezik";
-import type { DelovnaVloga, Faza, Recept, ReceptVsebina, Surovina } from "@/lib/podatki/tipi";
+import { SKLADISCA, type DelovnaVloga, type Faza, type Recept, type ReceptVsebina, type Surovina } from "@/lib/podatki/tipi";
 import { besediloKoraka, fmt, preracunaj, razpolozljiveSpremenljivke } from "@/lib/preracun";
 import { NapakaRecepta, kljucIzImena, preveriRecept } from "@/lib/recept-urejanje";
 import { dodajSurovinoAkcija, shraniReceptAkcija } from "./akcije";
@@ -41,6 +41,7 @@ type Stanje = {
   stdCasPospravljanjeMin: string;
   aktiven: boolean;
   lastnikVlogaId: string;
+  skladisce: string;
   sestavine: SestavinaU[];
   pripomocki: Vrsta[];
   kktPredZacetkom: Vrsta[];
@@ -65,6 +66,7 @@ function zacetnoStanje(r: Recept | null): Stanje {
     stdCasPospravljanjeMin: s2(r?.stdCasPospravljanjeMin ?? 0),
     aktiven: r?.aktiven ?? true,
     lastnikVlogaId: r?.lastnikVlogaId ?? "",
+    skladisce: r?.skladisce ?? "",
     sestavine: (r?.sestavine ?? []).map((s) => ({
       uid: uid(),
       kljuc: s.kljuc,
@@ -117,6 +119,7 @@ function vVsebino(s: Stanje, surovine: Surovina[]) {
     stdCasPospravljanjeMin: st(s.stdCasPospravljanjeMin) ?? 0,
     aktiven: s.aktiven,
     lastnikVlogaId: s.lastnikVlogaId || null,
+    skladisce: SKLADISCA.find((x) => x === s.skladisce) ?? null,
     sestavine: s.sestavine.map((x) => ({
       kljuc: x.kljuc,
       surovinaId: x.surovinaId || null,
@@ -369,6 +372,14 @@ export function Urejevalnik({
           </Polje>
           <Polje oznaka={B.urejevalnik.shranjevanje}>
             <input value={s.shranjevanje} onChange={(e) => nastavi("shranjevanje", e.target.value)} className={polje} />
+          </Polje>
+          <Polje oznaka={B.zaloga.skladisce}>
+            <select value={s.skladisce} onChange={(e) => nastavi("skladisce", e.target.value)} className={polje}>
+              <option value="">{B.zaloga.skladisca.brez}</option>
+              {SKLADISCA.map((x) => (
+                <option key={x} value={x}>{B.zaloga.skladisca[x]}</option>
+              ))}
+            </select>
           </Polje>
           <Polje oznaka={B.urejevalnik.izgube}>
             <input inputMode="decimal" value={s.izgubePct} onChange={(e) => nastavi("izgubePct", e.target.value)} className={polje} />

@@ -235,3 +235,11 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 - **Izjeme** (dopust, bolniška, prost dan, od–do) vpiše admin; veljajo takoj, tudi za že narejen plan.
 - Če lastnika ni, je opozorilo pri potrditvi plana (Teden → Seznam surovin).
 - Ne delamo: odvisnosti med recepti, ročni dnevni vpis prisotnosti, delovna uspešnost.
+
+## Dopolnilo 3, del D (Jaka, 12. 12. 2026) – zaloga izdelkov in serije
+
+- **Obhod skladišč** je naloga v planu dela (enkratna ali fiksna). Kdor ima pravico »obhod«, v njej vpiše količine po skladiščih (skladišče se nastavi pri receptu); prazno polje ostane po izračunu. Štetje se shrani enkrat; popravek je nov obhod. Iz obhoda admin z gumbom »Pripravi plan dela« dodaja naloge.
+- **Zaloga** = zadnje štetje + narejeno po njem (zaključene izvedbe) − izdano po njem. Odpisov ne odšteva; popravi jih naslednji obhod.
+- **Serije** so zaključene izvedbe; kar je na zalogi, pripada najnovejšim (najprej se porabi najstarejše). Rok = datum izdelave + rok uporabe iz recepta.
+- **Opozorilo na rok** (prijavljenim na domačem zaslonu): pretečene serije, in tiste, ki potečejo v N dneh (nastavitve, privzeto 2) in novejše serije še ni.
+- **Izdaja:** naročilo kupca ustvari nalogo »Pripravi izdajo« na dan roka (brez roka ali z zamujenim rokom: danes). Gumb »Izdano« s količino zapiše izdajo; delna izdaja pusti nalogo odprto. Takojšnja izdaja brez naročila ostane v zavihku Izdaja.

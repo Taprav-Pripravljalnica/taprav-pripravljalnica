@@ -17,6 +17,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
   const [rezija, setRezija] = useState(sv(zacetne.rezijaPct));
   const [napaka, setNapaka] = useState<string | null>(null);
   const [shranjeno, setShranjeno] = useState(false);
+  const [dni, setDni] = useState(sv(zacetne.opozoriloRokDni ?? 2));
   const [poteka, zacni] = useTransition();
   return (
     <div className="flex max-w-xl flex-col gap-4">
@@ -29,6 +30,10 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
         <input inputMode="decimal" value={rezija} onChange={(e) => { setRezija(e.target.value); setShranjeno(false); }} className={`${polje} font-normal`} />
       </label>
       <p className="text-gray-700">{B.nastavitve.pojasnilo}</p>
+      <label className="flex flex-col gap-1 text-lg font-semibold">
+        {B.zaloga.dniPrej}
+        <input inputMode="numeric" value={dni} onChange={(e) => { setDni(e.target.value); setShranjeno(false); }} className={`${polje} font-normal`} />
+      </label>
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
       {shranjeno && (
         <p className="flex items-center gap-2 rounded-xl bg-green-100 p-3 text-lg font-semibold text-green-900">
@@ -40,7 +45,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
         disabled={poteka}
         onClick={() =>
           zacni(async () => {
-            const r = await shraniNastavitveAkcija({ urnaPostavkaEur: urna, rezijaPct: rezija });
+            const r = await shraniNastavitveAkcija({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni });
             if (!r.ok) return setNapaka(r.napaka);
             setNapaka(null);
             setShranjeno(true);

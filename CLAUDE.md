@@ -20,6 +20,13 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 5. Po preizkusih (glej »Preverjanje pred 'narejeno'«) sam objavi: commit in push na `main` (Vercel objavi sam), brez dodatnega vprašanja. Če kakšen preizkus ne uspe, ne objavi. Če je v spremembi nova migracija, mora biti **pred** objavo zagnana na Supabase – sicer se spletna verzija pokvari. Dokler je spletna verzija samo testna, objavi vseeno in povej, katero migracijo je treba še zagnati; ko gre v pravo uporabo, počakaj na potrditev.
 6. Na koncu povej, kako Jaka spremembo preizkusi, in kaj ni bilo preverjeno.
 
+## Kateri model
+
+- Glavni pogovor: Sonnet, medium (`.claude/settings.json`).
+- Delo z bazo (`supabase/migrations/`, `lokalno/shema.ts`, `src/lib/podatki/`) naredi pomočnik (orodje Agent) z `model: "opus"`, `effort: "medium"`. To je Jakova izrecna zahteva: ni treba spraševati.
+- Enako, če se zatakne: isti preizkus ali napaka dvakrat ne uspe.
+- Pomočniku napiši vse, kar mora vedeti (naloga, datoteke, pravila kode, kaj je že poskušeno); njegovo delo preveri sam.
+
 ## Kaj sproti beležiš
 
 - **Odločitev ali novo pravilo** → vrstica v »Dnevnik odločitev« spodaj, takoj ko jo Jaka pove. Če se odločitev spremeni, dodaj novo vrstico in pri stari pripiši »(zamenjano, datum)«.
@@ -65,3 +72,5 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK.md` in v dopolnilih v
 | 12. 12. 2026 | Delovne vloge: kdor nima urnika, velja za prisotnega; ure urnika so samo za prikaz; naloge, ki so že v planu, ne dobijo lastnika za nazaj. Več prisotnih z isto vlogo → naloga ostane na vlogi. |
 | 12. 12. 2026 | Objava se vedno naredi po Claudovih preizkusih, brez dodatnega vprašanja. |
 | 12. 12. 2026 | Spletna verzija je zaenkrat samo testna: objavi se lahko tudi pred zagonom migracije na Supabase. |
+| 12. 12. 2026 | Del D: obhod je naloga v planu dela (brez svoje tabele), iz nje se pripravi plan. Zaloga izdelkov = zadnje štetje + narejeno (samodejno iz izvedb) − izdaje; obhod preveri in popravi, kar je vmes odšlo. Izdelki izven obhoda se štejejo ob mesečni inventuri. |
+| 12. 12. 2026 | Modeli: Sonnet medium za vse; za bazo in kadar se zatakne, pomočnik Opus medium. |

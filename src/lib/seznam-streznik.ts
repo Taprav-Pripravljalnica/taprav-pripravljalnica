@@ -56,7 +56,8 @@ async function sestavi(teden: string) {
   const p = await podatki();
   const ned = dodajDni(teden, 6);
   await zagotoviFiksne(teden, ned, danes());
-  const naloge = await p.planNaloge(teden, ned);
+  // obhod in izdaja ne porabita surovin
+  const naloge = (await p.planNaloge(teden, ned)).filter((n) => !n.vrsta);
   const recepti = new Map<string, ReceptVsebina>();
   const verzije = new Map<string, number>();
   for (const id of new Set(naloge.map((n) => n.receptId).filter((x): x is string => !!x))) {

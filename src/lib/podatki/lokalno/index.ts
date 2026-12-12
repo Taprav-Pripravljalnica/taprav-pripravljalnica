@@ -41,6 +41,7 @@ import type {
   Odpis,
   OdpisPrikaz,
   OdstopanjePrikaz,
+  Stetje,
   ShranjenDogodek,
   Recept,
   ReceptPovzetek,
@@ -382,6 +383,7 @@ export class LokalniPodatki implements Podatki {
       aktiven: r.aktiven === 1,
       prevodi: JSON.parse((r.prevodi as string) || "{}"),
       lastnikVlogaId: (r.lastnik_vloga_id as string | null) ?? null,
+      skladisce: (r.skladisce as ReceptVsebina["skladisce"]) ?? null,
       sestavine: vse("sestavine").map((s) => ({
         kljuc: s.kljuc as string,
         surovinaId: (s.surovina_id as string | null) ?? null,
@@ -467,7 +469,9 @@ export class LokalniPodatki implements Podatki {
       }
 
       const r = rid;
-      this.db.prepare("update recepti set lastnik_vloga_id = ? where id = ?").run(v.lastnikVlogaId ?? null, r);
+      this.db
+        .prepare("update recepti set lastnik_vloga_id = ?, skladisce = ? where id = ?")
+        .run(v.lastnikVlogaId ?? null, v.skladisce ?? null, r);
       v.sestavine.forEach((s, i) =>
         this.db
           .prepare(
@@ -845,7 +849,11 @@ export class LokalniPodatki implements Podatki {
 
   async nastavitve(): Promise<Nastavitve> {
     const v = new Map((this.db.prepare("select kljuc, vrednost from nastavitve").all() as Vrstica[]).map((x) => [x.kljuc, x.vrednost]));
-    return { urnaPostavkaEur: Number(v.get("urna_postavka_eur") ?? 0), rezijaPct: Number(v.get("rezija_pct") ?? 0) };
+    return {
+      urnaPostavkaEur: Number(v.get("urna_postavka_eur") ?? 0),
+      rezijaPct: Number(v.get("rezija_pct") ?? 0),
+      opozoriloRokDni: Number(v.get("opozorilo_rok_dni") ?? 2),
+    };
   }
 
   async shraniNastavitve(n: Nastavitve, uporabnikId: string) {
@@ -855,6 +863,7 @@ export class LokalniPodatki implements Podatki {
     );
     q.run("urna_postavka_eur", String(n.urnaPostavkaEur), uporabnikId, zdaj);
     q.run("rezija_pct", String(n.rezijaPct), uporabnikId, zdaj);
+    if (n.opozoriloRokDni !== undefined) q.run("opozorilo_rok_dni", String(n.opozoriloRokDni), uporabnikId, zdaj);
     return this.nastavitve();
   }
 
@@ -1026,10 +1035,13 @@ export class LokalniPodatki implements Podatki {
       .get(v.datum) as { n: number };
     this.db
       .prepare(
-        `insert into plan_naloge (id, datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status, vloga_id)
-         values (?,?,?,?,?,?,?,'odprto', (select lastnik_vloga_id from recepti where id = ?))`,
+        `insert into plan_naloge (id, datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status, vloga_id, vrsta, narocilo_kupca_id)
+         values (?,?,?,?,?,?,?,'odprto', (select lastnik_vloga_id from recepti where id = ?), ?, ?)`,
       )
-      .run(id, v.datum, n, v.receptId, v.besedilo, v.narocilo ? JSON.stringify(v.narocilo) : null, v.opomba, v.receptId);
+      .run(
+        id, v.datum, n, v.receptId, v.besedilo, v.narocilo ? JSON.stringify(v.narocilo) : null, v.opomba, v.receptId,
+        v.vrsta ?? null, v.narociloKupcaId ?? null,
+      );
     return id;
   }
 
@@ -1066,6 +1078,26 @@ export class LokalniPodatki implements Podatki {
     this.transakcija(() => ids.forEach((id, i) => u.run(datum, i, id)));
   }
 
+  async stetja(): Promise<Stetje[]> {
+    return (this.db.prepare("select stetje from plan_naloge where stetje is not null").all() as Vrstica[]).map((v) =>
+      JSON.parse(v.stetje as string),
+    );
+  }
+
+  async shraniStetje(nalogaId: string, stetje: Stetje) {
+    const r = this.db
+      .prepare("update plan_naloge set stetje = ? where id = ? and stetje is null")
+      .run(JSON.stringify(stetje), nalogaId);
+    return Number(r.changes) === 1;
+  }
+
+  async nalogaNarocila(narociloId: string) {
+    const v = this.db
+      .prepare(`${LokalniPodatki.PLAN_SELECT} where pn.narocilo_kupca_id = ? and pn.arhivirano is null`)
+      .get(narociloId) as Vrstica | undefined;
+    return v ? vNalogo(v) : null;
+  }
+
   // --- Fiksne naloge --------------------------------------------------------
 
   async seznamFiksnih() {
@@ -1083,12 +1115,12 @@ export class LokalniPodatki implements Podatki {
     const id = randomUUID();
     this.db
       .prepare(
-        `insert into fiksne_naloge (id, dan_v_tednu, recept_id, besedilo, razdelitev, opomba, aktivna, ustvarjeno)
-         values (?,?,?,?,?,?,1,?)`,
+        `insert into fiksne_naloge (id, dan_v_tednu, recept_id, besedilo, razdelitev, opomba, aktivna, ustvarjeno, vrsta)
+         values (?,?,?,?,?,?,1,?,?)`,
       )
       .run(
         id, v.danVTednu, v.receptId, v.besedilo, v.narocilo ? JSON.stringify(v.narocilo) : null, v.opomba,
-        new Date().toISOString(),
+        new Date().toISOString(), v.vrsta ?? null,
       );
     return id;
   }
@@ -1104,12 +1136,12 @@ export class LokalniPodatki implements Podatki {
     const r = this.db
       .prepare(
         `insert or ignore into plan_naloge
-         (id, datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status, fiksna_naloga_id, fiksna_datum, vloga_id)
-         values (?,?,?,?,?,?,?,'odprto',?,?, (select lastnik_vloga_id from recepti where id = ?))`,
+         (id, datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status, fiksna_naloga_id, fiksna_datum, vloga_id, vrsta)
+         values (?,?,?,?,?,?,?,'odprto',?,?, (select lastnik_vloga_id from recepti where id = ?), ?)`,
       )
       .run(
         randomUUID(), datum, n, f.receptId, f.besedilo, f.narocilo ? JSON.stringify(f.narocilo) : null, f.opomba, f.id,
-        datum, f.receptId,
+        datum, f.receptId, f.vrsta ?? null,
       );
     return Number(r.changes) === 1;
   }
@@ -1279,6 +1311,9 @@ function vNalogo(v: Vrstica): PlanNaloga {
     vlogaIme: (v.vloga_ime as string | null) ?? null,
     privzetiLastnikId: (v.privzeti_lastnik_id as string | null) ?? null,
     privzetiLastnikIme: (v.privzeti_ime as string | null) ?? null,
+    vrsta: (v.vrsta as PlanNaloga["vrsta"]) ?? null,
+    narociloKupcaId: (v.narocilo_kupca_id as string | null) ?? null,
+    stetje: v.stetje ? JSON.parse(v.stetje as string) : null,
   };
 }
 
@@ -1292,6 +1327,7 @@ function vFiksno(v: Vrstica): FiksnaNaloga {
     narocilo: v.razdelitev ? JSON.parse(v.razdelitev as string) : null,
     opomba: (v.opomba as string | null) ?? null,
     aktivna: v.aktivna === 1,
+    vrsta: (v.vrsta as "obhod" | null) ?? null,
   };
 }
 

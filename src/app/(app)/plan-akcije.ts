@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { trenutniUporabnik } from "@/lib/seja";
 import * as plan from "@/lib/plan-streznik";
+import { koncajIzdajo, NapakaIzdaj } from "@/lib/izdaje-streznik";
 
 export type RezultatPlana = { ok: true } | { ok: false; napaka: string };
 
@@ -13,7 +14,7 @@ async function izvedi(fn: (u: NonNullable<Awaited<ReturnType<typeof trenutniUpor
     await fn(u);
     return { ok: true } as RezultatPlana;
   } catch (e) {
-    if (e instanceof plan.NapakaPlana) return { ok: false, napaka: e.message } as RezultatPlana;
+    if (e instanceof plan.NapakaPlana || e instanceof NapakaIzdaj) return { ok: false, napaka: e.message } as RezultatPlana;
     throw e;
   }
 }
@@ -30,6 +31,9 @@ export async function koncajNalogo(id: string) {
 export async function dodeliNalogo(id: string, komu: string) {
   return izvedi((u) => plan.dodeli(u, id, komu));
 }
+export async function izdanoAkcija(id: string, kolicina: string) {
+  return izvedi((u) => koncajIzdajo(u, id, kolicina));
+}
 export async function odstraniNalogo(id: string) {
   return izvedi((u) => plan.odstrani(u, id));
 }
@@ -39,6 +43,7 @@ export async function dodajNalogo(v: {
   besedilo: string;
   narocilo: unknown;
   opomba: string;
+  vrsta?: "obhod";
 }) {
   return izvedi((u) => plan.dodaj(u, v));
 }
@@ -51,6 +56,7 @@ export async function dodajFiksnoAkcija(v: {
   besedilo: string;
   narocilo: unknown;
   opomba: string;
+  vrsta?: "obhod";
 }) {
   return izvedi((u) => plan.dodajFiksno(u, v));
 }

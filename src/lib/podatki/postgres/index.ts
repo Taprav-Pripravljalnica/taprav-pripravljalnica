@@ -38,6 +38,7 @@ import type {
   Odpis,
   OdpisPrikaz,
   OdstopanjePrikaz,
+  Stetje,
   Recept,
   ReceptPovzetek,
   ReceptVerzija,
@@ -149,6 +150,9 @@ function vNalogo(v: Vrstica): PlanNaloga {
     vlogaIme: (v.vloga_ime as string | null) ?? null,
     privzetiLastnikId: (v.privzeti_lastnik_id as string | null) ?? null,
     privzetiLastnikIme: (v.privzeti_ime as string | null) ?? null,
+    vrsta: (v.vrsta as PlanNaloga["vrsta"]) ?? null,
+    narociloKupcaId: (v.narocilo_kupca_id as string | null) ?? null,
+    stetje: (v.stetje as PlanNaloga["stetje"]) ?? null,
   };
 }
 
@@ -162,6 +166,7 @@ function vFiksno(v: Vrstica): FiksnaNaloga {
     narocilo: (v.razdelitev as FiksnaNaloga["narocilo"]) ?? null,
     opomba: (v.opomba as string | null) ?? null,
     aktivna: v.aktivna === true,
+    vrsta: (v.vrsta as "obhod" | null) ?? null,
   };
 }
 
@@ -421,6 +426,7 @@ export class PostgresPodatki implements Podatki {
       aktiven: r.aktiven === true,
       prevodi: (r.prevodi as Recept["prevodi"]) ?? {},
       lastnikVlogaId: (r.lastnik_vloga_id as string | null) ?? null,
+      skladisce: (r.skladisce as ReceptVsebina["skladisce"]) ?? null,
       sestavine: sestavine.map((s) => ({
         kljuc: s.kljuc as string,
         surovinaId: (s.surovina_id as string | null) ?? null,
@@ -490,7 +496,9 @@ export class PostgresPodatki implements Podatki {
           [...polja, verzija, rid],
         );
       }
-      await t.q("update recepti set lastnik_vloga_id = $1 where id = $2", [v.lastnikVlogaId ?? null, rid]);
+      await t.q("update recepti set lastnik_vloga_id = $1, skladisce = $2 where id = $3", [
+        v.lastnikVlogaId ?? null, v.skladisce ?? null, rid,
+      ]);
       for (const [i, s] of v.sestavine.entries())
         await t.q(
           "insert into sestavine (recept_id, kljuc, surovina_id, ime, kolicina_g, vrstni_red) values ($1,$2,$3,$4,$5,$6)",
@@ -851,13 +859,18 @@ export class PostgresPodatki implements Podatki {
 
   async nastavitve(): Promise<Nastavitve> {
     const v = new Map((await this.db.q("select kljuc, vrednost from nastavitve")).map((x) => [x.kljuc, x.vrednost]));
-    return { urnaPostavkaEur: Number(v.get("urna_postavka_eur") ?? 0), rezijaPct: Number(v.get("rezija_pct") ?? 0) };
+    return {
+      urnaPostavkaEur: Number(v.get("urna_postavka_eur") ?? 0),
+      rezijaPct: Number(v.get("rezija_pct") ?? 0),
+      opozoriloRokDni: Number(v.get("opozorilo_rok_dni") ?? 2),
+    };
   }
 
   async shraniNastavitve(n: Nastavitve, uporabnikId: string) {
     for (const [kljuc, vrednost] of [
       ["urna_postavka_eur", String(n.urnaPostavkaEur)],
       ["rezija_pct", String(n.rezijaPct)],
+      ...(n.opozoriloRokDni === undefined ? [] : [["opozorilo_rok_dni", String(n.opozoriloRokDni)]]),
     ]) {
       await this.db.q(
         `insert into nastavitve (kljuc, vrednost, spremenil_id, spremenjeno) values ($1,$2,$3, now())
@@ -1019,10 +1032,10 @@ export class PostgresPodatki implements Podatki {
 
   async dodajPlanNalogo(v: NovaPlanNaloga) {
     const [r] = await this.db.q(
-      `insert into plan_naloge (datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status, vloga_id)
+      `insert into plan_naloge (datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status, vloga_id, vrsta, narocilo_kupca_id)
        values ($1::date, (select coalesce(max(vrstni_red), -1) + 1 from plan_naloge where datum = $1::date),
-               $2, $3, $4::jsonb, $5, 'odprto', (select lastnik_vloga_id from recepti where id = $2)) returning id`,
-      [v.datum, v.receptId, v.besedilo, js(v.narocilo), v.opomba],
+               $2, $3, $4::jsonb, $5, 'odprto', (select lastnik_vloga_id from recepti where id = $2), $6, $7) returning id`,
+      [v.datum, v.receptId, v.besedilo, js(v.narocilo), v.opomba, v.vrsta ?? null, v.narociloKupcaId ?? null],
     );
     return r.id as string;
   }
@@ -1076,11 +1089,31 @@ export class PostgresPodatki implements Podatki {
     ).map(vFiksno);
   }
 
+  async stetja(): Promise<Stetje[]> {
+    return (await this.db.q("select stetje from plan_naloge where stetje is not null")).map((v) => v.stetje as Stetje);
+  }
+
+  async shraniStetje(nalogaId: string, stetje: Stetje) {
+    const r = await this.db.q(
+      "update plan_naloge set stetje = $1::jsonb where id = $2 and stetje is null returning id",
+      [js(stetje), nalogaId],
+    );
+    return r.length === 1;
+  }
+
+  async nalogaNarocila(narociloId: string) {
+    const [v] = await this.db.q(
+      `${PostgresPodatki.PLAN_SELECT} where pn.narocilo_kupca_id = $1 and pn.arhivirano is null`,
+      [narociloId],
+    );
+    return v ? vNalogo(v) : null;
+  }
+
   async dodajFiksno(v: NovaFiksnaNaloga) {
     const [r] = await this.db.q(
-      `insert into fiksne_naloge (dan_v_tednu, recept_id, besedilo, razdelitev, opomba)
-       values ($1, $2, $3, $4::jsonb, $5) returning id`,
-      [v.danVTednu, v.receptId, v.besedilo, js(v.narocilo), v.opomba],
+      `insert into fiksne_naloge (dan_v_tednu, recept_id, besedilo, razdelitev, opomba, vrsta)
+       values ($1, $2, $3, $4::jsonb, $5, $6) returning id`,
+      [v.danVTednu, v.receptId, v.besedilo, js(v.narocilo), v.opomba, v.vrsta ?? null],
     );
     return r.id as string;
   }
@@ -1092,11 +1125,11 @@ export class PostgresPodatki implements Podatki {
   async dodajIzFiksne(f: FiksnaNaloga, datum: string) {
     const r = await this.db.q(
       `insert into plan_naloge
-       (datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status, fiksna_naloga_id, fiksna_datum, vloga_id)
+       (datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status, fiksna_naloga_id, fiksna_datum, vloga_id, vrsta)
        values ($1::date, (select coalesce(max(vrstni_red), -1) + 1 from plan_naloge where datum = $1::date),
-               $2, $3, $4::jsonb, $5, 'odprto', $6, $1::date, (select lastnik_vloga_id from recepti where id = $2))
+               $2, $3, $4::jsonb, $5, 'odprto', $6, $1::date, (select lastnik_vloga_id from recepti where id = $2), $7)
        on conflict (fiksna_naloga_id, fiksna_datum) where fiksna_naloga_id is not null do nothing returning id`,
-      [datum, f.receptId, f.besedilo, js(f.narocilo), f.opomba, f.id],
+      [datum, f.receptId, f.besedilo, js(f.narocilo), f.opomba, f.id, f.vrsta ?? null],
     );
     return r.length === 1;
   }

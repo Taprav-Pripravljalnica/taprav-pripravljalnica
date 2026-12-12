@@ -438,6 +438,28 @@ export const sl = {
     dodajOdsotnost: "Dodaj odsotnost",
   },
 
+  zaloga: {
+    naslov: "Zaloga",
+    obhod: "Obhod skladišč",
+    zacni: "Začni obhod",
+    poglej: "Poglej štetje",
+    pojasnilo: "Vpiši, koliko je izdelka. Prazno polje ostane po izračunu.",
+    izracun: (n: number) => `po izračunu ${n}`,
+    shrani: "Shrani štetje",
+    shranjeno: "Štetje je shranjeno.",
+    pripraviPlan: "Pripravi plan dela",
+    izdano: "Izdano",
+    kolicina: "Izdana količina",
+    naZalogi: (n: number) => `na zalogi ${n}`,
+    skladisce: "Skladišče (za obhod)",
+    skladisca: { hladilnica: "Hladilnica", zamrzovalnik: "Zamrzovalnik", suho: "Suho skladišče", brez: "Brez skladišča" },
+    opozorila: "Rok uporabe",
+    pretekla: (d: string) => `rok je potekel: ${d}`,
+    potece: (d: string) => `rok poteče: ${d}`,
+    odpisi: "Vpiši odpis",
+    dniPrej: "Opozorilo pred iztekom roka (dni)",
+  },
+
   uporabniki: {
     delovneVloge: "Delovne vloge",
     nov: "Nov uporabnik",
@@ -467,6 +489,7 @@ export const sl = {
       vidi_cene: "Vidi cene, stroške, marže in promet",
       ureja_zalogo: "Ureja zalogo za teden",
       potrdi_plan: "Potrdi plan",
+      obhod: "Obhod skladišč (štetje zaloge)",
     },
   },
 

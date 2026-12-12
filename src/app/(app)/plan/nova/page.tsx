@@ -7,7 +7,7 @@ import { ObrazecNaloge } from "./obrazec-naloge";
 export default async function NovaNaloga({ searchParams }: PageProps<"/plan/nova">) {
   const B = await besedila();
   await zahtevajAdmina();
-  const { datum } = await searchParams;
+  const { datum, recept, nazaj } = await searchParams;
   const p = await podatki();
   const recepti = (
     await Promise.all((await p.seznamReceptov()).filter((r) => r.aktiven).map((r) => p.receptPoId(r.id)))
@@ -16,7 +16,12 @@ export default async function NovaNaloga({ searchParams }: PageProps<"/plan/nova
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-3xl font-bold">{B.plan.novaNaslov}</h1>
-      <ObrazecNaloge recepti={recepti} zacetniDatum={veljavenDatum(datum) ? datum : danes()} />
+      <ObrazecNaloge
+        recepti={recepti}
+        zacetniDatum={veljavenDatum(datum) ? datum : danes()}
+        zacetniRecept={typeof recept === "string" ? recept : undefined}
+        nazaj={typeof nazaj === "string" && /^\/obhod\/[\w-]+$/.test(nazaj) ? nazaj : undefined}
+      />
     </section>
   );
 }

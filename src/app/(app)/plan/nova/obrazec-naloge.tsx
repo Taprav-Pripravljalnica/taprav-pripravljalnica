@@ -12,12 +12,22 @@ import { dodajNalogo } from "../../plan-akcije";
 const izbira = (aktivna: boolean) =>
   `min-h-10 rounded-xl px-4 text-lg font-semibold text-left ${aktivna ? "bg-green-800 text-white" : "bg-gray-200"}`;
 
-export function ObrazecNaloge({ recepti, zacetniDatum }: { recepti: Recept[]; zacetniDatum: string }) {
+export function ObrazecNaloge({
+  recepti,
+  zacetniDatum,
+  zacetniRecept,
+  nazaj = "/",
+}: {
+  recepti: Recept[];
+  zacetniDatum: string;
+  zacetniRecept?: string;
+  nazaj?: string;
+}) {
   const B = useB();
   const router = useRouter();
   const [datum, setDatum] = useState(zacetniDatum);
-  const [vrsta, setVrsta] = useState<"recept" | "prosta">(recepti.length ? "recept" : "prosta");
-  const [receptId, setReceptId] = useState(recepti[0]?.id ?? "");
+  const [vrsta, setVrsta] = useState<"recept" | "prosta" | "obhod">(recepti.length ? "recept" : "prosta");
+  const [receptId, setReceptId] = useState(recepti.find((r) => r.id === zacetniRecept)?.id ?? recepti[0]?.id ?? "");
   const [besedilo, setBesedilo] = useState("");
   const [zKolicino, setZKolicino] = useState(false);
   const [narocilo, setNarocilo] = useState<Narocilo>({ nacin: "sarze", sarze: 1, kosi: {} });
@@ -37,9 +47,10 @@ export function ObrazecNaloge({ recepti, zacetniDatum }: { recepti: Recept[]; za
         besedilo: vrsta === "prosta" ? besedilo : "",
         narocilo: vrsta === "recept" && zKolicino ? narocilo : null,
         opomba,
+        vrsta: vrsta === "obhod" ? "obhod" : undefined,
       });
       if (!r.ok) return setNapaka(r.napaka);
-      router.push("/");
+      router.push(nazaj);
       router.refresh();
     });
 
@@ -57,12 +68,15 @@ export function ObrazecNaloge({ recepti, zacetniDatum }: { recepti: Recept[]; za
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-xl font-bold">{B.plan.vrsta}</legend>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           <button type="button" className={izbira(vrsta === "recept")} onClick={() => setVrsta("recept")}>
             {B.plan.recept}
           </button>
           <button type="button" className={izbira(vrsta === "prosta")} onClick={() => setVrsta("prosta")}>
             {B.plan.prostaNaloga}
+          </button>
+          <button type="button" className={izbira(vrsta === "obhod")} onClick={() => setVrsta("obhod")}>
+            {B.zaloga.obhod}
           </button>
         </div>
       </fieldset>
@@ -90,7 +104,7 @@ export function ObrazecNaloge({ recepti, zacetniDatum }: { recepti: Recept[]; za
             <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={preracun} />
           )}
         </>
-      ) : (
+      ) : vrsta === "obhod" ? null : (
         <input
           value={besedilo}
           onChange={(e) => setBesedilo(e.target.value)}

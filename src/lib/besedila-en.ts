@@ -427,6 +427,28 @@ export const en: DelniPrevod = {
     dodajOdsotnost: "Add absence",
   },
 
+  zaloga: {
+    naslov: "Stock",
+    obhod: "Stock round",
+    zacni: "Start stock round",
+    poglej: "View count",
+    pojasnilo: "Enter how much there is. An empty field keeps the calculated number.",
+    izracun: (n: number) => `calculated ${n}`,
+    shrani: "Save count",
+    shranjeno: "Count saved.",
+    pripraviPlan: "Prepare work plan",
+    izdano: "Issued",
+    kolicina: "Issued quantity",
+    naZalogi: (n: number) => `in stock ${n}`,
+    skladisce: "Storage (for stock round)",
+    skladisca: { hladilnica: "Fridge", zamrzovalnik: "Freezer", suho: "Dry storage", brez: "No storage set" },
+    opozorila: "Use-by date",
+    pretekla: (d: string) => `expired: ${d}`,
+    potece: (d: string) => `expires: ${d}`,
+    odpisi: "Record waste",
+    dniPrej: "Warning before expiry (days)",
+  },
+
   uporabniki: {
     delovneVloge: "Work roles",
     nov: "New user",
@@ -455,6 +477,7 @@ export const en: DelniPrevod = {
     pravicaImena: {
       vidi_cene: "Sees prices, costs, margins and turnover",
       ureja_zalogo: "Edits stock for the week",
+      obhod: "Stock round (counting)",
       potrdi_plan: "Confirms the plan",
     },
   },

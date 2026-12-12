@@ -8,6 +8,8 @@ import { zabeleziPrivzetega } from "@/lib/vloge-streznik";
 
 export class NapakaPlana extends Error {}
 
+const OBHOD = "Obhod skladišč";
+
 async function naloga(id: string) {
   const p = await podatki();
   const n = await p.planNalogaPoId(id);
@@ -46,6 +48,8 @@ export async function koncaj(u: Uporabnik, id: string) {
     if (n.receptId) throw new NapakaPlana("Naloga z receptom se konča ob koncu izvedbe recepta.");
   }
   if (n.status === "koncano") return;
+  if (n.vrsta === "obhod") throw new NapakaPlana("Obhod se konča, ko shraniš štetje.");
+  if (n.vrsta === "izdaja") throw new NapakaPlana("Izdaja se konča, ko vpišeš izdano količino.");
   await zabeleziPrivzetega(p, n);
   await p.posodobiNalogo(id, {
     status: "koncano",
@@ -89,13 +93,14 @@ function preveriNarocilo(x: unknown): NarociloKolicine | null {
 
 export async function dodaj(
   u: Uporabnik,
-  v: { datum: unknown; receptId: unknown; besedilo: unknown; narocilo: unknown; opomba: unknown },
+  v: { datum: unknown; receptId: unknown; besedilo: unknown; narocilo: unknown; opomba: unknown; vrsta?: unknown },
 ) {
   samoAdmin(u);
   if (!veljavenDatum(v.datum)) throw new NapakaPlana("Izberi datum.");
   const p = await podatki();
-  const receptId = typeof v.receptId === "string" && v.receptId ? v.receptId : null;
-  const besedilo = typeof v.besedilo === "string" ? v.besedilo.trim().slice(0, 300) : "";
+  const obhod = v.vrsta === "obhod";
+  const receptId = !obhod && typeof v.receptId === "string" && v.receptId ? v.receptId : null;
+  const besedilo = obhod ? OBHOD : typeof v.besedilo === "string" ? v.besedilo.trim().slice(0, 300) : "";
   if (!receptId && !besedilo) throw new NapakaPlana("Izberi recept ali vpiši nalogo.");
   if (receptId) {
     const r = await p.receptPoId(receptId);
@@ -103,6 +108,7 @@ export async function dodaj(
   }
   const opomba = typeof v.opomba === "string" ? v.opomba.trim().slice(0, 500) : "";
   return p.dodajPlanNalogo({
+    vrsta: obhod ? "obhod" : null,
     datum: v.datum,
     receptId,
     besedilo: receptId ? null : besedilo,
@@ -154,18 +160,20 @@ export async function razporedi(u: Uporabnik, spremembe: unknown) {
 
 export async function dodajFiksno(
   u: Uporabnik,
-  v: { danVTednu: unknown; receptId: unknown; besedilo: unknown; narocilo: unknown; opomba: unknown },
+  v: { danVTednu: unknown; receptId: unknown; besedilo: unknown; narocilo: unknown; opomba: unknown; vrsta?: unknown },
 ) {
   samoAdmin(u);
   const dan = Number(v.danVTednu);
   if (!Number.isInteger(dan) || dan < 1 || dan > 7) throw new NapakaPlana("Izberi dan v tednu.");
   const p = await podatki();
-  const receptId = typeof v.receptId === "string" && v.receptId ? v.receptId : null;
-  const besedilo = typeof v.besedilo === "string" ? v.besedilo.trim().slice(0, 300) : "";
+  const obhod = v.vrsta === "obhod";
+  const receptId = !obhod && typeof v.receptId === "string" && v.receptId ? v.receptId : null;
+  const besedilo = obhod ? OBHOD : typeof v.besedilo === "string" ? v.besedilo.trim().slice(0, 300) : "";
   if (!receptId && !besedilo) throw new NapakaPlana("Izberi recept ali vpiši nalogo.");
   if (receptId && !(await p.receptPoId(receptId))?.aktiven) throw new NapakaPlana("Recept ne obstaja.");
   const opomba = typeof v.opomba === "string" ? v.opomba.trim().slice(0, 500) : "";
   return p.dodajFiksno({
+    vrsta: obhod ? "obhod" : null,
     danVTednu: dan,
     receptId,
     besedilo: receptId ? null : besedilo,

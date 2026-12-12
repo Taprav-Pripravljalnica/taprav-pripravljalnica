@@ -23,7 +23,7 @@ export function FiksneNaloge({
   const router = useRouter();
   const [odprto, setOdprto] = useState(false);
   const [dan, setDan] = useState(1);
-  const [vrsta, setVrsta] = useState<"recept" | "prosta">(recepti.length ? "recept" : "prosta");
+  const [vrsta, setVrsta] = useState<"recept" | "prosta" | "obhod">(recepti.length ? "recept" : "prosta");
   const [receptId, setReceptId] = useState(recepti[0]?.id ?? "");
   const [besedilo, setBesedilo] = useState("");
   const [zKolicino, setZKolicino] = useState(false);
@@ -42,6 +42,7 @@ export function FiksneNaloge({
         besedilo: vrsta === "prosta" ? besedilo : "",
         narocilo: vrsta === "recept" && zKolicino ? narocilo : null,
         opomba,
+        vrsta: vrsta === "obhod" ? "obhod" : undefined,
       });
       if (!r.ok) return setNapaka(r.napaka);
       setNapaka(null);
@@ -76,12 +77,15 @@ export function FiksneNaloge({
               ))}
             </div>
           </fieldset>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             <button type="button" className={izbira(vrsta === "recept")} onClick={() => setVrsta("recept")}>
               {B.plan.recept}
             </button>
             <button type="button" className={izbira(vrsta === "prosta")} onClick={() => setVrsta("prosta")}>
               {B.plan.prostaNaloga}
+            </button>
+            <button type="button" className={izbira(vrsta === "obhod")} onClick={() => setVrsta("obhod")}>
+              {B.zaloga.obhod}
             </button>
           </div>
           {vrsta === "recept" ? (
@@ -102,7 +106,7 @@ export function FiksneNaloge({
                 <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={preracun} />
               )}
             </>
-          ) : (
+          ) : vrsta === "obhod" ? null : (
             <input
               value={besedilo}
               onChange={(e) => setBesedilo(e.target.value)}

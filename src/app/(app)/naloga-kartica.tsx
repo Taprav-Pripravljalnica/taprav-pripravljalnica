@@ -7,8 +7,10 @@ import { AlertTriangle, BookOpen, Check, Hand, Play, Trash2, Undo2, UserCheck } 
 import { useB } from "@/components/jezik";
 import type { PlanNaloga } from "@/lib/podatki/tipi";
 import type { NalogaZLastnikom } from "@/lib/urnik";
+import type { PosebnaNaloga } from "@/lib/zaloga-streznik";
 import {
   dodeliNalogo,
+  izdanoAkcija,
   koncajNalogo,
   odstraniNalogo,
   prevzemiNalogo,
@@ -16,7 +18,7 @@ import {
   type RezultatPlana,
 } from "./plan-akcije";
 
-export type NalogaPrikaz = NalogaZLastnikom & { kolicina: string | null; izvedbaId: string | null };
+export type NalogaPrikaz = NalogaZLastnikom & { kolicina: string | null; izvedbaId: string | null; posebna?: PosebnaNaloga };
 
 const BARVE: Record<PlanNaloga["status"], string> = {
   odprto: "border-gray-300 bg-white",
@@ -44,6 +46,7 @@ export function NalogaKartica({
   const [napaka, setNapaka] = useState<string | null>(null);
   const [poteka, zacni] = useTransition();
   const [brisem, setBrisem] = useState(false);
+  const [izdano, setIzdano] = useState<string | null>(null);
 
   const izvedi = (fn: () => Promise<RezultatPlana>) =>
     zacni(async () => {
@@ -55,7 +58,7 @@ export function NalogaKartica({
 
   const moja = jaz && n.prevzelId === jaz.id;
   const admin = jaz?.vloga === "admin";
-  const ime = n.receptIme ?? n.besedilo ?? "";
+  const ime = n.vrsta === "obhod" ? B.zaloga.obhod : (n.receptIme ?? n.besedilo ?? "");
 
   return (
     <article
@@ -97,6 +100,36 @@ export function NalogaKartica({
 
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
 
+      {n.posebna?.smeObhod && (
+        <Link href={`/obhod/${n.id}`} className={`${gumb} ${n.status === "koncano" ? "bg-gray-200" : "bg-green-800 text-white"}`}>
+          <Play size={24} /> {n.status === "koncano" ? B.zaloga.poglej : B.zaloga.zacni}
+        </Link>
+      )}
+
+      {n.posebna?.smeIzdati && n.status !== "koncano" && (
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            inputMode="numeric"
+            aria-label={B.zaloga.kolicina}
+            value={izdano ?? String(n.posebna.preostanek)}
+            onChange={(e) => setIzdano(e.target.value)}
+            className="h-10 w-24 rounded-xl border-2 border-gray-300 bg-white text-center text-xl font-bold"
+          />
+          <button
+            type="button"
+            disabled={poteka}
+            onClick={() => {
+              setIzdano(null);
+              izvedi(() => izdanoAkcija(n.id, izdano ?? String(n.posebna!.preostanek)));
+            }}
+            className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}
+          >
+            <Check size={24} /> {B.zaloga.izdano}
+          </button>
+          <span className="text-lg text-gray-700">{B.zaloga.naZalogi(n.posebna.naZalogi)}</span>
+        </div>
+      )}
+
       {jaz && n.status !== "koncano" && (
         <div className="flex flex-wrap gap-2">
           {(n.status === "odprto" || (n.samodejni && !moja)) && (
@@ -124,7 +157,7 @@ export function NalogaKartica({
             </Link>
           )}
 
-          {(moja || admin) && !n.receptId && n.status !== "odprto" && (
+          {(moja || admin) && !n.receptId && !n.vrsta && n.status !== "odprto" && (
             <button
               type="button"
               disabled={poteka}

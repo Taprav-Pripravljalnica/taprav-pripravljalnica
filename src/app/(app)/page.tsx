@@ -8,6 +8,8 @@ import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { trenutniUporabnik } from "@/lib/seja";
 import { zagotoviFiksne } from "@/lib/plan-streznik";
 import { zLastniki } from "@/lib/vloge-streznik";
+import { opozorilaRoka, posebneNaloge } from "@/lib/zaloga-streznik";
+import { AlertTriangle } from "lucide-react";
 import { PogledPlana } from "./pogled-plana";
 import { NalogaKartica, type NalogaPrikaz } from "./naloga-kartica";
 import { Osvezevalec } from "./osvezevalec";
@@ -42,6 +44,9 @@ export default async function PlanDela() {
   const izvedbaNaloge = new Map(mojeIzvedbe.filter((i) => i.planNalogaId).map((i) => [i.planNalogaId!, i.id]));
   const uporabniki = u?.vloga === "admin" ? (await p.seznamUporabnikov()).filter((x) => x.aktiven) : [];
 
+  const posebne = await posebneNaloge(u, [...naloge, ...zamujene]);
+  const opozorila = u ? await opozorilaRoka(vJeziku) : [];
+
   const prikaz = (n: PlanNaloga): NalogaPrikaz => {
     const r = n.receptId ? recepti.get(n.receptId) : null;
     return {
@@ -49,6 +54,7 @@ export default async function PlanDela() {
       receptIme: r?.ime ?? n.receptIme,
       kolicina: r && n.narocilo ? povzetekKolicine(r, n.narocilo) : null,
       izvedbaId: izvedbaNaloge.get(n.id) ?? null,
+      posebna: posebne.get(n.id),
     };
   };
 
@@ -99,6 +105,25 @@ export default async function PlanDela() {
           </Link>
         )}
       </div>
+
+      {opozorila.length > 0 && (
+        <div className="flex flex-col gap-2 rounded-xl border-2 border-red-600 bg-red-50 p-4">
+          <h2 className="flex items-center gap-2 text-xl font-bold text-red-800">
+            <AlertTriangle size={24} /> {B.zaloga.opozorila}
+          </h2>
+          <ul className="flex flex-col gap-1 text-lg">
+            {opozorila.map((o) => (
+              <li key={`${o.kljuc}|${o.izdelano}|${o.kolicina}`}>
+                <b>{o.recept} · {o.embalaza}</b>: {o.kolicina} ×,{" "}
+                {(o.pretecena ? B.zaloga.pretekla : B.zaloga.potece)(imeDneva(o.izteka!, false, B.locale))}
+              </li>
+            ))}
+          </ul>
+          <Link href="/odpisi" className="self-start text-lg font-semibold text-red-800 underline">
+            {B.zaloga.odpisi}
+          </Link>
+        </div>
+      )}
 
       {razdelki.map(({ naslov, naloge: seznam, nujno }) => (
         <div key={naslov} className="flex flex-col gap-3">

@@ -234,6 +234,11 @@ export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: st
   ["recepti", "lastnik_vloga_id", "text references delovne_vloge(id)"],
   ["plan_naloge", "vloga_id", "text references delovne_vloge(id)"],
   ["plan_naloge", "privzeti_lastnik_id", "text references uporabniki(id)"],
+  ["plan_naloge", "vrsta", "text check (vrsta in ('obhod','izdaja'))"],
+  ["plan_naloge", "narocilo_kupca_id", "text references narocila_kupcev(id)"],
+  ["plan_naloge", "stetje", "text"],
+  ["fiksne_naloge", "vrsta", "text check (vrsta = 'obhod')"],
+  ["recepti", "skladisce", "text check (skladisce in ('hladilnica','zamrzovalnik','suho'))"],
 ];
 
 /** Indeksi, ki se ustvarijo po dopolnitvah. */

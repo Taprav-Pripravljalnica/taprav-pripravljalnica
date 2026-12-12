@@ -2,7 +2,7 @@
 // in opis razlik med verzijami. Čista logika – uporablja jo strežnik
 // (pred shranjevanjem) in urejevalnik (sproti, za opozorila).
 
-import type { Faza, MejaKkt, ReceptVsebina, Surovina } from "./podatki/tipi";
+import { SKLADISCA, type Faza, type MejaKkt, type ReceptVsebina, type Surovina } from "./podatki/tipi";
 import { razpolozljiveSpremenljivke } from "./preracun";
 
 /** "Česen v prahu" -> "cesen_v_prahu" (ime spremenljivke za korake). */
@@ -110,6 +110,7 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
     izgubePct: Math.min(50, Math.max(0, stevilo(v.izgubePct) || 0)),
     rokUporabeDni: neobvezno(v.rokUporabeDni),
     shranjevanje: besedilo(v.shranjevanje, 120) || null,
+    skladisce: SKLADISCA.find((s) => s === v.skladisce) ?? null,
     alergeni: seznam(v.alergeni, 40),
     stdCasPripravaMin: Math.max(0, stevilo(v.stdCasPripravaMin) || 0),
     stdCasDeloMin: Math.max(0, stevilo(v.stdCasDeloMin) || 0),
@@ -195,6 +196,7 @@ export function razlikeVerzij(stara: ReceptVsebina | null, nova: ReceptVsebina):
   for (const [ime, f] of polja) {
     if (String(f(stara) ?? "") !== String(f(nova) ?? "")) r.push(`${ime}: ${f(stara) ?? "–"} → ${f(nova) ?? "–"}`);
   }
+  if ((stara.skladisce ?? null) !== (nova.skladisce ?? null)) r.push("Spremenjeno skladišče.");
   if ((stara.lastnikVlogaId ?? null) !== (nova.lastnikVlogaId ?? null)) r.push("Spremenjena vloga lastnika naloge.");
   const stareS = new Map(stara.sestavine.map((s) => [s.kljuc, s]));
   const noveS = new Map(nova.sestavine.map((s) => [s.kljuc, s]));

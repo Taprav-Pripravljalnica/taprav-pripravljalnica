@@ -10,7 +10,7 @@ export const JEZIKI: Jezik[] = ["sl", "en"];
  * Posamezne pravice, ki jih admin nastavi osebi (Dopolnilo 2).
  * Admin ima vse pravice vedno; uporabnik samo tiste, ki jih je dobil.
  */
-export const PRAVICE = ["vidi_cene", "ureja_zalogo", "potrdi_plan"] as const;
+export const PRAVICE = ["vidi_cene", "ureja_zalogo", "potrdi_plan", "obhod"] as const;
 export type Pravica = (typeof PRAVICE)[number];
 
 export interface Uporabnik {
@@ -99,6 +99,16 @@ export interface MaterialEmbalaze {
 export interface Nastavitve {
   urnaPostavkaEur: number; // ena skupna urna postavka
   rezijaPct: number; // režijski pribitek v %
+  opozoriloRokDni?: number; // koliko dni pred iztekom serije opozorimo (privzeto 2)
+}
+
+export const SKLADISCA = ["hladilnica", "zamrzovalnik", "suho"] as const;
+export type Skladisce = (typeof SKLADISCA)[number];
+
+/** Štetje zaloge ob obhodu, shranjeno pri nalogi v planu. Količine so v enotah embalaže. */
+export interface Stetje {
+  cas: number; // ms
+  vrstice: { receptId: string; embalazaKljuc: string; kolicina: number }[];
 }
 
 /** Meje številčne KKT (npr. temperatura); vsaj ena je vpisana. */
@@ -129,6 +139,7 @@ export interface ReceptVsebina {
   izgubePct: number;
   rokUporabeDni: number | null;
   shranjevanje: string | null;
+  skladisce?: Skladisce | null;
   alergeni: string[];
   stdCasPripravaMin: number;
   stdCasDeloMin: number;
@@ -309,6 +320,9 @@ export interface PlanNaloga {
   vlogaIme: string | null;
   privzetiLastnikId: string | null; // kdo je bil lastnik, ko je naloga dobila izvajalca
   privzetiLastnikIme: string | null;
+  vrsta: "obhod" | "izdaja" | null; // posebni nalogi; null = recept ali prosta naloga
+  narociloKupcaId: string | null; // pri »izdaja«
+  stetje: Stetje | null; // pri končanem obhodu
 }
 
 /** Predloga, ki se vsak teden samodejno doda v plan. */
@@ -321,12 +335,16 @@ export interface FiksnaNaloga {
   narocilo: NarociloKolicine | null;
   opomba: string | null;
   aktivna: boolean;
+  vrsta?: "obhod" | null;
 }
 
 export type NovaFiksnaNaloga = Omit<FiksnaNaloga, "id" | "receptIme" | "aktivna">;
+// (vrsta pri fiksni nalogi: samo »obhod«)
 
 export interface NovaPlanNaloga {
   datum: string;
+  vrsta?: PlanNaloga["vrsta"];
+  narociloKupcaId?: string | null;
   receptId: string | null;
   besedilo: string | null;
   narocilo: NarociloKolicine | null;

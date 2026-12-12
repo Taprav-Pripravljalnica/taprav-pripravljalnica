@@ -25,6 +25,7 @@ import type {
   OdpisPrikaz,
   Odstopanje,
   OdstopanjePrikaz,
+  Stetje,
   ShranjenDogodek,
   Recept,
   ReceptPovzetek,
@@ -196,6 +197,13 @@ export interface Podatki {
   posodobiNalogo(id: string, s: SpremembaNaloge): Promise<void>;
   /** Nastavi dan in vrstni red nalog (premikanje v tedenskem planu). */
   razporediDan(datum: string, ids: string[]): Promise<void>;
+
+  /** Vsa štetja (tudi iz arhiviranih nalog – štetje je dejstvo). */
+  stetja(): Promise<Stetje[]>;
+  /** Shrani štetje pri nalogi obhoda; false, če je že shranjeno. */
+  shraniStetje(nalogaId: string, stetje: Stetje): Promise<boolean>;
+  /** Nearhivirana naloga »Pripravi izdajo« za naročilo. */
+  nalogaNarocila(narociloId: string): Promise<PlanNaloga | null>;
 
   // --- Fiksne naloge ----------------------------------------------------------
   seznamFiksnih(): Promise<FiksnaNaloga[]>;
