@@ -1,193 +1,27 @@
 # Napredek – Taprav Pripravljalnica
 
-## Faza 0 – Postavitev
+Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
-- [x] 1. GitHub račun (`jakasodja`) – že obstaja
-- [x] 2. Orodja: Git, Node.js – že nameščena
-- [x] 3. Zasebni repozitorij `taprav-pripravljalnica` na GitHubu, povezan z mapo `C:\Prep-manager`
-- [x] 4. Ogrodje aplikacije (Next.js 16 + TypeScript + Tailwind, PWA: manifest in ikone)
-- [x] 5. Podatki lokalno:
-  - shema baze za Supabase: `supabase/migrations/`
-  - podatkovna plast: `src/lib/podatki/` (lokalno: SQLite baza v mapi `lokalni-podatki/`)
-  - testni podatki: 2 admina, 3 uporabniki, recept Smetanova omaka z zelišči
-  - testni PIN-i so v `src/lib/podatki/testni-podatki.ts`
-- [x] 6. Test na računalniku in telefonu v istem Wi-Fi (Jaka, 9. 12. 2026: deluje)
-- [x] 7. Predaja programerju: [`PREDAJA.md`](PREDAJA.md) (Supabase, Vercel, nastavitve, preverjanje po objavi). Jaka doda programerja na GitHub.
-  - Že narejeno: Supabase izvedba podatkovne plasti (`src/lib/podatki/postgres/`). Preklop = nastavitve
-    `PODATKI=supabase`, `DATABASE_URL`, `SEJA_SKRIVNOST`, `ZACETNI_ADMIN_IME`/`ZACETNI_ADMIN_PIN` (glej `.env.example`).
-  - Testirano na pravem Postgresu (PGlite) z istimi migracijami in istimi testi kot lokalna baza.
+## Stanje
 
-## Gradnja (vrstni red iz SPEC.md, poglavje 12)
+- Narejeno: vseh 9 korakov gradnje iz `SPEC.md`, Dopolnilo 1, večjezičnost (sl/en), stroški–ceniki–promet–seznam surovin, Dopolnilo 3 (deli A–H, G2, U), razdelitev recepta na dva dni.
+- Navodila za Dopolnilo 3: Google Drive, mapa »Dopolnilo 3 – prompti za Claude Code«, en dokument na del. Starejši skupni dokument »2026-12-11_pripravljalnica_app-dopolnilo-3« ima zastarele dele D, E, F in H.
 
-- [x] 1. Prijava s PIN-om, vloge, spodnja navigacija s 6 zavihki
-  - Odločitev (Jaka, 9. 12. 2026): **Plan dela je viden brez PIN-a (samo ogled)**, vse ostalo zahteva prijavo.
-  - Seja 30 dni (podpisan piškotek), 5 napačnih PIN-ov → 1 min zaklepa, zavihek Admin samo za admine.
-  - Telefon: spodnja vrstica; tablica/računalnik: meni na levi.
-- [x] 2. Recepti: seznam in pregled recepta z izbiro količine (šarže / skupaj kg / po embalaži)
-  - Preračun: `src/lib/preracun.ts` (sestavine na cel gram, najprej embalaža z naročilom, ostanek v zadnjo, nalepke, izgube % pri vpisu po embalaži).
-  - Spremenljivke v korakih: `{kljuc_sestavine}` → »10.000 g kisla smetana«, `{st_<kljuc_embalaze>}` (npr. `{st_vrecka_kt}`, `{st_omacnica}`), `{st_nalepk}`, `{skupaj_kg}`.
-  - Pogoj koraka: npr. `st_vrecka_kt > 0`.
-- [x] 3. Izvedba recepta: zasloni 1–4
-  - Recept → »Začni izvedbo« → količina (predlog = zadnja narejena šarža) → »Začni pripravo«.
-  - Priprava: štoparica teče, kljukice (sestavine, postaja, KKT, embalaža), »Začni delo« se odklene.
-  - Delovni način: velik trenutni korak, KKT v koraku, pogojni koraki izpuščeni, timer koraka, Pavza, Odpis; zaslon ne ugasne (deluje samo na HTTPS – torej na spletni verziji, ne prek domačega Wi-Fi).
-  - Zaključek: izplen po embalaži (kg in %), odpisi v izvedbi, komentar, tvoj čas proti standardu (za 1 šaržo).
-  - Čas beleži strežnik. Vsak klik je dogodek, ki se najprej shrani v napravo; brez povezave izvedba teče naprej in se pošlje, ko se povezava vrne.
-  - Izvedba si zapomni verzijo recepta (HACCP). Nedokončane izvedbe so v zavihku Moje naloge.
-  - »Na čakanje«: glej gradnjo 8.
-- [x] 4. Plan dela: dnevni pogled, prevzem naloge, status v realnem času
-  - Domači zaslon: Danes – odprto / v delu / končano danes, Ta teden (do nedelje). Gost vidi vse brez gumbov.
-  - Admin: »Dodaj nalogo« (recept s količino ali prosta naloga, opomba), Dodeli, Sprosti, Izbriši.
-  - Uporabnik: Prevzemi (dva hkrati → samo prvi), Sprosti, Končano (prosta naloga).
-  - Naloga z receptom: »Začni recept« prenese količino in opombo iz plana; naloga gre »V delu«, ob koncu izvedbe »Končano«, ob preklicu nazaj na »Prevzeto«.
-  - Osveževanje vsakih 10 s (ko bo Supabase, se lahko zamenja z Realtime).
-  - Moje naloge: izvedbe v teku + moje prevzete naloge.
+## Odprto
 
-- [x] 5. Odpisi
-  - »Nov odpis«: izdelek ali surovina (predlogi iz receptov in sestavin ali prosto besedilo), količina v g ali kos, razlog, opomba (obvezna pri »drugo«). Datum in oseba samodejno.
-  - Seznam po mesecih (puščici za prejšnji/naslednji mesec) s seštevkom. Uporabnik vidi svoje odpise, admin vse.
-  - Admin: »Izvoz CSV« (odpre se v Excelu s šumniki, ločilo »;«, decimalna vejica).
-  - Odpis med receptom uporablja isti obrazec in je viden v seznamu z oznako recepta.
+- [ ] Na Supabase zagnati migracije 015–023 (`supabase/migrations/`); po zapisih še niso zagnane.
+- [ ] Jaka: uvoz receptov – tabelo MERITVE izvozi kot XLSX, Admin → Uvoz receptov → »Preveri«, preglej povzetek, nato »Uvozi«. S pravim Googlovim izvozom še ni preizkušeno.
+- [ ] Po uvozu dopolni v urejevalniku: embalažo (teža, kupec), manjkajoče količine, zasedeno kapaciteto pri korakih s strojem.
+- [ ] Uvoz cen surovin iz tabele RVC (CSV/XLSX): pozneje, ko bo tabela urejena.
+- [ ] Samodejni prevod receptov ob shranjevanju (programer nastavi ključ prevajalske storitve).
+- [ ] Sporočila o napakah s strežnika in izvozi CSV so samo v slovenščini.
+- [ ] Planer: več različnih nalog hkrati v istem stroju (skupna polnitev pečice) – zdaj se časi seštejejo.
 
-## Dopolnilo 1 (9. 12. 2026, glej konec SPEC.md) – stanje
+## Na kaj paziti
 
-1. Nič se ne briše, samo arhivira:
-   - [x] Izvedbe: vsak klik je trajno v dnevniku dogodkov; preklicana izvedba ostane (status »preklicano«).
-   - [x] Recepti: vsaka sprememba je nova verzija, stare ostanejo.
-   - [x] Odpisi: brisanja ni.
-   - [x] Naloge v planu: »Odstrani« nalogo samo arhivira (kdo, kdaj); izvedba ostane povezana z nalogo.
-   - [x] Kljukice priprave se ob »Začni delo« shranijo v izvedbo (s težami in vsebino ob tistem trenutku).
-   - [x] Pregled preteklih tednov: Plan dela → »Teden« → puščica za prejšnji teden.
-2. Naprave: telefon/tablica za delo že deluje; računalniški pogledi (široke tabele, filtri) → pri Rezultatih in Adminu.
-3. [x] Surovine kot šifrant: tabela `surovine` (ime, enota, kategorija, alergeni, prevodi, arhiv), sestavina povezana s surovino; model za cene `surovine_cene` pripravljen (še ni v uporabi). Admin → Surovine.
-
-- [x] 6. Urejevalnik receptov za admine + zgodovina verzij
-  - Recepti → »Nov recept«, na receptu »Uredi« in »Zgodovina verzij« (samo admin).
-  - Urejevalnik: osnovni podatki, sestavine (izbira surovine s seznama, hitro dodajanje nove surovine), pripomočki, KKT, embalaža, koraki (faza, besedilo z gumbi za spremenljivke in predogledom, pogoj, timer, video, KKT). Premikanje s puščicama gor/dol.
-  - Osnovna šarža = vsota sestavin (samodejno). Predlog alergenov iz surovin.
-  - Preverjanje pred shranjevanjem (neznane spremenljivke, napačen pogoj, manjkajoči podatki) – vse napake naenkrat, v slovenščini.
-  - Vsako shranjevanje = nova verzija; zgodovina pokaže kdo, kdaj in kaj se je spremenilo.
-- [x] 7. Tedenski plan z drag and drop + fiksne naloge
-  - Plan dela: preklop »Danes | Teden«. Teden pon–ned, puščici za prejšnji/naslednji teden (pretekli tedni samo za ogled).
-  - Admin nalogo primi za ročaj in jo povleče na drug dan ali mesto (miška, prst na tablici, tudi tipkovnica). Naloga v delu ali končana ne more na drug dan.
-  - Admin → Fiksne naloge: dan v tednu, recept (s količino) ali prosta naloga, opomba; arhiv namesto brisanja.
-  - Fiksne naloge se same dodajo v plan za današnji in prihodnje dni (ob odprtju plana). Odstranjena ali premaknjena naloga se na prvotni dan ne doda ponovno.
-  - Telefon: dnevi drug pod drugim; tablica: 2–4 stolpci; velik zaslon: 7 stolpcev.
-- [x] 8. Več nalog hkrati
-  - V izvedbi: gumb »Na čakanje« (minute + razlog, npr. hlajenje 30 min). Odštevanje čez cel zaslon, »Nadaljuj to nalogo« ali »Na Moje naloge«.
-  - Čas čakanja se ne šteje kot delo; zapiše se posebej (pavza vrste »cakanje« z razlogom) in se pokaže na zaključku.
-  - Naenkrat je aktivna samo ena naloga: nove izvedbe ni mogoče začeti, dokler druga ni na čakanju ali končana.
-  - Ko čakanje poteče: rdeča pasica na vrhu kateregakoli zaslona, zvok in vibracija (»Utišaj« / »Odpri«); na Moje naloge so čakajoče naloge na vrhu z odštevanjem.
-  - Naloga v planu sledi: v delu ↔ na čakanju.
-  - Pavza: ustavi čas aktivne naloge; naloge na čakanju že tako niso delo, njihov timer (npr. hlajenje) teče naprej.
-  - Omejitev: opozorilo deluje, ko je aplikacija odprta (tudi v ozadju zavihka); ko je zaprta, bi rabili potisna obvestila.
-- [x] 9. Rezultati in izvoz CSV
-  - Uporabnik vidi svoje končane izvedbe, admin vse. Filtri: od–do (privzeto zadnjih 30 dni), oseba (admin), recept.
-  - Za vsako izvedbo: šarža, čas po fazah, skupaj proti standardu (iz verzije recepta, po kateri je bila narejena), odstopanje %, izplen %, odpis. Čakanje in pavze niso všteti v čas.
-  - Povprečja po receptu in osebi ter za vse skupaj.
-  - Računalnik: široka tabela; telefon: kartice. Admin: »Izvoz CSV« z istimi filtri.
-  - Grafi: kasneje (spec, poglavje 14).
-
-**Vseh 9 korakov gradnje iz SPEC.md je narejenih.**
-
-- [x] Admin → Uporabniki in PIN-i
-  - Nov uporabnik (ime, vloga, PIN – vpiši ali »Naključen PIN«), Uredi (ime, vloga), Nov PIN, V arhiv / Obnovi.
-  - PIN je unikaten in zakodiran (ni ga mogoče prebrati, le zamenjati). Arhiviran uporabnik se ne more prijaviti (tudi obstoječa prijava neha veljati).
-  - Sebe ne moreš dati v arhiv; vedno ostane vsaj en aktiven admin.
-
-## Dopolnilo 2 (večjezičnost, glej konec SPEC.md) – stanje
-
-- [x] Jeziki: slovenščina (sl) in angleščina (en). Hindijščina umaknjena (Jaka, 9. 12. 2026).
-- [x] Izbira jezika v glavi (SL / EN) – shrani se osebi (in napravi, tudi za goste). Stran za prijavo ima izbiro jezika.
-- [x] Vmesnik: `src/lib/besedila.ts` (sl), `besedila-en.ts`. Kar manjka, je slovensko.
-- [x] Prevodi receptov: na receptu »Prevodi« (admin) – ime, kategorija, shranjevanje, pripomočki, KKT, embalaža, koraki in KKT v korakih; slovenski izvirnik ob strani. Preverjanje: prevedeni korak mora imeti iste {spremenljivke}. Shrani se kot nova verzija; urejanje slovenščine prevode ohrani.
-- [x] Imena sestavin: Admin → Surovine → polje »Ime (EN)«.
-- [x] Prikaz: recepti, izvedba (vsi zasloni), plan/teden/moje naloge v jeziku osebe; številke in količine ostanejo.
-- [ ] Samodejni prevod ob shranjevanju (potrebuje prevajalsko storitev s ključem – nastavi programer).
-- [ ] Sporočila o napakah s strežnika so še samo v slovenščini; izvozi CSV ostanejo v slovenščini.
-- [ ] Opomba: če admin pozneje doda/premakne korake, preveri prevode (vezani so na vrstni red korakov).
-
-## Dopolnilo 2 – stroški, ceniki, promet, tedenski seznam surovin – stanje
-
-Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka → 4 kupci in ceniki → 5 promet in izdaje → 6 tedenski seznam surovin.
-
-- [x] 1. Pravice po osebi
-  - Admin → Uporabniki → gumb »Pravice« (samo za vlogo uporabnik): `vidi_cene` (cene, stroški, marže, promet), `ureja_zalogo`, `potrdi_plan`. Admin ima vse pravice vedno.
-  - Privzeto nima uporabnik nobene. Shranjeno v stolpcu `uporabniki.pravice` (migracija `20261210000006_pravice.sql`).
-  - V kodi: `imaPravico(u, "vidi_cene")` (`src/lib/pravice.ts`), `zahtevajPravico(...)` (`src/lib/seja.ts`). Naslednji koraki jo uporabijo za skrivanje cen.
-- [x] 2. Surovine s cenami – ročni vnos (Jaka, 10. 12. 2026: tabela RVC je neurejena, uvoz pride pozneje)
-  - Admin → Surovine: stolpca »Vrsta« in »Cena«; pri Uredi razdelek »Cena«: cena na kg (surovine v g) ali na kos, datum »velja od« (privzeto danes), dobavitelj (neobvezno).
-  - Nova cena doda nov zapis, stare ostanejo v zgodovini cen (kdo in kdaj je vnesel). »Popravek« = nov vnos.
-  - Vrsta zapisa: surovina / embalaža / nalepka (embalaža in nalepke so v šifrantu s ceno na kos).
-  - Cene vidi in ureja samo admin (`vidi_cene` za branje, vnos samo admin). Migracija `20261210000007_cene_surovin.sql`.
-  - Enote ni mogoče spremeniti, ko ima surovina ceno.
-  - [ ] Uvoz iz obstoječe tabele (CSV/XLSX): pozneje, ko bo struktura urejena. Model je pripravljen (nov vnos cene s datumom in dobaviteljem).
-- [x] 3. Strošek izdelka (planirani in dejanski)
-  - [x] Admin → Nastavitve stroškov: ena skupna urna postavka (€/h) in režijski pribitek (%). Migracija `20261210000008_strosek.sql`.
-  - [x] Material na enoto artikla: pri vsaki embalaži recepta (urejevalnik) seznam surovin iz šifranta + količina (npr. omačnica 50 g: 1 × omačnica + 1 × nalepka). Ročno, brez AI. Shrani se v verzijo recepta. Izbirnik sestavin kaže samo prave surovine.
-  - [x] Planirani strošek na pregledu recepta (admin ali pravica »vidi cene«): surovine, embalaža in nalepke, delo (standardni čas izvedbe × urna postavka), režija (% na surovine+embalažo+delo), skupaj, na kg, na enoto embalaže. Za izbrano količino. Čista logika: `src/lib/strosek.ts`.
-  - [x] Manjkajoča cena se ne računa kot 0 €: prikaže se opozorilo »strošek je nepopoln« s seznamom surovin brez cene.
-  - [x] Dejanski strošek: ob zaključku izvedbe se shrani posnetek planiranega in dejanskega stroška (`izvedbe_stroski`, migracija `20261210000009`) po cenah, ki so veljale na dan zaključka. Dejansko = surovine po naročeni količini, embalaža po dejansko napolnjenih kosih, delo po dejanskem času (brez pavz in čakanja), odpis ovrednoten, režija; na kg po dejanskem izplenu.
-  - Odpis se vrednoti po imenu: surovina/embalaža iz šifranta (enaka enota) = količina × cena; izdelek te izvedbe (v g) = količina × strošek izdelka na g. Ostalo je »neovrednoteno« in strošek je »nepopoln«.
-  - Rezultati: stolpec Strošek (plan / dejanski, na kg, oznaka »nepopoln« z razlogom v opisu), samo za admina ali pravico »vidi cene«. Izvoz CSV ima dodatne stolpce.
-  - Admin: gumb »Preračunaj« pri izvedbi brez posnetka ali z nepopolnim (npr. po vnosu manjkajoče cene z datumom izvedbe). Nov izračun doda nov zapis, stari ostanejo. Odpis, dodan po zaključku, sproži nov posnetek.
-  - Pomembno: cena velja od datuma, ki ga vpišeš (privzeto danes). Za starejše izvedbe vpiši ceno z ustreznim datumom.
-- [x] 4. Kupci in ceniki (admin: Kupci in ceniki; kupci z arhivom, cena na enoto embalaže z datumom »velja od«, zgodovina vnosov, marža v € in % glede na planirani strošek, »kaj če« cene brez kupca)
-- [x] 5. Promet in izdaje
-  - Odločitev: plan dela je samo proizvodnja (na zalogo), kupci so šele pri izdaji. »Narejeno« se bere iz zaključenih izvedb (izplen), ročnega vnosa ni. Naše podjetje ne potrebuje izdaje (vse gre v skladišče).
-  - [x] Naročila strank in izdaje: zavihek »Izdaja« (pravica »ureja zalogo«), naročilo z rokom, delna izdaja, samodejno zapiranje naročila, storno z negativnim vnosom (nič se ne briše), preklic naročila. Migracija `20261210000011`.
-  - [x] Pregledi za admina (Admin → Promet): narejeno in izdano po tednu/mesecu/letu, po izdelku in kupcu, razvrstitev (promet, marža, količina, ime), izvoz CSV za vsak pogled in vse izdaje. Promet = količina × cena na dan izdaje, marža = promet − planirani strošek; izdaje brez cene ali stroška so posebej označene, nikoli tiho 0.
-  - [ ] (pozneje) Zaloga gotovih izdelkov = narejeno − izdano, z začetnim stanjem.
-- [x] 6. Tedenski seznam surovin (Plan → Teden → »Seznam surovin«; cel teden skupaj; potrebno iz nalog tedna vključno z materialom pri embalaži; zaloga za teden ročno v kg/kosih; naročilo = potrebno − zaloga, navzgor na pakiranje, ki se vpiše pri surovini; »Potrdi plan« (pravica potrdi_plan) shrani posnetek in prstni odtis plana, ob spremembi plana opozorilo »seznam ni več veljaven«; zgodovina potrditev; kopiraj, deli, natisni/PDF; naloge brez količine ali recepta so posebej navedene)
-
-## Dopolnilo 3 (12. 12. 2026) – stanje
-
-- [x] Del A (1/8) – drobni popravki
-  - Pavza je en gumb brez razloga: »Pavza« takoj ustavi čas, »Nadaljuj« ga nadaljuje; shrani se začetek in konec. Stari zapisi »malica« in »drugo« ostanejo in se štejejo kot pavza.
-  - »Na čakanje« je svoj gumb poleg »Pavza« in »Odpis«. Na telefonu je glavni gumb v svoji vrstici.
-  - Ena aktivna naloga tudi ob nadaljevanju: čakajoča se ne nadaljuje, dokler teče druga (tudi če je na pavzi); aplikacija ponudi povezavo na aktivno. Brez povezave tega ne more preveriti in nadaljevanje dovoli.
-  - Spodnji gumbi izvedbe ostanejo na zaslonu tudi, ko je zgoraj rdeča pasica.
-  - Jezika sta samo sl in en (že prej; brez sprememb). Baza brez sprememb.
-- **Navodila za vse dele (A–H):** Google Drive, mapa »Dopolnilo 3 – prompti za Claude Code«, en dokument na del. Pred začetkom dela preberi ustrezni dokument (prek povezave Google Drive).
-  - Starejši skupni dokument »2026-12-11_pripravljalnica_app-dopolnilo-3« ima zastarele dele D, E, F in H; velja različica v mapi.
-- [x] Del B (2/8) – »2 – Dopolnilo 3 B – KKT«
-  - Delovni način: brez KKT »Naprej«; ena KKT = gumb z njenim besedilom (en klik); več KKT = vsaka posebej, šele nato »Naprej«. Dvojni dotik ne potrdi KKT naslednjega koraka.
-  - Številčna KKT (samo v korakih): v urejevalniku »Vpis vrednosti« + najmanj/največ/enota. Izven meje rdeče, naprej samo prek »Ni OK«. Vrednost se zapiše v izvedbo.
-  - »Ni OK« pri vsaki KKT (tudi pred začetkom): obvezno »kaj je narobe« in »kaj je bilo narejeno«; delo se nato lahko nadaljuje.
-  - Admin → Odstopanja: seznam po mesecih, samo za branje. Migracija `20261212000013_kkt_odstopanja.sql`.
-- [x] Del C (3/8) – »3 – Dopolnilo 3 C – vloge in urnik« (delovanje: SPEC.md, »Dopolnilo 3, del C«)
-  - Admin → Vloge in urnik (vloge, urniki, odsotnosti); delovne vloge pri Uporabnikih; vloga lastnika v urejevalniku recepta.
-  - Plan, Teden in Moje naloge kažejo lastnika; opozorilo pri »Potrdi plan«. Migracija `20261212000014_vloge_urnik.sql`.
-- [x] Del D (4/8) – »4 – Dopolnilo 3 D – zaloga in serije«
-  - [x] 1. del – izdelki: obhod kot naloga v planu (tudi fiksna), štetje po skladiščih, »Pripravi plan dela«, zaloga, serije in opozorilo na rok, naloga »Pripravi izdajo« iz naročila. Pravica »obhod«. Migracija `20261212000015_zaloga.sql` – **na Supabase še ni zagnana**.
-  - [x] 2. del – surovine: inventura (tudi izdelki), poraba po receptih in odpisih, prejem naročila, vnaprej izpolnjen »koliko imamo« (delovanje: SPEC.md). Migracija `20261212000016_zaloga_surovin.sql` – **na Supabase še ni zagnana**.
-- [x] Del E (5/8) – »5 – Dopolnilo 3 E – ciljna zaloga« (delovanje: SPEC.md, »Dopolnilo 3, del E«)
-  - Admin → Ciljna zaloga; manjko in »nujno« tudi pri »Pripravi plan dela«; predlog po izdajah 4 tednov; opozorilo na rok. Migracija `20261212000017_cilji_zaloge.sql` – **na Supabase še ni zagnana**.
-- [x] Del F (6/8) – »6 – Dopolnilo 3 F – vrste nalog« (delovanje: SPEC.md, »Dopolnilo 3, del F«)
-  - [x] 1. del – nastavitve pri receptu (vrsta naloge, šarža, najzgodnejši dan), predlogi šarž po obhodu, sprememba količine naloge. Migracija `20261212000018_vrste_nalog.sql` – **na Supabase še ni zagnana**.
-  - [x] 2. del – Admin → Ciklični plan, prosti dnevi, predlogi po zalogi (dodatni termin, manjša šarža, izpust). Migracija `20261212000019_cikel.sql` – **na Supabase še ni zagnana**.
-- [x] Del G (7/8) – »7 – Dopolnilo 3 G – oprema« (delovanje: SPEC.md, »Dopolnilo 3, del G«)
-  - Admin → Oprema, stroj pri koraku recepta, zasedenost po dnevih v seznamu surovin. Migracija `20261212000020_oprema.sql` – **na Supabase še ni zagnana**.
-- [x] Del G2 – »7b – model koraka in oprema« (delovanje: SPEC.md, »Dopolnilo 3, del G2«)
-  - [x] 1. del – oprema (ozko grlo / pribor, kapaciteta), polja koraka, stalni ključ koraka, skaliranje v zasedenosti in urah. Migracija `20261212000022_model_koraka.sql` – **na Supabase še ni zagnana**.
-  - [x] 2. del – Recept → »Meritve« (mediana kot predlog ali lastna vrednost, meri se vedno, datum spremembe koraka in čas prej/od takrat); delovni način: en klik »Postavi na čakanje« in »Lahko že začneš«. Baza brez sprememb.
-- [x] Del H (8/8) – »8 – Dopolnilo 3 H – osnutek plana«
-  - [x] 1. del – Teden → »Osnutek plana« (admin): sestavi iz obhoda in cikla, razporedi po dnevih in osebah, razlog pri nalogi, ure po osebah in strojih, urejanje z izbirniki, »Potrdi plan«. Meja ur v Admin → Nastavitve. Migracija `20261212000021_osnutek.sql` – **na Supabase še ni zagnana**.
-  - [x] 2. del – premikanje nalog v osnutku z vlečenjem; delovni dnevi v Admin → Nastavitve (privzeto pon–pet).
-
-- [x] Del U – uvoz iz MERITVE (»7c«; delovanje: SPEC.md, »Dopolnilo 3, del U«). Admin → Uvoz receptov. Migracija `20261212000023_uvoz.sql` – **na Supabase še ni zagnana**.
-  - [ ] Jaka: izvozi tabelo MERITVE kot XLSX, pritisni »Preveri«, preglej povzetek in šele nato »Uvozi«. S pravim Googlovim izvozom uvoz še ni preizkušen (samo s preizkusno datoteko).
-  - [ ] Po uvozu dopolni v urejevalniku: embalažo (teža, kupec), manjkajoče količine, zasedeno kapaciteto pri korakih s strojem.
-
-- [x] Razdelitev recepta na dva dni (SPEC.md, »Dopolnilo 3, del G2«, »Dva dni«). Brez spremembe v bazi.
-- [x] Domači zaslon: dvodnevni recept ima drugi dan oznako »2. dan« namesto »Nujno«. Brez spremembe v bazi.
-
-## Naslednji korak
-
-Možnosti (Jaka izbere):
-- Planer: več različnih nalog hkrati v istem stroju (skupna polnitev pečice) – zdaj se časi seštejejo.
-- Samodejni prevod receptov ob shranjevanju (ko programer nastavi ključ prevajalske storitve).
-(`PREDAJA.md` je napisana – Jaka jo da programerju skupaj z dostopom do GitHuba.)
+- Če admin doda ali premakne korake recepta, preveri prevode (vezani so na vrstni red korakov).
+- Zvočno opozorilo po čakanju deluje, samo ko je aplikacija odprta.
+- Predaja programerju: `PREDAJA.md`.
 
 ## Uporabni ukazi
 

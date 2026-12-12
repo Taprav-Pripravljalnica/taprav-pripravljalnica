@@ -7,7 +7,8 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 | Datoteka | Kaj je v njej |
 |---|---|
 | `CLAUDE.md` | pravila dela in dnevnik odločitev (ta datoteka) |
-| `NAPREDEK.md` | kaj je narejeno, kaj je odprto |
+| `NAPREDEK.md` | stanje in odprto delo |
+| `NAPREDEK-arhiv.md` | končano delo (zgodovina; beri samo po potrebi) |
 | `SPEC.md` | kaj naj aplikacija dela |
 | `PREDAJA.md` | navodila programerju (Supabase, Vercel) |
 
@@ -30,7 +31,7 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 ## Kaj sproti beležiš
 
 - **Odločitev ali novo pravilo** → vrstica v »Dnevnik odločitev« spodaj, takoj ko jo Jaka pove. Če se odločitev spremeni, dodaj novo vrstico in pri stari pripiši »(zamenjano, datum)«.
-- **Narejeno ali odprto delo** → `NAPREDEK.md`. Kljukica `[x]` šele, ko je preverjeno.
+- **Odprto delo** → `NAPREDEK.md`. **Končano** (šele, ko je preverjeno) → odstrani iz `NAPREDEK.md` in dodaj na konec `NAPREDEK-arhiv.md` kot `[x]` z datumom.
 - **Sprememba delovanja** → popravi tudi opis v `SPEC.md`, da se datoteke ne razhajajo.
 - **Nova migracija ali nastavitev strežnika** → dopolni `PREDAJA.md`.
 - Ne podvajaj: ista stvar je zapisana na enem mestu. Gesel, ključev in pravih PIN-ov ne zapisuj nikamor.
@@ -58,7 +59,7 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 
 ## Dnevnik odločitev
 
-Starejše odločitve so pri posameznih korakih v `NAPREDEK.md` in v dopolnilih v `SPEC.md`.
+Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopolnilih v `SPEC.md`.
 
 | Datum | Odločitev (Jaka) |
 |---|---|
@@ -82,3 +83,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK.md` in v dopolnilih v
 | 12. 12. 2026 | Standardni čas koraka: aplikacija predlaga mediano, admin jo potrdi ali sam vpiše svojo vrednost. |
 | 12. 12. 2026 | Meritve tečejo vedno (tudi po 3 meritvah). Ob spremembi koraka se zgodovina ne izbriše: vidi se, kdaj je bil korak spremenjen in kako se je od takrat spremenil čas. |
 | 12. 12. 2026 | Razdelitev recepta na dva dni (čakanje čez noč) se mora narediti – zapisana je med odprtimi nalogami v `NAPREDEK.md`. |
+| 12. 12. 2026 | Končano delo se vedno prestavi v `NAPREDEK-arhiv.md` (zgodovina ostane); v `NAPREDEK.md` je samo stanje in odprto. |
