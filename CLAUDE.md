@@ -60,6 +60,19 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 - `npm test`, `npm run lint`, `npx tsc --noEmit`
 - Pri spremembi zaslona tudi ogled v brskalniku, na širini telefona in računalnika. Testni PIN-i: `src/lib/podatki/testni-podatki.ts`.
 
+## Znane napake agenta
+
+Napaka pride sem, ko se ponovi drugič; ob tretji ponovitvi jo prepreči s testom, lint pravilom ali hookom (tega agent ne more spregledati). Ena vrstica: napaka in kako prav.
+
+- (še ni nobene)
+
+## Zavrnjene ideje
+
+Ne predlagaj znova, razen če se razlog spremeni. Vrstica, ki ne drži več, se izbriše.
+
+- Skill OpenDesigner za `DESIGN.md`: pravila so napisana ročno, dodatno orodje ni potrebno.
+- `CLAUDE.md` po podmapah: projekt je dovolj majhen za eno datoteko.
+
 ## Dnevnik odločitev
 
 Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopolnilih v `SPEC.md`.
