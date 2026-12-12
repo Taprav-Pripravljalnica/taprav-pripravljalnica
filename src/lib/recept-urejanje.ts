@@ -2,7 +2,7 @@
 // in opis razlik med verzijami. Čista logika – uporablja jo strežnik
 // (pred shranjevanjem) in urejevalnik (sproti, za opozorila).
 
-import type { Faza, ReceptVsebina, Surovina } from "./podatki/tipi";
+import type { Faza, MejaKkt, ReceptVsebina, Surovina } from "./podatki/tipi";
 import { razpolozljiveSpremenljivke } from "./preracun";
 
 /** "Česen v prahu" -> "cesen_v_prahu" (ime spremenljivke za korake). */
@@ -141,6 +141,23 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
     }
     const videoUrl = besedilo(k.videoUrl, 500) || null;
     if (videoUrl && !/^https?:\/\//i.test(videoUrl)) napake.push(`Korak ${i + 1}: povezava mora začeti s https://`);
+    const meje = Array.isArray(k.kktMeje) ? k.kktMeje : [];
+    const kkt = (Array.isArray(k.kkt) ? k.kkt : [])
+      .map((y, j) => {
+        const b = besedilo(y, 300);
+        if (!meje[j]) return { b, meja: null };
+        const m = meje[j] as Record<string, unknown>;
+        const stev = (z: unknown) => (z === null || z === undefined ? null : stevilo(z));
+        const meja: MejaKkt = { enota: besedilo(m.enota, 20), min: stev(m.min), max: stev(m.max) };
+        const oznaka = `Korak ${i + 1}, KKT ${j + 1}`;
+        if (!b) napake.push(`${oznaka}: vpiši besedilo.`);
+        if (Number.isNaN(meja.min) || Number.isNaN(meja.max)) napake.push(`${oznaka}: meja mora biti število.`);
+        else if (meja.min === null && meja.max === null) napake.push(`${oznaka}: vpiši spodnjo ali zgornjo mejo.`);
+        else if (meja.min !== null && meja.max !== null && meja.min > meja.max)
+          napake.push(`${oznaka}: spodnja meja je večja od zgornje.`);
+        return { b, meja };
+      })
+      .filter((x) => x.b);
     return {
       faza,
       besedilo: t,
@@ -148,7 +165,8 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
       timerMin: neobvezno(k.timerMin),
       videoUrl,
       stdCasMin: neobvezno(k.stdCasMin),
-      kkt: seznam(k.kkt),
+      kkt: kkt.map((x) => x.b),
+      ...(kkt.some((x) => x.meja) ? { kktMeje: kkt.map((x) => x.meja) } : {}),
     };
   });
 
@@ -199,7 +217,7 @@ export function razlikeVerzij(stara: ReceptVsebina | null, nova: ReceptVsebina):
   seznam("Embalaža –", stara.embalaza.map(opisE), nova.embalaza.map(opisE));
 
   const opisK = (k: ReceptVsebina["koraki"][number]) =>
-    JSON.stringify([k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.kkt]);
+    JSON.stringify([k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.kkt, k.kktMeje]);
   const n = Math.max(stara.koraki.length, nova.koraki.length);
   for (let i = 0; i < n; i++) {
     const a = stara.koraki[i];

@@ -7,7 +7,8 @@ import { formatCas } from "@/lib/izvedba";
 import { besediloKoraka } from "@/lib/preracun";
 import { alarm } from "@/lib/alarm";
 import type { Skupno } from "./izvedba-zaslon";
-import { GlavniGumb, Glava, Kljukica, SpodnjaVrstica } from "./deli";
+import { GlavniGumb, Glava, SpodnjaVrstica } from "./deli";
+import { KktVrstica, stanjeKkt, type Kkt } from "./kkt";
 import { useBudenZaslon } from "./use-izvedba";
 
 // Zaslon 3: delovni način. Trenutni korak čez večino zaslona, prejšnji zgoraj
@@ -19,13 +20,20 @@ export function ZaslonDelo(s: Skupno) {
   const i = Math.max(0, koraki.findIndex((k) => k.korakSt === iz.stanje.trenutniKorakSt));
   const k = koraki[i];
   const naslednji = koraki[i + 1];
-  const kktKljuci = k ? k.kkt.map((_, j) => `k${k.korakSt}:kkt:${j}`) : [];
-  const kktOk = kktKljuci.every((x) => iz.kljukice[x]);
+  const kkt: Kkt[] = k
+    ? k.kkt.map((besedilo, kktSt) => ({ korakSt: k.korakSt, kktSt, besedilo, meja: k.kktMeje?.[kktSt] ?? null }))
+    : [];
+  const stanja = kkt.map((x) => stanjeKkt(iz, x));
+  // Edina KKT v koraku: potrdi jo glavni gumb z njenim besedilom (en klik)
+  const edina = stanja.length === 1 && !stanja[0].odstopanje ? stanja[0] : null;
+  const kktOk = edina ? edina.vMejah : stanja.every((x) => x.potrjena);
 
   // Ob menjavi koraka skoči na vrh
   const vsebina = useRef<HTMLElement>(null);
+  const prikazan = useRef(0);
   useEffect(() => {
     vsebina.current?.scrollTo({ top: 0 });
+    prikazan.current = performance.now();
   }, [i]);
 
   if (!k) return null;
@@ -41,9 +49,11 @@ export function ZaslonDelo(s: Skupno) {
       ),
     );
 
-  function naprej() {
+  function naprej(e: React.MouseEvent) {
+    // Dvojni dotik ne sme potrditi KKT naslednjega koraka (gumb je na istem mestu)
+    if (e.timeStamp - prikazan.current < 700) return;
     iz.dodaj(
-      { vrsta: "koncaj_korak", korakSt: k.korakSt, kkt: k.kkt },
+      { vrsta: "koncaj_korak", korakSt: k.korakSt, kkt: stanja.map((x) => x.zapis) },
       naslednji
         ? { vrsta: "zacni_korak", korakSt: naslednji.korakSt, faza: naslednji.faza }
         : { vrsta: "zakljucek" },
@@ -77,15 +87,8 @@ export function ZaslonDelo(s: Skupno) {
               <PlayCircle size={28} /> {B.recepti.video}
             </a>
           )}
-          {k.kkt.map((t, j) => (
-            <Kljukica
-              key={j}
-              velika
-              oznacena={!!iz.kljukice[kktKljuci[j]]}
-              onChange={(v) => iz.nastaviKljukico(kktKljuci[j], v)}
-            >
-              <span className="font-bold text-green-900">{B.recepti.kkt}:</span> {t}
-            </Kljukica>
+          {kkt.map((x) => (
+            <KktVrstica key={`${x.korakSt}:${x.kktSt}`} iz={iz} kkt={x} brezKljukice={kkt.length === 1} />
           ))}
         </section>
 
@@ -99,7 +102,15 @@ export function ZaslonDelo(s: Skupno) {
 
       <SpodnjaVrstica s={s}>
         <GlavniGumb onClick={naprej} disabled={!kktOk}>
-          {naslednji ? B.izvedba.naprej : B.izvedba.zakljuci} <ChevronRight size={32} />
+          {edina ? (
+            <span className="min-w-0 py-2 text-xl leading-tight break-words">
+              ✓ {edina.zapis} → {(naslednji ? B.izvedba.naprej : B.izvedba.zakljuci).toLocaleLowerCase()}
+            </span>
+          ) : (
+            <>
+              {naslednji ? B.izvedba.naprej : B.izvedba.zakljuci} <ChevronRight size={32} />
+            </>
+          )}
         </GlavniGumb>
       </SpodnjaVrstica>
     </div>

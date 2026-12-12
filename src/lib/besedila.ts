@@ -140,6 +140,12 @@ export const sl = {
   },
 
   izvedba: {
+    niOk: "Ni OK",
+    kajNarobe: "Kaj je narobe?",
+    kajNarejeno: "Kaj je bilo narejeno?",
+    zapisiOdstopanje: "Zapiši odstopanje",
+    kktIzven: "Izven meje – pritisni »Ni OK«.",
+    kktPredznak: "Zamenjaj predznak (plus/minus)",
     zacniIzvedbo: "Začni izvedbo",
     zacniPripravo: "Začni pripravo",
     predlogZadnja: "Predlagana količina = zadnja narejena šarža.",
@@ -205,6 +211,15 @@ export const sl = {
     niOdprtih: "Nimaš izvedb v teku.",
   },
 
+  odstopanja: {
+    ni: "Ta mesec ni odstopanj.",
+    korak: (n: number) => `Korak ${n} recepta`,
+    meja: "meja",
+    narobe: "Narobe",
+    ukrep: "Narejeno",
+    izvedba: (zacetek: string) => `Izvedba z začetkom ${zacetek}`,
+  },
+
   odpis: {
     naslov: "Odpis",
     pravilo: "Najprej stehtaj, nato zavrzi. Vpiši tudi majhne količine.",
@@ -236,6 +251,8 @@ export const sl = {
   },
 
   admin: {
+    odstopanja: "Odstopanja",
+    odstopanjaOpis: "KKT, ki niso bile OK, in kaj je bilo narejeno",
     surovine: "Surovine",
     surovineOpis: "Šifrant surovin za sestavine receptov",
     fiksne: "Fiksne naloge",
@@ -466,6 +483,8 @@ export const sl = {
   },
 
   urejevalnik: {
+    stevilcna: "Vpis vrednosti (npr. temperatura)",
+    meje: { min: "Najmanj", max: "Največ", enota: "Enota" },
     nov: "Nov recept",
     uredi: "Uredi recept",
     zgodovina: "Zgodovina verzij",

@@ -13,6 +13,14 @@ export type DogodekVsebina =
   | { vrsta: "zacni_delo"; kljukice?: string[] } // obkljukane postavke priprave
   | { vrsta: "zacni_korak"; korakSt: number; faza: Faza }
   | { vrsta: "koncaj_korak"; korakSt: number; kkt: string[] }
+  | {
+      vrsta: "odstopanje"; // »Ni OK« pri KKT
+      korakSt: number | null; // null = KKT pred začetkom
+      kktSt: number;
+      vrednost: number | null;
+      narobe: string;
+      ukrep: string;
+    }
   | { vrsta: "pavza"; tip: VrstaPavze }
   | { vrsta: "na_cakanje"; minut: number; razlog: string }
   | { vrsta: "nadaljuj" }
@@ -59,6 +67,7 @@ export interface StanjeIzvedbe {
   trenutniKorakSt: number | null;
   konec: number | null;
   zakljucek: Extract<DogodekVsebina, { vrsta: "koncaj" }> | null;
+  odstopanja: Extract<Dogodek, { vrsta: "odstopanje" }>[];
 }
 
 /** Iz dnevnika izračuna stanje. `zacetek` = začetek izvedbe (štoparica priprave). */
@@ -71,6 +80,7 @@ export function stanjeIzDnevnika(zacetek: number, dnevnik: Dogodek[]): StanjeIzv
     trenutniKorakSt: null,
     konec: null,
     zakljucek: null,
+    odstopanja: [],
   };
   const odprt = () => s.koraki.find((k) => k.konec === null);
 
@@ -102,6 +112,9 @@ export function stanjeIzDnevnika(zacetek: number, dnevnik: Dogodek[]): StanjeIzv
         }
         break;
       }
+      case "odstopanje":
+        s.odstopanja.push(d);
+        break;
       case "pavza":
         if (!s.vPavzi) {
           s.vPavzi = { vrsta: d.tip, zacetek: d.cas, konec: null };

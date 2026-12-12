@@ -103,7 +103,7 @@ export function GlavniGumb({
   disabled,
   children,
 }: {
-  onClick: () => void;
+  onClick: (e: React.MouseEvent) => void;
   disabled?: boolean;
   children: React.ReactNode;
 }) {

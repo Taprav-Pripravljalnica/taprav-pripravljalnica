@@ -14,7 +14,8 @@ import { dodajSurovinoAkcija, shraniReceptAkcija } from "./akcije";
 let stevec = 0;
 const uid = () => `u${++stevec}`;
 
-type Vrsta = { uid: string; t: string };
+type MejaU = { enota: string; min: string; max: string };
+type Vrsta = { uid: string; t: string; meja?: MejaU | null };
 type SestavinaU = { uid: string; kljuc: string; kljucAuto: boolean; surovinaId: string; kolicinaG: string };
 type MaterialU = { uid: string; surovinaId: string; kolicina: string };
 type EmbalazaU = { uid: string; kljuc: string; kljucAuto: boolean; ime: string; vsebinaG: string; kupec: string; nalepka: boolean; material: MaterialU[] };
@@ -88,7 +89,10 @@ function zacetnoStanje(r: Recept | null): Stanje {
       pogoj: k.pogoj ?? "",
       timerMin: s2(k.timerMin),
       videoUrl: k.videoUrl ?? "",
-      kkt: vrste(k.kkt),
+      kkt: vrste(k.kkt).map((x, j) => {
+        const m = k.kktMeje?.[j];
+        return { ...x, meja: m ? { enota: m.enota, min: s2(m.min), max: s2(m.max) } : null };
+      }),
     })),
   };
 }
@@ -133,7 +137,8 @@ function vVsebino(s: Stanje, surovine: Surovina[]) {
       timerMin: st(k.timerMin),
       videoUrl: k.videoUrl || null,
       stdCasMin: null,
-      kkt: besedila(k.kkt),
+      kkt: k.kkt.map((x) => x.t),
+      kktMeje: k.kkt.map((x) => (x.meja ? { enota: x.meja.enota, min: st(x.meja.min), max: st(x.meja.max) } : null)),
     })),
   };
 }
@@ -189,24 +194,57 @@ function Premikanje({ i, n, premakni, odstrani }: { i: number; n: number; premak
 }
 
 /** Seznam kratkih besedil (pripomočki, KKT). */
-function SeznamBesedil({ vrednost, onChange, oznaka }: { vrednost: Vrsta[]; onChange: (v: Vrsta[]) => void; oznaka: string }) {
+function SeznamBesedil({
+  vrednost,
+  onChange,
+  oznaka,
+  stevilcne = false,
+}: {
+  vrednost: Vrsta[];
+  onChange: (v: Vrsta[]) => void;
+  oznaka: string;
+  stevilcne?: boolean; // vrstica je lahko številčna KKT z mejama
+}) {
   const B = useB();
+  const meja = (x: Vrsta, m: MejaU | null) => onChange(vrednost.map((y) => (y.uid === x.uid ? { ...y, meja: m } : y)));
   return (
     <div className="flex flex-col gap-2">
       {vrednost.map((x, i) => (
-        <div key={x.uid} className="flex items-center gap-2">
-          <input
-            value={x.t}
-            onChange={(e) => onChange(vrednost.map((y) => (y.uid === x.uid ? { ...y, t: e.target.value } : y)))}
-            aria-label={`${oznaka} ${i + 1}`}
-            className={`${polje} flex-1`}
-          />
-          <Premikanje
-            i={i}
-            n={vrednost.length}
-            premakni={(d) => onChange(premakni(vrednost, i, d))}
-            odstrani={() => onChange(vrednost.filter((y) => y.uid !== x.uid))}
-          />
+        <div key={x.uid} className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <input
+              value={x.t}
+              onChange={(e) => onChange(vrednost.map((y) => (y.uid === x.uid ? { ...y, t: e.target.value } : y)))}
+              aria-label={`${oznaka} ${i + 1}`}
+              className={`${polje} flex-1`}
+            />
+            <Premikanje
+              i={i}
+              n={vrednost.length}
+              premakni={(d) => onChange(premakni(vrednost, i, d))}
+              odstrani={() => onChange(vrednost.filter((y) => y.uid !== x.uid))}
+            />
+          </div>
+          {stevilcne && (
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="flex min-h-10 items-center gap-2 text-lg">
+                <input
+                  type="checkbox"
+                  checked={!!x.meja}
+                  onChange={(e) => meja(x, e.target.checked ? { enota: "°C", min: "", max: "" } : null)}
+                  className="h-6 w-6"
+                />
+                {B.urejevalnik.stevilcna}
+              </label>
+              {x.meja &&
+                (["min", "max", "enota"] as const).map((p) => (
+                  <label key={p} className="flex flex-col gap-1 text-base font-semibold text-gray-700">
+                    {B.urejevalnik.meje[p]}
+                    <input value={x.meja![p]} onChange={(e) => meja(x, { ...x.meja!, [p]: e.target.value })} className={`${polje} w-28`} />
+                  </label>
+                ))}
+            </div>
+          )}
         </div>
       ))}
       <button type="button" onClick={() => onChange([...vrednost, { uid: uid(), t: "" }])} className={dodajGumb}>
@@ -584,7 +622,7 @@ export function Urejevalnik({ recept, surovine: zacetneSurovine }: { recept: Rec
                 </Polje>
               </div>
               <span className="text-base font-semibold text-gray-700">{B.urejevalnik.kkt}</span>
-              <SeznamBesedil vrednost={k.kkt} onChange={(v) => spremeni({ kkt: v })} oznaka={B.urejevalnik.kkt} />
+              <SeznamBesedil stevilcne vrednost={k.kkt} onChange={(v) => spremeni({ kkt: v })} oznaka={B.urejevalnik.kkt} />
             </div>
           );
         })}

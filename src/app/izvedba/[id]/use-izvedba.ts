@@ -13,6 +13,7 @@ interface Shranjeno {
   poslani: string[];
   kljukice: Record<string, boolean>;
   timerji: Record<string, number>;
+  vrednosti: Record<string, string>; // vpisane vrednosti številčnih KKT
 }
 
 /** UUID tudi brez HTTPS (randomUUID deluje samo na varni povezavi). */
@@ -47,6 +48,7 @@ export function useIzvedba(izvedbaId: string, zacetek: number, streznikDnevnik: 
       poslani: [...new Set([...(lokalno?.poslani ?? []), ...streznikDnevnik.map((d) => d.id)])],
       kljukice: lokalno?.kljukice ?? {},
       timerji: lokalno?.timerji ?? {},
+      vrednosti: lokalno?.vrednosti ?? {},
     };
   });
 
@@ -115,6 +117,10 @@ export function useIzvedba(izvedbaId: string, zacetek: number, streznikDnevnik: 
     setShranjeno((s) => ({ ...s, kljukice: { ...s.kljukice, [k]: v } }));
   }, []);
 
+  const nastaviVrednost = useCallback((k: string, v: string) => {
+    setShranjeno((s) => ({ ...s, vrednosti: { ...s.vrednosti, [k]: v } }));
+  }, []);
+
   const nastaviTimer = useCallback(
     (k: string, zacetekMs: number | null) => {
       setShranjeno((s) => {
@@ -137,6 +143,8 @@ export function useIzvedba(izvedbaId: string, zacetek: number, streznikDnevnik: 
     dodaj,
     kljukice: shranjeno.kljukice,
     nastaviKljukico,
+    vrednosti: shranjeno.vrednosti,
+    nastaviVrednost,
     timerji: shranjeno.timerji,
     nastaviTimer,
     povezava,

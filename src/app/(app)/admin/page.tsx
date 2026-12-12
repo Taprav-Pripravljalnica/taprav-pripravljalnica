@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, Repeat, Settings, Tag, Users, Wheat, type LucideIcon } from "lucide-react";
+import { BarChart3, Repeat, Settings, Tag, TriangleAlert, Users, Wheat, type LucideIcon } from "lucide-react";
 import { besedila } from "@/lib/jezik";
 import { zahtevajAdmina } from "@/lib/seja";
 
@@ -16,6 +16,7 @@ export default async function Admin() {
     { href: "/admin/ceniki", ikona: Tag, barva: "bg-[#efe3d3]", naslov: B.admin.ceniki, opis: B.admin.cenikiOpis },
     { href: "/admin/promet", ikona: BarChart3, barva: "bg-[#fde3d6]", naslov: B.admin.promet, opis: B.admin.prometOpis },
     { href: "/admin/fiksne", ikona: Repeat, barva: "bg-[#e1f0f0]", naslov: B.admin.fiksne, opis: B.admin.fiksneOpis },
+    { href: "/admin/odstopanja", ikona: TriangleAlert, barva: "bg-[#efe3d3]", naslov: B.admin.odstopanja, opis: B.admin.odstopanjaOpis },
   ];
   return (
     <section className="flex flex-col gap-4">

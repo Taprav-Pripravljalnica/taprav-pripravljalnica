@@ -23,6 +23,8 @@ import type {
   NarociloKolicine,
   Odpis,
   OdpisPrikaz,
+  Odstopanje,
+  OdstopanjePrikaz,
   ShranjenDogodek,
   Recept,
   ReceptPovzetek,
@@ -184,6 +186,9 @@ export interface Podatki {
   /** Doda nalogo iz fiksne na ta dan, če je tam še ni bilo (tudi arhivirane). Vrne true, če je dodana. */
   dodajIzFiksne(f: FiksnaNaloga, datum: string): Promise<boolean>;
 
+  /** Odstopanja pri KKT med dvema časoma (ISO, [od, do)); najnovejša prva. */
+  odstopanjaObdobja(od: string, do_: string): Promise<OdstopanjePrikaz[]>;
+
   // --- Odpisi ---------------------------------------------------------------
   dodajOdpis(v: Omit<Odpis, "id" | "datum">): Promise<Odpis>;
   odpisiIzvedbe(izvedbaId: string): Promise<Odpis[]>;
@@ -212,6 +217,8 @@ export interface IzracunIzvedbe {
   komentar: string | null;
   koraki: { korakSt: number | null; faza: Faza; zacetek: number; konec: number | null; kkt: string[] | null }[];
   pavze: { vrsta: "malica" | "pavza" | "drugo" | "cakanje"; zacetek: number; konec: number | null; razlog?: string }[];
+  /** Samo doda nova; že zapisana (isti id) ostanejo nespremenjena. */
+  odstopanja: Odstopanje[];
 }
 
 export const MAKS_NAPACNIH_PRIJAV = 5;

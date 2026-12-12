@@ -7,6 +7,7 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import bcrypt from "bcryptjs";
 import { ocistiPravice } from "@/lib/pravice";
+import { mejeIzVrstic } from "@/lib/kkt";
 import { SQLITE_DOPOLNITVE, SQLITE_INDEKSI, SQLITE_SHEMA } from "./shema";
 import {
   MAKS_NAPACNIH_PRIJAV,
@@ -39,6 +40,7 @@ import type {
   IzvedbaPodatki,
   Odpis,
   OdpisPrikaz,
+  OdstopanjePrikaz,
   ShranjenDogodek,
   Recept,
   ReceptPovzetek,
@@ -273,7 +275,7 @@ export class LokalniPodatki implements Podatki {
       this.db
         .prepare(`select * from ${tabela} where recept_id = ? order by vrstni_red`)
         .all(id) as Vrstica[];
-    const kkt = this.db.prepare("select besedilo from koraki_kkt where korak_id = ? order by vrstni_red");
+    const kkt = this.db.prepare("select * from koraki_kkt where korak_id = ? order by vrstni_red");
 
     return {
       id: r.id as string,
@@ -312,16 +314,20 @@ export class LokalniPodatki implements Podatki {
         nalepka: e.nalepka === 1,
         material: JSON.parse((e.material as string) || "[]"),
       })),
-      koraki: vse("koraki").map((k) => ({
-        id: k.id as string,
-        faza: k.faza as Faza,
-        besedilo: k.besedilo as string,
-        pogoj: (k.pogoj as string | null) ?? null,
-        timerMin: (k.timer_min as number | null) ?? null,
-        videoUrl: (k.video_url as string | null) ?? null,
-        stdCasMin: (k.std_cas_min as number | null) ?? null,
-        kkt: (kkt.all(k.id as string) as Vrstica[]).map((x) => x.besedilo as string),
-      })),
+      koraki: vse("koraki").map((k) => {
+        const preverjanja = kkt.all(k.id as string) as Vrstica[];
+        return {
+          id: k.id as string,
+          faza: k.faza as Faza,
+          besedilo: k.besedilo as string,
+          pogoj: (k.pogoj as string | null) ?? null,
+          timerMin: (k.timer_min as number | null) ?? null,
+          videoUrl: (k.video_url as string | null) ?? null,
+          stdCasMin: (k.std_cas_min as number | null) ?? null,
+          kkt: preverjanja.map((x) => x.besedilo as string),
+          ...mejeIzVrstic(preverjanja),
+        };
+      }),
     };
   }
 
@@ -405,8 +411,8 @@ export class LokalniPodatki implements Podatki {
           .run(kid, r, i, k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.stdCasMin);
         k.kkt.forEach((b, j) =>
           this.db
-            .prepare("insert into koraki_kkt (id, korak_id, besedilo, vrstni_red) values (?,?,?,?)")
-            .run(randomUUID(), kid, b, j),
+            .prepare("insert into koraki_kkt (id, korak_id, besedilo, vrstni_red, enota, meja_min, meja_max) values (?,?,?,?,?,?,?)")
+            .run(randomUUID(), kid, b, j, k.kktMeje?.[j]?.enota ?? null, k.kktMeje?.[j]?.min ?? null, k.kktMeje?.[j]?.max ?? null),
         );
       });
 
@@ -870,6 +876,15 @@ export class LokalniPodatki implements Podatki {
       );
       for (const r of v.pavze)
         p.run(randomUUID(), v.uporabnikId, izvedbaId, r.vrsta, r.razlog ?? null, iso(r.zacetek), iso(r.konec));
+      const o = this.db.prepare(
+        `insert into odstopanja (id, izvedba_id, uporabnik_id, korak_st, kkt, vrednost, enota, meja_min, meja_max, narobe, ukrep, cas)
+         values (?,?,?,?,?,?,?,?,?,?,?,?) on conflict (id) do nothing`,
+      );
+      for (const r of v.odstopanja)
+        o.run(
+          r.id, izvedbaId, v.uporabnikId, r.korakSt, r.kkt, r.vrednost, r.meja?.enota ?? null,
+          r.meja?.min ?? null, r.meja?.max ?? null, r.narobe, r.ukrep, iso(r.cas),
+        );
     });
   }
 
@@ -1048,6 +1063,20 @@ export class LokalniPodatki implements Podatki {
     });
   }
 
+  async odstopanjaObdobja(od: string, do_: string): Promise<OdstopanjePrikaz[]> {
+    return (
+      this.db
+        .prepare(
+          `select o.*, u.ime as uporabnik_ime, r.ime as recept_ime, i.zacetek as izvedba_zacetek from odstopanja o
+           join uporabniki u on u.id = o.uporabnik_id
+           join izvedbe i on i.id = o.izvedba_id
+           join recepti r on r.id = i.recept_id
+           where o.cas >= ? and o.cas < ? order by o.cas desc`,
+        )
+        .all(new Date(od).toISOString(), new Date(do_).toISOString()) as Vrstica[]
+    ).map(vOdstopanje);
+  }
+
   // --- Odpisi ---------------------------------------------------------------
 
   async dodajOdpis(v: Omit<Odpis, "id" | "datum">): Promise<Odpis> {
@@ -1164,6 +1193,23 @@ function vFiksno(v: Vrstica): FiksnaNaloga {
     narocilo: v.razdelitev ? JSON.parse(v.razdelitev as string) : null,
     opomba: (v.opomba as string | null) ?? null,
     aktivna: v.aktivna === 1,
+  };
+}
+
+function vOdstopanje(v: Vrstica): OdstopanjePrikaz {
+  return {
+    id: v.id as string,
+    izvedbaId: v.izvedba_id as string,
+    izvedbaZacetek: Date.parse(v.izvedba_zacetek as string),
+    uporabnikIme: v.uporabnik_ime as string,
+    receptIme: v.recept_ime as string,
+    korakSt: (v.korak_st as number | null) ?? null,
+    kkt: v.kkt as string,
+    vrednost: v.vrednost === null ? null : Number(v.vrednost),
+    meja: mejeIzVrstic([v]).kktMeje?.[0] ?? null,
+    narobe: v.narobe as string,
+    ukrep: v.ukrep as string,
+    cas: Date.parse(v.cas as string),
   };
 }
 

@@ -18,7 +18,7 @@ Koda za Supabase je napisana in testirana – preklop je samo nastavitev.
 | Dostop do baze | **samo strežnik** (server components, server actions, route handlers). Brskalnik nikoli ne kliče Supabase neposredno; anon ključ se ne uporablja. |
 | Prijava | 4-mestni PIN (bcrypt), seja = podpisan piškotek (HMAC, 30 dni) – `src/lib/seja.ts`. 5 napačnih PIN-ov → 1 min zaklepa (po IP). |
 | Jezik | slovenščina + angleščina (vmesnik `src/lib/besedila*.ts`, prevodi receptov v `recepti.prevodi`, imena surovin v `surovine.prevodi`) |
-| Testi | `npm test` (Vitest) – 86 testov; isti »pogodbeni« testi (`src/lib/podatki/pogodba.ts`) tečejo na SQLite in na pravem Postgresu (PGlite) z migracijami iz `supabase/migrations`, plus test gonilnika `postgres.js` prek omrežja |
+| Testi | `npm test` (Vitest) – 133 testov; isti »pogodbeni« testi (`src/lib/podatki/pogodba.ts`) tečejo na SQLite in na pravem Postgresu (PGlite) z migracijami iz `supabase/migrations`, plus test gonilnika `postgres.js` prek omrežja |
 
 Pomembna načela iz speca (prosim upoštevaj):
 - **Nič se ne briše** (Dopolnilo 1) – »odstrani« = arhiv (`arhivirano`, `aktivna/aktiven = false`). Recepti imajo verzije (`recept_verzije`), izvedbe imajo trajni dnevnik dogodkov (`izvedbe_dogodki`), iz katerega se izračunajo `izvedbe_koraki` in `pavze`.
@@ -42,6 +42,7 @@ Pomembna načela iz speca (prosim upoštevaj):
    10. `…000010_kupci_ceniki.sql`
    11. `…000011_narocila_izdaje.sql`
    12. `…000012_tedenski_seznam.sql`
+   13. `20261212000013_kkt_odstopanja.sql`
 3. RLS je vklopljen na vseh tabelah **brez politik** → dostop ima samo povezava z vlogo `postgres` (strežnik). Ne dodajaj politik za `anon`/`authenticated`, razen če se kasneje odločimo za Realtime v brskalniku.
 4. Povezava: **Project Settings → Database → Connection string → Transaction pooler (vrata 6543)**. To gre v `DATABASE_URL`. (Gonilnik uporablja `prepare: false`, kar transaction pooler zahteva.)
 5. Varnostne kopije: preveri, kaj ima izbrani paket (dnevne kopije / PITR). Podatki so HACCP evidenca – priporočam vsaj dnevne kopije.

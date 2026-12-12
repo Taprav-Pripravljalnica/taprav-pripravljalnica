@@ -183,6 +183,14 @@ create table if not exists odpisi (
     check (razlog in ('pokvarjeno','pretecen_rok','napaka','test','degustacija','drugo')),
   opomba text
 );
+
+create table if not exists odstopanja (
+  id text primary key, izvedba_id text not null references izvedbe(id),
+  uporabnik_id text not null references uporabniki(id), korak_st integer, kkt text not null,
+  vrednost real, enota text, meja_min real, meja_max real,
+  narobe text not null, ukrep text not null, cas text not null
+);
+create index if not exists odstopanja_cas_idx on odstopanja (cas);
 `;
 
 /**
@@ -202,6 +210,9 @@ export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: st
   ["surovine", "pakiranje", "real"],
   ["embalaza", "material", "text not null default '[]'"],
   ["recepti", "prevodi", "text not null default '{}'"],
+  ["koraki_kkt", "enota", "text"],
+  ["koraki_kkt", "meja_min", "real"],
+  ["koraki_kkt", "meja_max", "real"],
 ];
 
 /** Indeksi, ki se ustvarijo po dopolnitvah. */

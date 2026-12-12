@@ -130,6 +130,12 @@ export const en: DelniPrevod = {
   },
 
   izvedba: {
+    niOk: "Not OK",
+    kajNarobe: "What is wrong?",
+    kajNarejeno: "What was done?",
+    zapisiOdstopanje: "Record deviation",
+    kktIzven: "Out of limits – press “Not OK”.",
+    kktPredznak: "Change sign (plus/minus)",
     zacniIzvedbo: "Start production",
     zacniPripravo: "Start preparation",
     predlogZadnja: "Suggested quantity = last batch made.",
@@ -195,6 +201,15 @@ export const en: DelniPrevod = {
     niOdprtih: "You have no productions in progress.",
   },
 
+  odstopanja: {
+    ni: "No deviations this month.",
+    korak: (n: number) => `Recipe step ${n}`,
+    meja: "limit",
+    narobe: "Wrong",
+    ukrep: "Done",
+    izvedba: (zacetek: string) => `Production started ${zacetek}`,
+  },
+
   odpis: {
     naslov: "Write-off",
     pravilo: "Weigh first, then throw away. Record small amounts too.",
@@ -225,6 +240,8 @@ export const en: DelniPrevod = {
   },
 
   admin: {
+    odstopanja: "Deviations",
+    odstopanjaOpis: "CCPs that were not OK and what was done",
     surovine: "Raw materials",
     surovineOpis: "List of raw materials for recipe ingredients",
     fiksne: "Recurring tasks",
@@ -455,6 +472,8 @@ export const en: DelniPrevod = {
   },
 
   urejevalnik: {
+    stevilcna: "Enter a value (e.g. temperature)",
+    meje: { min: "Minimum", max: "Maximum", enota: "Unit" },
     nov: "New recipe",
     uredi: "Edit recipe",
     zgodovina: "Version history",

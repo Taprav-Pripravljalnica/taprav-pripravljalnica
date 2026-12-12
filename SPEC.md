@@ -91,7 +91,10 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 - Lasten celozaslonski način, ki **ves čas ostane odprt med delom**. Zaslon ne ugasne (Screen Wake Lock API).
 - **Trenutni korak čez večino zaslona, velika pisava**, z natančnimi količinami za to šaržo. Prejšnji koraki zgoraj zatemnjeni in odkljukani, naslednji 1–2 koraka spodaj manjša in bleda, da se lahko pripravi naprej. Brez scrollanja in iskanja.
 - **Čim manj korakov** – en korak = ena logična enota dela (npr. »Natehtaj in zmešaj …«), ne vsaka sestavina posebej.
-- Korak ima lahko **KKT preverjanja** (kljukice v koraku, ne ločeni koraki). »Naprej« je mogoč, ko so KKT odkljukane.
+- Korak ima lahko **KKT preverjanja** (v koraku, ne ločeni koraki). KKT je vedno zavestna potrditev, nikoli samodejna:
+  - brez KKT: velik gumb »Naprej«; ena KKT: gumb z njenim besedilom (»✓ Homogeno, brez grudic → naprej«); več KKT: vsaka se potrdi posebej, nato se odklene »Naprej«;
+  - **številčna KKT** (npr. temperatura): vpis vrednosti, recept ima spodnjo in/ali zgornjo mejo; izven meje je rdeče in zahteva »Ni OK«;
+  - **»Ni OK«** pri vsaki KKT (tudi pred začetkom): obvezen opis, kaj je narobe in kaj je bilo narejeno. Zapiše se odstopanje, delo se lahko nadaljuje. Admin vidi seznam odstopanj (evidenca korektivnih ukrepov).
 - **Pogojni koraki**: korak se prikaže samo, če velja pogoj (npr. »vrečke za KT« samo, če je količina za KT > 0). Pakiranje po logiki naročila: **najprej količina za kupca z naročilom (vrečke KT), ostanek v omačnice**.
 - Korak ima lahko **timer** (npr. hlajenje 30 min) in **video ali sliko** postopka (povezava, neobvezno).
 - Ob vsakem »Naprej« se zabeleži **čas koraka** (začetek, konec).
@@ -138,7 +141,8 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 - `kkt_pred_zacetkom` – id, recept_id, besedilo, vrstni_red
 - `embalaza` – id, recept_id, kljuc, ime, vsebina_g, kupec (npr. Taprav/KT), prioriteta (vrstni red polnjenja), nalepka (da/ne)
 - `koraki` – id, recept_id, vrstni_red, faza (priprava/delo/pospravljanje), besedilo, pogoj (neobvezno), timer_min, video_url, std_cas_min
-- `koraki_kkt` – id, korak_id, besedilo
+- `koraki_kkt` – id, korak_id, besedilo, enota, meja_min, meja_max (meje samo pri številčni KKT)
+- `odstopanja` – id, izvedba_id, uporabnik_id, korak_st (prazno = pred začetkom), kkt, vrednost, enota, meja_min, meja_max, narobe, ukrep, cas
 - `fiksne_naloge` – id, dan_v_tednu, recept_id ali besedilo, kolicina, razdelitev, aktivna
 - `plan_naloge` – id, datum, vrstni_red, recept_id ali besedilo, kolicina, razdelitev (JSON po kupcih), opomba, status, prevzel_id, prevzel_cas, fiksna_naloga_id
 - `izvedbe` – id, plan_naloga_id, uporabnik_id, recept_id, recept_verzija, faktor_sarze, razdelitev, status, zacetek, konec, izplen_kosi (JSON), izplen_g, izplen_pct, komentar

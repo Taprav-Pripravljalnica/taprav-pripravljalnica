@@ -3,6 +3,7 @@
 
 import { randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
+import { mejeIzVrstic } from "@/lib/kkt";
 import { ocistiPravice } from "@/lib/pravice";
 import {
   MAKS_NAPACNIH_PRIJAV,
@@ -36,6 +37,7 @@ import type {
   IzvedbaPodatki,
   Odpis,
   OdpisPrikaz,
+  OdstopanjePrikaz,
   Recept,
   ReceptPovzetek,
   ReceptVerzija,
@@ -151,6 +153,23 @@ function vFiksno(v: Vrstica): FiksnaNaloga {
     narocilo: (v.razdelitev as FiksnaNaloga["narocilo"]) ?? null,
     opomba: (v.opomba as string | null) ?? null,
     aktivna: v.aktivna === true,
+  };
+}
+
+function vOdstopanje(v: Vrstica): OdstopanjePrikaz {
+  return {
+    id: v.id as string,
+    izvedbaId: v.izvedba_id as string,
+    izvedbaZacetek: ms(v.izvedba_zacetek)!,
+    uporabnikIme: v.uporabnik_ime as string,
+    receptIme: v.recept_ime as string,
+    korakSt: (v.korak_st as number | null) ?? null,
+    kkt: v.kkt as string,
+    vrednost: v.vrednost === null ? null : Number(v.vrednost),
+    meja: mejeIzVrstic([v]).kktMeje?.[0] ?? null,
+    narobe: v.narobe as string,
+    ukrep: v.ukrep as string,
+    cas: ms(v.cas)!,
   };
 }
 
@@ -323,16 +342,20 @@ export class PostgresPodatki implements Podatki {
         nalepka: e.nalepka === true,
         material: (e.material as Embalaza["material"]) ?? [],
       })),
-      koraki: koraki.map((k) => ({
-        id: k.id as string,
-        faza: k.faza as Faza,
-        besedilo: k.besedilo as string,
-        pogoj: (k.pogoj as string | null) ?? null,
-        timerMin: st(k.timer_min),
-        videoUrl: (k.video_url as string | null) ?? null,
-        stdCasMin: st(k.std_cas_min),
-        kkt: korakiKkt.filter((x) => x.korak_id === k.id).map((x) => x.besedilo as string),
-      })),
+      koraki: koraki.map((k) => {
+        const preverjanja = korakiKkt.filter((x) => x.korak_id === k.id);
+        return {
+          id: k.id as string,
+          faza: k.faza as Faza,
+          besedilo: k.besedilo as string,
+          pogoj: (k.pogoj as string | null) ?? null,
+          timerMin: st(k.timer_min),
+          videoUrl: (k.video_url as string | null) ?? null,
+          stdCasMin: st(k.std_cas_min),
+          kkt: preverjanja.map((x) => x.besedilo as string),
+          ...mejeIzVrstic(preverjanja),
+        };
+      }),
     };
   }
 
@@ -392,7 +415,10 @@ export class PostgresPodatki implements Podatki {
           [rid, i, k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.stdCasMin],
         );
         for (const [j, b] of k.kkt.entries())
-          await t.q("insert into koraki_kkt (korak_id, besedilo, vrstni_red) values ($1,$2,$3)", [kr.id, b, j]);
+          await t.q(
+            "insert into koraki_kkt (korak_id, besedilo, vrstni_red, enota, meja_min, meja_max) values ($1,$2,$3,$4,$5,$6)",
+            [kr.id, b, j, k.kktMeje?.[j]?.enota ?? null, k.kktMeje?.[j]?.min ?? null, k.kktMeje?.[j]?.max ?? null],
+          );
       }
       const posnetek: ReceptVsebina = {
         ...v,
@@ -839,6 +865,15 @@ export class PostgresPodatki implements Podatki {
           "insert into pavze (uporabnik_id, izvedba_id, vrsta, opomba, zacetek, konec) values ($1,$2,$3,$4,$5::timestamptz,$6::timestamptz)",
           [v.uporabnikId, izvedbaId, r.vrsta, r.razlog ?? null, iso(r.zacetek), iso(r.konec)],
         );
+      for (const r of v.odstopanja)
+        await t.q(
+          `insert into odstopanja (id, izvedba_id, uporabnik_id, korak_st, kkt, vrednost, enota, meja_min, meja_max, narobe, ukrep, cas)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::timestamptz) on conflict (id) do nothing`,
+          [
+            r.id, izvedbaId, v.uporabnikId, r.korakSt, r.kkt, r.vrednost, r.meja?.enota ?? null,
+            r.meja?.min ?? null, r.meja?.max ?? null, r.narobe, r.ukrep, iso(r.cas),
+          ],
+        );
     });
   }
 
@@ -998,6 +1033,19 @@ export class PostgresPodatki implements Podatki {
       odpisG: Number(odpisi.find((x) => x.izvedba_id === v.id && x.enota === "g")?.s ?? 0),
       odpisKos: Number(odpisi.find((x) => x.izvedba_id === v.id && x.enota === "kos")?.s ?? 0),
     }));
+  }
+
+  async odstopanjaObdobja(od: string, do_: string): Promise<OdstopanjePrikaz[]> {
+    return (
+      await this.db.q(
+        `select o.*, u.ime as uporabnik_ime, r.ime as recept_ime, i.zacetek as izvedba_zacetek from odstopanja o
+         join uporabniki u on u.id = o.uporabnik_id
+         join izvedbe i on i.id = o.izvedba_id
+         join recepti r on r.id = i.recept_id
+         where o.cas >= $1::timestamptz and o.cas < $2::timestamptz order by o.cas desc`,
+        [od, do_],
+      )
+    ).map(vOdstopanje);
   }
 
   // --- Odpisi ---------------------------------------------------------------

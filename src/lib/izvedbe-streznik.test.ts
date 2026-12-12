@@ -55,6 +55,22 @@ describe("izvedba na strežniku (lokalna baza)", () => {
     expect((await p.zadnjaIzvedbaRecepta(receptId))?.id).toBe(id);
   });
 
+  it("»Ni OK« zapiše odstopanje z besedilom KKT iz recepta; ponovno pošiljanje ne podvoji", async () => {
+    const id = await s.zacniIzvedbo(ana!, receptId, { nacin: "sarze", sarze: 1, kosi: {} });
+    const { recept } = await s.naloziIzvedbo(ana!, id);
+    const d = [
+      dog(Date.now(), { vrsta: "odstopanje", korakSt: null, kktSt: 0, vrednost: null, narobe: "Umazano", ukrep: "Pomito" }),
+      dog(Date.now(), { vrsta: "odstopanje", korakSt: 1, kktSt: 1, vrednost: 8, narobe: "Slano", ukrep: "Popravljeno" }),
+    ];
+    await s.zapisiDogodke(ana!, id, d);
+    await s.zapisiDogodke(ana!, id, [...d, dog(Date.now(), { vrsta: "preklici" })]);
+    const vsa = (await (await podatki()).odstopanjaObdobja("2020-01-01T00:00:00Z", "2100-01-01T00:00:00Z")).filter((o) => o.izvedbaId === id);
+    expect(vsa.map((o) => o.kkt).sort()).toEqual([recept.kktPredZacetkom[0], recept.koraki[1].kkt[1]].sort());
+    expect(vsa.every((o) => o.uporabnikIme === "Ana")).toBe(true);
+    // brez opisa ukrepa zapis ni mogoč
+    expect(s.preveriDogodek(dog(1, { vrsta: "odstopanje", korakSt: 1, kktSt: 0, vrednost: null, narobe: "x", ukrep: " " }))).toBeNull();
+  });
+
   it("drug uporabnik ne more pisati v tujo izvedbo", async () => {
     const id = await s.zacniIzvedbo(ana!, receptId, { nacin: "sarze", sarze: 1, kosi: {} });
     await expect(s.zapisiDogodke(marko!, id, [])).rejects.toThrow(/ne obstaja/);

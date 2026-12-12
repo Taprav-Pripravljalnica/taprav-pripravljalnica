@@ -6,6 +6,7 @@ import { useB } from "@/components/jezik";
 import { fmt } from "@/lib/preracun";
 import type { Skupno } from "./izvedba-zaslon";
 import { Dialog, GlavniGumb, Glava, Kljukica, SpodnjaVrstica } from "./deli";
+import { KktVrstica, stanjeKkt, type Kkt } from "./kkt";
 import { useBudenZaslon } from "./use-izvedba";
 
 // Zaslon 2: priprava. Štoparica že teče; ko je vse obkljukano, se odklene »Začni delo«.
@@ -29,7 +30,7 @@ export function ZaslonPripravi(s: Skupno) {
       ),
     })),
   ];
-  const ostale: { naslov: string; kljuc: string; oznaka: string; vsebina: React.ReactNode }[] = [];
+  const ostale: { naslov: string; kljuc: string; oznaka: string; vsebina: React.ReactNode; kkt?: Kkt }[] = [];
   if (recept.pripomocki.length)
     ostale.push({
       naslov: B.recepti.pripomocki,
@@ -42,9 +43,16 @@ export function ZaslonPripravi(s: Skupno) {
         </>
       ),
     });
-  recept.kktPredZacetkom.forEach((k, i) =>
-    ostale.push({ naslov: i === 0 ? B.recepti.kktPred : "", kljuc: `kkt:${i}`, oznaka: `KKT: ${k}`, vsebina: k }),
-  );
+  recept.kktPredZacetkom.forEach((k, i) => {
+    const kkt: Kkt = { korakSt: null, kktSt: i, besedilo: k, meja: null };
+    ostale.push({
+      naslov: i === 0 ? B.recepti.kktPred : "",
+      kljuc: `kkt:${i}`,
+      oznaka: `KKT: ${stanjeKkt(iz, kkt).zapis}`,
+      vsebina: k,
+      kkt,
+    });
+  });
   const embalazaBesedilo = [
     ...embalaza.map((e) => `${fmt(e.kosi)} × ${e.ime}`),
     `${fmt(preracun.nalepke)} ${B.splosno.nalepk}`,
@@ -58,7 +66,9 @@ export function ZaslonPripravi(s: Skupno) {
     });
 
   const vse = [...postavke, ...ostale];
-  const obkljukano = vse.every((p) => iz.kljukice[p.kljuc]);
+  const obkljukano =
+    postavke.every((p) => iz.kljukice[p.kljuc]) &&
+    ostale.every((p) => (p.kkt ? stanjeKkt(iz, p.kkt).potrjena : iz.kljukice[p.kljuc]));
 
   function zacniDelo() {
     const prvi = s.koraki[0];
@@ -83,9 +93,13 @@ export function ZaslonPripravi(s: Skupno) {
         {ostale.map((p) => (
           <div key={p.kljuc} className="flex flex-col gap-2">
             {p.naslov && <h2 className="mt-3 text-2xl font-bold">{p.naslov}</h2>}
-            <Kljukica oznacena={!!iz.kljukice[p.kljuc]} onChange={(v) => iz.nastaviKljukico(p.kljuc, v)}>
-              {p.vsebina}
-            </Kljukica>
+            {p.kkt ? (
+              <KktVrstica iz={iz} kkt={p.kkt} />
+            ) : (
+              <Kljukica oznacena={!!iz.kljukice[p.kljuc]} onChange={(v) => iz.nastaviKljukico(p.kljuc, v)}>
+                {p.vsebina}
+              </Kljukica>
+            )}
           </div>
         ))}
         <button

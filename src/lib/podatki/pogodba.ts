@@ -426,6 +426,16 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect(await p.dodajDogodke(id, [d])).toBe(0);
       expect(await p.dogodkiIzvedbe(id)).toEqual([d]);
 
+      const odstopanje = {
+        id: "4f1b2c3d-0000-4000-8000-0000000000aa",
+        korakSt: 1,
+        kkt: "Temperatura",
+        vrednost: 8.5,
+        meja: { enota: "°C", min: null, max: 4 },
+        narobe: "Pretoplo",
+        ukrep: "V šoker",
+        cas: zacetek + 90_000,
+      };
       await p.shraniIzracunIzvedbe(id, {
         uporabnikId: u.id,
         status: "koncano",
@@ -436,7 +446,27 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
         komentar: "OK",
         koraki: [{ korakSt: null, faza: "priprava", zacetek, konec: zacetek + 60_000, kkt: null }],
         pavze: [{ vrsta: "malica", zacetek: zacetek + 60_000, konec: zacetek + 120_000 }],
+        odstopanja: [odstopanje],
       });
+      // Ponovni izračun odstopanja ne podvoji in ne spremeni
+      const iz2 = (await p.izvedbaPoId(id))!;
+      await p.shraniIzracunIzvedbe(id, {
+        uporabnikId: u.id,
+        status: "koncano",
+        konec: iz2.konec,
+        izplenKosi: iz2.izplenKosi,
+        izplenG: iz2.izplenG,
+        izplenPct: iz2.izplenPct,
+        komentar: iz2.komentar,
+        koraki: [{ korakSt: null, faza: "priprava", zacetek, konec: zacetek + 60_000, kkt: null }],
+        pavze: [{ vrsta: "malica", zacetek: zacetek + 60_000, konec: zacetek + 120_000 }],
+        odstopanja: [{ ...odstopanje, narobe: "popravljeno" }],
+      });
+      const obdobje = [new Date(zacetek).toISOString(), new Date(zacetek + 120_000).toISOString()] as const;
+      expect(await p.odstopanjaObdobja(...obdobje)).toEqual([
+        { ...odstopanje, izvedbaId: id, izvedbaZacetek: zacetek, uporabnikIme: u.ime, receptIme: SMETANOVA_OMAKA.ime },
+      ]);
+      expect(await p.odstopanjaObdobja("2020-01-01T00:00:00Z", "2020-02-01T00:00:00Z")).toEqual([]);
       const koncana = (await p.izvedbaPoId(id))!;
       expect(koncana).toMatchObject({
         status: "koncano",

@@ -69,6 +69,13 @@ export interface Nastavitve {
   rezijaPct: number; // režijski pribitek v %
 }
 
+/** Meje številčne KKT (npr. temperatura); vsaj ena je vpisana. */
+export interface MejaKkt {
+  enota: string;
+  min: number | null;
+  max: number | null;
+}
+
 export interface Korak {
   id?: string;
   faza: Faza;
@@ -78,6 +85,7 @@ export interface Korak {
   videoUrl: string | null;
   stdCasMin: number | null;
   kkt: string[]; // KKT preverjanja v koraku
+  kktMeje?: (MejaKkt | null)[]; // po vrstnem redu kkt; null = navadna kljukica
 }
 
 /** Vsebina recepta, kot jo ureja admin (brez id-ja in verzije). */
@@ -197,6 +205,26 @@ export interface ShranjenDogodek {
   vrsta: string;
   podatki: Record<string, unknown>;
   cas: number; // ms
+}
+
+// --- Odstopanja (»Ni OK« pri KKT) ---------------------------------------------
+
+export interface Odstopanje {
+  id: string; // id dogodka iz naprave
+  korakSt: number | null; // null = KKT pred začetkom
+  kkt: string;
+  vrednost: number | null;
+  meja: MejaKkt | null;
+  narobe: string;
+  ukrep: string;
+  cas: number; // ms
+}
+
+export interface OdstopanjePrikaz extends Odstopanje {
+  izvedbaId: string;
+  izvedbaZacetek: number;
+  uporabnikIme: string;
+  receptIme: string;
 }
 
 // --- Odpisi -----------------------------------------------------------------

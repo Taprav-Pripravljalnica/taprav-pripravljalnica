@@ -59,3 +59,5 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK.md` in v dopolnilih v
 | 12. 12. 2026 | Ena aktivna naloga na osebo, ostale na čakanju s timerjem. Ko poteče: zvok, vibracija, naloga na vrh »Moje naloge«. |
 | 12. 12. 2026 | Jezika sta samo slovenščina in angleščina; drugih ne pripravljamo. |
 | 12. 12. 2026 | Projekt ima `CLAUDE.md` s pravili; odločitve se sproti beležijo sem. |
+| 12. 12. 2026 | Navodila za Dopolnilo 3 (deli A–H) so na Google Drive; seznam dokumentov je v `NAPREDEK.md`. |
+| 12. 12. 2026 | KKT se nikoli ne potrdi samodejno. Po »Ni OK« (obvezen opis) se delo lahko nadaljuje brez potrditve admina. Številčne KKT so samo v korakih. |

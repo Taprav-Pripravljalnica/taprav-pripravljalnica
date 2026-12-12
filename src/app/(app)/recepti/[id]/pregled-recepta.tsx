@@ -6,6 +6,7 @@ import { useB } from "@/components/jezik";
 import type { Recept } from "@/lib/podatki/tipi";
 import type { PodatkiStroska } from "@/lib/stroski-streznik";
 import { izracunajStrosek, planiraniMin } from "@/lib/strosek";
+import { opisMeje } from "@/lib/kkt";
 import { aktivniKoraki, besediloKoraka, fmt, preracunaj, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
 
@@ -191,9 +192,10 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
                 {!k.velja && <p className="italic">{B.recepti.preskocen}</p>}
                 {k.kkt.length > 0 && (
                   <ul className="flex flex-col gap-1">
-                    {k.kkt.map((x) => (
+                    {k.kkt.map((x, j) => (
                       <li key={x} className="flex items-start gap-2 text-lg text-green-900">
                         <CheckCircle2 size={22} className="mt-0.5 shrink-0" /> {B.recepti.kkt}: {x}
+                        {k.kktMeje?.[j] ? ` (${opisMeje(k.kktMeje[j])})` : ""}
                       </li>
                     ))}
                   </ul>

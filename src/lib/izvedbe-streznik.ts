@@ -53,6 +53,21 @@ export function preveriDogodek(x: unknown): Dogodek | null {
       if (stevilo(d.korakSt) && Array.isArray(d.kkt))
         v = { vrsta: "koncaj_korak", korakSt: d.korakSt, kkt: d.kkt.map(String).slice(0, 50) };
       break;
+    case "odstopanje": {
+      const celo = (x: unknown) => Number.isInteger(x) && (x as number) >= 0;
+      const narobe = typeof d.narobe === "string" ? d.narobe.trim().slice(0, 1000) : "";
+      const ukrep = typeof d.ukrep === "string" ? d.ukrep.trim().slice(0, 1000) : "";
+      if ((d.korakSt === null || celo(d.korakSt)) && celo(d.kktSt) && narobe && ukrep)
+        v = {
+          vrsta: "odstopanje",
+          korakSt: d.korakSt as number | null,
+          kktSt: d.kktSt as number,
+          vrednost: stevilo(d.vrednost) ? d.vrednost : null,
+          narobe,
+          ukrep,
+        };
+      break;
+    }
     case "na_cakanje":
       if (stevilo(d.minut) && d.minut >= 1 && d.minut <= 24 * 60)
         v = {
@@ -200,8 +215,9 @@ export async function zapisiDogodke(u: Uporabnik, izvedbaId: string, prejeti: un
 
   let izplenG: number | null = null;
   let izplenKosi: Record<string, number> | null = null;
+  const recept =
+    s.zakljucek || s.odstopanja.length ? await p.receptVerzija(izvedba.receptId, izvedba.receptVerzija) : null;
   if (s.zakljucek) {
-    const recept = await p.receptVerzija(izvedba.receptId, izvedba.receptVerzija);
     izplenKosi = s.zakljucek.izplenKosi;
     if (izplenKosi && recept?.embalaza.length) {
       izplenG = recept.embalaza.reduce((v, e) => v + (izplenKosi![e.kljuc] ?? 0) * e.vsebinaG, 0);
@@ -221,6 +237,21 @@ export async function zapisiDogodke(u: Uporabnik, izvedbaId: string, prejeti: un
     komentar: s.zakljucek?.komentar || null,
     koraki: s.koraki,
     pavze: s.pavze,
+    // Besedilo in meje KKT iz verzije recepta, po kateri se dela (evidenca je v slovenščini)
+    odstopanja: s.odstopanja.map((o) => {
+      const korak = o.korakSt === null ? null : recept?.koraki[o.korakSt];
+      const seznam = o.korakSt === null ? recept?.kktPredZacetkom : korak?.kkt;
+      return {
+        id: o.id,
+        korakSt: o.korakSt,
+        kkt: seznam?.[o.kktSt] ?? `KKT ${o.kktSt + 1}`,
+        vrednost: o.vrednost,
+        meja: korak?.kktMeje?.[o.kktSt] ?? null,
+        narobe: o.narobe,
+        ukrep: o.ukrep,
+        cas: o.cas,
+      };
+    }),
   });
   if (s.status === "koncano") await posnemiStrosekVarno(izvedbaId, u.id);
   // Naloga v planu sledi izvedbi (v delu / na čakanju / končano / nazaj na prevzeto)
