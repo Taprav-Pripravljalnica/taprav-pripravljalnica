@@ -185,3 +185,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] Razdelitev recepta na dva dni (SPEC.md, »Dopolnilo 3, del G2«, »Dva dni«). Brez spremembe v bazi.
 - [x] Domači zaslon: dvodnevni recept ima drugi dan oznako »2. dan« namesto »Nujno«. Brez spremembe v bazi.
 - [x] (12. 12. 2026) Napaka 2: standardni čas je preračunan na količino (po skaliranju korakov) na zaključku, v Rezultatih, planerju in strošku dela; čakanje izpade iz obeh strani primerjave. Brez spremembe v bazi.
+- [x] (12. 12. 2026) Promet: strošek in marža iz dejanskega stroška serij po FIFO (upošteva porabo, ki jo pokaže obhod); »Preračunaj« ohrani urno postavko in režijo serije. Brez spremembe v bazi.

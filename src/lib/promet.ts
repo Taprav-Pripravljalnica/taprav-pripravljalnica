@@ -1,11 +1,12 @@
 // Promet (Dopolnilo 2, točka 5): narejeno (iz zaključenih izvedb) in izdano (po kupcih).
 // Čista logika brez baze. Prihodek = izdana količina × cena, ki je veljala na dan izdaje;
-// marža = prihodek − planirani strošek na enoto × količina. Brez cene ali stroška
-// se vrstica ne šteje v prihodek/maržo, ampak je posebej označena (nikoli tiho 0).
+// marža = prihodek − dejanski strošek serij, iz katerih je izdaja (FIFO). Enote brez
+// cene ali stroška se ne štejejo v prihodek/maržo, ampak so posebej označene (nikoli tiho 0).
 
 import type { CenikVnos } from "./podatki/tipi";
 import { veljavnaCena } from "./ceniki";
 import { zacetekTedna } from "./datum";
+import type { StrosekIzdaje } from "./zaloga";
 
 export type Obdobje = "teden" | "mesec" | "leto";
 export type Razvrstitev = "ime" | "kolicina" | "promet" | "marza";
@@ -26,6 +27,7 @@ export interface Narejeno {
 }
 
 export interface Izdano {
+  id: string;
   datum: string;
   kupecId: string;
   receptId: string;
@@ -33,16 +35,13 @@ export interface Izdano {
   kolicina: number; // negativna = storno
 }
 
-export interface StrosekNaKos {
-  naKos: number;
-  nepopoln: boolean;
-}
-
 export interface VrsticaIzdaje extends Izdano {
   cena: number | null;
   prihodek: number | null;
   strosek: number | null;
   marza: number | null;
+  enotBrezStroska: number;
+  enotNepopolnih: number;
 }
 
 export interface Vsota {
@@ -52,18 +51,22 @@ export interface Vsota {
   /** Enot, za katere ni bilo cene ali stroška (niso v prihodku/marži). */
   brezCene: number;
   brezStroska: number;
+  /** Enot v marži, pri katerih strošek serije ni popoln (manjka kakšna cena). */
+  nepopolno: number;
 }
 
-const prazna = (): Vsota => ({ izdano: 0, prihodek: 0, marza: 0, brezCene: 0, brezStroska: 0 });
+const prazna = (): Vsota => ({ izdano: 0, prihodek: 0, marza: 0, brezCene: 0, brezStroska: 0, nepopolno: 0 });
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 function dodaj(v: Vsota, i: VrsticaIzdaje) {
   v.izdano += i.kolicina;
   if (i.prihodek === null) v.brezCene += i.kolicina;
   else v.prihodek += i.prihodek;
-  if (i.marza === null) {
-    if (i.prihodek !== null) v.brezStroska += i.kolicina;
-  } else v.marza += i.marza;
+  if (i.prihodek !== null) {
+    v.brezStroska += i.enotBrezStroska;
+    v.nepopolno += i.enotNepopolnih;
+  }
+  v.marza += i.marza ?? 0;
 }
 
 const zaokrozi = <T extends Vsota>(v: T): T => ({ ...v, prihodek: r2(v.prihodek), marza: r2(v.marza) });
@@ -72,19 +75,23 @@ const zaokrozi = <T extends Vsota>(v: T): T => ({ ...v, prihodek: r2(v.prihodek)
 export function vrsticeIzdaj(
   izdaje: readonly Izdano[],
   cenik: readonly CenikVnos[],
-  stroski: ReadonlyMap<string, StrosekNaKos>,
+  stroski: ReadonlyMap<string, StrosekIzdaje>,
 ): VrsticaIzdaje[] {
   return izdaje.map((i) => {
     const c = veljavnaCena(cenik, i.kupecId, i.receptId, i.embalazaKljuc, i.datum);
-    const s = stroski.get(`${i.receptId}|${i.embalazaKljuc}`);
+    const s = stroski.get(i.id);
+    const brez = s ? s.brez : i.kolicina;
+    const znanih = i.kolicina - brez;
     const prihodek = c ? c.cenaEur * i.kolicina : null;
-    const strosek = s ? s.naKos * i.kolicina : null;
+    const strosek = znanih !== 0 ? s!.znesek : null;
     return {
       ...i,
       cena: c?.cenaEur ?? null,
       prihodek,
       strosek,
-      marza: prihodek !== null && strosek !== null ? prihodek - strosek : null,
+      marza: c && strosek !== null ? c.cenaEur * znanih - strosek : null,
+      enotBrezStroska: brez,
+      enotNepopolnih: s?.nepopolno ?? 0,
     };
   });
 }
@@ -121,7 +128,7 @@ export function izracunajPromet(
   narejeno: readonly Narejeno[],
   izdaje: readonly Izdano[],
   cenik: readonly CenikVnos[],
-  stroski: ReadonlyMap<string, StrosekNaKos>,
+  stroski: ReadonlyMap<string, StrosekIzdaje>,
   obdobje: Obdobje,
   razvrsti: Razvrstitev,
   imeIzdelka: (receptId: string, embalazaKljuc: string) => string,

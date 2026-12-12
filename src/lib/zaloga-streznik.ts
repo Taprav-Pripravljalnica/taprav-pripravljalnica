@@ -24,29 +24,34 @@ export interface IzdelekZaloge {
   rokDni: number | null;
 }
 
+/** Štetja, proizvodnja in izdaje izdelkov: podlaga za zalogo in strošek po FIFO. */
+export async function gibanjaIzdelkov() {
+  const p = await podatki();
+  const [obhodi, vnosi, izvedbe, izdaje] = await Promise.all([
+    p.stetja(),
+    p.zalogaVnosi(),
+    p.koncaneIzvedbe({ ...VSE, uporabnikId: null, receptId: null }),
+    p.seznamIzdaj(),
+  ]);
+  return {
+    // izdelki, prešteti ob inventuri, veljajo enako kot štetje obhoda
+    stetja: [...obhodi, ...vnosi.filter((v) => v.izdelki.length).map((v) => ({ cas: v.cas, vrstice: v.izdelki }))],
+    proizvodnja: izvedbe.map(({ izvedba: i }) => ({
+      id: i.id,
+      cas: i.konec ?? i.zacetek,
+      receptId: i.receptId,
+      kosi: i.izplenKosi ?? {},
+    })),
+    izdaje: izdaje.map((i) => ({ ...i, cas: Date.parse(i.vneseno) })),
+  };
+}
+
 /** Trenutna zaloga vseh izdelkov (aktivni recepti). `prevedi` za prikaz v jeziku osebe. */
 export async function zalogaZdaj(prevedi: (r: Recept) => Promise<Recept> = async (r) => r): Promise<IzdelekZaloge[]> {
   const p = await podatki();
   // shortcut: vsakič prebere vso zgodovino izvedb in izdaj; ko bo počasno, seštevaj od zadnjega obhoda.
-  const [obhodi, vnosi, izvedbe, izdaje, povzetki] = await Promise.all([
-    p.stetja(),
-    p.zalogaVnosi(),
-    p.koncaneIzvedbe({ od: "1970-01-01T00:00:00.000Z", do_: "9999-01-01T00:00:00.000Z", uporabnikId: null, receptId: null }),
-    p.seznamIzdaj(),
-    p.seznamReceptov(),
-  ]);
-  const proizvodnja = izvedbe.map(({ izvedba: i }) => ({
-    cas: i.konec ?? i.zacetek,
-    receptId: i.receptId,
-    kosi: i.izplenKosi ?? {},
-  }));
-  // izdelki, prešteti ob inventuri, veljajo enako kot štetje obhoda
-  const stetja = [...obhodi, ...vnosi.filter((v) => v.izdelki.length).map((v) => ({ cas: v.cas, vrstice: v.izdelki }))];
-  const stanja = zalogaIzdelkov(
-    stetja,
-    proizvodnja,
-    izdaje.map((i) => ({ ...i, cas: Date.parse(i.vneseno) })),
-  );
+  const [{ stetja, proizvodnja, izdaje }, povzetki] = await Promise.all([gibanjaIzdelkov(), p.seznamReceptov()]);
+  const stanja = zalogaIzdelkov(stetja, proizvodnja, izdaje);
   const rezultat: IzdelekZaloge[] = [];
   for (const povzetek of povzetki.filter((x) => x.aktiven)) {
     const surov = await p.receptPoId(povzetek.id);

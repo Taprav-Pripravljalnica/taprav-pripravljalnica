@@ -3,6 +3,9 @@ import { podatki } from "@/lib/podatki";
 import type { Uporabnik } from "@/lib/podatki/tipi";
 import { danes, dodajDni, polnocLjubljana, veljavenDatum } from "@/lib/datum";
 import { podatkiCenikov } from "@/lib/ceniki-streznik";
+import { gibanjaIzdelkov } from "@/lib/zaloga-streznik";
+import { posnetkiStroskov } from "@/lib/stroski-izvedb-streznik";
+import { strosekIzdaj } from "@/lib/zaloga";
 import { OBDOBJA, RAZVRSTITVE, izracunajPromet, type Narejeno, type Obdobje, type Razvrstitev } from "@/lib/promet";
 
 export interface FilterPrometa {
@@ -45,7 +48,17 @@ export async function pregledPrometa(u: Uporabnik, f: FilterPrometa) {
 
   const izdaje = (await p.seznamIzdaj()).filter((i) => i.datum >= f.od && i.datum <= f.do);
   const c = (await podatkiCenikov(u))!;
-  const stroski = new Map(c.vrstice.map((v) => [`${v.receptId}|${v.embalazaKljuc}`, { naKos: v.strosekNaKos, nepopoln: v.strosekNepopoln }]));
+
+  // Strošek: dejanski strošek serij iz shranjenih posnetkov, po FIFO čez vso zgodovino
+  const g = await gibanjaIzdelkov();
+  const posnetki = await posnetkiStroskov(u, g.proizvodnja.map((s) => s.id));
+  const proizvodnja = g.proizvodnja.map((s) => {
+    const d = posnetki[s.id]?.dejanski;
+    // brez izplena strošek na enoto ne obstaja
+    const naEnoto = d && d.skupajG > 0 ? d.naEnoto : [];
+    return { ...s, strosekNaKos: Object.fromEntries(naEnoto.map((e) => [e.kljuc, { naKos: e.naKos, nepopoln: d!.nepopoln }])) };
+  });
+  const stroski = strosekIzdaj(g.stetja, proizvodnja, g.izdaje);
 
   // Imena izdelkov (tudi arhiviranih receptov, ki so bili izdani)
   const imena = new Map<string, string>();

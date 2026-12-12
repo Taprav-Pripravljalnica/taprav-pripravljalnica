@@ -357,6 +357,7 @@ export const sl = {
     enot: "enot",
     brezCene: "enot brez cene",
     brezStroska: "enot brez stroška",
+    nepopolno: "enot z nepopolnim stroškom",
     brezPodatkov: "Ni podatkov za izbrano obdobje.",
     poObdobju: "Po obdobjih",
     poIzdelku: "Po izdelku",
@@ -367,15 +368,15 @@ export const sl = {
     izdajePojasnilo: "Izvoz vsebuje vsako izdajo posebej s ceno, prometom, stroškom in maržo.",
     izvoz: "Izvoz CSV",
     pojasnilo:
-      "Narejeno se bere iz zaključenih izvedb (izplen). Promet = izdana količina × cena, ki je veljala na dan izdaje. Marža = promet − planirani strošek na enoto. Izdaje brez cene ali stroška niso všteti v promet ali maržo in so posebej označene.",
+      "Narejeno se bere iz zaključenih izvedb (izplen). Promet = izdana količina × cena, ki je veljala na dan izdaje. Marža = promet − dejanski strošek serij, iz katerih je izdaja (najprej najstarejša; poraba, ki jo pokaže obhod, zmanjša najstarejše). Izdaje brez cene ali stroška niso všteti v promet ali maržo in so posebej označene.",
     csv: {
       obdobje: "Obdobje",
       izdelek: "Izdelek in embalaža",
       kupec: "Kupec",
       narejenoKg: "Narejeno (kg)",
       narejeno: "Narejeno (enot)",
-      vsote: ["Izdano (enot)", "Promet (€)", "Marža (€)", "Enot brez cene", "Enot brez stroška"],
-      izdaje: ["Datum", "Kupec", "Izdelek in embalaža", "Količina (enot)", "Cena (€)", "Promet (€)", "Strošek (€)", "Marža (€)"],
+      vsote: ["Izdano (enot)", "Promet (€)", "Marža (€)", "Enot brez cene", "Enot brez stroška", "Enot z nepopolnim stroškom"],
+      izdaje: ["Datum", "Kupec", "Izdelek in embalaža", "Količina (enot)", "Cena (€)", "Promet (€)", "Strošek (€)", "Marža (€)", "Enot brez stroška", "Enot z nepopolnim stroškom"],
     },
   },
   seznam: {

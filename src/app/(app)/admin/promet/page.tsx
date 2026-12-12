@@ -23,11 +23,15 @@ export default async function Promet({ searchParams }: PageProps<"/admin/promet"
   const th = "p-2 text-right";
   const td = "p-2 text-right tabular-nums";
   const opozorilo = (v: Vsota) =>
-    (v.brezCene > 0 || v.brezStroska > 0) && (
+    (v.brezCene !== 0 || v.brezStroska !== 0 || v.nepopolno !== 0) && (
       <span className="block text-sm font-semibold text-amber-900">
-        {v.brezCene > 0 && `${stevilo(v.brezCene)} ${B.promet.brezCene}`}
-        {v.brezCene > 0 && v.brezStroska > 0 && " · "}
-        {v.brezStroska > 0 && `${stevilo(v.brezStroska)} ${B.promet.brezStroska}`}
+        {[
+          v.brezCene !== 0 && `${stevilo(v.brezCene)} ${B.promet.brezCene}`,
+          v.brezStroska !== 0 && `${stevilo(v.brezStroska)} ${B.promet.brezStroska}`,
+          v.nepopolno !== 0 && `${stevilo(v.nepopolno)} ${B.promet.nepopolno}`,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
       </span>
     );
   const glavaTabele = (prvi: string, narejeno?: string) => (
@@ -104,6 +108,7 @@ export default async function Promet({ searchParams }: PageProps<"/admin/promet"
           </div>
         ))}
       </div>
+      {opozorilo(p.skupaj)}
       <p className="text-gray-700">{B.promet.pojasnilo}</p>
 
       <div className="flex flex-col gap-2">

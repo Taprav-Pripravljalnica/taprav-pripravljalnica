@@ -19,16 +19,16 @@ export async function GET(req: Request) {
   let vrstice: (string | number | null)[][];
   if (pogled === "obdobje") {
     glava = [C.obdobje, C.narejenoKg, ...C.vsote];
-    vrstice = p.poObdobju.map((o) => [o.obdobje, o.narejenoKg, o.izdano, o.prihodek, o.marza, o.brezCene, o.brezStroska]);
+    vrstice = p.poObdobju.map((o) => [o.obdobje, o.narejenoKg, o.izdano, o.prihodek, o.marza, o.brezCene, o.brezStroska, o.nepopolno]);
   } else if (pogled === "izdelek") {
     glava = [C.izdelek, C.narejeno, ...C.vsote];
-    vrstice = p.poIzdelku.map((o) => [p.imeIzdelka(o.receptId, o.embalazaKljuc), o.narejeno, o.izdano, o.prihodek, o.marza, o.brezCene, o.brezStroska]);
+    vrstice = p.poIzdelku.map((o) => [p.imeIzdelka(o.receptId, o.embalazaKljuc), o.narejeno, o.izdano, o.prihodek, o.marza, o.brezCene, o.brezStroska, o.nepopolno]);
   } else if (pogled === "kupec") {
     glava = [C.kupec, ...C.vsote];
-    vrstice = p.poKupcu.map((o) => [p.imeKupca(o.kupecId), o.izdano, o.prihodek, o.marza, o.brezCene, o.brezStroska]);
+    vrstice = p.poKupcu.map((o) => [p.imeKupca(o.kupecId), o.izdano, o.prihodek, o.marza, o.brezCene, o.brezStroska, o.nepopolno]);
   } else {
     glava = C.izdaje;
-    vrstice = p.izdaje.map((i) => [i.datum, p.imeKupca(i.kupecId), p.imeIzdelka(i.receptId, i.embalazaKljuc), i.kolicina, i.cena, r2(i.prihodek), r2(i.strosek), r2(i.marza)]);
+    vrstice = p.izdaje.map((i) => [i.datum, p.imeKupca(i.kupecId), p.imeIzdelka(i.receptId, i.embalazaKljuc), i.kolicina, i.cena, r2(i.prihodek), r2(i.strosek), r2(i.marza), i.enotBrezStroska, i.enotNepopolnih]);
   }
   return new Response(vCsv(glava, vrstice), {
     headers: {

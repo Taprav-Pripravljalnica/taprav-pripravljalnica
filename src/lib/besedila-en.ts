@@ -346,6 +346,7 @@ export const en: DelniPrevod = {
     enot: "units",
     brezCene: "units without price",
     brezStroska: "units without cost",
+    nepopolno: "units with incomplete cost",
     brezPodatkov: "No data for the selected period.",
     poObdobju: "By period",
     poIzdelku: "By product",
@@ -356,15 +357,15 @@ export const en: DelniPrevod = {
     izdajePojasnilo: "The export contains every issue with price, revenue, cost and margin.",
     izvoz: "Export CSV",
     pojasnilo:
-      "Produced comes from completed productions (yield). Revenue = issued quantity × the price valid on the issue date. Margin = revenue − planned cost per unit. Issues without a price or cost are not counted in revenue or margin and are flagged.",
+      "Production is read from completed runs (yield). Revenue = issued quantity × price valid on the issue date. Margin = revenue − actual cost of the batches issued (oldest first; use found by a stock check reduces the oldest). Units without a price or cost are not included in revenue or margin and are marked separately.",
     csv: {
       obdobje: "Period",
       izdelek: "Product and packaging",
       kupec: "Customer",
       narejenoKg: "Produced (kg)",
       narejeno: "Produced (units)",
-      vsote: ["Issued (units)", "Revenue (€)", "Margin (€)", "Units without price", "Units without cost"],
-      izdaje: ["Date", "Customer", "Product and packaging", "Quantity (units)", "Price (€)", "Revenue (€)", "Cost (€)", "Margin (€)"],
+      vsote: ["Issued (units)", "Revenue (€)", "Margin (€)", "Units without price", "Units without cost", "Units with incomplete cost"],
+      izdaje: ["Date", "Customer", "Product and packaging", "Quantity (units)", "Price (€)", "Revenue (€)", "Cost (€)", "Margin (€)", "Units without cost", "Units with incomplete cost"],
     },
   },
   seznam: {

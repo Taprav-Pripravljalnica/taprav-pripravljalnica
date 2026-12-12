@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { najvecjiCilj, povprecjeIzdaj, predlogCilja, serije, zaOpozorilo, zalogaIzdelkov, zalogaSurovin, type IzdajaZaZalogo } from "./zaloga";
+import { najvecjiCilj, povprecjeIzdaj, predlogCilja, serije, strosekIzdaj, zaOpozorilo, zalogaIzdelkov, zalogaSurovin, type IzdajaZaZalogo } from "./zaloga";
 
 const dan = (d: number) => Date.parse(`2026-12-${String(d).padStart(2, "0")}T10:00:00Z`);
 const izdaja = (id: string, cas: number, kolicina: number, stornoOd: string | null = null): IzdajaZaZalogo =>
@@ -69,5 +69,29 @@ describe("ciljna zaloga", () => {
     expect(najvecjiCilj(70, 5)).toBe(50);
     expect(najvecjiCilj(null, 5)).toBeNull();
     expect(najvecjiCilj(70, null)).toBeNull();
+  });
+});
+
+describe("strošek izdaj po FIFO", () => {
+  const serija = (cas: number, n: number, naKos: number) => ({ cas, receptId: "r", kosi: { e: n }, strosekNaKos: { e: { naKos, nepopoln: false } } });
+  const narejeno = [serija(dan(1), 10, 1), serija(dan(5), 10, 2)];
+  const stetje = (cas: number, kolicina: number) => ({ cas, vrstice: [{ receptId: "r", embalazaKljuc: "e", kolicina }] });
+
+  it("najprej najstarejša serija; storno vrne isto serijo", () => {
+    const s = strosekIzdaj([], narejeno, [izdaja("a", dan(6), 12), izdaja("s", dan(7), -12, "a"), izdaja("b", dan(8), 10)]);
+    expect(s.get("a")).toEqual({ znesek: 14, brez: 0, nepopolno: 0 });
+    expect(s.get("s")!.znesek).toBe(-14);
+    expect(s.get("b")!.znesek).toBe(10);
+  });
+
+  it("poraba, ki jo pokaže obhod, zmanjša najstarejše serije", () => {
+    // na polici 8 od 20: kuhinja je vzela 12, torej vso prvo serijo in 2 iz druge
+    const s = strosekIzdaj([stetje(dan(6), 8)], narejeno, [izdaja("kt", dan(7), 5)]);
+    expect(s.get("kt")).toEqual({ znesek: 10, brez: 0, nepopolno: 0 });
+  });
+
+  it("zaloga brez serije in serija brez posnetka sta brez stroška", () => {
+    const s = strosekIzdaj([stetje(dan(1) - 1, 3)], [{ cas: dan(2), receptId: "r", kosi: { e: 5 } }], [izdaja("a", dan(3), 10)]);
+    expect(s.get("a")).toEqual({ znesek: 0, brez: 10, nepopolno: 0 });
   });
 });

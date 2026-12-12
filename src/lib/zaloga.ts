@@ -28,28 +28,129 @@ export interface Serija {
   kolicina: number; // še na zalogi
 }
 
-/** Stanje po izdelku (ključ recept|embalaža). Nikoli pod 0. */
-export function zalogaIzdelkov(
+interface DogodekIzdelka {
+  cas: number;
+  kljuc: string;
+  sprememba?: number;
+  steto?: number;
+  stornoCas?: number;
+  izdaja?: IzdajaZaZalogo;
+  strosek?: StrosekSerije | null;
+}
+
+/** Štetja, proizvodnja in izdaje v enem časovnem zaporedju. */
+function dogodkiZaloge(
   stetja: readonly Stetje[],
-  proizvodnja: readonly Proizvodnja[],
+  proizvodnja: readonly (Proizvodnja & { strosekNaKos?: Record<string, StrosekSerije> })[],
   izdaje: readonly IzdajaZaZalogo[],
-): Map<string, number> {
+): DogodekIzdelka[] {
   const casIzdaje = new Map(izdaje.map((i) => [i.id, i.cas]));
-  const dogodki: { cas: number; kljuc: string; sprememba?: number; steto?: number; stornoCas?: number }[] = [];
+  const dogodki: DogodekIzdelka[] = [];
   for (const s of stetja)
     for (const v of s.vrstice) dogodki.push({ cas: s.cas, kljuc: kljucIzdelka(v.receptId, v.embalazaKljuc), steto: v.kolicina });
   for (const p of proizvodnja)
-    for (const [e, n] of Object.entries(p.kosi)) dogodki.push({ cas: p.cas, kljuc: kljucIzdelka(p.receptId, e), sprememba: n });
+    for (const [e, n] of Object.entries(p.kosi))
+      dogodki.push({ cas: p.cas, kljuc: kljucIzdelka(p.receptId, e), sprememba: n, strosek: p.strosekNaKos?.[e] ?? null });
   for (const i of izdaje)
     dogodki.push({
       cas: i.cas,
       kljuc: kljucIzdelka(i.receptId, i.embalazaKljuc),
       sprememba: -i.kolicina,
       stornoCas: i.stornoOd ? casIzdaje.get(i.stornoOd) : undefined,
+      izdaja: i,
     });
+  return dogodki.sort((a, b) => a.cas - b.cas);
+}
+
+/** Strošek ene enote iz serije (iz shranjenega posnetka). */
+export interface StrosekSerije {
+  naKos: number;
+  nepopoln: boolean;
+}
+
+export interface StrosekIzdaje {
+  znesek: number; // € za enote z znanim stroškom
+  brez: number; // enote brez stroška (serija brez posnetka ali zaloga brez serije)
+  nepopolno: number; // enote iz serije z manjkajočo ceno
+}
+
+interface Del {
+  n: number;
+  strosek: StrosekSerije | null;
+}
+
+/**
+ * Strošek vsake izdaje (ključ = id) po FIFO. Poraba, ki jo pokaže šele štetje, odvzame
+ * najstarejše serije: po štetju zaloga pripada najnovejšim (enako kot v serije()).
+ * Storno vrne iste enote na začetek vrste in izniči strošek izdaje.
+ */
+export function strosekIzdaj(
+  stetja: readonly Stetje[],
+  proizvodnja: readonly (Proizvodnja & { strosekNaKos?: Record<string, StrosekSerije> })[],
+  izdaje: readonly IzdajaZaZalogo[],
+): Map<string, StrosekIzdaje> {
+  const vrste = new Map<string, { zaloga: Del[]; narejeno: Del[] }>(); // obe od najstarejše
+  const presteto = new Map<string, number>();
+  const porabljeno = new Map<string, Del[]>();
+  const rezultat = new Map<string, StrosekIzdaje>();
+  for (const d of dogodkiZaloge(stetja, proizvodnja, izdaje)) {
+    let v = vrste.get(d.kljuc);
+    if (!v) vrste.set(d.kljuc, (v = { zaloga: [], narejeno: [] }));
+    if (d.steto !== undefined) {
+      presteto.set(d.kljuc, d.cas);
+      v.zaloga = [];
+      let ostane = d.steto;
+      for (let i = v.narejeno.length - 1; i >= 0 && ostane > 0; i--) {
+        const n = Math.min(ostane, v.narejeno[i].n);
+        ostane -= n;
+        v.zaloga.unshift({ n, strosek: v.narejeno[i].strosek });
+      }
+      if (ostane > 0) v.zaloga.unshift({ n: ostane, strosek: null });
+    } else if (!d.izdaja) {
+      const serija = { n: d.sprememba!, strosek: d.strosek ?? null };
+      v.narejeno.push(serija);
+      v.zaloga.push({ ...serija });
+    } else if (d.izdaja.stornoOd) {
+      const s = rezultat.get(d.izdaja.stornoOd);
+      if (s) rezultat.set(d.izdaja.id, { znesek: -s.znesek, brez: -s.brez, nepopolno: -s.nepopolno });
+      // storno izdaje izpred štetja: štetje je že pokazalo pravo stanje
+      if (d.stornoCas !== undefined && d.stornoCas <= (presteto.get(d.kljuc) ?? -Infinity)) continue;
+      v.zaloga.unshift(...(porabljeno.get(d.izdaja.stornoOd) ?? []).map((x) => ({ ...x })));
+    } else {
+      const deli: Del[] = [];
+      let ostane = d.izdaja.kolicina;
+      while (ostane > 0 && v.zaloga.length) {
+        const prva = v.zaloga[0];
+        const n = Math.min(ostane, prva.n);
+        deli.push({ n, strosek: prva.strosek });
+        prva.n -= n;
+        ostane -= n;
+        if (prva.n <= 0) v.zaloga.shift();
+      }
+      porabljeno.set(d.izdaja.id, deli);
+      const s = { znesek: 0, brez: ostane, nepopolno: 0 };
+      for (const x of deli) {
+        if (!x.strosek) s.brez += x.n;
+        else {
+          s.znesek += x.n * x.strosek.naKos;
+          if (x.strosek.nepopoln) s.nepopolno += x.n;
+        }
+      }
+      rezultat.set(d.izdaja.id, s);
+    }
+  }
+  return rezultat;
+}
+
+/** Stanje po izdelku (ključ recept|embalaža). Nikoli pod 0. */
+export function zalogaIzdelkov(
+  stetja: readonly Stetje[],
+  proizvodnja: readonly Proizvodnja[],
+  izdaje: readonly IzdajaZaZalogo[],
+): Map<string, number> {
   const stanje = new Map<string, number>();
   const presteto = new Map<string, number>();
-  for (const d of dogodki.sort((a, b) => a.cas - b.cas)) {
+  for (const d of dogodkiZaloge(stetja, proizvodnja, izdaje)) {
     if (d.steto !== undefined) {
       stanje.set(d.kljuc, d.steto);
       presteto.set(d.kljuc, d.cas);

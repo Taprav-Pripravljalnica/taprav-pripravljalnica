@@ -12,6 +12,8 @@ import { izracunajDejanskiStrosek, izracunajStrosek, type Strosek } from "@/lib/
 // Posnetek se ne spreminja, če se cene pozneje spremenijo. Ponoven izračun (npr. ko dodaš
 // manjkajočo ceno z datumom izvedbe) doda nov zapis, stari ostanejo.
 
+type Postavke = { urnaPostavkaEur: number; rezijaPct: number };
+
 export interface StrosekIzvedbe {
   planiran: Strosek;
   dejanski: Strosek;
@@ -37,7 +39,10 @@ export async function posnemiStrosekIzvedbe(izvedbaId: string, izracunalId: stri
     if (c.veljaOd <= dan && !cene.has(c.surovinaId)) cene.set(c.surovinaId, c.cenaNaEnoto); // najnovejše najprej
   }
   const imenaSurovin = new Map((await p.seznamSurovin()).map((s) => [s.id, { ime: s.ime, enota: s.enota }]));
-  const nastavitve = await p.nastavitve();
+  // Urna postavka in režija ostaneta iz prvega posnetka: ponoven izračun ne jemlje današnjih.
+  const prej = (await p.posnetkiStroskov([izvedbaId]))[izvedbaId]?.strosek as { postavke?: Postavke } | undefined;
+  const nastavitve = { ...(await p.nastavitve()), ...prej?.postavke };
+  const postavke: Postavke = { urnaPostavkaEur: nastavitve.urnaPostavkaEur, rezijaPct: nastavitve.rezijaPct };
   const pr = preracunaj(recept, izvedba.narocilo);
 
   const std = standardIzvedbe(recept, izvedba.narocilo, await p.seznamOpreme());
@@ -53,7 +58,7 @@ export async function posnemiStrosekIzvedbe(izvedbaId: string, izracunalId: stri
     nastavitve,
     imenaSurovin,
   });
-  await p.shraniPosnetekStroska(izvedbaId, { planiran, dejanski }, izracunalId);
+  await p.shraniPosnetekStroska(izvedbaId, { planiran, dejanski, postavke }, izracunalId);
   return { planiran, dejanski };
 }
 
