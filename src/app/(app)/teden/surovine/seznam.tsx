@@ -12,6 +12,10 @@ const gumb = "flex min-h-10 items-center gap-2 rounded-xl px-4 text-lg font-bold
 const datumCas = (iso: string) =>
   new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Ljubljana" }).format(new Date(iso));
 
+// Na telefonu je vsaka vrstica kartica; ime stolpca pride iz data-oznaka.
+const celica =
+  "p-2 text-right tabular-nums max-sm:flex max-sm:justify-between max-sm:gap-2 max-sm:before:font-normal max-sm:before:text-gray-600 max-sm:before:content-[attr(data-oznaka)]";
+
 /** Zaloga se vnaša v kg (za g) ali kosih; prikaz v istih enotah. */
 const zalogaVnos = (v: VrsticaNarocila) => (v.zaloga ? String(v.enota === "g" ? v.zaloga / 1000 : v.zaloga).replace(".", ",") : "");
 
@@ -82,8 +86,8 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
         <p className="text-lg text-gray-600">{B.seznam.prazno}</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-lg">
-            <thead className="bg-gray-100 text-left">
+          <table className="w-full text-lg max-sm:block">
+            <thead className="bg-gray-100 text-left max-sm:hidden">
               <tr>
                 <th className="p-2">{B.seznam.surovina}</th>
                 <th className="p-2 text-right">{B.seznam.potrebno}</th>
@@ -92,12 +96,12 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
                 <th className="p-2 text-right">{B.seznam.naroci}</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-sm:flex max-sm:flex-col max-sm:gap-3">
               {podatki.vrstice.map((v) => (
-                <tr key={v.kljuc} className="border-t border-gray-200 align-top">
-                  <td className="p-2 font-semibold">{v.ime}</td>
-                  <td className="p-2 text-right tabular-nums">{izpisKolicine(v.kolicina, v.enota)}</td>
-                  <td className="p-2 text-right">
+                <tr key={v.kljuc} className="border-t border-gray-200 align-top max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-1">
+                  <td className="p-2 font-semibold max-sm:block">{v.ime}</td>
+                  <td data-oznaka={B.seznam.potrebno} className={celica}>{izpisKolicine(v.kolicina, v.enota)}</td>
+                  <td data-oznaka={B.seznam.imamo} className={`${celica} max-sm:items-center`}>
                     {v.surovinaId ? (
                       <span className="inline-flex items-center gap-1">
                         <input
@@ -113,17 +117,19 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
                       <span className="text-sm text-gray-500">{B.seznam.brezPovezave}</span>
                     )}
                   </td>
-                  <td className="p-2 text-right tabular-nums">{v.manjka > 0 ? izpisKolicine(v.manjka, v.enota) : "–"}</td>
-                  <td className="p-2 text-right font-bold tabular-nums">
-                    {v.naroci > 0 ? izpisKolicine(v.naroci, v.enota) : "–"}
-                    {v.pakiranje && v.pakiranj ? (
-                      <span className="block text-sm font-normal text-gray-600">
-                        {v.pakiranj} × {izpisKolicine(v.pakiranje, v.enota)}
-                      </span>
-                    ) : null}
-                    {v.naroci > 0 && !v.pakiranje && v.surovinaId && (
-                      <span className="block text-sm font-normal text-amber-900">{B.seznam.brezPakiranja}</span>
-                    )}
+                  <td data-oznaka={B.seznam.manjka} className={celica}>{v.manjka > 0 ? izpisKolicine(v.manjka, v.enota) : "–"}</td>
+                  <td data-oznaka={B.seznam.naroci} className={`${celica} font-bold`}>
+                    <div>
+                      {v.naroci > 0 ? izpisKolicine(v.naroci, v.enota) : "–"}
+                      {v.pakiranje && v.pakiranj ? (
+                        <span className="block text-sm font-normal text-gray-600">
+                          {v.pakiranj} × {izpisKolicine(v.pakiranje, v.enota)}
+                        </span>
+                      ) : null}
+                      {v.naroci > 0 && !v.pakiranje && v.surovinaId && (
+                        <span className="block text-sm font-normal text-amber-900">{B.seznam.brezPakiranja}</span>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
