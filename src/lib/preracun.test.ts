@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SMETANOVA_OMAKA as R } from "./podatki/testni-podatki";
-import { besediloKoraka, fmt, pogojVelja, preracunaj } from "./preracun";
+import { besediloKoraka, fmt, pogojVelja, preracunaj, razlogCakanja } from "./preracun";
 
 const besedilo = (i: number, p: ReturnType<typeof preracunaj>) =>
   besediloKoraka(R.koraki[i].besedilo, R, p).map((d) => d.vsebina).join("");
@@ -89,5 +89,23 @@ describe("pogoji in oblika števil", () => {
   it("tisočice s piko", () => {
     expect(fmt(1000)).toBe("1.000");
     expect(fmt(17.22, 2)).toBe("17,22");
+  });
+});
+
+describe("razlog čakanja", () => {
+  const r = {
+    sestavine: [{ kljuc: "kisla_smetana", ime: "Kisla smetana" }],
+    koraki: [{ besedilo: "V veliko posodo natehtaj {kisla_smetana} in premešaj." }],
+  } as unknown as Parameters<typeof razlogCakanja>[1];
+  const p = { spremenljivke: { kisla_smetana: 10000 } } as unknown as Parameters<typeof razlogCakanja>[2];
+
+  it("staro surovo besedilo dobi količine, tudi če je odrezano sredi oznake", () => {
+    const surovo = r.koraki[0].besedilo;
+    for (const n of [40, 32]) {
+      const izpis = razlogCakanja(surovo.slice(0, n), r, p);
+      expect(izpis).not.toContain("{");
+      expect(izpis).toContain("natehtaj 10");
+    }
+    expect(razlogCakanja("hlajenje", r, p)).toBe("hlajenje");
   });
 });

@@ -186,3 +186,5 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] Domači zaslon: dvodnevni recept ima drugi dan oznako »2. dan« namesto »Nujno«. Brez spremembe v bazi.
 - [x] (12. 12. 2026) Napaka 2: standardni čas je preračunan na količino (po skaliranju korakov) na zaključku, v Rezultatih, planerju in strošku dela; čakanje izpade iz obeh strani primerjave. Brez spremembe v bazi.
 - [x] (12. 12. 2026) Promet: strošek in marža iz dejanskega stroška serij po FIFO (upošteva porabo, ki jo pokaže obhod); »Preračunaj« ohrani urno postavko in režijo serije. Brez spremembe v bazi.
+- [x] (12. 12. 2026) Pasica po čakanju in zaslon Meritve izpišeta količine tudi tam, kjer so bile še oznake v oglatih oklepajih (starejša čakanja). Brez spremembe v bazi.
+- [x] 12. 12. 2026 – `DESIGN.md`, razlogi ob pravilih v `CLAUDE.md`, zaslon ob napaki in med nalaganjem.

@@ -6,7 +6,7 @@ import { CheckCircle2, WifiOff } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { Dogodek } from "@/lib/izvedba";
 import type { IzvedbaPodatki, Odpis, ReceptVsebina, Oprema } from "@/lib/podatki/tipi";
-import { pogojVelja, preracunaj } from "@/lib/preracun";
+import { pogojVelja, preracunaj, razlogCakanja } from "@/lib/preracun";
 import { useIzvedba } from "./use-izvedba";
 import { ZaslonPripravi } from "./zaslon-pripravi";
 import { ZaslonDelo } from "./zaslon-delo";
@@ -75,7 +75,11 @@ function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, oprema, casS
       )}
 
       {iz.stanje.vPavzi && (status === "priprava" || status === "delo" || status === "zakljucek") && (
-        <PavzaPrekrivalo iz={iz} izvedbaId={izvedba.id} />
+        <PavzaPrekrivalo
+          iz={iz}
+          izvedbaId={izvedba.id}
+          razlog={razlogCakanja(iz.stanje.vPavzi.razlog ?? "", recept, preracun)}
+        />
       )}
     </>
   );

@@ -10,6 +10,7 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 | `NAPREDEK.md` | stanje in odprto delo |
 | `NAPREDEK-arhiv.md` | končano delo (zgodovina; beri samo po potrebi) |
 | `SPEC.md` | kaj naj aplikacija dela |
+| [`DESIGN.md`](DESIGN.md) | oblikovna pravila; preberi pred vsako spremembo zaslona |
 | `PREDAJA.md` | navodila programerju (Supabase, Vercel) |
 
 ## Kako delamo
@@ -20,6 +21,8 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 4. Jaka ni programer: piši slovensko, kratko, brez žargona. Kar lahko narediš sam, naredi sam.
 5. Po preizkusih (glej »Preverjanje pred 'narejeno'«) sam objavi: commit in push na `main` (Vercel objavi sam), brez dodatnega vprašanja. Če kakšen preizkus ne uspe, ne objavi. Če je v spremembi nova migracija, mora biti **pred** objavo zagnana na Supabase – sicer se spletna verzija pokvari. Dokler je spletna verzija samo testna, objavi vseeno in povej, katero migracijo je treba še zagnati; ko gre v pravo uporabo, počakaj na potrditev.
 6. Na koncu povej, kako Jaka spremembo preizkusi, in kaj ni bilo preverjeno.
+7. Če navodilo v teh datotekah nasprotuje nalogi, se ustavi in vprašaj (ne izbiraj sam).
+8. Brez nove knjižnice brez vprašanja (vsaka je nekaj, kar je treba vzdrževati).
 
 ## Kateri model
 
@@ -38,16 +41,16 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 
 ## Pravila aplikacije
 
-- **Nič se ne briše**, samo arhivira. Recept ob shranjevanju dobi novo verzijo, dnevnik dogodkov izvedbe je trajen.
-- **Brez PIN-a je viden samo plan dela** (ogled). Vse drugo preveri prijavo in pravice na strežniku.
-- Cene, stroške, marže in promet vidi samo admin ali oseba s pravico `vidi_cene`.
-- Manjkajoča cena ni 0 €: prikaži opozorilo »nepopolno«.
-- Čas beleži strežnik. Izvedba mora delovati tudi brez povezave.
+- **Nič se ne briše**, samo arhivira. Recept ob shranjevanju dobi novo verzijo, dnevnik dogodkov izvedbe je trajen (za nazaj mora biti vidno, kako je bilo narejeno).
+- **Brez PIN-a je viden samo plan dela** (ogled). Vse drugo preveri prijavo in pravice na strežniku (skrit gumb v brskalniku ni zaščita).
+- Cene, stroške, marže in promet vidi samo admin ali oseba s pravico `vidi_cene` (poslovno občutljivi podatki).
+- Manjkajoča cena ni 0 €: prikaži opozorilo »nepopolno« (sicer so stroški videti prenizki).
+- Čas beleži strežnik (ura na napravi je lahko napačna). Izvedba mora delovati tudi brez povezave (delo se ne sme ustaviti, ko pade signal).
 
 ## Pravila kode
 
-- Do baze samo prek `src/lib/podatki/` in samo na strežniku. Vsaka sprememba gre v obe izvedbi: `lokalno/` (SQLite) in `postgres/`, s skupnim testom v `pogodba.ts`.
-- Sprememba baze = **nova** datoteka v `supabase/migrations/` in ista sprememba v `lokalno/shema.ts`. Obstoječih migracij ne spreminjaj.
+- Do baze samo prek `src/lib/podatki/` in samo na strežniku (pravice se preverijo na enem mestu). Vsaka sprememba gre v obe izvedbi: `lokalno/` (SQLite) in `postgres/`, s skupnim testom v `pogodba.ts` (lokalno in na spletu mora delati enako).
+- Sprememba baze = **nova** datoteka v `supabase/migrations/` in ista sprememba v `lokalno/shema.ts`. Obstoječih migracij ne spreminjaj (na Supabase so že zagnane).
 - Besedila vmesnika v `src/lib/besedila.ts` (sl) in `src/lib/besedila-en.ts` (en), ne neposredno v zaslone.
 - Imena v kodi in komentarji so slovenski.
 - Zasloni morajo delovati na telefonu, tablici in računalniku.
@@ -87,3 +90,5 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 12. 12. 2026 | Ogled brez prijave ne sme nikoli ničesar zapisati v bazo. Fiksne naloge se ustvarijo ob prijavi in ob ogledu prijavljenega, največ 8 tednov naprej. |
 | 12. 12. 2026 | Standardni čas se računa na količino po skaliranju korakov. Strošek dela v osebo-minutah. Čakanje ne šteje ne v standardnem ne v izmerjenem času. Pri manjkajočih podatkih velja čas recepta × količina z oznako »ocena«. |
 | 12. 12. 2026 | Promet: strošek in marža iz dejanskega (ne planiranega) stroška serij po FIFO. Poraba, ki se pokaže ob obhodu, najprej zmanjša najstarejše serije. |
+| 12. 12. 2026 | Izdaj, vpisanih pred obhodom, obhod ne popravlja za nazaj (strošek in marža ostaneta). |
+| 12. 12. 2026 | Oblikovna pravila so v ločeni datoteki `DESIGN.md`; `CLAUDE.md` kaže nanjo. |

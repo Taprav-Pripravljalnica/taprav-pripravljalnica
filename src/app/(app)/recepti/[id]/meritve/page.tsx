@@ -4,6 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import { besedila } from "@/lib/jezik";
 import { povzetekKoraka, MIN_MERITEV } from "@/lib/meritve";
 import { podatki } from "@/lib/podatki";
+import { besediloKoraka, preracunaj } from "@/lib/preracun";
 import { zahtevajAdmina } from "@/lib/seja";
 import { StdCas } from "./std-cas";
 
@@ -23,6 +24,8 @@ export default async function Meritve({ params }: PageProps<"/recepti/[id]/merit
     p.uvozeneMeritve(id),
   ]);
   const datum = new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", year: "numeric", timeZone: "Europe/Ljubljana" });
+  // meritve so preračunane na 1 šaržo, zato tudi količine v besedilu
+  const sarza = preracunaj(recept, { nacin: "sarze", sarze: 1, kosi: {} });
   const min = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
 
   return (
@@ -38,7 +41,7 @@ export default async function Meritve({ params }: PageProps<"/recepti/[id]/merit
           return (
             <li key={k.id} className="flex flex-col gap-2 rounded-xl border border-gray-300 p-4">
               <p className="text-lg font-semibold">
-                {i + 1}. {k.besedilo}
+                {i + 1}. {besediloKoraka(k.besedilo, recept, sarza).map((d) => d.vsebina)}
               </p>
               <p className="text-lg">{B.meritve.standard(k.stdCasMin === null ? null : min(k.stdCasMin))}</p>
               <p className="text-lg">

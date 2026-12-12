@@ -10,7 +10,7 @@ import {
   type DogodekVsebina,
 } from "@/lib/izvedba";
 import { zabeleziPrivzetega } from "@/lib/vloge-streznik";
-import { preracunaj, type Narocilo } from "@/lib/preracun";
+import { preracunaj, razlogCakanja, type Narocilo } from "@/lib/preracun";
 import { SL as B } from "@/lib/besedila";
 import { posnemiStrosekVarno } from "@/lib/stroski-izvedb-streznik";
 
@@ -164,10 +164,15 @@ export async function cakajoceIzvedbe(u: Uporabnik) {
   for (const i of odprte) {
     const c = naCakanju(stanjeIzDnevnika(i.zacetek, (await p.dogodkiIzvedbe(i.id)).map(vDogodek)));
     if (!c) continue;
+    let razlog = c.razlog ?? "";
+    if (razlog.includes("{")) {
+      const r = await p.receptVerzija(i.receptId, i.receptVerzija);
+      if (r) razlog = razlogCakanja(razlog, r, preracunaj(r, i.narocilo));
+    }
     rezultat.push({
       izvedbaId: i.id,
       ime: (await p.receptPoId(i.receptId))?.ime ?? "",
-      razlog: c.razlog ?? "",
+      razlog,
       od: c.zacetek,
       do: c.do ?? c.zacetek,
     });

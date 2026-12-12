@@ -63,10 +63,10 @@ export function NaCakanjeDialog({ s, zapri }: { s: Skupno; zapri: () => void }) 
 }
 
 /** Med pavzo: čez cel zaslon, en velik gumb za nadaljevanje. */
-export function PavzaPrekrivalo({ iz, izvedbaId }: { iz: ReturnType<typeof useIzvedba>; izvedbaId: string }) {
+export function PavzaPrekrivalo({ iz, izvedbaId, razlog }: { iz: ReturnType<typeof useIzvedba>; izvedbaId: string; razlog: string }) {
   const B = useB();
   const p = iz.stanje.vPavzi!;
-  if (p.vrsta === "cakanje") return <CakanjePrekrivalo iz={iz} izvedbaId={izvedbaId} />;
+  if (p.vrsta === "cakanje") return <CakanjePrekrivalo iz={iz} izvedbaId={izvedbaId} razlog={razlog} />;
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-8 bg-amber-100 p-5 text-center">
       <Coffee size={80} className="text-amber-800" />
@@ -86,7 +86,7 @@ export function PavzaPrekrivalo({ iz, izvedbaId }: { iz: ReturnType<typeof useIz
 }
 
 /** Na čakanju: odštevanje, ob koncu zvok in vibracija; vmes lahko greš na drugo nalogo. */
-function CakanjePrekrivalo({ iz, izvedbaId }: { iz: ReturnType<typeof useIzvedba>; izvedbaId: string }) {
+function CakanjePrekrivalo({ iz, izvedbaId, razlog }: { iz: ReturnType<typeof useIzvedba>; izvedbaId: string; razlog: string }) {
   const B = useB();
   const c = iz.stanje.vPavzi!;
   const preostalo = (c.do ?? c.zacetek) - iz.zdaj;
@@ -117,7 +117,7 @@ function CakanjePrekrivalo({ iz, izvedbaId }: { iz: ReturnType<typeof useIzvedba
       }`}
     >
       {poteklo ? <BellRing size={80} /> : <Hourglass size={80} className="text-blue-800" />}
-      <h1 className="text-4xl font-bold">{poteklo ? B.izvedba.cakanjeKoncano : B.izvedba.cakaSe(c.razlog ?? "")}</h1>
+      <h1 className="text-4xl font-bold">{poteklo ? B.izvedba.cakanjeKoncano : B.izvedba.cakaSe(razlog)}</h1>
       {!poteklo && (
         <p className="font-mono text-6xl font-bold tabular-nums">
           {B.izvedba.preostalo} {formatCas(preostalo)}

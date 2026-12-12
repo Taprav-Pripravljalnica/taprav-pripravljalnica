@@ -779,6 +779,8 @@ export const en: DelniPrevod = {
 
   splosno: { manj: "less", vec: "more", sarza: "batch", pogledPlana: "Plan view", stoparica: "Stopwatch", premakni: "Move", nalepk: "labels" },
   kmalu: "This tab will be available soon.",
+  nalaganje: "Loading …",
+  sesutje: { naslov: "Something went wrong.", namig: "Check your connection and try again.", znova: "Try again" },
   uvoz: {
     naslov: "Import recipes",
     opis: "From the measurements spreadsheet (XLSX)",

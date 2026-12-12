@@ -157,6 +157,16 @@ export function besediloKoraka(besedilo: string, r: ReceptVsebina, p: Preracun):
   return deli;
 }
 
+/**
+ * Razlog čakanja za prikaz. Starejša čakanja imajo shranjeno surovo besedilo koraka,
+ * odrezano na 40 znakov (tudi sredi {oznake}): poiščemo cel korak in vstavimo količine.
+ */
+export function razlogCakanja(razlog: string, r: ReceptVsebina, p: Preracun): string {
+  if (!razlog.includes("{")) return razlog;
+  const celo = r.koraki.find((k) => k.besedilo.startsWith(razlog))?.besedilo ?? razlog;
+  return besediloKoraka(celo, r, p).map((d) => d.vsebina).join("").slice(0, 40);
+}
+
 function vrednostSpremenljivke(ime: string, imena: Map<string, string>, p: Preracun): string | null {
   const v = p.spremenljivke[ime];
   if (v === undefined) return null;
