@@ -410,6 +410,7 @@ export const en: DelniPrevod = {
     naVlogi: "no person (role)",
     brezOsebe: "no person",
     zeVPlanu: "This recipe is already planned this week.",
+    drugiDan: (ime: string) => `Day 2: ${ime}`,
     odstrani: "Remove",
     dodaj: "Add task (1 batch)",
     recept: "Recipe",

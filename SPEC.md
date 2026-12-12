@@ -288,7 +288,7 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 - **Meritve (Recept → Meritve, samo admin):** vsaka končana izvedba je meritev koraka: čas brez pavz (pri koraku čakanja se čakanje šteje), preračunan na 1 šaržo. Od 3 meritev naprej aplikacija predlaga mediano; admin jo potrdi ali vpiše svojo vrednost (nova verzija recepta). Meri se vedno naprej.
 - **Sprememba koraka** (besedilo, tip, število oseb, skaliranje, stroj): meritve se od nje štejejo znova, stare ostanejo; vidi se datum, mediana prej in od takrat ter razlika v %.
 - **Delovni način:** korak čakanja, ki teče vzporedno z drugimi izdelki in ima najmanjši čas, ima gumb »Postavi na čakanje«; pri koraku se izpišejo poznejši vzporedni koraki (»Lahko že začneš«), ko je njihovo »pred tem« končano.
-- **Še ni narejeno:** razdelitev recepta na dva dni (glej NAPREDEK.md).
+- **Dva dni:** recept s čakanjem, ki »lahko traja dlje«, planer (in zasedenost opreme) razdeli: koraki do vključno čakanja (in vzporedni z njim) prvi dan, ostalo naslednji delovni dan. Deli se pri prvem takem čakanju. Naloga v planu je ena sama (prvi dan); drugi dan se v osnutku pokaže kot »2. dan«. Brez časov po korakih se standardni čas razdeli po številu aktivnih korakov.
 
 ## Dopolnilo 3, del U (12. 12. 2026) – uvoz receptov iz tabele MERITVE
 

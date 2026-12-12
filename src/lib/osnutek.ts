@@ -1,6 +1,6 @@
 // Osnutek plana (Dopolnilo 3 H): razporeditev nalog po dnevih in osebah. Čista logika brez baze.
 
-import { danVTednu } from "./datum";
+import { danVTednu, dodajDni } from "./datum";
 import { ponovitve, steviloSarz, zasedenost, type NalogaZaOpremo } from "./oprema";
 import { pogojVelja, preracunaj } from "./preracun";
 import type { NarociloKolicine, Oprema, ReceptVsebina } from "./podatki/tipi";
@@ -21,6 +21,69 @@ export function minuteNaloge(r: ReceptVsebina, narocilo: NarociloKolicine | null
     (a, k) => a + k.stdCasMin! * ponovitve(k, sarz, faktor, kapaciteta.get(k.opremaId ?? "")) * Math.max(1, k.minOseb ?? 1),
     0,
   );
+}
+
+/**
+ * Recept s čakanjem, ki »lahko traja dlje«, se dela dva dni: do vključno čakanja prvi dan, ostalo naslednjega.
+ * Kar lahko teče vzporedno s čakanjem in ga ne potrebuje, ostane prvi dan. null = recept se ne deli.
+ */
+export function deliRecept(r: ReceptVsebina): [ReceptVsebina, ReceptVsebina] | null {
+  // shortcut: deli se pri prvem takem čakanju (največ dva dni) in pogoj koraka čakanja se ne preverja
+  const i = r.koraki.findIndex((k) => k.tip === "cakanje" && k.cakanjeDlje);
+  if (i < 0) return null;
+  const cakanje = r.koraki[i];
+  const prvi = r.koraki.slice(0, i + 1);
+  const drugi: ReceptVsebina["koraki"] = [];
+  for (const k of r.koraki.slice(i + 1)) {
+    const vzporedno = cakanje.vzporedno?.includes(k.kljuc ?? "") || k.vzporedno?.includes(cakanje.kljuc ?? "");
+    const caka = k.predTem?.some((x) => x === cakanje.kljuc || drugi.some((d) => d.kljuc === x));
+    (vzporedno && !caka ? prvi : drugi).push(k);
+  }
+  if (!drugi.length) return null;
+  const aktivni = (koraki: ReceptVsebina["koraki"]) => koraki.filter((k) => k.tip !== "cakanje");
+  const vsi = aktivni(r.koraki);
+  const poKorakih = vsi.length > 0 && vsi.every((k) => k.stdCasMin);
+  const del = (koraki: ReceptVsebina["koraki"]): ReceptVsebina => {
+    // brez časov po korakih se standardni čas recepta razdeli po številu aktivnih korakov
+    const f = !poKorakih && vsi.length ? aktivni(koraki).length / vsi.length : 0;
+    return {
+      ...r,
+      koraki: poKorakih ? koraki : koraki.map((k) => ({ ...k, stdCasMin: null })),
+      stdCasPripravaMin: r.stdCasPripravaMin * f,
+      stdCasDeloMin: r.stdCasDeloMin * f,
+      stdCasPospravljanjeMin: r.stdCasPospravljanjeMin * f,
+    };
+  };
+  return [del(prvi), del(drugi)];
+}
+
+export function naslednjiDelovniDan(datum: string, delovniDnevi: readonly number[]): string {
+  let d = dodajDni(datum, 1);
+  for (let i = 0; i < 6 && !delovniDnevi.includes(danVTednu(d)); i++) d = dodajDni(d, 1);
+  return d;
+}
+
+/** Recepte, ki se delijo, doda še kot dela "id#1" in "id#2". */
+export function zDeli(recepti: ReadonlyMap<string, ReceptVsebina>): Map<string, ReceptVsebina> {
+  const m = new Map(recepti);
+  for (const [id, r] of recepti) {
+    const deli = deliRecept(r);
+    if (deli) m.set(`${id}#1`, deli[0]).set(`${id}#2`, deli[1]);
+  }
+  return m;
+}
+
+/** Naloga po dnevih: dvodnevna da dva kosa, druga enega. Končana se ne deli. */
+export function poDnevih<T extends NalogaZaOpremo & { status?: string }>(
+  n: T,
+  recepti: ReadonlyMap<string, ReceptVsebina>,
+  delovniDnevi: readonly number[],
+): (T & { drugiDan?: boolean })[] {
+  if (n.status === "koncano" || !recepti.has(`${n.receptId}#2`)) return [n];
+  return [
+    { ...n, receptId: `${n.receptId}#1` },
+    { ...n, receptId: `${n.receptId}#2`, datum: naslednjiDelovniDan(n.datum, delovniDnevi), drugiDan: true },
+  ];
 }
 
 export interface Opravilo {
@@ -54,6 +117,7 @@ export interface Okolje {
   obstojece: readonly Opravilo[];
   obstojeceNaloge: readonly NalogaZaOpremo[];
   maxMin: number;
+  delovniDnevi?: readonly number[]; // brez = pon–pet
   /** Kdo lahko ta dan dela nalogo tega recepta. */
   kandidati: (receptId: string, datum: string) => string[];
 }
@@ -63,33 +127,48 @@ export interface Okolje {
  * prezasedeni (najmanj zasedena oseba); če takega dne ni, na najmanj zasedenega (v pregledu rdeče).
  */
 export function razporedi<T extends ZaRazporeditev>(novi: readonly T[], o: Okolje): (T & { datum: string; osebaId: string | null })[] {
+  const delovni = o.delovniDnevi ?? [1, 2, 3, 4, 5];
+  const recepti = zDeli(o.recepti);
   const opravila = [...o.obstojece];
   const naloge = [...o.obstojeceNaloge];
   const vrsta = [...novi].sort((a, b) => Number(b.nujno) - Number(a.nujno) || (a.rok ?? "9999").localeCompare(b.rok ?? "9999"));
   return vrsta.map((n) => {
-    const r = o.recepti.get(n.receptId)!;
-    const min = minuteNaloge(r, n.narocilo, o.oprema);
+    const r = recepti.get(n.receptId)!;
     const od = r.najzgodnejeDan ?? 1;
     const primerni = o.dnevi.filter((d) => danVTednu(d) >= od);
-    const dnevi = n.datum ? [n.datum] : primerni.length ? primerni : o.dnevi;
+    let dnevi = n.datum ? [n.datum] : primerni.length ? primerni : o.dnevi;
+    const kosi = (datum: string) => poDnevih({ datum, receptId: n.receptId, narocilo: n.narocilo }, recepti, delovni);
+    // dvodnevni recept raje začne tako, da je še drugi dan v tem tednu
+    const oba = dnevi.filter((d) => kosi(d).every((k) => o.dnevi.includes(k.datum)));
+    if (!n.datum && oba.length) dnevi = oba;
     const stroji = new Set(r.koraki.map((k) => k.opremaId).filter(Boolean));
-    const strojiProsti = (datum: string) =>
-      !zasedenost([...naloge.filter((x) => x.datum === datum), { datum, receptId: n.receptId, narocilo: n.narocilo }], o.recepti, o.oprema)
+    const strojiProsti = (datum: string, dodatni: NalogaZaOpremo[]) =>
+      !zasedenost([...naloge.filter((x) => x.datum === datum), ...dodatni.filter((k) => k.datum === datum)], recepti, o.oprema)
         .some((z) => stroji.has(z.opremaId) && z.minute > z.naVoljoMin);
+    const minute = (k: NalogaZaOpremo) => minuteNaloge(recepti.get(k.receptId!)!, k.narocilo, o.oprema);
     const zdaj = obremenitev(opravila);
     const moznosti = dnevi.flatMap((datum) => {
-      const prosti = strojiProsti(datum);
+      const deli = kosi(datum);
+      const prosti = deli.every((k) => strojiProsti(k.datum, deli));
       return o.kandidati(n.receptId, datum)
-        .map((id) => ({ datum, id, ze: zdaj.get(`${datum}|${id}`) ?? 0, prosti }))
+        .map((id) => ({
+          datum,
+          id,
+          ze: zdaj.get(`${datum}|${id}`) ?? 0,
+          prosti,
+          gre: deli.every((k) => (zdaj.get(`${k.datum}|${id}`) ?? 0) + minute(k) <= o.maxMin),
+        }))
         .sort((a, b) => a.ze - b.ze);
     });
     const izbira =
-      moznosti.find((m) => m.prosti && m.ze + min <= o.maxMin) ??
+      moznosti.find((m) => m.prosti && m.gre) ??
       [...moznosti].sort((a, b) => Number(b.prosti) - Number(a.prosti) || a.ze - b.ze)[0];
     const datum = izbira?.datum ?? dnevi[0];
     const osebaId = izbira?.id ?? null;
-    opravila.push({ datum, min, osebe: osebaId ? [osebaId] : [] });
-    naloge.push({ datum, receptId: n.receptId, narocilo: n.narocilo });
+    for (const k of kosi(datum)) {
+      opravila.push({ datum: k.datum, min: minute(k), osebe: osebaId ? [osebaId] : [] });
+      naloge.push(k);
+    }
     return { ...n, datum, osebaId };
   });
 }

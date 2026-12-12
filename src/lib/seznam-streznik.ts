@@ -8,6 +8,7 @@ import { zagotoviFiksne } from "@/lib/plan-streznik";
 import { stanjeUrnika } from "@/lib/vloge-streznik";
 import { lastnikiVloge } from "@/lib/urnik";
 import { zasedenost, type Zasedenost } from "@/lib/oprema";
+import { poDnevih, zDeli } from "@/lib/osnutek";
 import {
   kanonicniPlan,
   narociloSurovin,
@@ -110,7 +111,10 @@ async function sestavi(teden: string) {
   const brezLastnika = naloge
     .filter((n) => n.status === "odprto" && n.vlogaId && n.datum >= danes() && !lastnikiVloge(n.vlogaId, n.datum, urnik).length)
     .map((n) => ({ datum: n.datum, ime: n.receptIme ?? n.besedilo ?? "?", vloga: n.vlogaIme ?? "?" }));
-  const oprema = zasedenost(naloge, recepti, await p.seznamOpreme());
+  const { delovniDnevi = [1, 2, 3, 4, 5] } = await p.nastavitve();
+  const deli = zDeli(recepti);
+  const kosi = naloge.flatMap((n) => poDnevih(n, deli, delovniDnevi));
+  const oprema = zasedenost(kosi, deli, await p.seznamOpreme());
   return { p, posnetek, podpis, steviloNalog: naloge.length, brezLastnika, oprema };
 }
 

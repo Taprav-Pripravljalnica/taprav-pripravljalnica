@@ -421,6 +421,7 @@ export const sl = {
     naVlogi: "brez osebe (vloga)",
     brezOsebe: "brez osebe",
     zeVPlanu: "Ta recept je ta teden že v planu.",
+    drugiDan: (ime: string) => `2. dan: ${ime}`,
     odstrani: "Odstrani",
     dodaj: "Dodaj nalogo (1 šarža)",
     recept: "Recept",

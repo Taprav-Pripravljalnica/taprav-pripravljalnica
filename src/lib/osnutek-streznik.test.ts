@@ -44,5 +44,22 @@ describe("osnutek plana (strežnik)", () => {
     // recept je zdaj v planu: nov osnutek ga ne podvoji
     await os.sestaviOsnutek(jaka, teden);
     expect((await p.osnutek(teden))!.naloge).toEqual([]);
+
+    // čakanje, ki lahko traja dlje: ista naloga se pokaže še naslednji dan
+    const korak = recept.koraki[0];
+    await p.shraniRecept(
+      {
+        ...recept,
+        koraki: [
+          { ...korak, kljuc: "cakaj", tip: "cakanje", cakanjeDlje: true, predTem: [], vzporedno: [] },
+          { ...korak, kljuc: "potem", tip: "aktivno", cakanjeDlje: false, predTem: ["cakaj"], vzporedno: [] },
+        ],
+      },
+      jaka.id,
+      recept.id,
+    );
+    const dva = await os.pogledOsnutka(jaka, teden, async (r) => r);
+    expect(dva.dnevi[1].obstojece.map((n) => n.drugiDan)).toEqual([false]);
+    expect(dva.dnevi[2].obstojece).toMatchObject([{ drugiDan: true, oseba: "Ana" }]);
   });
 });

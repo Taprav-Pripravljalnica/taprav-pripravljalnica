@@ -9,7 +9,7 @@ import { jePrisoten, lastnikiVloge, type StanjeUrnika } from "@/lib/urnik";
 import { cilji, predlogiCikla } from "@/lib/zaloga-streznik";
 import { predlogSarz } from "@/lib/vrste-nalog";
 import { zasedenost } from "@/lib/oprema";
-import { minuteNaloge, obremenitev, razporedi, type Opravilo, type ZaRazporeditev } from "@/lib/osnutek";
+import { minuteNaloge, obremenitev, poDnevih, razporedi, zDeli, type Opravilo, type ZaRazporeditev } from "@/lib/osnutek";
 import { potrdiTeden } from "@/lib/seznam-streznik";
 
 // Osnutek plana (Dopolnilo 3 H): sestavi, uredi in potrdi ga samo admin.
@@ -41,9 +41,11 @@ function kdoLahko(vlogaId: string | null | undefined, datum: string, s: StanjeUr
 /** Vse, kar rabimo za ure in stroje enega tedna. */
 async function okolje(od: string, ned: string, receptIds: Iterable<string> = []) {
   const p = await podatki();
-  const naloge = (await p.planNaloge(od, ned)).filter((n) => !n.vrsta);
+  // teden nazaj zaradi dvodnevnih nalog, ki se nadaljujejo v ta teden
+  const vse = (await p.planNaloge(dodajDni(od, -7), ned)).filter((n) => !n.vrsta);
+  const naloge = vse.filter((n) => n.datum >= od);
   const recepti = new Map<string, ReceptVsebina>();
-  for (const id of new Set([...receptIds, ...naloge.map((n) => n.receptId).filter((x): x is string => !!x)])) {
+  for (const id of new Set([...receptIds, ...vse.map((n) => n.receptId).filter((x): x is string => !!x)])) {
     const r = await p.receptPoId(id);
     if (r) recepti.set(id, r);
   }
@@ -54,8 +56,10 @@ async function okolje(od: string, ned: string, receptIds: Iterable<string> = [])
     const r = n.receptId ? recepti.get(n.receptId) : undefined;
     return { datum: n.datum, min: r ? minuteNaloge(r, n.narocilo, oprema) : 0, osebe: osebe(n) };
   };
-  const { maxUrNaDan = 6 } = await p.nastavitve();
-  return { p, naloge, recepti, s, opravilo, oprema, maxMin: maxUrNaDan * 60 };
+  const { maxUrNaDan = 6, delovniDnevi = [1, 2, 3, 4, 5] } = await p.nastavitve();
+  const deli = zDeli(recepti);
+  const kosi = vse.flatMap((n) => poDnevih(n, deli, delovniDnevi)).filter((n) => n.datum >= od && n.datum <= ned);
+  return { p, naloge, kosi, recepti: deli, delovniDnevi, s, opravilo, oprema, maxMin: maxUrNaDan * 60 };
 }
 
 export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
@@ -110,7 +114,7 @@ export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
   }
 
   const o = await okolje(pon, ned, novi.map((n) => n.receptId));
-  const obstojece = o.naloge.filter((n) => prihodnji.includes(n.datum));
+  const obstojece = o.kosi.filter((n) => prihodnji.includes(n.datum));
   const naloge: OsnutekNaloga[] = razporedi(novi, {
     dnevi,
     recepti: o.recepti,
@@ -118,6 +122,7 @@ export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
     obstojece: obstojece.map(o.opravilo),
     obstojeceNaloge: obstojece,
     maxMin: o.maxMin,
+    delovniDnevi: o.delovniDnevi,
     kandidati: (id, datum) => kdoLahko(o.recepti.get(id)?.lastnikVlogaId, datum, o.s),
   }).map((n) => ({
     kljuc: randomUUID(),
@@ -233,9 +238,10 @@ export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: R
     if (r) imena.set(id, (await prevedi(r)).ime);
   }
   const oseba = new Map(o.s.uporabniki.map((x) => [x.id, x.ime]));
+  const noviKosi = nove.flatMap((n) => poDnevih(n, o.recepti, o.delovniDnevi));
   const opravila = [
-    ...o.naloge.map(o.opravilo),
-    ...nove.map((n) => {
+    ...o.kosi.map(o.opravilo),
+    ...noviKosi.map((n) => {
       const r = o.recepti.get(n.receptId);
       const vloga = r?.lastnikVlogaId;
       return {
@@ -246,7 +252,7 @@ export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: R
     }),
   ];
   const ure = obremenitev(opravila);
-  const stroji = zasedenost([...o.naloge, ...nove], o.recepti, o.oprema);
+  const stroji = zasedenost([...o.kosi, ...noviKosi], o.recepti, o.oprema);
   const zePlanirani = new Set(o.naloge.map((n) => n.receptId));
   const obhod = (await p.stetja()).at(-1)?.cas ?? null;
 
@@ -259,22 +265,35 @@ export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: R
     recepti: povzetki.map((r) => ({ id: r.id, ime: imena.get(r.id) ?? r.ime })),
     dnevi: Array.from({ length: 7 }, (_, i) => dodajDni(pon, i)).map((datum) => ({
       datum,
-      obstojece: o.naloge
-        .filter((n) => n.datum === datum)
-        .map((n) => ({
-          id: n.id,
-          ime: (n.receptId ? imena.get(n.receptId) : null) ?? n.receptIme ?? n.besedilo ?? "",
-          oseba: n.prevzelIme ?? null,
-          min: o.opravilo(n).min,
-        })),
+      obstojece: [
+        ...o.kosi
+          .filter((n) => n.datum === datum)
+          .map((n) => ({
+            id: n.drugiDan ? `${n.id}-2` : n.id,
+            ime: (n.receptId ? imena.get(n.receptId.split("#")[0]) : null) ?? n.receptIme ?? n.besedilo ?? "",
+            oseba: n.prevzelIme ?? null,
+            min: o.opravilo(n).min,
+            drugiDan: !!n.drugiDan,
+          })),
+        ...noviKosi
+          .filter((n) => n.drugiDan && n.datum === datum)
+          .map((n) => ({
+            id: `${n.kljuc}-2`,
+            ime: imena.get(n.receptId.split("#")[0]) ?? "?",
+            oseba: (n.osebaId && oseba.get(n.osebaId)) || null,
+            min: minuteNaloge(o.recepti.get(n.receptId)!, n.narocilo, o.oprema),
+            drugiDan: true,
+          })),
+      ],
       nove: nove
         .filter((n) => n.datum === datum)
         .map((n) => {
           const r = o.recepti.get(n.receptId);
+          const prviDan = o.recepti.get(`${n.receptId}#1`) ?? r; // dvodnevna: čas prvega dne
           return {
             kljuc: n.kljuc,
             ime: imena.get(n.receptId) ?? "?",
-            min: r ? minuteNaloge(r, n.narocilo, o.oprema) : 0,
+            min: prviDan ? minuteNaloge(prviDan, n.narocilo, o.oprema) : 0,
             osebaId: n.osebaId,
             razlog: n.razlog,
             nujno: n.nujno,
