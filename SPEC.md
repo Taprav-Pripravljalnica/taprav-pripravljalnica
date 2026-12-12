@@ -303,3 +303,7 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 - Ozko grlo iz stolpca Oprema se poveže s strojem (nov stroj dobi 8 ur na dan); zasedeno kapaciteto vpiše admin.
 - Standardni čas koraka = mediana z lista Standardi.
 - Meritve gredo v svojo tabelo (ne med izvedbe): štejejo v Recept → »Meritve«, ne v zalogo, rezultate ali stroške. Meritve z oznako »ni za standard« se ne uvozijo.
+
+## Zaslon ob napaki in med nalaganjem (12. 12. 2026)
+
+- Med nalaganjem se pokaže »Nalagam …«. Ob nepričakovani napaki se pokaže obvestilo z gumbom »Poskusi znova«; glava in meni ostaneta.
