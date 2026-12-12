@@ -687,15 +687,19 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
     });
 
     it("oprema in stroj pri koraku recepta", async () => {
+      // PGlite meri čas na milisekunde; brez razmika vrstni red dveh strojev ni določen.
+      const razmik = () => new Promise((r) => setTimeout(r, 5));
       const p = await nova();
       const u = (await p.seznamUporabnikov())[0];
       const z = await p.shraniOpremo({ ime: "Zamrzovalnica", ureNaDan: 24, nadomestekId: null, aktivna: true });
+      await razmik();
       const id = await p.shraniOpremo({ ime: "Šoker", ureNaDan: 7.5, nadomestekId: z, aktivna: true });
       expect((await p.seznamOpreme()).map((o) => o.ime)).toEqual(["Zamrzovalnica", "Šoker"]);
       await p.shraniOpremo({ ime: "Šoker 2", ureNaDan: 8, nadomestekId: null, aktivna: false }, id);
       expect((await p.seznamOpreme())[1]).toEqual({
         id, ime: "Šoker 2", ureNaDan: 8, nadomestekId: null, aktivna: false, vrsta: "ozko_grlo", kapaciteta: null, enota: null,
       });
+      await razmik();
       await p.shraniOpremo({ ime: "Metlica", ureNaDan: 8, nadomestekId: null, aktivna: true, vrsta: "pribor", kapaciteta: 10, enota: "GN" });
       expect((await p.seznamOpreme())[2]).toMatchObject({ vrsta: "pribor", kapaciteta: 10, enota: "GN" });
 
