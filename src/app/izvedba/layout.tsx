@@ -8,7 +8,7 @@ export default async function IzvedbaOgrodje({ children }: LayoutProps<"/izvedba
   const u = await zahtevajPrijavo("/moje-naloge");
   const { cakajoce, casStreznika } = await opozorilaCakanja(u);
   return (
-    <div className="flex min-h-dvh flex-col bg-white">
+    <div className="flex h-dvh flex-col overflow-y-auto bg-white">
       <Opozorilnik cakajoce={cakajoce} casStreznika={casStreznika} />
       {children}
     </div>

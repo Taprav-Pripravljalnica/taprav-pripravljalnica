@@ -4,10 +4,12 @@ import { redirect } from "next/navigation";
 import { trenutniUporabnik } from "@/lib/seja";
 import {
   NapakaIzvedbe,
+  aktivnaIzvedba,
   dodajOdpisIzvedbe,
   zacniIzvedbo,
   zapisiDogodke,
 } from "@/lib/izvedbe-streznik";
+import { vJeziku } from "@/lib/prevod-streznik";
 import type { Narocilo } from "@/lib/preracun";
 
 type Rezultat<T = undefined> = { ok: true; vrednost: T; casStreznika: number } | { ok: false; napaka: string };
@@ -39,6 +41,12 @@ export async function zacniPripravo(receptId: string, narocilo: Narocilo, planNa
 export async function posljiDogodke(izvedbaId: string, dogodki: unknown[]) {
   const u = await uporabnik();
   return varno(() => zapisiDogodke(u, izvedbaId, dogodki));
+}
+
+/** Pred »Nadaljuj to nalogo«: ali uporabniku že teče druga naloga? */
+export async function drugaAktivnaIzvedba(izvedbaId: string) {
+  const a = await aktivnaIzvedba(await uporabnik(), izvedbaId);
+  return a && { id: a.id, ime: a.recept ? (await vJeziku(a.recept)).ime : "" };
 }
 
 export async function odpisMedReceptom(

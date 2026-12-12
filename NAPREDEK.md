@@ -74,12 +74,12 @@
   - Fiksne naloge se same dodajo v plan za današnji in prihodnje dni (ob odprtju plana). Odstranjena ali premaknjena naloga se na prvotni dan ne doda ponovno.
   - Telefon: dnevi drug pod drugim; tablica: 2–4 stolpci; velik zaslon: 7 stolpcev.
 - [x] 8. Več nalog hkrati
-  - V izvedbi: »Pavza« → tudi »Na čakanje« (minute + razlog, npr. hlajenje 30 min). Odštevanje čez cel zaslon, »Nadaljuj to nalogo« ali »Na Moje naloge«.
+  - V izvedbi: gumb »Na čakanje« (minute + razlog, npr. hlajenje 30 min). Odštevanje čez cel zaslon, »Nadaljuj to nalogo« ali »Na Moje naloge«.
   - Čas čakanja se ne šteje kot delo; zapiše se posebej (pavza vrste »cakanje« z razlogom) in se pokaže na zaključku.
   - Naenkrat je aktivna samo ena naloga: nove izvedbe ni mogoče začeti, dokler druga ni na čakanju ali končana.
   - Ko čakanje poteče: rdeča pasica na vrhu kateregakoli zaslona, zvok in vibracija (»Utišaj« / »Odpri«); na Moje naloge so čakajoče naloge na vrhu z odštevanjem.
   - Naloga v planu sledi: v delu ↔ na čakanju.
-  - Malica: ustavi čas aktivne naloge; naloge na čakanju že tako niso delo, njihov timer (npr. hlajenje) teče naprej.
+  - Pavza: ustavi čas aktivne naloge; naloge na čakanju že tako niso delo, njihov timer (npr. hlajenje) teče naprej.
   - Omejitev: opozorilo deluje, ko je aplikacija odprta (tudi v ozadju zavihka); ko je zaprta, bi rabili potisna obvestila.
 - [x] 9. Rezultati in izvoz CSV
   - Uporabnik vidi svoje končane izvedbe, admin vse. Filtri: od–do (privzeto zadnjih 30 dni), oseba (admin), recept.
@@ -139,6 +139,16 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
   - [x] Pregledi za admina (Admin → Promet): narejeno in izdano po tednu/mesecu/letu, po izdelku in kupcu, razvrstitev (promet, marža, količina, ime), izvoz CSV za vsak pogled in vse izdaje. Promet = količina × cena na dan izdaje, marža = promet − planirani strošek; izdaje brez cene ali stroška so posebej označene, nikoli tiho 0.
   - [ ] (pozneje) Zaloga gotovih izdelkov = narejeno − izdano, z začetnim stanjem.
 - [x] 6. Tedenski seznam surovin (Plan → Teden → »Seznam surovin«; cel teden skupaj; potrebno iz nalog tedna vključno z materialom pri embalaži; zaloga za teden ročno v kg/kosih; naročilo = potrebno − zaloga, navzgor na pakiranje, ki se vpiše pri surovini; »Potrdi plan« (pravica potrdi_plan) shrani posnetek in prstni odtis plana, ob spremembi plana opozorilo »seznam ni več veljaven«; zgodovina potrditev; kopiraj, deli, natisni/PDF; naloge brez količine ali recepta so posebej navedene)
+
+## Dopolnilo 3 (12. 12. 2026) – stanje
+
+- [x] Del A (1/8) – drobni popravki
+  - Pavza je en gumb brez razloga: »Pavza« takoj ustavi čas, »Nadaljuj« ga nadaljuje; shrani se začetek in konec. Stari zapisi »malica« in »drugo« ostanejo in se štejejo kot pavza.
+  - »Na čakanje« je svoj gumb poleg »Pavza« in »Odpis«. Na telefonu je glavni gumb v svoji vrstici.
+  - Ena aktivna naloga tudi ob nadaljevanju: čakajoča se ne nadaljuje, dokler teče druga (tudi če je na pavzi); aplikacija ponudi povezavo na aktivno. Brez povezave tega ne more preveriti in nadaljevanje dovoli.
+  - Spodnji gumbi izvedbe ostanejo na zaslonu tudi, ko je zgoraj rdeča pasica.
+  - Jezika sta samo sl in en (že prej; brez sprememb). Baza brez sprememb.
+- [ ] Deli 2/8–8/8: navodila še pridejo.
 
 ## Naslednji korak
 

@@ -68,7 +68,7 @@ export function ZaslonPripravi(s: Skupno) {
   }
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <Glava s={s} faza={B.izvedba.priprava} />
       <main className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
         <h2 className="text-2xl font-bold">

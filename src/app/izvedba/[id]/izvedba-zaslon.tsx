@@ -74,7 +74,7 @@ function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, casStreznika
       )}
 
       {iz.stanje.vPavzi && (status === "priprava" || status === "delo" || status === "zakljucek") && (
-        <PavzaPrekrivalo iz={iz} />
+        <PavzaPrekrivalo iz={iz} izvedbaId={izvedba.id} />
       )}
     </>
   );

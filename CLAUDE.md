@@ -1,0 +1,61 @@
+# Taprav Pripravljalnica – pravila za Claude
+
+@AGENTS.md
+
+Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati, stroški, izdaje.
+
+| Datoteka | Kaj je v njej |
+|---|---|
+| `CLAUDE.md` | pravila dela in dnevnik odločitev (ta datoteka) |
+| `NAPREDEK.md` | kaj je narejeno, kaj je odprto |
+| `SPEC.md` | kaj naj aplikacija dela |
+| `PREDAJA.md` | navodila programerju (Supabase, Vercel) |
+
+## Kako delamo
+
+1. Pred nalogo preberi `CLAUDE.md` in `NAPREDEK.md`, po potrebi ustrezni del `SPEC.md`.
+2. Pred spremembo kode povej v 3–5 alinejah, kaj boš spremenil (**tudi v bazi**), in počakaj na Jakov »OK«.
+3. En korak naenkrat. Nič obstoječega ne podiraj.
+4. Jaka ni programer: piši slovensko, kratko, brez žargona. Kar lahko narediš sam, naredi sam.
+5. Na koncu povej, kako Jaka spremembo preizkusi, in kaj ni bilo preverjeno.
+
+## Kaj sproti beležiš
+
+- **Odločitev ali novo pravilo** → vrstica v »Dnevnik odločitev« spodaj, takoj ko jo Jaka pove. Če se odločitev spremeni, dodaj novo vrstico in pri stari pripiši »(zamenjano, datum)«.
+- **Narejeno ali odprto delo** → `NAPREDEK.md`. Kljukica `[x]` šele, ko je preverjeno.
+- **Sprememba delovanja** → popravi tudi opis v `SPEC.md`, da se datoteke ne razhajajo.
+- **Nova migracija ali nastavitev strežnika** → dopolni `PREDAJA.md`.
+- Ne podvajaj: ista stvar je zapisana na enem mestu. Gesel, ključev in pravih PIN-ov ne zapisuj nikamor.
+
+## Pravila aplikacije
+
+- **Nič se ne briše**, samo arhivira. Recept ob shranjevanju dobi novo verzijo, dnevnik dogodkov izvedbe je trajen.
+- **Brez PIN-a je viden samo plan dela** (ogled). Vse drugo preveri prijavo in pravice na strežniku.
+- Cene, stroške, marže in promet vidi samo admin ali oseba s pravico `vidi_cene`.
+- Manjkajoča cena ni 0 €: prikaži opozorilo »nepopolno«.
+- Čas beleži strežnik. Izvedba mora delovati tudi brez povezave.
+
+## Pravila kode
+
+- Do baze samo prek `src/lib/podatki/` in samo na strežniku. Vsaka sprememba gre v obe izvedbi: `lokalno/` (SQLite) in `postgres/`, s skupnim testom v `pogodba.ts`.
+- Sprememba baze = **nova** datoteka v `supabase/migrations/` in ista sprememba v `lokalno/shema.ts`. Obstoječih migracij ne spreminjaj.
+- Besedila vmesnika v `src/lib/besedila.ts` (sl) in `src/lib/besedila-en.ts` (en), ne neposredno v zaslone.
+- Imena v kodi in komentarji so slovenski.
+- Zasloni morajo delovati na telefonu, tablici in računalniku.
+
+## Preverjanje pred »narejeno«
+
+- `npm test`, `npm run lint`, `npx tsc --noEmit`
+- Pri spremembi zaslona tudi ogled v brskalniku, na širini telefona in računalnika. Testni PIN-i: `src/lib/podatki/testni-podatki.ts`.
+
+## Dnevnik odločitev
+
+Starejše odločitve so pri posameznih korakih v `NAPREDEK.md` in v dopolnilih v `SPEC.md`.
+
+| Datum | Odločitev (Jaka) |
+|---|---|
+| 12. 12. 2026 | Pavza je en gumb brez razloga; zabeležita se samo začetek in konec. |
+| 12. 12. 2026 | »Na čakanje« je ločeno od pavze: to je čakanje izdelka, ne pavza osebe. |
+| 12. 12. 2026 | Ena aktivna naloga na osebo, ostale na čakanju s timerjem. Ko poteče: zvok, vibracija, naloga na vrh »Moje naloge«. |
+| 12. 12. 2026 | Jezika sta samo slovenščina in angleščina; drugih ne pripravljamo. |
+| 12. 12. 2026 | Projekt ima `CLAUDE.md` s pravili; odločitve se sproti beležijo sem. |

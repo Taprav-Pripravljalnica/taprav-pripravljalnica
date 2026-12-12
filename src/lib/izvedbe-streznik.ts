@@ -86,6 +86,13 @@ export function preveriDogodek(x: unknown): Dogodek | null {
 }
 
 
+/** Naenkrat je aktivna samo ena naloga (tudi na pavzi); ostale morajo biti na čakanju. */
+export async function aktivnaIzvedba(u: Uporabnik, razenId?: string) {
+  const p = await podatki();
+  const i = (await p.odprteIzvedbeUporabnika(u.id)).find((x) => x.status !== "na_cakanju" && x.id !== razenId);
+  return i ? { id: i.id, recept: await p.receptPoId(i.receptId) } : null;
+}
+
 export async function zacniIzvedbo(
   u: Uporabnik,
   receptId: string,
@@ -98,12 +105,8 @@ export async function zacniIzvedbo(
   const izracun = preracunaj(recept, narocilo);
   if (izracun.skupajG <= 0) throw new NapakaIzvedbe("Količina mora biti večja od 0.");
 
-  // Naenkrat je aktivna samo ena naloga; ostale morajo biti na čakanju.
-  const aktivna = (await p.odprteIzvedbeUporabnika(u.id)).find((i) => i.status !== "na_cakanju");
-  if (aktivna) {
-    const ime = (await p.receptPoId(aktivna.receptId))?.ime ?? "recept";
-    throw new NapakaIzvedbe(B.izvedba.zeAktivna(ime));
-  }
+  const aktivna = await aktivnaIzvedba(u);
+  if (aktivna) throw new NapakaIzvedbe(B.izvedba.zeAktivna(aktivna.recept?.ime ?? "recept"));
 
   // Izvedba iz plana dela: naloga mora biti odprta ali prevzeta od tebe.
   if (planNalogaId) {

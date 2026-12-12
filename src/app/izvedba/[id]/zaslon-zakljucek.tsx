@@ -41,7 +41,7 @@ export function ZaslonZakljucek(s: Skupno) {
   }
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <Glava s={s} faza={B.izvedba.zakljucek} />
       <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
         <section className="flex flex-col gap-3 rounded-xl border-2 border-green-900 p-4">

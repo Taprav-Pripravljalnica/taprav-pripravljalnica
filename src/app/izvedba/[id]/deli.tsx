@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Coffee, Trash2 } from "lucide-react";
+import { Check, Coffee, Hourglass, Trash2 } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
 import type { Skupno } from "./izvedba-zaslon";
-import { IzbiraPavze } from "./pavza";
+import { NaCakanjeDialog } from "./pavza";
 import { OdpisDialog } from "./odpis-dialog";
 
 /** Velika vrstica s kljukico (dotik kjerkoli na vrstici). */
@@ -62,30 +62,37 @@ export function Glava({ s, faza, desno }: { s: Skupno; faza: string; desno?: Rea
   );
 }
 
-/** Gumbi, ki so vedno vidni: Pavza, Odpis (+ glavni gumb). */
+/** Gumbi, ki so vedno vidni: Pavza, Na čakanje, Odpis (+ glavni gumb; na telefonu v svoji vrstici). */
 export function SpodnjaVrstica({ s, children }: { s: Skupno; children: React.ReactNode }) {
   const B = useB();
-  const [dialog, setDialog] = useState<"pavza" | "odpis" | null>(null);
+  const [dialog, setDialog] = useState<"cakanje" | "odpis" | null>(null);
   return (
     <>
-      <footer className="flex gap-2 border-t border-gray-300 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <footer className="flex flex-wrap gap-2 border-t border-gray-300 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
-          onClick={() => setDialog("pavza")}
-          className="flex min-h-11 w-24 shrink-0 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300"
+          onClick={() => s.iz.dodaj({ vrsta: "pavza", tip: "pavza" })}
+          className="flex min-h-11 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
         >
           <Coffee size={28} /> {B.izvedba.pavza}
         </button>
         <button
           type="button"
+          onClick={() => setDialog("cakanje")}
+          className="flex min-h-11 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
+        >
+          <Hourglass size={28} /> {B.izvedba.naCakanje}
+        </button>
+        <button
+          type="button"
           onClick={() => setDialog("odpis")}
-          className="flex min-h-11 w-24 shrink-0 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300"
+          className="flex min-h-11 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
         >
           <Trash2 size={28} /> {B.izvedba.odpis}
         </button>
         {children}
       </footer>
-      {dialog === "pavza" && <IzbiraPavze s={s} zapri={() => setDialog(null)} />}
+      {dialog === "cakanje" && <NaCakanjeDialog s={s} zapri={() => setDialog(null)} />}
       {dialog === "odpis" && <OdpisDialog s={s} zapri={() => setDialog(null)} />}
     </>
   );
@@ -105,7 +112,7 @@ export function GlavniGumb({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-green-800 px-3 text-2xl font-bold text-white active:bg-green-900 disabled:bg-gray-300 disabled:text-gray-600"
+      className="flex min-h-11 flex-1 basis-full items-center justify-center gap-2 rounded-2xl bg-green-800 sm:basis-0 px-3 text-2xl font-bold text-white active:bg-green-900 disabled:bg-gray-300 disabled:text-gray-600"
     >
       {children}
     </button>

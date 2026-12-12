@@ -51,7 +51,7 @@ export function ZaslonDelo(s: Skupno) {
   }
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <Glava s={s} faza={B.recepti.faze[k.faza]} desno={` · ${B.izvedba.korak(i + 1, koraki.length)}`} />
 
       <main ref={vsebina} className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">

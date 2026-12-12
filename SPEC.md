@@ -95,7 +95,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 - **Pogojni koraki**: korak se prikaže samo, če velja pogoj (npr. »vrečke za KT« samo, če je količina za KT > 0). Pakiranje po logiki naročila: **najprej količina za kupca z naročilom (vrečke KT), ostanek v omačnice**.
 - Korak ima lahko **timer** (npr. hlajenje 30 min) in **video ali sliko** postopka (povezava, neobvezno).
 - Ob vsakem »Naprej« se zabeleži **čas koraka** (začetek, konec).
-- Gumbi vedno vidni: **Pavza** (razlog: malica / pavza / drugo), **Na čakanje** (naloga gre na čakanje s timerjem, uporabnik lahko začne drugo nalogo), **Odpis** (hiter vnos odpisa med receptom).
+- Gumbi vedno vidni: **Pavza** (en gumb brez razloga: »Pavza« ustavi čas, »Nadaljuj« ga nadaljuje; zabeleži se začetek in konec), **Na čakanje** (ločeno od pavze: čaka izdelek, ne oseba; naloga gre na čakanje s timerjem, uporabnik lahko začne drugo nalogo), **Odpis** (hiter vnos odpisa med receptom).
 - Faza POSPRAVLJANJE: zadnji korak(i) recepta so označeni kot pospravljanje, njihov čas se beleži posebej.
 
 #### Zaslon 4: Zaključek
@@ -105,11 +105,12 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 - Prikaz: **tvoj čas proti standardnemu času** (skupaj in po fazah: priprava, delo, pospravljanje).
 - Gumb »Končaj« → naloga v planu je končana.
 
-### 6. Več nalog hkrati (predlog, Jaka potrdi)
+### 6. Več nalog hkrati (potrjeno, Jaka 12. 12. 2026)
 - Uporabnik ima **eno aktivno nalogo**, ki ji teče čas dela.
 - Druge naloge so lahko **na čakanju** s timerjem (hlajenje, vzhajanje). Čas čakanja se beleži posebej, ne kot delo.
 - Ko timer poteče: zvok, vibracija, naloga na vrh zaslona »Moje naloge«.
-- Pavza za malico ustavi čas vseh njegovih aktivnih nalog.
+- Pavza ustavi čas aktivne naloge; timerji nalog na čakanju tečejo naprej.
+- Čakajočo nalogo lahko nadaljuje šele, ko je druga aktivna na čakanju ali zaključena.
 
 ### 7. Recepti in urejanje (samo admin)
 - Urejevalnik v aplikaciji: osnovni podatki, sestavine, pripomočki, KKT pred začetkom, embalaža, koraki (dodaj, briši, premakni z drag and drop), standardni časi po fazah.
@@ -142,7 +143,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 - `plan_naloge` – id, datum, vrstni_red, recept_id ali besedilo, kolicina, razdelitev (JSON po kupcih), opomba, status, prevzel_id, prevzel_cas, fiksna_naloga_id
 - `izvedbe` – id, plan_naloga_id, uporabnik_id, recept_id, recept_verzija, faktor_sarze, razdelitev, status, zacetek, konec, izplen_kosi (JSON), izplen_g, izplen_pct, komentar
 - `izvedbe_koraki` – id, izvedba_id, korak_id, faza, zacetek, konec, kkt_potrjeno (JSON)
-- `pavze` – id, uporabnik_id, izvedba_id, vrsta (malica/pavza/cakanje/drugo), zacetek, konec
+- `pavze` – id, uporabnik_id, izvedba_id, vrsta (pavza/cakanje; malica in drugo samo v starih zapisih), zacetek, konec
 - `odpisi` – id, datum, uporabnik_id, izvedba_id (neobvezno), izdelek_ali_surovina, kolicina, enota, razlog, opomba
 
 Varnost: Row Level Security v Supabase ali vsi dostopi prek strežniških funkcij aplikacije; uporabnik lahko piše samo svoje izvedbe in odpise, recepte in plan ureja samo admin.

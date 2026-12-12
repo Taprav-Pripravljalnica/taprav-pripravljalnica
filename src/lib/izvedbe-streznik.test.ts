@@ -80,6 +80,23 @@ describe("izvedba na strežniku (lokalna baza)", () => {
     expect((await s.naloziIzvedbo(ana!, id)).odpisi).toHaveLength(1);
   });
 
+  it("ena aktivna naloga: druga šele, ko je prva na čakanju; pavza je še vedno aktivna", async () => {
+    const narocilo = { nacin: "sarze", sarze: 1, kosi: {} } as const;
+    const a = await s.zacniIzvedbo(marko!, receptId, narocilo);
+    await s.zapisiDogodke(marko!, a, [dog(Date.now(), { vrsta: "pavza", tip: "pavza" })]);
+    expect((await s.aktivnaIzvedba(marko!))?.id).toBe(a);
+    await expect(s.zacniIzvedbo(marko!, receptId, narocilo)).rejects.toThrow(/Že delaš/);
+
+    await s.zapisiDogodke(marko!, a, [
+      dog(Date.now(), { vrsta: "nadaljuj" }),
+      dog(Date.now(), { vrsta: "na_cakanje", minut: 30, razlog: "hlajenje" }),
+    ]);
+    const b = await s.zacniIzvedbo(marko!, receptId, narocilo);
+    expect((await s.aktivnaIzvedba(marko!, a))?.id).toBe(b); // a ne sme naprej, dokler teče b
+    await s.zapisiDogodke(marko!, b, [dog(Date.now(), { vrsta: "na_cakanje", minut: 10, razlog: "" })]);
+    expect(await s.aktivnaIzvedba(marko!, a)).toBeNull();
+  });
+
   it("odprte izvedbe uporabnika", async () => {
     const p = await podatki();
     const odprte = await p.odprteIzvedbeUporabnika(ana!.id);

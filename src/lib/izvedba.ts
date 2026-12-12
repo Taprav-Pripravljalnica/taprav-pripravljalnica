@@ -4,6 +4,7 @@
 
 import type { Faza } from "./podatki/tipi";
 
+/** Nove pavze so vedno »pavza«; »malica« in »drugo« sta samo v starih zapisih. */
 export type VrstaPavze = "malica" | "pavza" | "drugo";
 /** »cakanje« = naloga na čakanju s timerjem (hlajenje, vzhajanje) – ni delo. */
 export type VrstaPrekinitve = VrstaPavze | "cakanje";

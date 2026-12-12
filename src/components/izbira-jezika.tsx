@@ -7,7 +7,7 @@ import { JEZIKI } from "@/lib/podatki/tipi";
 import { nastaviJezikAkcija } from "@/app/jezik-akcije";
 import { useB, useJezik } from "./jezik";
 
-/** Izbira jezika vmesnika (SL / EN / HI). */
+/** Izbira jezika vmesnika (SL / EN). */
 export function IzbiraJezika({ temno = true }: { temno?: boolean }) {
   const B = useB();
   const jezik = useJezik();
