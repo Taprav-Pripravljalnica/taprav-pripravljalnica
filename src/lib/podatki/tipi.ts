@@ -101,6 +101,32 @@ export interface Nastavitve {
   rezijaPct: number; // režijski pribitek v %
   opozoriloRokDni?: number; // koliko dni pred iztekom serije opozorimo (privzeto 2)
   cikel?: Cikel | null; // null = cikel ni nastavljen
+  maxUrNaDan?: number; // največ aktivnega dela na osebo v osnutku plana (privzeto 6)
+}
+
+/** Zakaj je osnutek nalogo predlagal (besedilo sestavi vmesnik). */
+export type RazlogOsnutka =
+  | { vrsta: "obhod"; zaporedna: number; sarz: number; zaloga: { embalaza: string; stanje: number; cilj: number }[] }
+  | { vrsta: "cikel"; zmanjka: string }
+  | { vrsta: "rocno" };
+
+export interface OsnutekNaloga {
+  kljuc: string;
+  datum: string;
+  receptId: string;
+  narocilo: NarociloKolicine | null;
+  opomba: string | null;
+  osebaId: string | null; // null = ostane na vlogi / odprta
+  razlog: RazlogOsnutka;
+  nujno: boolean;
+}
+
+/** Osnutek plana za teden (Dopolnilo 3 H); v plan gre šele ob potrditvi. */
+export interface Osnutek {
+  id: string;
+  teden: string; // ponedeljek
+  naloge: OsnutekNaloga[];
+  potrjeno: string | null; // ISO
 }
 
 /** Cikel tednov za ciklične naloge. */

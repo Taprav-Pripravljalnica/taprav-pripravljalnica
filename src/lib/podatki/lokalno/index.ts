@@ -54,6 +54,8 @@ import type {
   Vloga,
   DelovnaVloga,
   Oprema,
+  Osnutek,
+  OsnutekNaloga,
   Urnik,
   Odsotnost,
   VrstaOdsotnosti,
@@ -706,6 +708,27 @@ export class LokalniPodatki implements Podatki {
     ).map(LokalniPodatki.vPotrditev);
   }
 
+  async osnutek(teden: string): Promise<Osnutek | null> {
+    const v = this.db.prepare("select * from plan_osnutki where teden = ? order by rowid desc limit 1").get(teden) as Vrstica | undefined;
+    return v
+      ? { id: v.id as string, teden: v.teden as string, naloge: JSON.parse(v.vsebina as string), potrjeno: (v.potrjeno as string | null) ?? null }
+      : null;
+  }
+
+  async dodajOsnutek(teden: string, naloge: OsnutekNaloga[], uporabnikId: string) {
+    this.db
+      .prepare("insert into plan_osnutki (id, teden, vsebina, ustvaril_id, ustvarjeno) values (?,?,?,?,?)")
+      .run(randomUUID(), teden, JSON.stringify(naloge), uporabnikId, new Date().toISOString());
+  }
+
+  async posodobiOsnutek(id: string, naloge: OsnutekNaloga[]) {
+    return this.db.prepare("update plan_osnutki set vsebina = ? where id = ? and potrjeno is null").run(JSON.stringify(naloge), id).changes === 1;
+  }
+
+  async potrdiOsnutek(id: string, uporabnikId: string) {
+    return this.db.prepare("update plan_osnutki set potrjeno = ?, potrdil_id = ? where id = ? and potrjeno is null").run(new Date().toISOString(), uporabnikId, id).changes === 1;
+  }
+
   // --- Naročila strank in izdaje -------------------------------------------
 
   private static readonly NAROCILA_SQL = `select n.*, u.ime as ustvaril_ime,
@@ -929,6 +952,7 @@ export class LokalniPodatki implements Podatki {
       urnaPostavkaEur: Number(v.get("urna_postavka_eur") ?? 0),
       rezijaPct: Number(v.get("rezija_pct") ?? 0),
       opozoriloRokDni: Number(v.get("opozorilo_rok_dni") ?? 2),
+      maxUrNaDan: Number(v.get("max_ur_na_dan") ?? 6),
       cikel: v.get("cikel") ? JSON.parse(v.get("cikel") as string) : null,
     };
   }
@@ -941,6 +965,7 @@ export class LokalniPodatki implements Podatki {
     q.run("urna_postavka_eur", String(n.urnaPostavkaEur), uporabnikId, zdaj);
     q.run("rezija_pct", String(n.rezijaPct), uporabnikId, zdaj);
     if (n.opozoriloRokDni !== undefined) q.run("opozorilo_rok_dni", String(n.opozoriloRokDni), uporabnikId, zdaj);
+    if (n.maxUrNaDan !== undefined) q.run("max_ur_na_dan", String(n.maxUrNaDan), uporabnikId, zdaj);
     if (n.cikel !== undefined) q.run("cikel", JSON.stringify(n.cikel), uporabnikId, zdaj);
     return this.nastavitve();
   }

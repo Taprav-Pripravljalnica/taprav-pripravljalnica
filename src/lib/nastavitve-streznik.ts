@@ -15,7 +15,7 @@ export async function preberiNastavitve(u: Uporabnik): Promise<Nastavitve | null
 
 export async function shraniNastavitve(
   u: Uporabnik,
-  vhod: { urnaPostavkaEur: unknown; rezijaPct: unknown; opozoriloRokDni?: unknown },
+  vhod: { urnaPostavkaEur: unknown; rezijaPct: unknown; opozoriloRokDni?: unknown; maxUrNaDan?: unknown },
 ) {
   if (u.vloga !== "admin") throw new NapakaNastavitev("To lahko naredi samo admin.");
   const urna = preberiCeno(vhod.urnaPostavkaEur);
@@ -26,5 +26,7 @@ export async function shraniNastavitve(
   if (dni === null || (dni !== undefined && (!Number.isInteger(dni) || dni > 60))) {
     throw new NapakaNastavitev("Dnevi za opozorilo morajo biti celo število od 0 do 60.");
   }
-  return (await podatki()).shraniNastavitve({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni }, u.id);
+  const ure = vhod.maxUrNaDan === undefined ? undefined : preberiCeno(vhod.maxUrNaDan);
+  if (ure === null || (ure !== undefined && !(ure > 0 && ure <= 24))) throw new NapakaNastavitev("Ure na osebo morajo biti število nad 0 in največ 24.");
+  return (await podatki()).shraniNastavitve({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure }, u.id);
 }

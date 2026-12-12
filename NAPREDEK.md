@@ -169,6 +169,8 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] Del G (7/8) – »7 – Dopolnilo 3 G – oprema« (delovanje: SPEC.md, »Dopolnilo 3, del G«)
   - Admin → Oprema, stroj pri koraku recepta, zasedenost po dnevih v seznamu surovin. Migracija `20261212000020_oprema.sql` – **na Supabase še ni zagnana**.
 - [ ] Del H (8/8) – »8 – Dopolnilo 3 H – osnutek plana«
+  - [x] 1. del – Teden → »Osnutek plana« (admin): sestavi iz obhoda in cikla, razporedi po dnevih in osebah, razlog pri nalogi, ure po osebah in strojih, urejanje z izbirniki, »Potrdi plan«. Meja ur v Admin → Nastavitve. Migracija `20261212000021_osnutek.sql` – **na Supabase še ni zagnana**.
+  - [ ] 2. del – premikanje nalog v osnutku z vlečenjem.
 
 ## Naslednji korak
 

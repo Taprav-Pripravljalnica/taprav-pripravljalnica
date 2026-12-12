@@ -1,0 +1,289 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import { podatki } from "@/lib/podatki";
+import type { OsnutekNaloga, PlanNaloga, RazlogOsnutka, ReceptVsebina, Uporabnik } from "@/lib/podatki/tipi";
+import { danes, dodajDni, veljavenDatum, zacetekTedna } from "@/lib/datum";
+import { zagotoviFiksne } from "@/lib/plan-streznik";
+import { stanjeUrnika, zabeleziPrivzetega } from "@/lib/vloge-streznik";
+import { jePrisoten, lastnikiVloge, type StanjeUrnika } from "@/lib/urnik";
+import { cilji, predlogiCikla } from "@/lib/zaloga-streznik";
+import { predlogSarz } from "@/lib/vrste-nalog";
+import { zasedenost } from "@/lib/oprema";
+import { minuteNaloge, obremenitev, razporedi, type Opravilo, type ZaRazporeditev } from "@/lib/osnutek";
+import { potrdiTeden } from "@/lib/seznam-streznik";
+
+// Osnutek plana (Dopolnilo 3 H): sestavi, uredi in potrdi ga samo admin.
+// Naloge, ki so že v planu, ostanejo, kjer so; štejejo v ure.
+
+export class NapakaOsnutka extends Error {}
+
+/** Dovoljen je tekoči ali naslednji teden. Vrne dneve od jutri naprej. */
+function preveri(u: Uporabnik, teden: unknown) {
+  if (u.vloga !== "admin") throw new NapakaOsnutka("Osnutek plana pripravi admin.");
+  const dan = danes();
+  const ta = zacetekTedna(dan);
+  if (teden !== ta && teden !== dodajDni(ta, 7)) throw new NapakaOsnutka("Osnutek je mogoč za tekoči ali naslednji teden.");
+  const pon = teden as string;
+  const dnevi = Array.from({ length: 7 }, (_, i) => dodajDni(pon, i)).filter((d) => d > dan);
+  return { dan, pon, ned: dodajDni(pon, 6), dnevi };
+}
+
+/** Prisotni z vlogo recepta; brez vloge vsi prisotni z delovno vlogo (če vlog nima nihče, vsi uporabniki). */
+function kdoLahko(vlogaId: string | null | undefined, datum: string, s: StanjeUrnika): string[] {
+  if (vlogaId) return lastnikiVloge(vlogaId, datum, s).map((u) => u.id);
+  const aktivni = s.uporabniki.filter((u) => u.aktiven);
+  const zVlogo = aktivni.filter((u) => u.delovneVloge.length);
+  return (zVlogo.length ? zVlogo : aktivni.filter((u) => u.vloga !== "admin"))
+    .filter((u) => (u.delovneVloge.length ? u.delovneVloge : [""]).some((v) => jePrisoten(u.id, v, datum, s)))
+    .map((u) => u.id);
+}
+
+/** Vse, kar rabimo za ure in stroje enega tedna. */
+async function okolje(od: string, ned: string, receptIds: Iterable<string> = []) {
+  const p = await podatki();
+  const naloge = (await p.planNaloge(od, ned)).filter((n) => !n.vrsta);
+  const recepti = new Map<string, ReceptVsebina>();
+  for (const id of new Set([...receptIds, ...naloge.map((n) => n.receptId).filter((x): x is string => !!x)])) {
+    const r = await p.receptPoId(id);
+    if (r) recepti.set(id, r);
+  }
+  const s = await stanjeUrnika(p);
+  const osebe = (n: PlanNaloga) => (n.prevzelId ? [n.prevzelId] : n.vlogaId ? kdoLahko(n.vlogaId, n.datum, s) : []);
+  const opravilo = (n: PlanNaloga): Opravilo => {
+    const r = n.receptId ? recepti.get(n.receptId) : undefined;
+    return { datum: n.datum, min: r ? minuteNaloge(r, n.narocilo) : 0, osebe: osebe(n) };
+  };
+  const { maxUrNaDan = 6 } = await p.nastavitve();
+  return { p, naloge, recepti, s, opravilo, oprema: await p.seznamOpreme(), maxMin: maxUrNaDan * 60 };
+}
+
+export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
+  const { dan, pon, ned, dnevi } = preveri(u, teden);
+  if (!dnevi.length) throw new NapakaOsnutka("Ta teden nima več prostih dni. Izberi naslednji teden.");
+  await zagotoviFiksne(dan, ned, dan);
+  const p = await podatki();
+  const vPlanu = new Set(
+    (await p.planNaloge(dodajDni(dan, -7), ned)).filter((n) => !n.vrsta && n.status !== "koncano").map((n) => n.receptId),
+  );
+  const fiksne = await p.seznamFiksnih();
+  const ciklicni = new Set(fiksne.filter((f) => f.aktivna && f.tedenCikla).map((f) => f.receptId));
+  const novi: (ZaRazporeditev & { opomba: string | null; razlog: RazlogOsnutka })[] = [];
+
+  // po potrebi: manjko do ciljne zaloge
+  const izdelki = await cilji();
+  for (const receptId of new Set(izdelki.filter((i) => i.manjka > 0).map((i) => i.receptId))) {
+    if (ciklicni.has(receptId) || vPlanu.has(receptId)) continue;
+    const r = await p.receptPoId(receptId);
+    if (!r?.aktiven) continue;
+    const svoji = izdelki.filter((i) => i.receptId === receptId);
+    const serije = predlogSarz(r, Object.fromEntries(svoji.map((i) => [i.embalazaKljuc, i.manjka])), dan);
+    const zaloga = svoji.filter((i) => i.cilj && i.manjka > 0).map((i) => ({ embalaza: i.embalaza, stanje: i.stanje, cilj: i.cilj!.cilj }));
+    const rok = svoji.flatMap((i) => i.serije.map((s) => s.izteka)).filter((x): x is string => !!x).sort()[0] ?? null;
+    serije.forEach((s, i) =>
+      novi.push({
+        receptId,
+        narocilo: s.narocilo,
+        nujno: svoji.some((x) => x.nujno),
+        rok,
+        opomba: null,
+        razlog: { vrsta: "obhod", zaporedna: i + 1, sarz: serije.length, zaloga },
+      }),
+    );
+  }
+  // ciklični recepti: samo dodatni (rezervni) termin; manjša šarža in izpust ostaneta pri obhodu
+  for (const [receptId, c] of await predlogiCikla()) {
+    if (c.vrsta !== "zgodaj" || !dnevi.includes(c.datum)) continue;
+    const f = fiksne.find((x) => x.id === c.fiksnaId)!;
+    novi.push({
+      receptId,
+      narocilo: f.narocilo,
+      datum: c.datum,
+      nujno: true,
+      rok: null,
+      opomba: f.opomba,
+      razlog: { vrsta: "cikel", zmanjka: c.zmanjka },
+    });
+  }
+
+  const o = await okolje(pon, ned, novi.map((n) => n.receptId));
+  const obstojece = o.naloge.filter((n) => dnevi.includes(n.datum));
+  const naloge: OsnutekNaloga[] = razporedi(novi, {
+    dnevi,
+    recepti: o.recepti,
+    oprema: o.oprema,
+    obstojece: obstojece.map(o.opravilo),
+    obstojeceNaloge: obstojece,
+    maxMin: o.maxMin,
+    kandidati: (id, datum) => kdoLahko(o.recepti.get(id)?.lastnikVlogaId, datum, o.s),
+  }).map((n) => ({
+    kljuc: randomUUID(),
+    datum: n.datum,
+    receptId: n.receptId,
+    narocilo: n.narocilo,
+    opomba: n.opomba,
+    osebaId: n.osebaId,
+    razlog: n.razlog,
+    nujno: n.nujno,
+  }));
+  await p.dodajOsnutek(pon, naloge, u.id);
+}
+
+export type UkazOsnutka =
+  | { vrsta: "premakni"; kljuc: string; datum: string }
+  | { vrsta: "oseba"; kljuc: string; osebaId: string | null }
+  | { vrsta: "odstrani"; kljuc: string }
+  | { vrsta: "dodaj"; receptId: string; datum: string };
+
+async function odprtOsnutek(pon: string) {
+  const osnutek = await (await podatki()).osnutek(pon);
+  if (!osnutek || osnutek.potrjeno) throw new NapakaOsnutka("Osnutka ni več. Osveži stran.");
+  return osnutek;
+}
+
+export async function urediOsnutek(u: Uporabnik, teden: unknown, ukaz: UkazOsnutka) {
+  const { pon, dnevi } = preveri(u, teden);
+  const osnutek = await odprtOsnutek(pon);
+  const p = await podatki();
+  const s = await stanjeUrnika(p);
+  const dan = (d: unknown) => {
+    if (!veljavenDatum(d) || !dnevi.includes(d)) throw new NapakaOsnutka("Izberi dan tega tedna od jutri naprej.");
+    return d;
+  };
+  let naloge = osnutek.naloge;
+  if (ukaz.vrsta === "dodaj") {
+    const r = await p.receptPoId(String(ukaz.receptId));
+    if (!r?.aktiven) throw new NapakaOsnutka("Recept ne obstaja.");
+    const datum = dan(ukaz.datum);
+    naloge = [
+      ...naloge,
+      {
+        kljuc: randomUUID(),
+        datum,
+        receptId: r.id,
+        narocilo: { nacin: "sarze", sarze: 1, kosi: {} },
+        opomba: null,
+        osebaId: kdoLahko(r.lastnikVlogaId, datum, s)[0] ?? null,
+        razlog: { vrsta: "rocno" },
+        nujno: false,
+      },
+    ];
+  } else {
+    const n = naloge.find((x) => x.kljuc === ukaz.kljuc);
+    if (!n) throw new NapakaOsnutka("Naloge ni več v osnutku. Osveži stran.");
+    if (ukaz.vrsta === "odstrani") naloge = naloge.filter((x) => x !== n);
+    else {
+      let nova: OsnutekNaloga;
+      if (ukaz.vrsta === "premakni") {
+        const datum = dan(ukaz.datum);
+        const vloga = (await p.receptPoId(n.receptId))?.lastnikVlogaId;
+        // če osebe na novi dan ni, naloga ostane brez nje
+        nova = { ...n, datum, osebaId: n.osebaId && kdoLahko(vloga, datum, s).includes(n.osebaId) ? n.osebaId : null };
+      } else {
+        if (ukaz.osebaId && !s.uporabniki.some((x) => x.id === ukaz.osebaId && x.aktiven)) throw new NapakaOsnutka("Ta oseba ne obstaja.");
+        nova = { ...n, osebaId: ukaz.osebaId || null };
+      }
+      naloge = naloge.map((x) => (x === n ? nova : x));
+    }
+  }
+  if (!(await p.posodobiOsnutek(osnutek.id, naloge))) throw new NapakaOsnutka("Osnutka ni več. Osveži stran.");
+}
+
+/** Naloge gredo v plan, predlagane osebe jih dobijo, plan tedna se potrdi (seznam surovin). */
+export async function potrdiOsnutek(u: Uporabnik, teden: unknown) {
+  const { dan, pon } = preveri(u, teden);
+  const osnutek = await odprtOsnutek(pon);
+  const p = await podatki();
+  for (const n of osnutek.naloge) {
+    if (!(await p.receptPoId(n.receptId))?.aktiven) throw new NapakaOsnutka("Recept iz osnutka ne obstaja več. Sestavi osnutek znova.");
+  }
+  // najprej zakleni, da dvojni klik ne doda nalog dvakrat
+  if (!(await p.potrdiOsnutek(osnutek.id, u.id))) throw new NapakaOsnutka("Osnutek je že potrjen.");
+  for (const n of osnutek.naloge) {
+    const id = await p.dodajPlanNalogo({
+      datum: n.datum < dan ? dan : n.datum,
+      receptId: n.receptId,
+      besedilo: null,
+      narocilo: n.narocilo,
+      opomba: n.opomba,
+    });
+    if (n.osebaId && (await p.uporabnikPoId(n.osebaId))?.aktiven) {
+      const naloga = (await p.planNalogaPoId(id))!;
+      await zabeleziPrivzetega(p, naloga);
+      await p.posodobiNalogo(id, { status: "prevzeto", prevzelId: n.osebaId });
+    }
+  }
+  await potrdiTeden(u, pon);
+}
+
+export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: ReceptVsebina & { id: string; trenutnaVerzija: number }) => Promise<ReceptVsebina>) {
+  const { dan, pon, ned, dnevi } = preveri(u, teden);
+  await zagotoviFiksne(dan, ned, dan);
+  const p = await podatki();
+  const osnutek = await p.osnutek(pon);
+  const nove = osnutek && !osnutek.potrjeno ? osnutek.naloge : [];
+  const o = await okolje(pon, ned, nove.map((n) => n.receptId));
+  const imena = new Map<string, string>();
+  const povzetki = (await p.seznamReceptov()).filter((r) => r.aktiven);
+  for (const id of new Set([...povzetki.map((r) => r.id), ...o.recepti.keys()])) {
+    const r = await p.receptPoId(id);
+    if (r) imena.set(id, (await prevedi(r)).ime);
+  }
+  const oseba = new Map(o.s.uporabniki.map((x) => [x.id, x.ime]));
+  const opravila = [
+    ...o.naloge.map(o.opravilo),
+    ...nove.map((n) => {
+      const r = o.recepti.get(n.receptId);
+      const vloga = r?.lastnikVlogaId;
+      return {
+        datum: n.datum,
+        min: r ? minuteNaloge(r, n.narocilo) : 0,
+        osebe: n.osebaId ? [n.osebaId] : vloga ? kdoLahko(vloga, n.datum, o.s) : [],
+      };
+    }),
+  ];
+  const ure = obremenitev(opravila);
+  const stroji = zasedenost([...o.naloge, ...nove], o.recepti, o.oprema);
+  const zePlanirani = new Set(o.naloge.map((n) => n.receptId));
+  const obhod = (await p.stetja()).at(-1)?.cas ?? null;
+
+  return {
+    teden: pon,
+    stanje: !osnutek ? ("ni" as const) : osnutek.potrjeno ? ("potrjen" as const) : ("odprt" as const),
+    obhod,
+    maxMin: o.maxMin,
+    izbiraDni: dnevi,
+    recepti: povzetki.map((r) => ({ id: r.id, ime: imena.get(r.id) ?? r.ime })),
+    dnevi: Array.from({ length: 7 }, (_, i) => dodajDni(pon, i)).map((datum) => ({
+      datum,
+      obstojece: o.naloge
+        .filter((n) => n.datum === datum)
+        .map((n) => ({
+          id: n.id,
+          ime: (n.receptId ? imena.get(n.receptId) : null) ?? n.receptIme ?? n.besedilo ?? "",
+          oseba: n.prevzelIme ?? null,
+          min: o.opravilo(n).min,
+        })),
+      nove: nove
+        .filter((n) => n.datum === datum)
+        .map((n) => {
+          const r = o.recepti.get(n.receptId);
+          return {
+            kljuc: n.kljuc,
+            ime: imena.get(n.receptId) ?? "?",
+            min: r ? minuteNaloge(r, n.narocilo) : 0,
+            osebaId: n.osebaId,
+            razlog: n.razlog,
+            nujno: n.nujno,
+            zeVPlanu: zePlanirani.has(n.receptId),
+            osebe: [...new Set([...kdoLahko(r?.lastnikVlogaId, datum, o.s), ...(n.osebaId ? [n.osebaId] : [])])].map((id) => ({ id, ime: oseba.get(id) ?? "?" })),
+          };
+        }),
+      ure: [...ure]
+        .filter(([k, min]) => k.startsWith(`${datum}|`) && min > 0)
+        .map(([k, min]) => ({ ime: oseba.get(k.split("|")[1]) ?? null, min: Math.round(min) })),
+      stroji: stroji.filter((z) => z.datum === datum),
+    })),
+  };
+}
+
+export type PogledOsnutka = Awaited<ReturnType<typeof pogledOsnutka>>;

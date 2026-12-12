@@ -82,6 +82,14 @@ export default async function Teden({ searchParams }: PageProps<"/teden">) {
           <ChevronRight size={30} />
         </Link>
       </div>
+      {u?.vloga === "admin" && pon >= zacetekTedna(dan) && pon <= dodajDni(zacetekTedna(dan), 7) && (
+        <Link
+          href={`/teden/osnutek?od=${pon}`}
+          className="flex min-h-10 items-center justify-center rounded-xl border-2 border-green-800 px-4 text-lg font-bold text-green-900"
+        >
+          {B.osnutek.naslov}
+        </Link>
+      )}
       {(imaPravico(u, "potrdi_plan") || imaPravico(u, "ureja_zalogo")) && (
         <Link
           href={`/teden/surovine?od=${pon}`}

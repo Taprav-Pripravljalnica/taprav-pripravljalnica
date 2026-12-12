@@ -76,3 +76,5 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK.md` in v dopolnilih v
 | 12. 12. 2026 | Modeli: Sonnet medium za vse; za bazo in kadar se zatakne, pomočnik Opus medium. (zamenjano, 12. 12. 2026) |
 | 12. 12. 2026 | Popravek »koliko imamo« na seznamu surovin velja kot štetje in popravi zalogo. Pri seznamu vnaprej se upošteva še poraba odprtih nalog do tistega tedna. |
 | 12. 12. 2026 | Modeli (varčevanje s tokeni): Sonnet medium za vse, tudi za bazo; pomočnik Opus medium samo, kadar se zatakne. |
+| 12. 12. 2026 | Osnutek plana: naloge, ki so že v planu, ostanejo, kjer so, in štejejo v ure; osnutek razporeja samo nove. |
+| 12. 12. 2026 | Osnutek plana: ob več prisotnih z isto vlogo predlaga najmanj zasedeno osebo in ji ob potrditvi nalogo dodeli (v osnutku jo admin lahko pusti na vlogi). |

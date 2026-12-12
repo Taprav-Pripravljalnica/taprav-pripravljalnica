@@ -19,6 +19,11 @@ export interface Zasedenost {
   nadomestek: string | null;
 }
 
+/** Naloga, večja od največje šarže, šteje večkrat; brez količine ali največje šarže enkrat. */
+export function steviloSarz(r: ReceptVsebina, narocilo: NarociloKolicine | null, skupajG: number): number {
+  return r.sarzaMaxKg && narocilo ? Math.max(1, Math.ceil(skupajG / 1000 / r.sarzaMaxKg - 1e-9)) : 1;
+}
+
 /** Sešteje čas strojev po dnevih. Naloga, večja od največje šarže, šteje večkrat; brez količine enkrat. */
 export function zasedenost(
   naloge: readonly NalogaZaOpremo[],
@@ -31,7 +36,7 @@ export function zasedenost(
     const r = n.receptId ? recepti.get(n.receptId) : undefined;
     if (!r) continue;
     const p = preracunaj(r, n.narocilo ?? { nacin: "sarze", sarze: 1, kosi: {} });
-    const sarz = r.sarzaMaxKg && n.narocilo ? Math.max(1, Math.ceil(p.skupajG / 1000 / r.sarzaMaxKg - 1e-9)) : 1;
+    const sarz = steviloSarz(r, n.narocilo, p.skupajG);
     for (const k of r.koraki) {
       if (!k.opremaId || !k.opremaMin || !stroji.has(k.opremaId) || !pogojVelja(k.pogoj, p)) continue;
       const kljuc = `${n.datum}|${k.opremaId}`;

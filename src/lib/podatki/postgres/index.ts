@@ -51,6 +51,8 @@ import type {
   Vloga,
   DelovnaVloga,
   Oprema,
+  Osnutek,
+  OsnutekNaloga,
   Urnik,
   Odsotnost,
   VrstaOdsotnosti,
@@ -716,6 +718,30 @@ export class PostgresPodatki implements Podatki {
     ).map(PostgresPodatki.vPotrditev);
   }
 
+  async osnutek(teden: string): Promise<Osnutek | null> {
+    const [v] = await this.db.q("select * from plan_osnutki where teden = $1 order by zap desc limit 1", [teden]);
+    return v
+      ? {
+          id: v.id as string,
+          teden: PostgresPodatki.datum(v.teden)!,
+          naloge: v.vsebina as OsnutekNaloga[],
+          potrjeno: v.potrjeno ? new Date(v.potrjeno as string | Date).toISOString() : null,
+        }
+      : null;
+  }
+
+  async dodajOsnutek(teden: string, naloge: OsnutekNaloga[], uporabnikId: string) {
+    await this.db.q("insert into plan_osnutki (teden, vsebina, ustvaril_id) values ($1,$2::jsonb,$3)", [teden, js(naloge), uporabnikId]);
+  }
+
+  async posodobiOsnutek(id: string, naloge: OsnutekNaloga[]) {
+    return (await this.db.q("update plan_osnutki set vsebina = $1::jsonb where id = $2 and potrjeno is null returning id", [js(naloge), id])).length === 1;
+  }
+
+  async potrdiOsnutek(id: string, uporabnikId: string) {
+    return (await this.db.q("update plan_osnutki set potrjeno = now(), potrdil_id = $1 where id = $2 and potrjeno is null returning id", [uporabnikId, id])).length === 1;
+  }
+
   // --- Naročila strank in izdaje -------------------------------------------
 
   private static readonly NAROCILA_SQL = `select n.*, u.ime as ustvaril_ime,
@@ -929,6 +955,7 @@ export class PostgresPodatki implements Podatki {
       urnaPostavkaEur: Number(v.get("urna_postavka_eur") ?? 0),
       rezijaPct: Number(v.get("rezija_pct") ?? 0),
       opozoriloRokDni: Number(v.get("opozorilo_rok_dni") ?? 2),
+      maxUrNaDan: Number(v.get("max_ur_na_dan") ?? 6),
       cikel: v.get("cikel") ? JSON.parse(v.get("cikel") as string) : null,
     };
   }
@@ -938,6 +965,7 @@ export class PostgresPodatki implements Podatki {
       ["urna_postavka_eur", String(n.urnaPostavkaEur)],
       ["rezija_pct", String(n.rezijaPct)],
       ...(n.opozoriloRokDni === undefined ? [] : [["opozorilo_rok_dni", String(n.opozoriloRokDni)]]),
+      ...(n.maxUrNaDan === undefined ? [] : [["max_ur_na_dan", String(n.maxUrNaDan)]]),
       ...(n.cikel === undefined ? [] : [["cikel", JSON.stringify(n.cikel)]]),
     ]) {
       await this.db.q(

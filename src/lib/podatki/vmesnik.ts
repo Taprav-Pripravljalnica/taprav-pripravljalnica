@@ -36,6 +36,8 @@ import type {
   Vloga,
   DelovnaVloga,
   Oprema,
+  Osnutek,
+  OsnutekNaloga,
   Urnik,
   Odsotnost,
   ZalogaVnos,
@@ -121,6 +123,14 @@ export interface Podatki {
   potrdiTeden(v: { teden: string; podpis: string; posnetek: unknown; potrdilId: string }): Promise<PotrditevTedna>;
   /** Potrditve tedna, najnovejša prva. */
   potrditveTedna(teden: string): Promise<PotrditevTedna[]>;
+  /** Zadnji osnutek plana za teden. */
+  osnutek(teden: string): Promise<Osnutek | null>;
+  /** Nov osnutek tedna; starejši ostanejo. */
+  dodajOsnutek(teden: string, naloge: OsnutekNaloga[], uporabnikId: string): Promise<void>;
+  /** Spremeni naloge osnutka; false, če je že potrjen. */
+  posodobiOsnutek(id: string, naloge: OsnutekNaloga[]): Promise<boolean>;
+  /** Označi osnutek kot potrjen; false, če je že. */
+  potrdiOsnutek(id: string, uporabnikId: string): Promise<boolean>;
 
   // --- Naročila strank in izdaje ------------------------------------------
   /** Vsa naročila (novejša najprej), z do zdaj izdano količino. */
