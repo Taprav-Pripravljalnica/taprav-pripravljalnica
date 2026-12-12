@@ -180,12 +180,12 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
   - [ ] Po uvozu dopolni v urejevalniku: embalažo (teža, kupec), manjkajoče količine, zasedeno kapaciteto pri korakih s strojem.
 
 - [x] Razdelitev recepta na dva dni (SPEC.md, »Dopolnilo 3, del G2«, »Dva dni«). Brez spremembe v bazi.
+- [x] Domači zaslon: dvodnevni recept ima drugi dan oznako »2. dan« namesto »Nujno«. Brez spremembe v bazi.
 
 ## Naslednji korak
 
 Možnosti (Jaka izbere):
 - Planer: več različnih nalog hkrati v istem stroju (skupna polnitev pečice) – zdaj se časi seštejejo.
-- Dvodnevni recept: na domačem zaslonu je drugi dan videti kot zamujena naloga (lahko dobi svojo oznako).
 - Samodejni prevod receptov ob shranjevanju (ko programer nastavi ključ prevajalske storitve).
 (`PREDAJA.md` je napisana – Jaka jo da programerju skupaj z dostopom do GitHuba.)
 

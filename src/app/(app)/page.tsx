@@ -4,6 +4,7 @@ import { Eye, Plus } from "lucide-react";
 import { besedila } from "@/lib/jezik";
 import { danes, dodajDni, imeDneva, konecTedna } from "@/lib/datum";
 import { podatki, type PlanNaloga } from "@/lib/podatki";
+import { naDrugiDan } from "@/lib/osnutek";
 import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { trenutniUporabnik } from "@/lib/seja";
 import { zagotoviFiksne } from "@/lib/plan-streznik";
@@ -47,6 +48,16 @@ export default async function PlanDela() {
   const posebne = await posebneNaloge(u, [...naloge, ...zamujene]);
   const opozorila = u ? await opozorilaRoka(vJeziku) : [];
 
+  // Dvodnevni recept na drugi dan ni »nujno«, ampak današnja (ali prihodnja) naloga z oznako »2. dan«.
+  const { delovniDnevi = [1, 2, 3, 4, 5] } = await p.nastavitve();
+  const nujne: typeof zamujene = [];
+  const vPlanu: ((typeof naloge)[number] & { drugiDan?: boolean })[] = [...naloge];
+  for (const n of zamujene) {
+    const drugi = naDrugiDan(n, n.receptId ? recepti.get(n.receptId) : null, delovniDnevi, dan);
+    if (drugi) vPlanu.push(drugi);
+    else nujne.push(n);
+  }
+
   const prikaz = (n: PlanNaloga): NalogaPrikaz => {
     const r = n.receptId ? recepti.get(n.receptId) : null;
     return {
@@ -58,9 +69,9 @@ export default async function PlanDela() {
     };
   };
 
-  const danasnje = naloge.filter((n) => n.datum === dan);
+  const danasnje = vPlanu.filter((n) => n.datum === dan);
   const razdelki: { naslov: string; naloge: PlanNaloga[]; nujno?: boolean }[] = [
-    ...(zamujene.length ? [{ naslov: B.plan.nujnoNaslov, naloge: zamujene, nujno: true }] : []),
+    ...(nujne.length ? [{ naslov: B.plan.nujnoNaslov, naloge: nujne, nujno: true }] : []),
     { naslov: B.plan.danesOdprto, naloge: danasnje.filter((n) => n.status === "odprto") },
     {
       naslov: B.plan.danesVDelu,
@@ -68,8 +79,8 @@ export default async function PlanDela() {
     },
     { naslov: B.plan.koncanoDanes, naloge: danasnje.filter((n) => n.status === "koncano") },
   ];
-  const prihodnji = naloge.filter((n) => n.datum > dan);
-  const dnevi = [...new Set(prihodnji.map((n) => n.datum))];
+  const prihodnji = vPlanu.filter((n) => n.datum > dan);
+  const dnevi = [...new Set(prihodnji.map((n) => n.datum))].sort();
 
   const kartica = (n: PlanNaloga, nujno = false) => (
     <li key={n.id}>

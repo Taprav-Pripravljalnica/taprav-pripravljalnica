@@ -86,6 +86,21 @@ export function poDnevih<T extends NalogaZaOpremo & { status?: string }>(
   ];
 }
 
+/**
+ * Nedokončana dvodnevna naloga do vključno drugega dne še ni zamujena: dobi datum drugega dne.
+ * null = naloga ni dvodnevna ali pa je tudi drugi dan že mimo.
+ */
+export function naDrugiDan<T extends { datum: string }>(
+  n: T,
+  r: ReceptVsebina | null | undefined,
+  delovniDnevi: readonly number[],
+  dan: string,
+): (T & { drugiDan: true }) | null {
+  if (!r || !deliRecept(r)) return null;
+  const datum = naslednjiDelovniDan(n.datum, delovniDnevi);
+  return datum < dan ? null : { ...n, datum, drugiDan: true };
+}
+
 export interface Opravilo {
   datum: string;
   min: number;

@@ -18,7 +18,7 @@ import {
   type RezultatPlana,
 } from "./plan-akcije";
 
-export type NalogaPrikaz = NalogaZLastnikom & { kolicina: string | null; izvedbaId: string | null; posebna?: PosebnaNaloga };
+export type NalogaPrikaz = NalogaZLastnikom & { kolicina: string | null; izvedbaId: string | null; posebna?: PosebnaNaloga; drugiDan?: boolean };
 
 const BARVE: Record<PlanNaloga["status"], string> = {
   odprto: "border-gray-300 bg-white",
@@ -75,7 +75,7 @@ export function NalogaKartica({
         <div className="flex min-w-0 flex-col">
           <span className="flex items-center gap-2 text-xl font-bold">
             {n.receptId && <BookOpen size={22} className="shrink-0 text-green-900" />}
-            {ime}
+            {n.drugiDan ? B.osnutek.drugiDan(ime) : ime}
           </span>
           <span className="text-lg text-gray-700">{n.kolicina ?? (n.receptId ? B.plan.brezKolicine : "")}</span>
           {n.opomba && <span className="text-lg italic text-gray-700">{n.opomba}</span>}

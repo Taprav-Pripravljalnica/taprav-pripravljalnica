@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { razporedi, obremenitev, deliRecept, minuteNaloge, naslednjiDelovniDan, type Okolje } from "./osnutek";
+import { razporedi, obremenitev, deliRecept, minuteNaloge, naslednjiDelovniDan, naDrugiDan, type Okolje } from "./osnutek";
 import type { ReceptVsebina } from "./podatki/tipi";
 
 const recept = (najzgodnejeDan: number | null = null) =>
@@ -72,6 +72,14 @@ describe("dvodnevni recept", () => {
     expect(deliRecept(piskoti(false))!.map((d) => minuteNaloge(d, null))).toEqual([160, 80]);
     expect(deliRecept(recept())).toBeNull();
     expect(naslednjiDelovniDan("2031-03-07", [1, 2, 3, 4, 5])).toBe("2031-03-10"); // pet → pon
+  });
+
+  it("drugi dan ni zamujena naloga, dan pozneje pa je", () => {
+    const na = (dan: string, r = piskoti(true)) => naDrugiDan({ datum: "2031-03-07" }, r, [1, 2, 3, 4, 5], dan); // petek
+    expect(na("2031-03-08")).toEqual({ datum: "2031-03-10", drugiDan: true }); // sobota: še čaka ponedeljek
+    expect(na("2031-03-10")?.datum).toBe("2031-03-10");
+    expect(na("2031-03-11")).toBeNull();
+    expect(na("2031-03-08", recept())).toBeNull();
   });
 
   it("razporedi šteje drugi dan naslednjemu dnevu in ga raje ne začne zadnji dan", () => {
