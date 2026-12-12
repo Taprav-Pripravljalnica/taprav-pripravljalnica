@@ -23,8 +23,8 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 ## Kateri model
 
 - Glavni pogovor: Sonnet, medium (`.claude/settings.json`).
-- Delo z bazo (`supabase/migrations/`, `lokalno/shema.ts`, `src/lib/podatki/`) naredi pomočnik (orodje Agent) z `model: "opus"`, `effort: "medium"`. To je Jakova izrecna zahteva: ni treba spraševati.
-- Enako, če se zatakne: isti preizkus ali napaka dvakrat ne uspe.
+- Tudi delo z bazo (`supabase/migrations/`, `lokalno/shema.ts`, `src/lib/podatki/`) naredi glavni model sam.
+- Pomočnika (orodje Agent, `model: "opus"`, `effort: "medium"`) pokliči le, če se zatakne: isti preizkus ali napaka dvakrat ne uspe. To je Jakova izrecna zahteva: ni treba spraševati.
 - Pomočniku napiši vse, kar mora vedeti (naloga, datoteke, pravila kode, kaj je že poskušeno); njegovo delo preveri sam.
 
 ## Kaj sproti beležiš
@@ -73,5 +73,6 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK.md` in v dopolnilih v
 | 12. 12. 2026 | Objava se vedno naredi po Claudovih preizkusih, brez dodatnega vprašanja. |
 | 12. 12. 2026 | Spletna verzija je zaenkrat samo testna: objavi se lahko tudi pred zagonom migracije na Supabase. |
 | 12. 12. 2026 | Del D: obhod je naloga v planu dela (brez svoje tabele), iz nje se pripravi plan. Zaloga izdelkov = zadnje štetje + narejeno (samodejno iz izvedb) − izdaje; obhod preveri in popravi, kar je vmes odšlo. Izdelki izven obhoda se štejejo ob mesečni inventuri. |
-| 12. 12. 2026 | Modeli: Sonnet medium za vse; za bazo in kadar se zatakne, pomočnik Opus medium. |
+| 12. 12. 2026 | Modeli: Sonnet medium za vse; za bazo in kadar se zatakne, pomočnik Opus medium. (zamenjano, 12. 12. 2026) |
 | 12. 12. 2026 | Popravek »koliko imamo« na seznamu surovin velja kot štetje in popravi zalogo. Pri seznamu vnaprej se upošteva še poraba odprtih nalog do tistega tedna. |
+| 12. 12. 2026 | Modeli (varčevanje s tokeni): Sonnet medium za vse, tudi za bazo; pomočnik Opus medium samo, kadar se zatakne. |
