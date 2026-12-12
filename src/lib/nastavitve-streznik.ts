@@ -15,7 +15,7 @@ export async function preberiNastavitve(u: Uporabnik): Promise<Nastavitve | null
 
 export async function shraniNastavitve(
   u: Uporabnik,
-  vhod: { urnaPostavkaEur: unknown; rezijaPct: unknown; opozoriloRokDni?: unknown; maxUrNaDan?: unknown },
+  vhod: { urnaPostavkaEur: unknown; rezijaPct: unknown; opozoriloRokDni?: unknown; maxUrNaDan?: unknown; delovniDnevi?: unknown },
 ) {
   if (u.vloga !== "admin") throw new NapakaNastavitev("To lahko naredi samo admin.");
   const urna = preberiCeno(vhod.urnaPostavkaEur);
@@ -28,5 +28,11 @@ export async function shraniNastavitve(
   }
   const ure = vhod.maxUrNaDan === undefined ? undefined : preberiCeno(vhod.maxUrNaDan);
   if (ure === null || (ure !== undefined && !(ure > 0 && ure <= 24))) throw new NapakaNastavitev("Ure na osebo morajo biti število nad 0 in največ 24.");
-  return (await podatki()).shraniNastavitve({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure }, u.id);
+  let delovni: number[] | undefined;
+  if (vhod.delovniDnevi !== undefined) {
+    const x = Array.isArray(vhod.delovniDnevi) ? vhod.delovniDnevi : [];
+    if (!x.length || !x.every((d) => Number.isInteger(d) && d >= 1 && d <= 7)) throw new NapakaNastavitev("Izberi vsaj en delovni dan.");
+    delovni = [...new Set(x as number[])].sort();
+  }
+  return (await podatki()).shraniNastavitve({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure, delovniDnevi: delovni }, u.id);
 }

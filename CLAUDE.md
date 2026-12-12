@@ -78,3 +78,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK.md` in v dopolnilih v
 | 12. 12. 2026 | Modeli (varčevanje s tokeni): Sonnet medium za vse, tudi za bazo; pomočnik Opus medium samo, kadar se zatakne. |
 | 12. 12. 2026 | Osnutek plana: naloge, ki so že v planu, ostanejo, kjer so, in štejejo v ure; osnutek razporeja samo nove. |
 | 12. 12. 2026 | Osnutek plana: ob več prisotnih z isto vlogo predlaga najmanj zasedeno osebo in ji ob potrditvi nalogo dodeli (v osnutku jo admin lahko pusti na vlogi). |
+| 12. 12. 2026 | Delovni dnevi so nastavitev v aplikaciji (trenutno pon–pet, lahko se spremeni). |

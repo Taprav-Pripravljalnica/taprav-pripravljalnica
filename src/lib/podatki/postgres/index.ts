@@ -956,6 +956,7 @@ export class PostgresPodatki implements Podatki {
       rezijaPct: Number(v.get("rezija_pct") ?? 0),
       opozoriloRokDni: Number(v.get("opozorilo_rok_dni") ?? 2),
       maxUrNaDan: Number(v.get("max_ur_na_dan") ?? 6),
+      delovniDnevi: JSON.parse((v.get("delovni_dnevi") as string) ?? "[1,2,3,4,5]"),
       cikel: v.get("cikel") ? JSON.parse(v.get("cikel") as string) : null,
     };
   }
@@ -966,6 +967,7 @@ export class PostgresPodatki implements Podatki {
       ["rezija_pct", String(n.rezijaPct)],
       ...(n.opozoriloRokDni === undefined ? [] : [["opozorilo_rok_dni", String(n.opozoriloRokDni)]]),
       ...(n.maxUrNaDan === undefined ? [] : [["max_ur_na_dan", String(n.maxUrNaDan)]]),
+      ...(n.delovniDnevi === undefined ? [] : [["delovni_dnevi", JSON.stringify(n.delovniDnevi)]]),
       ...(n.cikel === undefined ? [] : [["cikel", JSON.stringify(n.cikel)]]),
     ]) {
       await this.db.q(

@@ -146,6 +146,7 @@ export async function predlogiPlana(): Promise<Map<string, PredlogNaloge>> {
   const dan = danes();
   const [izdelki, naloge] = await Promise.all([cilji(), p.planNaloge(dodajDni(dan, -7), dodajDni(dan, 7))]);
   const rezultat = new Map<string, PredlogNaloge>();
+  const { delovniDnevi } = await p.nastavitve();
   const ciklicni = new Set((await p.seznamFiksnih()).filter((f) => f.aktivna && f.tedenCikla).map((f) => f.receptId));
   // ciklični recepti imajo svoj predlog (predlogiCikla)
   for (const receptId of new Set(izdelki.filter((i) => i.manjka > 0 && !ciklicni.has(i.receptId)).map((i) => i.receptId))) {
@@ -153,7 +154,7 @@ export async function predlogiPlana(): Promise<Map<string, PredlogNaloge>> {
     if (!r) continue;
     const manjka = Object.fromEntries(izdelki.filter((i) => i.receptId === receptId).map((i) => [i.embalazaKljuc, i.manjka]));
     const vPlanu = naloge.find((n) => n.receptId === receptId && n.status !== "koncano" && !n.vrsta)?.datum ?? null;
-    rezultat.set(receptId, { serije: predlogSarz(r, manjka, dan), vPlanu });
+    rezultat.set(receptId, { serije: predlogSarz(r, manjka, dan, delovniDnevi), vPlanu });
   }
   return rezultat;
 }

@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { podatki } from "@/lib/podatki";
 import type { OsnutekNaloga, PlanNaloga, RazlogOsnutka, ReceptVsebina, Uporabnik } from "@/lib/podatki/tipi";
-import { danes, dodajDni, veljavenDatum, zacetekTedna } from "@/lib/datum";
+import { danes, danVTednu, dodajDni, veljavenDatum, zacetekTedna } from "@/lib/datum";
 import { zagotoviFiksne } from "@/lib/plan-streznik";
 import { stanjeUrnika, zabeleziPrivzetega } from "@/lib/vloge-streznik";
 import { jePrisoten, lastnikiVloge, type StanjeUrnika } from "@/lib/urnik";
@@ -58,10 +58,13 @@ async function okolje(od: string, ned: string, receptIds: Iterable<string> = [])
 }
 
 export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
-  const { dan, pon, ned, dnevi } = preveri(u, teden);
-  if (!dnevi.length) throw new NapakaOsnutka("Ta teden nima več prostih dni. Izberi naslednji teden.");
-  await zagotoviFiksne(dan, ned, dan);
+  const { dan, pon, ned, dnevi: prihodnji } = preveri(u, teden);
   const p = await podatki();
+  const { delovniDnevi = [1, 2, 3, 4, 5] } = await p.nastavitve();
+  // nove naloge samo na delovne dni; ročno jih admin lahko prestavi kamorkoli
+  const dnevi = prihodnji.filter((d) => delovniDnevi.includes(danVTednu(d)));
+  if (!dnevi.length) throw new NapakaOsnutka("Ta teden nima več delovnih dni. Izberi naslednji teden.");
+  await zagotoviFiksne(dan, ned, dan);
   const vPlanu = new Set(
     (await p.planNaloge(dodajDni(dan, -7), ned)).filter((n) => !n.vrsta && n.status !== "koncano").map((n) => n.receptId),
   );
@@ -92,12 +95,12 @@ export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
   }
   // ciklični recepti: samo dodatni (rezervni) termin; manjša šarža in izpust ostaneta pri obhodu
   for (const [receptId, c] of await predlogiCikla()) {
-    if (c.vrsta !== "zgodaj" || !dnevi.includes(c.datum)) continue;
+    if (c.vrsta !== "zgodaj" || !prihodnji.includes(c.datum)) continue;
     const f = fiksne.find((x) => x.id === c.fiksnaId)!;
     novi.push({
       receptId,
       narocilo: f.narocilo,
-      datum: c.datum,
+      datum: dnevi.includes(c.datum) ? c.datum : undefined,
       nujno: true,
       rok: null,
       opomba: f.opomba,
@@ -106,7 +109,7 @@ export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
   }
 
   const o = await okolje(pon, ned, novi.map((n) => n.receptId));
-  const obstojece = o.naloge.filter((n) => dnevi.includes(n.datum));
+  const obstojece = o.naloge.filter((n) => prihodnji.includes(n.datum));
   const naloge: OsnutekNaloga[] = razporedi(novi, {
     dnevi,
     recepti: o.recepti,

@@ -19,6 +19,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
   const [shranjeno, setShranjeno] = useState(false);
   const [dni, setDni] = useState(sv(zacetne.opozoriloRokDni ?? 2));
   const [ure, setUre] = useState(sv(zacetne.maxUrNaDan ?? 6));
+  const [delovni, setDelovni] = useState(zacetne.delovniDnevi ?? [1, 2, 3, 4, 5]);
   const [poteka, zacni] = useTransition();
   return (
     <div className="flex max-w-xl flex-col gap-4">
@@ -39,6 +40,22 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
         {B.osnutek.maxUr}
         <input inputMode="decimal" value={ure} onChange={(e) => { setUre(e.target.value); setShranjeno(false); }} className={`${polje} font-normal`} />
       </label>
+      <fieldset className="flex flex-col gap-1">
+        <legend className="text-lg font-semibold">{B.osnutek.delovniDnevi}</legend>
+        <div className="flex flex-wrap gap-x-4">
+          {B.fiksne.dnevi.map((ime, i) => (
+            <label key={ime} className="flex min-h-10 items-center gap-2 text-lg">
+              <input
+                type="checkbox"
+                className="h-5 w-5"
+                checked={delovni.includes(i + 1)}
+                onChange={(e) => { setDelovni((d) => (e.target.checked ? [...d, i + 1] : d.filter((x) => x !== i + 1))); setShranjeno(false); }}
+              />
+              {ime}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
       {shranjeno && (
         <p className="flex items-center gap-2 rounded-xl bg-green-100 p-3 text-lg font-semibold text-green-900">
@@ -50,7 +67,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
         disabled={poteka}
         onClick={() =>
           zacni(async () => {
-            const r = await shraniNastavitveAkcija({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure });
+            const r = await shraniNastavitveAkcija({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure, delovniDnevi: delovni });
             if (!r.ok) return setNapaka(r.napaka);
             setNapaka(null);
             setShranjeno(true);

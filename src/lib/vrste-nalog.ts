@@ -19,20 +19,24 @@ export function sarzeZaPotrebo(potrebaKg: number, min: number | null, max: numbe
   return Array<number>(n).fill(Math.max(kg, min ?? 0));
 }
 
-/** Zaporedni dnevi od jutri; dnevi v tednu pred »najzgodneje na dan« se preskočijo. */
-export function dnevnoZaporedje(dan: string, najzgodnejeDan: number | null, n: number): string[] {
+const VSI_DNEVI = [1, 2, 3, 4, 5, 6, 7];
+
+/** Zaporedni delovni dnevi od jutri; dnevi v tednu pred »najzgodneje na dan« se preskočijo. */
+export function dnevnoZaporedje(dan: string, najzgodnejeDan: number | null, n: number, delovni: readonly number[] = VSI_DNEVI): string[] {
+  const primerni = delovni.filter((x) => x >= (najzgodnejeDan ?? 1));
+  const veljavni = primerni.length ? primerni : delovni.length ? delovni : VSI_DNEVI;
   const dnevi: string[] = [];
   for (let d = dodajDni(dan, 1); dnevi.length < n; d = dodajDni(d, 1)) {
-    if (!najzgodnejeDan || danVTednu(d) >= najzgodnejeDan) dnevi.push(d);
+    if (veljavni.includes(danVTednu(d))) dnevi.push(d);
   }
   return dnevi;
 }
 
 /** Predlog šarž za manjkajoče kose po embalaži (ključ embalaže → kosi do cilja). */
-export function predlogSarz(r: ReceptVsebina, manjka: Record<string, number>, dan: string): SerijaPredloga[] {
+export function predlogSarz(r: ReceptVsebina, manjka: Record<string, number>, dan: string, delovni?: readonly number[]): SerijaPredloga[] {
   const potrebaKg = preracunaj(r, { nacin: "embalaza", kosi: manjka }).skupajG / 1000;
   const sarze = sarzeZaPotrebo(potrebaKg, r.sarzaMinKg ?? null, r.sarzaMaxKg ?? null);
-  const dnevi = dnevnoZaporedje(dan, r.najzgodnejeDan ?? null, sarze.length);
+  const dnevi = dnevnoZaporedje(dan, r.najzgodnejeDan ?? null, sarze.length, delovni);
   return sarze.map((kg, i) => {
     // Ena šarža brez zaokroževanja: točno po embalaži. Sicer kg, embalaža razdeljena med šarže.
     const tocno = sarze.length === 1 && kg - potrebaKg < 0.1;

@@ -953,6 +953,7 @@ export class LokalniPodatki implements Podatki {
       rezijaPct: Number(v.get("rezija_pct") ?? 0),
       opozoriloRokDni: Number(v.get("opozorilo_rok_dni") ?? 2),
       maxUrNaDan: Number(v.get("max_ur_na_dan") ?? 6),
+      delovniDnevi: JSON.parse((v.get("delovni_dnevi") as string) ?? "[1,2,3,4,5]"),
       cikel: v.get("cikel") ? JSON.parse(v.get("cikel") as string) : null,
     };
   }
@@ -966,6 +967,7 @@ export class LokalniPodatki implements Podatki {
     q.run("rezija_pct", String(n.rezijaPct), uporabnikId, zdaj);
     if (n.opozoriloRokDni !== undefined) q.run("opozorilo_rok_dni", String(n.opozoriloRokDni), uporabnikId, zdaj);
     if (n.maxUrNaDan !== undefined) q.run("max_ur_na_dan", String(n.maxUrNaDan), uporabnikId, zdaj);
+    if (n.delovniDnevi !== undefined) q.run("delovni_dnevi", JSON.stringify(n.delovniDnevi), uporabnikId, zdaj);
     if (n.cikel !== undefined) q.run("cikel", JSON.stringify(n.cikel), uporabnikId, zdaj);
     return this.nastavitve();
   }

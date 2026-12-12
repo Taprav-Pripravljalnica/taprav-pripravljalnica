@@ -16,6 +16,9 @@ describe("vrste nalog", () => {
     expect(dnevnoZaporedje("2026-12-12", null, 2)).toEqual(["2026-12-13", "2026-12-14"]);
     expect(dnevnoZaporedje("2026-12-13", 3, 1)).toEqual(["2026-12-16"]);
     expect(dnevnoZaporedje("2026-12-18", 3, 3)).toEqual(["2026-12-19", "2026-12-20", "2026-12-23"]);
+    // samo delovni dnevi (pon–pet); »najzgodneje sobota« se zato ne upošteva
+    expect(dnevnoZaporedje("2026-12-18", null, 2, [1, 2, 3, 4, 5])).toEqual(["2026-12-21", "2026-12-22"]);
+    expect(dnevnoZaporedje("2026-12-18", 6, 1, [1, 2, 3, 4, 5])).toEqual(["2026-12-21"]);
   });
 });
 

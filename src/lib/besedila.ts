@@ -427,6 +427,7 @@ export const sl = {
     oseba: "Oseba",
     stroji: "Stroji",
     maxUr: "Največ ur dela na osebo na dan (osnutek plana)",
+    delovniDnevi: "Delovni dnevi (za nove naloge v osnutku in predlogih)",
     razlogObhod: (zaloga: string, i: number, n: number) => `obhod: ${zaloga} → ${n > 1 ? `šarža ${i}/${n}` : "1 šarža"}`,
     zaloga: (embalaza: string, stanje: number, cilj: number) => `${embalaza} ${stanje}, cilj ${cilj}`,
     razlogCikel: (d: string) => `zaloga ne zdrži do naslednjega termina (zmanjka ${d})`,

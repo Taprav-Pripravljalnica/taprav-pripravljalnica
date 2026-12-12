@@ -102,6 +102,7 @@ export interface Nastavitve {
   opozoriloRokDni?: number; // koliko dni pred iztekom serije opozorimo (privzeto 2)
   cikel?: Cikel | null; // null = cikel ni nastavljen
   maxUrNaDan?: number; // največ aktivnega dela na osebo v osnutku plana (privzeto 6)
+  delovniDnevi?: number[]; // dnevi za nove naloge, 1 = pon … 7 = ned (privzeto pon–pet)
 }
 
 /** Zakaj je osnutek nalogo predlagal (besedilo sestavi vmesnik). */

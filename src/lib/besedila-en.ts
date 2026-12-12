@@ -416,6 +416,7 @@ export const en: DelniPrevod = {
     oseba: "Person",
     stroji: "Machines",
     maxUr: "Max. working hours per person per day (draft plan)",
+    delovniDnevi: "Working days (for new tasks in the draft and suggestions)",
     razlogObhod: (zaloga: string, i: number, n: number) => `stock round: ${zaloga} → ${n > 1 ? `batch ${i}/${n}` : "1 batch"}`,
     zaloga: (embalaza: string, stanje: number, cilj: number) => `${embalaza} ${stanje}, target ${cilj}`,
     razlogCikel: (d: string) => `stock will not last until the next cycle date (runs out ${d})`,
