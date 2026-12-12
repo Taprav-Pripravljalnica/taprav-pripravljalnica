@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, Repeat, Settings, Tag, TriangleAlert, Users, Wheat, type LucideIcon } from "lucide-react";
+import { BarChart3, CalendarDays, Repeat, Settings, Tag, TriangleAlert, Users, Wheat, type LucideIcon } from "lucide-react";
 import { besedila } from "@/lib/jezik";
 import { zahtevajAdmina } from "@/lib/seja";
 
@@ -11,6 +11,7 @@ export default async function Admin() {
   // Pastelne ploščice (modrozelena, breskev, zelena, bež).
   const ploscice: Ploscica[] = [
     { href: "/admin/uporabniki", ikona: Users, barva: "bg-[#e1f0f0]", naslov: B.admin.uporabniki, opis: B.admin.uporabnikiOpis },
+    { href: "/admin/urnik", ikona: CalendarDays, barva: "bg-[#d6f0dc]", naslov: B.admin.urnik, opis: B.admin.urnikOpis },
     { href: "/admin/surovine", ikona: Wheat, barva: "bg-[#fde3d6]", naslov: B.admin.surovine, opis: B.admin.surovineOpis },
     { href: "/admin/nastavitve", ikona: Settings, barva: "bg-[#d6f0dc]", naslov: B.admin.nastavitve, opis: B.admin.nastavitveOpis },
     { href: "/admin/ceniki", ikona: Tag, barva: "bg-[#efe3d3]", naslov: B.admin.ceniki, opis: B.admin.cenikiOpis },

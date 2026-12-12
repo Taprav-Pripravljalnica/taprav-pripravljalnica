@@ -6,11 +6,13 @@ import { SeznamUporabnikov } from "./seznam-uporabnikov";
 export default async function Uporabniki() {
   const B = await besedila();
   const u = await zahtevajAdmina();
-  const uporabniki = await (await podatki()).seznamUporabnikov();
+  const p = await podatki();
+  const uporabniki = await p.seznamUporabnikov();
+  const vloge = (await p.seznamVlog()).filter((v) => v.aktivna);
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-3xl font-bold">{B.admin.uporabniki}</h1>
-      <SeznamUporabnikov uporabniki={uporabniki} jazId={u.id} />
+      <SeznamUporabnikov uporabniki={uporabniki} vloge={vloge} jazId={u.id} />
     </section>
   );
 }

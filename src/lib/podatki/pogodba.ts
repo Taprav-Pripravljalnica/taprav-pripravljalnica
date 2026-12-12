@@ -285,6 +285,52 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
     });
   });
 
+  describe(`${ime}: delovne vloge in urnik`, () => {
+    it("vloge, urniki, odsotnosti; naloga dobi vlogo recepta ob nastanku", async () => {
+      const p = await nova();
+      const vloge = await p.seznamVlog();
+      expect(vloge.map((v) => v.ime)).toEqual(["Slaščičar", "Glavni pripravljalec", "Pripravljalec", "Pomoč"]);
+      await expect(p.dodajVlogo("slaščičar")).rejects.toThrow(/že obstaja/);
+      const peka = await p.dodajVlogo("Pek");
+      await p.posodobiVlogo(peka.id, { ime: "Peka", aktivna: false });
+      expect((await p.seznamVlog()).at(-1)).toEqual({ id: peka.id, ime: "Peka", aktivna: false });
+
+      const ana = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[2].pin))!;
+      expect(ana.delovneVloge).toEqual([]);
+      await p.posodobiUporabnika(ana.id, { delovneVloge: [vloge[0].id] });
+      await p.posodobiUporabnika(ana.id, { ime: "Ana" });
+      expect((await p.uporabnikPoId(ana.id))?.delovneVloge).toEqual([vloge[0].id]);
+
+      const u = await p.dodajUrnik({ uporabnikId: null, vlogaId: vloge[0].id, dnevi: [1, 2, 3], od: "07:00", do_: "15:00" });
+      expect(await p.seznamUrnikov()).toEqual([
+        { id: u, uporabnikId: null, vlogaId: vloge[0].id, dnevi: [1, 2, 3], od: "07:00", do_: "15:00" },
+      ]);
+      await p.arhivirajUrnik(u);
+      expect(await p.seznamUrnikov()).toEqual([]);
+
+      const o = await p.dodajOdsotnost({ uporabnikId: ana.id, od: "2026-12-14", do_: "2026-12-16", vrsta: "dopust", vneselId: ana.id });
+      expect(await p.seznamOdsotnosti("2026-12-16")).toEqual([
+        { id: o, uporabnikId: ana.id, od: "2026-12-14", do_: "2026-12-16", vrsta: "dopust" },
+      ]);
+      expect(await p.seznamOdsotnosti("2026-12-17")).toEqual([]);
+      await p.prekliciOdsotnost(o);
+      expect(await p.seznamOdsotnosti("2026-12-01")).toEqual([]);
+
+      const [povzetek] = await p.seznamReceptov();
+      const r = (await p.receptPoId(povzetek.id))!;
+      expect(r.lastnikVlogaId).toBeNull();
+      await p.shraniRecept({ ...r, lastnikVlogaId: vloge[0].id }, null, r.id);
+      expect((await p.receptPoId(r.id))?.lastnikVlogaId).toBe(vloge[0].id);
+      const id = await p.dodajPlanNalogo({ datum: "2026-12-14", receptId: r.id, besedilo: null, narocilo: null, opomba: null });
+      await p.posodobiNalogo(id, { privzetiLastnikId: ana.id });
+      expect(await p.planNalogaPoId(id)).toMatchObject({
+        vlogaId: vloge[0].id, vlogaIme: "Slaščičar", privzetiLastnikId: ana.id, privzetiLastnikIme: "Ana",
+      });
+      const prosta = await p.dodajPlanNalogo({ datum: "2026-12-14", receptId: null, besedilo: "Čiščenje", narocilo: null, opomba: null });
+      expect((await p.planNalogaPoId(prosta))?.vlogaId).toBeNull();
+    });
+  });
+
   describe(`${ime}: plan dela`, () => {
     it("doda, prevzame (samo eden), posodobi in izbriše nalogo", async () => {
       const p = await nova();

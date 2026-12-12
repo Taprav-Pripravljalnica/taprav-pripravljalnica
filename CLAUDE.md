@@ -17,7 +17,8 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 2. Pred spremembo kode povej v 3–5 alinejah, kaj boš spremenil (**tudi v bazi**), in počakaj na Jakov »OK«.
 3. En korak naenkrat. Nič obstoječega ne podiraj.
 4. Jaka ni programer: piši slovensko, kratko, brez žargona. Kar lahko narediš sam, naredi sam.
-5. Na koncu povej, kako Jaka spremembo preizkusi, in kaj ni bilo preverjeno.
+5. Po preizkusih (glej »Preverjanje pred 'narejeno'«) sam objavi: commit in push na `main` (Vercel objavi sam), brez dodatnega vprašanja. Če kakšen preizkus ne uspe, ne objavi. Če je v spremembi nova migracija, mora biti **pred** objavo zagnana na Supabase – sicer se spletna verzija pokvari; dokler ni potrjeno, ne objavi.
+6. Na koncu povej, kako Jaka spremembo preizkusi, in kaj ni bilo preverjeno.
 
 ## Kaj sproti beležiš
 
@@ -61,3 +62,5 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK.md` in v dopolnilih v
 | 12. 12. 2026 | Projekt ima `CLAUDE.md` s pravili; odločitve se sproti beležijo sem. |
 | 12. 12. 2026 | Navodila za Dopolnilo 3 (deli A–H) so na Google Drive; seznam dokumentov je v `NAPREDEK.md`. |
 | 12. 12. 2026 | KKT se nikoli ne potrdi samodejno. Po »Ni OK« (obvezen opis) se delo lahko nadaljuje brez potrditve admina. Številčne KKT so samo v korakih. |
+| 12. 12. 2026 | Delovne vloge: kdor nima urnika, velja za prisotnega; ure urnika so samo za prikaz; naloge, ki so že v planu, ne dobijo lastnika za nazaj. Več prisotnih z isto vlogo → naloga ostane na vlogi. |
+| 12. 12. 2026 | Objava se vedno naredi po Claudovih preizkusih, brez dodatnega vprašanja. |

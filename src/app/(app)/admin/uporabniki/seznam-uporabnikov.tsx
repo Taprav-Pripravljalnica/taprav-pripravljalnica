@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, CheckCircle2, KeyRound, Pencil, Plus, RotateCcw, Shuffle, ShieldCheck } from "lucide-react";
 import { useB } from "@/components/jezik";
-import { PRAVICE, type Pravica, type Uporabnik, type Vloga } from "@/lib/podatki/tipi";
+import { PRAVICE, type DelovnaVloga, type Pravica, type Uporabnik, type Vloga } from "@/lib/podatki/tipi";
 import {
   aktivnostUporabnikaAkcija,
   dodajUporabnikaAkcija,
@@ -23,7 +23,7 @@ const nakljucenPin = () => String(crypto.getRandomValues(new Uint16Array(1))[0] 
 
 type Odprto = { vrsta: "nov" } | { vrsta: "uredi"; id: string } | { vrsta: "pin"; id: string } | { vrsta: "pravice"; id: string } | null;
 
-export function SeznamUporabnikov({ uporabniki, jazId }: { uporabniki: Uporabnik[]; jazId: string }) {
+export function SeznamUporabnikov({ uporabniki, vloge, jazId }: { uporabniki: Uporabnik[]; vloge: DelovnaVloga[]; jazId: string }) {
   const B = useB();
   const router = useRouter();
   const [odprto, setOdprto] = useState<Odprto>(null);
@@ -31,6 +31,7 @@ export function SeznamUporabnikov({ uporabniki, jazId }: { uporabniki: Uporabnik
   const [vloga, setVloga] = useState<Vloga>("uporabnik");
   const [pin, setPin] = useState("");
   const [pravice, setPravice] = useState<Pravica[]>([]);
+  const [delovne, setDelovne] = useState<string[]>([]);
   const [arhiv, setArhiv] = useState(false);
   const [napaka, setNapaka] = useState<string | null>(null);
   const [sporocilo, setSporocilo] = useState<string | null>(null);
@@ -44,6 +45,7 @@ export function SeznamUporabnikov({ uporabniki, jazId }: { uporabniki: Uporabnik
     setVloga(u?.vloga ?? "uporabnik");
     setPin("");
     setPravice(u?.pravice ?? []);
+    setDelovne(u?.delovneVloge ?? []);
   };
 
   const izvedi = (fn: () => Promise<Rezultat>, uspeh?: string) =>
@@ -85,6 +87,20 @@ export function SeznamUporabnikov({ uporabniki, jazId }: { uporabniki: Uporabnik
           </button>
         ))}
       </div>
+      <fieldset className="flex flex-col">
+        <legend className="text-base font-semibold text-gray-700">{B.uporabniki.delovneVloge}</legend>
+        {vloge.map((v) => (
+          <label key={v.id} className="flex min-h-10 items-center gap-3 text-lg">
+            <input
+              type="checkbox"
+              checked={delovne.includes(v.id)}
+              onChange={(e) => setDelovne(e.target.checked ? [...delovne, v.id] : delovne.filter((x) => x !== v.id))}
+              className="h-7 w-7"
+            />
+            {v.ime}
+          </label>
+        ))}
+      </fieldset>
     </>
   );
 
@@ -109,7 +125,7 @@ export function SeznamUporabnikov({ uporabniki, jazId }: { uporabniki: Uporabnik
             <button
               type="button"
               disabled={poteka}
-              onClick={() => izvedi(() => dodajUporabnikaAkcija({ ime, vloga, pin }), B.uporabniki.dodano)}
+              onClick={() => izvedi(() => dodajUporabnikaAkcija({ ime, vloga, pin, delovneVloge: delovne }), B.uporabniki.dodano)}
               className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}
             >
               {B.uporabniki.shrani}
@@ -144,6 +160,11 @@ export function SeznamUporabnikov({ uporabniki, jazId }: { uporabniki: Uporabnik
                 </span>
               </div>
               {!u.aktiven && <span className="text-gray-700">{B.uporabniki.vArhivu}</span>}
+              {!urejam && (
+                <span className="text-gray-700">
+                  {vloge.filter((v) => u.delovneVloge.includes(v.id)).map((v) => v.ime).join(", ")}
+                </span>
+              )}
 
               {urejam && odprto.vrsta === "uredi" && (
                 <div className="flex flex-col gap-3">
@@ -153,7 +174,7 @@ export function SeznamUporabnikov({ uporabniki, jazId }: { uporabniki: Uporabnik
                     <button
                       type="button"
                       disabled={poteka}
-                      onClick={() => izvedi(() => urediUporabnikaAkcija(u.id, { ime, vloga }))}
+                      onClick={() => izvedi(() => urediUporabnikaAkcija(u.id, { ime, vloga, delovneVloge: delovne }))}
                       className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}
                     >
                       {B.uporabniki.shrani}

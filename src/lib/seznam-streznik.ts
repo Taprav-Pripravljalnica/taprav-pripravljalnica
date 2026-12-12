@@ -5,6 +5,8 @@ import type { PotrditevTedna, ReceptVsebina, Uporabnik } from "@/lib/podatki/tip
 import { danes, dodajDni, veljavenDatum, zacetekTedna } from "@/lib/datum";
 import { imaPravico } from "@/lib/pravice";
 import { zagotoviFiksne } from "@/lib/plan-streznik";
+import { stanjeUrnika } from "@/lib/vloge-streznik";
+import { lastnikiVloge } from "@/lib/urnik";
 import {
   kanonicniPlan,
   narociloSurovin,
@@ -40,6 +42,8 @@ export interface PodatkiTedna {
   vrstice: VrsticaNarocila[];
   brezKolicine: string[];
   brezRecepta: string[];
+  /** Naloge, katerih lastnika (vloge) na ta dan ni – ostanejo odprte. */
+  brezLastnika: { datum: string; ime: string; vloga: string }[];
   stanje: StanjeTedna;
   potrditve: PotrditevTedna[];
   smePotrditi: boolean;
@@ -87,13 +91,17 @@ async function sestavi(teden: string) {
     brezKolicine,
     brezRecepta,
   };
-  return { p, posnetek, podpis, steviloNalog: naloge.length };
+  const urnik = await stanjeUrnika(p);
+  const brezLastnika = naloge
+    .filter((n) => n.status === "odprto" && n.vlogaId && n.datum >= danes() && !lastnikiVloge(n.vlogaId, n.datum, urnik).length)
+    .map((n) => ({ datum: n.datum, ime: n.receptIme ?? n.besedilo ?? "?", vloga: n.vlogaIme ?? "?" }));
+  return { p, posnetek, podpis, steviloNalog: naloge.length, brezLastnika };
 }
 
 export async function pripraviTeden(u: Uporabnik, teden: unknown): Promise<PodatkiTedna | null> {
   if (!smeVideti(u)) return null;
   const t = preveriTeden(teden);
-  const { p, posnetek, podpis, steviloNalog } = await sestavi(t);
+  const { p, posnetek, podpis, steviloNalog, brezLastnika } = await sestavi(t);
   const potrditve = await p.potrditveTedna(t);
   const stanje: StanjeTedna = !potrditve.length ? "nepotrjen" : potrditve[0].podpis === podpis ? "potrjen" : "spremenjen";
   return {
@@ -102,6 +110,7 @@ export async function pripraviTeden(u: Uporabnik, teden: unknown): Promise<Podat
     vrstice: posnetek.vrstice,
     brezKolicine: posnetek.brezKolicine,
     brezRecepta: posnetek.brezRecepta,
+    brezLastnika,
     stanje,
     potrditve,
     smePotrditi: imaPravico(u, "potrdi_plan"),

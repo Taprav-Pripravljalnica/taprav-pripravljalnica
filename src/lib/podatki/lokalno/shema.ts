@@ -191,6 +191,23 @@ create table if not exists odstopanja (
   narobe text not null, ukrep text not null, cas text not null
 );
 create index if not exists odstopanja_cas_idx on odstopanja (cas);
+
+create table if not exists delovne_vloge (
+  id text primary key, ime text not null, aktivna integer not null default 1, ustvarjeno text not null
+);
+create unique index if not exists delovne_vloge_ime_uidx on delovne_vloge (lower(ime));
+
+create table if not exists urniki (
+  id text primary key, uporabnik_id text references uporabniki(id), vloga_id text references delovne_vloge(id),
+  dnevi text not null, od_ure text, do_ure text, aktiven integer not null default 1, ustvarjeno text not null,
+  check ((uporabnik_id is null) <> (vloga_id is null))
+);
+
+create table if not exists odsotnosti (
+  id text primary key, uporabnik_id text not null references uporabniki(id), od text not null, do_dne text not null,
+  vrsta text not null check (vrsta in ('dopust','bolniska','prost_dan')), preklicano integer not null default 0,
+  vnesel_id text references uporabniki(id), vneseno text not null, check (do_dne >= od)
+);
 `;
 
 /**
@@ -213,10 +230,19 @@ export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: st
   ["koraki_kkt", "enota", "text"],
   ["koraki_kkt", "meja_min", "real"],
   ["koraki_kkt", "meja_max", "real"],
+  ["uporabniki", "delovne_vloge", "text not null default '[]'"],
+  ["recepti", "lastnik_vloga_id", "text references delovne_vloge(id)"],
+  ["plan_naloge", "vloga_id", "text references delovne_vloge(id)"],
+  ["plan_naloge", "privzeti_lastnik_id", "text references uporabniki(id)"],
 ];
 
 /** Indeksi, ki se ustvarijo po dopolnitvah. */
 export const SQLITE_INDEKSI = `
+insert or ignore into delovne_vloge (id, ime, ustvarjeno) values
+  ('00000000-0000-4000-8000-0000000000a1', 'Slaščičar', '2026-12-12T00:00:00.000Z'),
+  ('00000000-0000-4000-8000-0000000000a2', 'Glavni pripravljalec', '2026-12-12T00:00:00.001Z'),
+  ('00000000-0000-4000-8000-0000000000a3', 'Pripravljalec', '2026-12-12T00:00:00.002Z'),
+  ('00000000-0000-4000-8000-0000000000a4', 'Pomoč', '2026-12-12T00:00:00.003Z');
 drop index if exists plan_naloge_fiksna_dan_uidx;
 update plan_naloge set fiksna_datum = datum where fiksna_naloga_id is not null and fiksna_datum is null;
 create unique index if not exists plan_naloge_fiksna_izvor_uidx

@@ -9,6 +9,7 @@ import {
   type Dogodek,
   type DogodekVsebina,
 } from "@/lib/izvedba";
+import { zabeleziPrivzetega } from "@/lib/vloge-streznik";
 import { preracunaj, type Narocilo } from "@/lib/preracun";
 import { SL as B } from "@/lib/besedila";
 import { posnemiStrosekVarno } from "@/lib/stroski-izvedb-streznik";
@@ -132,6 +133,7 @@ export async function zacniIzvedbo(
     } else if (n.prevzelId !== u.id || n.status !== "prevzeto") {
       throw new NapakaIzvedbe(n.status === "koncano" ? "Naloga je že končana." : "To nalogo dela nekdo drug.");
     }
+    await zabeleziPrivzetega(p, n);
     await p.posodobiNalogo(planNalogaId, { status: "v_delu" });
   }
 

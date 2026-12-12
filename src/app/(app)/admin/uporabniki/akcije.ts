@@ -18,10 +18,10 @@ async function izvedi(fn: (u: NonNullable<Awaited<ReturnType<typeof trenutniUpor
   }
 }
 
-export async function dodajUporabnikaAkcija(v: { ime: string; vloga: string; pin: string }) {
+export async function dodajUporabnikaAkcija(v: { ime: string; vloga: string; pin: string; delovneVloge: string[] }) {
   return izvedi((u) => s.dodajUporabnika(u, v));
 }
-export async function urediUporabnikaAkcija(id: string, v: { ime: string; vloga: string }) {
+export async function urediUporabnikaAkcija(id: string, v: { ime: string; vloga: string; delovneVloge: string[] }) {
   return izvedi((u) => s.urediUporabnika(u, id, v));
 }
 export async function aktivnostUporabnikaAkcija(id: string, aktiven: boolean) {

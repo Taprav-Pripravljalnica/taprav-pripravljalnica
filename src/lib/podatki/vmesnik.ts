@@ -33,6 +33,9 @@ import type {
   Pravica,
   Uporabnik,
   Vloga,
+  DelovnaVloga,
+  Urnik,
+  Odsotnost,
 } from "./tipi";
 
 /**
@@ -51,11 +54,26 @@ export interface Podatki {
   /** Spremeni ime, vlogo, pravice ali aktivnost (arhiv namesto brisanja). Neznane pravice se zavržejo. */
   posodobiUporabnika(
     id: string,
-    v: { ime?: string; vloga?: Vloga; aktiven?: boolean; pravice?: Pravica[] },
+    v: { ime?: string; vloga?: Vloga; aktiven?: boolean; pravice?: Pravica[]; delovneVloge?: string[] },
   ): Promise<Uporabnik>;
   /** Nov PIN; vrže napako, če ni 4 števke ali ga ima že nekdo drug. */
   nastaviPin(id: string, pin: string): Promise<void>;
   nastaviJezik(id: string, jezik: Jezik): Promise<void>;
+
+  // --- Delovne vloge in urnik ---------------------------------------------
+  /** Vse vloge (tudi arhivirane), po vrstnem redu nastanka. */
+  seznamVlog(): Promise<DelovnaVloga[]>;
+  /** Vrže napako, če vloga s tem imenom že obstaja. */
+  dodajVlogo(ime: string): Promise<DelovnaVloga>;
+  posodobiVlogo(id: string, v: { ime?: string; aktivna?: boolean }): Promise<void>;
+  /** Veljavni (nearhivirani) urniki. */
+  seznamUrnikov(): Promise<Urnik[]>;
+  dodajUrnik(v: Omit<Urnik, "id">): Promise<string>;
+  arhivirajUrnik(id: string): Promise<void>;
+  /** Nepreklicane odsotnosti, ki se končajo na dan `od` ali pozneje; po začetku. */
+  seznamOdsotnosti(od: string): Promise<Odsotnost[]>;
+  dodajOdsotnost(v: Omit<Odsotnost, "id"> & { vneselId: string }): Promise<string>;
+  prekliciOdsotnost(id: string): Promise<void>;
 
   // --- Omejitev poskusov prijave -------------------------------------------
   /** Vrne čas (ISO), do kdaj je prijava zaklenjena, ali null. */

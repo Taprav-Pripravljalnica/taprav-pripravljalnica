@@ -17,6 +17,8 @@ export async function shraniRecept(u: Uporabnik, id: string | null, vhod: unknow
   const obstojec = id ? await p.receptPoId(id) : null;
   if (id && !obstojec) throw new NapakaRecepta(["Recept ne obstaja."]);
   const v = preveriRecept(vhod, await p.seznamSurovin());
+  if (v.lastnikVlogaId && !(await p.seznamVlog()).some((x) => x.id === v.lastnikVlogaId))
+    throw new NapakaRecepta(["Vloga lastnika ne obstaja."]);
   // Urejevalnik ureja slovensko vsebino; prevodi ostanejo, kot so bili.
   return (await p.shraniRecept({ ...v, prevodi: obstojec?.prevodi ?? {} }, u.id, id ?? undefined)).id;
 }

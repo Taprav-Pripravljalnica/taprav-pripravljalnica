@@ -2,6 +2,7 @@ import "server-only";
 import { podatki } from "@/lib/podatki";
 import type { NarociloKolicine, Uporabnik } from "@/lib/podatki/tipi";
 import { danVTednu, dodajDni, veljavenDatum } from "@/lib/datum";
+import { zabeleziPrivzetega } from "@/lib/vloge-streznik";
 
 // Pravila za plan dela (kdo sme kaj). Vsako dejanje se preveri na strežniku.
 
@@ -26,6 +27,7 @@ export async function prevzemi(u: Uporabnik, id: string) {
       zdaj?.prevzelIme ? `Nalogo je že prevzel(a) ${zdaj.prevzelIme}.` : "Naloga ni več odprta.",
     );
   }
+  await zabeleziPrivzetega(p, n);
 }
 
 /** Sprosti prevzem (lastnik ali admin): naloga je spet odprta. */
@@ -44,6 +46,7 @@ export async function koncaj(u: Uporabnik, id: string) {
     if (n.receptId) throw new NapakaPlana("Naloga z receptom se konča ob koncu izvedbe recepta.");
   }
   if (n.status === "koncano") return;
+  await zabeleziPrivzetega(p, n);
   await p.posodobiNalogo(id, {
     status: "koncano",
     koncalId: u.id,
@@ -57,6 +60,7 @@ export async function dodeli(u: Uporabnik, id: string, komu: string) {
   if (n.status !== "odprto" && n.status !== "prevzeto") throw new NapakaPlana("Naloga je že v delu ali končana.");
   const oseba = await p.uporabnikPoId(komu);
   if (!oseba?.aktiven) throw new NapakaPlana("Ta oseba ne obstaja.");
+  await zabeleziPrivzetega(p, n);
   await p.posodobiNalogo(id, { status: "prevzeto", prevzelId: komu });
 }
 

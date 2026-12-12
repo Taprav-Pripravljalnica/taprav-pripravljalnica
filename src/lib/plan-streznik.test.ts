@@ -24,6 +24,33 @@ beforeAll(async () => {
 const nova = (v: Partial<{ receptId: string | null; besedilo: string; narocilo: unknown }>) =>
   plan.dodaj(jaka, { datum: D, receptId: v.receptId ?? null, besedilo: v.besedilo ?? "", narocilo: v.narocilo, opomba: "" });
 
+const urnik = await import("./vloge-streznik");
+
+describe("vloge in urnik", () => {
+  it("admin vnese vlogo, urnik in odsotnost; prevzem si zapomni privzetega lastnika", async () => {
+    const p = await podatki();
+    const [vloga] = await p.seznamVlog();
+    await expect(urnik.dodajVlogo(ana, "X")).rejects.toThrow(/admin/);
+    await expect(urnik.dodajUrnik(jaka, { kdo: `v:${vloga.id}`, dnevi: [], od: "", do_: "" })).rejects.toThrow(/dan/);
+    await expect(urnik.dodajOdsotnost(jaka, { uporabnikId: ana.id, od: "2099-01-05", do_: "2099-01-01", vrsta: "dopust" })).rejects.toThrow(/pred/);
+    await p.posodobiUporabnika(ana.id, { delovneVloge: [vloga.id] });
+    const r = (await p.receptPoId(receptId))!;
+    await p.shraniRecept({ ...r, lastnikVlogaId: vloga.id }, null, r.id);
+    const datum = "2099-01-05";
+    const id = await plan.dodaj(jaka, { datum, receptId, besedilo: "", narocilo: null, opomba: "" });
+
+    const prikaz = async () => (await urnik.zLastniki([(await p.planNalogaPoId(id))!]))[0];
+    expect(await prikaz()).toMatchObject({ status: "prevzeto", prevzelId: ana.id, samodejni: true });
+    await plan.prevzemi(marko, id);
+    expect(await p.planNalogaPoId(id)).toMatchObject({ prevzelId: marko.id, privzetiLastnikId: ana.id });
+
+    await plan.sprosti(marko, id);
+    await urnik.dodajOdsotnost(jaka, { uporabnikId: ana.id, od: datum, do_: "", vrsta: "bolniska" });
+    expect((await prikaz()).status).toBe("odprto");
+    await p.shraniRecept({ ...r, lastnikVlogaId: null }, null, r.id);
+  });
+});
+
 describe("plan dela – pravila", () => {
   it("samo admin dodaja in odstrani (= arhivira)", async () => {
     await expect(plan.dodaj(ana, { datum: D, receptId, besedilo: "", narocilo: null, opomba: "" })).rejects.toThrow(

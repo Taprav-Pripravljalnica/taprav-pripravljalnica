@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, BookOpen, Check, Hand, Play, Trash2, Undo2, UserCheck } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { PlanNaloga } from "@/lib/podatki/tipi";
+import type { NalogaZLastnikom } from "@/lib/urnik";
 import {
   dodeliNalogo,
   koncajNalogo,
@@ -15,7 +16,7 @@ import {
   type RezultatPlana,
 } from "./plan-akcije";
 
-export type NalogaPrikaz = PlanNaloga & { kolicina: string | null; izvedbaId: string | null };
+export type NalogaPrikaz = NalogaZLastnikom & { kolicina: string | null; izvedbaId: string | null };
 
 const BARVE: Record<PlanNaloga["status"], string> = {
   odprto: "border-gray-300 bg-white",
@@ -83,7 +84,13 @@ export function NalogaKartica({
 
       {n.prevzelIme && n.status !== "koncano" && (
         <p className="flex items-center gap-2 text-lg font-semibold text-blue-900">
-          <UserCheck size={22} /> {B.plan.prevzel(n.prevzelIme)}
+          <UserCheck size={22} /> {n.samodejni ? `${n.prevzelIme} · ${n.vlogaIme}` : B.plan.prevzel(n.prevzelIme)}
+        </p>
+      )}
+      {n.zaVlogo && <p className="text-lg font-semibold text-blue-900">{B.plan.zaVlogo(n.zaVlogo)}</p>}
+      {n.vlogaIme && !n.samodejni && !n.zaVlogo && (
+        <p className="text-lg text-gray-700">
+          {B.plan.privzeto(n.privzetiLastnikIme ? `${n.vlogaIme} (${n.privzetiLastnikIme})` : n.vlogaIme)}
         </p>
       )}
       {n.status === "koncano" && n.koncalIme && <p className="text-lg text-gray-700">{B.plan.koncal(n.koncalIme)}</p>}
@@ -92,7 +99,7 @@ export function NalogaKartica({
 
       {jaz && n.status !== "koncano" && (
         <div className="flex flex-wrap gap-2">
-          {n.status === "odprto" && (
+          {(n.status === "odprto" || (n.samodejni && !moja)) && (
             <button
               type="button"
               disabled={poteka}
@@ -128,7 +135,7 @@ export function NalogaKartica({
             </button>
           )}
 
-          {(moja || admin) && n.status === "prevzeto" && (
+          {(moja || admin) && n.status === "prevzeto" && !n.samodejni && (
             <button
               type="button"
               disabled={poteka}

@@ -13,6 +13,7 @@ export default async function UrediRecept({ params }: PageProps<"/recepti/[id]/u
   const p = await podatki();
   const recept = await p.receptPoId(id);
   if (!recept) notFound();
+  const vloge = (await p.seznamVlog()).filter((v) => v.aktivna || v.id === recept.lastnikVlogaId);
   return (
     <section className="flex flex-col gap-4">
       <Link href={`/recepti/${id}`} className="flex min-h-10 items-center gap-1 self-start text-lg font-semibold text-green-900">
@@ -21,7 +22,7 @@ export default async function UrediRecept({ params }: PageProps<"/recepti/[id]/u
       <h1 className="text-3xl font-bold">
         {B.urejevalnik.uredi} · {B.urejevalnik.verzija(recept.trenutnaVerzija)}
       </h1>
-      <Urejevalnik recept={recept} surovine={await p.seznamSurovin()} />
+      <Urejevalnik recept={recept} surovine={await p.seznamSurovin()} vloge={vloge} />
     </section>
   );
 }

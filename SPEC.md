@@ -224,3 +224,14 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 - Admin piše recept v slovenščini; ob shranjevanju se samodejno prevede v ostale jezike; admin lahko prevod popravi.
 - Številke in količine se ne prevajajo.
 - Če prevoda ni, se prikaže slovenščina.
+
+## Dopolnilo 3, del C (Jaka, 12. 12. 2026) – delovne vloge kot lastniki nalog in urnik
+
+- **Delovne vloge** (Slaščičar, Glavni pripravljalec, Pripravljalec, Pomoč; admin jih dodaja, preimenuje, arhivira) so ločene od pravic admin/uporabnik. Oseba ima lahko več vlog.
+- Recept ima lahko **vlogo lastnika**. Naloga jo dobi ob nastanku v planu; naloge, ki so že v planu, in proste naloge nimajo lastnika.
+- Na dan naloge (za zamujene: danes): **ena** prisotna oseba z vlogo → naloga je njena brez »Prevzemi«; **več** → piše ime vloge in jo vsi vidijo v »Moje naloge«; **nihče** → naloga je odprta.
+- Kdor koli drug jo lahko prevzame. Naloga hrani vlogo, privzetega lastnika (osebo ob prvem prevzemu) in kdo jo je končal.
+- **Urnik** po vlogi ali osebi (dnevi in ure), vnesen enkrat. Urnik osebe ima prednost pred urnikom vloge; brez urnika velja oseba za prisotno. Ure so samo za prikaz.
+- **Izjeme** (dopust, bolniška, prost dan, od–do) vpiše admin; veljajo takoj, tudi za že narejen plan.
+- Če lastnika ni, je opozorilo pri potrditvi plana (Teden → Seznam surovin).
+- Ne delamo: odvisnosti med recepti, ročni dnevni vpis prisotnosti, delovna uspešnost.

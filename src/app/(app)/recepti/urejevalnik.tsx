@@ -4,7 +4,7 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from "lucide-react";
 import { useB } from "@/components/jezik";
-import type { Faza, Recept, ReceptVsebina, Surovina } from "@/lib/podatki/tipi";
+import type { DelovnaVloga, Faza, Recept, ReceptVsebina, Surovina } from "@/lib/podatki/tipi";
 import { besediloKoraka, fmt, preracunaj, razpolozljiveSpremenljivke } from "@/lib/preracun";
 import { NapakaRecepta, kljucIzImena, preveriRecept } from "@/lib/recept-urejanje";
 import { dodajSurovinoAkcija, shraniReceptAkcija } from "./akcije";
@@ -40,6 +40,7 @@ type Stanje = {
   stdCasDeloMin: string;
   stdCasPospravljanjeMin: string;
   aktiven: boolean;
+  lastnikVlogaId: string;
   sestavine: SestavinaU[];
   pripomocki: Vrsta[];
   kktPredZacetkom: Vrsta[];
@@ -63,6 +64,7 @@ function zacetnoStanje(r: Recept | null): Stanje {
     stdCasDeloMin: s2(r?.stdCasDeloMin ?? 0),
     stdCasPospravljanjeMin: s2(r?.stdCasPospravljanjeMin ?? 0),
     aktiven: r?.aktiven ?? true,
+    lastnikVlogaId: r?.lastnikVlogaId ?? "",
     sestavine: (r?.sestavine ?? []).map((s) => ({
       uid: uid(),
       kljuc: s.kljuc,
@@ -114,6 +116,7 @@ function vVsebino(s: Stanje, surovine: Surovina[]) {
     stdCasDeloMin: st(s.stdCasDeloMin) ?? 0,
     stdCasPospravljanjeMin: st(s.stdCasPospravljanjeMin) ?? 0,
     aktiven: s.aktiven,
+    lastnikVlogaId: s.lastnikVlogaId || null,
     sestavine: s.sestavine.map((x) => ({
       kljuc: x.kljuc,
       surovinaId: x.surovinaId || null,
@@ -256,7 +259,15 @@ function SeznamBesedil({
 
 // --- Urejevalnik --------------------------------------------------------------
 
-export function Urejevalnik({ recept, surovine: zacetneSurovine }: { recept: Recept | null; surovine: Surovina[] }) {
+export function Urejevalnik({
+  recept,
+  surovine: zacetneSurovine,
+  vloge,
+}: {
+  recept: Recept | null;
+  surovine: Surovina[];
+  vloge: DelovnaVloga[];
+}) {
   const B = useB();
   const router = useRouter();
   const [s, setS] = useState<Stanje>(() => zacetnoStanje(recept));
@@ -361,6 +372,14 @@ export function Urejevalnik({ recept, surovine: zacetneSurovine }: { recept: Rec
           </Polje>
           <Polje oznaka={B.urejevalnik.izgube}>
             <input inputMode="decimal" value={s.izgubePct} onChange={(e) => nastavi("izgubePct", e.target.value)} className={polje} />
+          </Polje>
+          <Polje oznaka={B.urejevalnik.lastnik}>
+            <select value={s.lastnikVlogaId} onChange={(e) => nastavi("lastnikVlogaId", e.target.value)} className={polje}>
+              <option value="">{B.urejevalnik.brezLastnika}</option>
+              {vloge.map((v) => (
+                <option key={v.id} value={v.id}>{v.ime}</option>
+              ))}
+            </select>
           </Polje>
           <Polje oznaka={B.urejevalnik.alergeni} siroko>
             <input value={s.alergeni} onChange={(e) => nastavi("alergeni", e.target.value)} className={polje} />

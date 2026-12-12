@@ -5,6 +5,8 @@ import { besedila } from "@/lib/jezik";
 import { danes, dodajDni, imeDneva, konecTedna } from "@/lib/datum";
 import { podatki } from "@/lib/podatki";
 import { povzetekKolicine } from "@/lib/povzetek-kolicine";
+import { zagotoviFiksne } from "@/lib/plan-streznik";
+import { zLastniki } from "@/lib/vloge-streznik";
 import { zahtevajPrijavo } from "@/lib/seja";
 import { NalogaKartica } from "../naloga-kartica";
 import { Osvezevalec } from "../osvezevalec";
@@ -12,7 +14,7 @@ import { opozorilaCakanja } from "@/lib/izvedbe-streznik";
 import { Cakajoce } from "./cakajoce";
 
 // Moje naloge: naloge na čakanju (s timerji, potekle na vrhu), aktivna naloga
-// in naloge iz plana, ki sem jih prevzel.
+// in naloge iz plana, ki sem jih prevzel ali so moje po vlogi.
 export default async function MojeNaloge() {
   const B = await besedila();
   const u = await zahtevajPrijavo("/moje-naloge");
@@ -22,8 +24,9 @@ export default async function MojeNaloge() {
   const { cakajoce, casStreznika } = await opozorilaCakanja(u);
   const recepti = new Map((await p.seznamReceptov()).map((r) => [r.id, r.ime]));
   const dan = danes();
-  const moje = (await p.planNaloge(dodajDni(dan, -30), konecTedna(dan))).filter(
-    (n) => n.prevzelId === u.id && n.status !== "koncano",
+  await zagotoviFiksne(dan, konecTedna(dan), dan);
+  const moje = (await zLastniki(await p.planNaloge(dodajDni(dan, -30), konecTedna(dan)))).filter(
+    (n) => (n.prevzelId === u.id || n.kandidati?.includes(u.id)) && n.status !== "koncano",
   );
   const polniRecepti = new Map(
     await Promise.all(

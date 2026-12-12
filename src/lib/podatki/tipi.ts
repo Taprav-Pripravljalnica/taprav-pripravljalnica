@@ -21,6 +21,38 @@ export interface Uporabnik {
   jezik: Jezik;
   /** Dodatne pravice (pri adminu ni pomembno: admin ima vse). */
   pravice: Pravica[];
+  /** Id-ji delovnih vlog (Dopolnilo 3 C); ne vplivajo na pravice. */
+  delovneVloge: string[];
+}
+
+// --- Delovne vloge in urnik (Dopolnilo 3 C) ----------------------------------
+
+export interface DelovnaVloga {
+  id: string;
+  ime: string;
+  aktivna: boolean;
+}
+
+/** Fiksni urnik za osebo ALI za vlogo (eno od obojega je null). */
+export interface Urnik {
+  id: string;
+  uporabnikId: string | null;
+  vlogaId: string | null;
+  dnevi: number[]; // 1 = ponedeljek … 7 = nedelja
+  od: string | null; // "07:00", samo za prikaz
+  do_: string | null;
+}
+
+export const VRSTE_ODSOTNOSTI = ["dopust", "bolniska", "prost_dan"] as const;
+export type VrstaOdsotnosti = (typeof VRSTE_ODSOTNOSTI)[number];
+
+/** Izjema od urnika, od–do vključno. */
+export interface Odsotnost {
+  id: string;
+  uporabnikId: string;
+  od: string; // YYYY-MM-DD
+  do_: string;
+  vrsta: VrstaOdsotnosti;
 }
 
 /**
@@ -108,6 +140,8 @@ export interface ReceptVsebina {
   embalaza: Embalaza[];
   koraki: Korak[];
   prevodi?: Partial<Record<Jezik, PrevodRecepta>>;
+  /** Privzeta delovna vloga lastnika naloge (neobvezno). */
+  lastnikVlogaId?: string | null;
 }
 
 export interface Recept extends ReceptVsebina {
@@ -271,6 +305,10 @@ export interface PlanNaloga {
   koncalCas: number | null;
   arhivirano: number | null; // ms; arhivirane naloge niso v planu, ostanejo v zgodovini
   fiksnaNalogaId: string | null; // če je nastala iz fiksne naloge
+  vlogaId: string | null; // vloga lastnika iz recepta ob nastanku naloge
+  vlogaIme: string | null;
+  privzetiLastnikId: string | null; // kdo je bil lastnik, ko je naloga dobila izvajalca
+  privzetiLastnikIme: string | null;
 }
 
 /** Predloga, ki se vsak teden samodejno doda v plan. */
@@ -299,6 +337,7 @@ export interface SpremembaNaloge {
   status?: StatusNaloge;
   prevzelId?: string | null;
   koncalId?: string | null;
+  privzetiLastnikId?: string | null;
 }
 
 // --- Rezultati ---------------------------------------------------------------

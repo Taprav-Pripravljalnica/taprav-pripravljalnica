@@ -7,6 +7,7 @@ import { podatki, type PlanNaloga } from "@/lib/podatki";
 import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { trenutniUporabnik } from "@/lib/seja";
 import { zagotoviFiksne } from "@/lib/plan-streznik";
+import { zLastniki } from "@/lib/vloge-streznik";
 import { PogledPlana } from "./pogled-plana";
 import { NalogaKartica, type NalogaPrikaz } from "./naloga-kartica";
 import { Osvezevalec } from "./osvezevalec";
@@ -19,9 +20,9 @@ export default async function PlanDela() {
   const p = await podatki();
   const dan = danes();
   await zagotoviFiksne(dan, konecTedna(dan), dan);
-  const naloge = await p.planNaloge(dan, konecTedna(dan));
+  const naloge = await zLastniki(await p.planNaloge(dan, konecTedna(dan)));
   // Neopravljene naloge iz prejšnjih dni (zadnjih 30) se prikažejo danes kot »nujno«.
-  const zamujene = (await p.planNaloge(dodajDni(dan, -30), dodajDni(dan, -1))).filter(
+  const zamujene = (await zLastniki(await p.planNaloge(dodajDni(dan, -30), dodajDni(dan, -1)))).filter(
     (n) => n.status !== "koncano",
   );
 

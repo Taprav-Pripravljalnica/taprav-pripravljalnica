@@ -49,6 +49,10 @@ import type {
   Pravica,
   Uporabnik,
   Vloga,
+  DelovnaVloga,
+  Urnik,
+  Odsotnost,
+  VrstaOdsotnosti,
 } from "../tipi";
 
 const BCRYPT_KROGI = 10;
@@ -63,6 +67,7 @@ function vUporabnika(v: Vrstica): Uporabnik {
     aktiven: v.aktiven === 1,
     jezik: ((v.jezik as Jezik) ?? "sl") as Jezik,
     pravice: ocistiPravice(JSON.parse((v.pravice as string) ?? "[]")),
+    delovneVloge: JSON.parse((v.delovne_vloge as string) || "[]"),
   };
 }
 
@@ -182,18 +187,22 @@ export class LokalniPodatki implements Podatki {
     return (await this.uporabnikPoId(id))!;
   }
 
-  async posodobiUporabnika(id: string, v: { ime?: string; vloga?: Vloga; aktiven?: boolean; pravice?: Pravica[] }) {
+  async posodobiUporabnika(
+    id: string,
+    v: { ime?: string; vloga?: Vloga; aktiven?: boolean; pravice?: Pravica[]; delovneVloge?: string[] },
+  ) {
     const o = await this.uporabnikPoId(id);
     if (!o) throw new Error("Uporabnik ne obstaja.");
     const ime = (v.ime ?? o.ime).trim();
     if (!ime) throw new Error("Ime je obvezno.");
     this.db
-      .prepare("update uporabniki set ime = ?, vloga = ?, aktiven = ?, pravice = ? where id = ?")
+      .prepare("update uporabniki set ime = ?, vloga = ?, aktiven = ?, pravice = ?, delovne_vloge = ? where id = ?")
       .run(
         ime,
         v.vloga ?? o.vloga,
         (v.aktiven ?? o.aktiven) ? 1 : 0,
         JSON.stringify(ocistiPravice(v.pravice ?? o.pravice)),
+        JSON.stringify(v.delovneVloge ?? o.delovneVloge),
         id,
       );
     return (await this.uporabnikPoId(id))!;
@@ -211,6 +220,85 @@ export class LokalniPodatki implements Podatki {
       if (await bcrypt.compare(pin, v.pin_hash as string)) throw new Error("Ta PIN že uporablja nekdo drug.");
     }
     this.db.prepare("update uporabniki set pin_hash = ? where id = ?").run(await bcrypt.hash(pin, BCRYPT_KROGI), id);
+  }
+
+  // --- Delovne vloge in urnik ---------------------------------------------
+
+  async seznamVlog(): Promise<DelovnaVloga[]> {
+    return (this.db.prepare("select * from delovne_vloge order by ustvarjeno, rowid").all() as Vrstica[]).map((v) => ({
+      id: v.id as string,
+      ime: v.ime as string,
+      aktivna: v.aktivna === 1,
+    }));
+  }
+
+  private preveriImeVloge(ime: string, razen: string | null): string {
+    const t = ime.trim();
+    if (!t) throw new Error("Ime vloge je obvezno.");
+    const kljuc = t.toLocaleLowerCase("sl");
+    const vse = this.db.prepare("select id, ime from delovne_vloge").all() as Vrstica[];
+    if (vse.some((x) => x.id !== razen && (x.ime as string).toLocaleLowerCase("sl") === kljuc))
+      throw new Error(`Vloga »${t}« že obstaja.`);
+    return t;
+  }
+
+  async dodajVlogo(ime: string): Promise<DelovnaVloga> {
+    const v = { id: randomUUID(), ime: this.preveriImeVloge(ime, null), aktivna: true };
+    this.db.prepare("insert into delovne_vloge (id, ime, ustvarjeno) values (?,?,?)").run(v.id, v.ime, new Date().toISOString());
+    return v;
+  }
+
+  async posodobiVlogo(id: string, v: { ime?: string; aktivna?: boolean }) {
+    if (v.ime !== undefined)
+      this.db.prepare("update delovne_vloge set ime = ? where id = ?").run(this.preveriImeVloge(v.ime, id), id);
+    if (v.aktivna !== undefined) this.db.prepare("update delovne_vloge set aktivna = ? where id = ?").run(v.aktivna ? 1 : 0, id);
+  }
+
+  async seznamUrnikov(): Promise<Urnik[]> {
+    return (this.db.prepare("select * from urniki where aktiven = 1 order by ustvarjeno, rowid").all() as Vrstica[]).map((v) => ({
+      id: v.id as string,
+      uporabnikId: (v.uporabnik_id as string | null) ?? null,
+      vlogaId: (v.vloga_id as string | null) ?? null,
+      dnevi: JSON.parse(v.dnevi as string),
+      od: (v.od_ure as string | null) ?? null,
+      do_: (v.do_ure as string | null) ?? null,
+    }));
+  }
+
+  async dodajUrnik(v: Omit<Urnik, "id">) {
+    const id = randomUUID();
+    this.db
+      .prepare("insert into urniki (id, uporabnik_id, vloga_id, dnevi, od_ure, do_ure, ustvarjeno) values (?,?,?,?,?,?,?)")
+      .run(id, v.uporabnikId, v.vlogaId, JSON.stringify(v.dnevi), v.od, v.do_, new Date().toISOString());
+    return id;
+  }
+
+  async arhivirajUrnik(id: string) {
+    this.db.prepare("update urniki set aktiven = 0 where id = ?").run(id);
+  }
+
+  async seznamOdsotnosti(od: string): Promise<Odsotnost[]> {
+    return (
+      this.db.prepare("select * from odsotnosti where preklicano = 0 and do_dne >= ? order by od, rowid").all(od) as Vrstica[]
+    ).map((v) => ({
+      id: v.id as string,
+      uporabnikId: v.uporabnik_id as string,
+      od: v.od as string,
+      do_: v.do_dne as string,
+      vrsta: v.vrsta as VrstaOdsotnosti,
+    }));
+  }
+
+  async dodajOdsotnost(v: Omit<Odsotnost, "id"> & { vneselId: string }) {
+    const id = randomUUID();
+    this.db
+      .prepare("insert into odsotnosti (id, uporabnik_id, od, do_dne, vrsta, vnesel_id, vneseno) values (?,?,?,?,?,?,?)")
+      .run(id, v.uporabnikId, v.od, v.do_, v.vrsta, v.vneselId, new Date().toISOString());
+    return id;
+  }
+
+  async prekliciOdsotnost(id: string) {
+    this.db.prepare("update odsotnosti set preklicano = 1 where id = ?").run(id);
   }
 
   // --- Omejitev poskusov prijave -------------------------------------------
@@ -293,6 +381,7 @@ export class LokalniPodatki implements Podatki {
       stdCasPospravljanjeMin: r.std_cas_pospravljanje_min as number,
       aktiven: r.aktiven === 1,
       prevodi: JSON.parse((r.prevodi as string) || "{}"),
+      lastnikVlogaId: (r.lastnik_vloga_id as string | null) ?? null,
       sestavine: vse("sestavine").map((s) => ({
         kljuc: s.kljuc as string,
         surovinaId: (s.surovina_id as string | null) ?? null,
@@ -378,6 +467,7 @@ export class LokalniPodatki implements Podatki {
       }
 
       const r = rid;
+      this.db.prepare("update recepti set lastnik_vloga_id = ? where id = ?").run(v.lastnikVlogaId ?? null, r);
       v.sestavine.forEach((s, i) =>
         this.db
           .prepare(
@@ -907,11 +997,14 @@ export class LokalniPodatki implements Podatki {
 
   // --- Plan dela -----------------------------------------------------------
 
-  private static PLAN_SELECT = `select pn.*, r.ime as recept_ime, u1.ime as prevzel_ime, u2.ime as koncal_ime
+  private static PLAN_SELECT = `select pn.*, r.ime as recept_ime, u1.ime as prevzel_ime, u2.ime as koncal_ime,
+    dv.ime as vloga_ime, u3.ime as privzeti_ime
     from plan_naloge pn
     left join recepti r on r.id = pn.recept_id
     left join uporabniki u1 on u1.id = pn.prevzel_id
-    left join uporabniki u2 on u2.id = pn.koncal_id`;
+    left join uporabniki u2 on u2.id = pn.koncal_id
+    left join delovne_vloge dv on dv.id = pn.vloga_id
+    left join uporabniki u3 on u3.id = pn.privzeti_lastnik_id`;
 
   async planNaloge(od: string, do_: string) {
     return (
@@ -933,10 +1026,10 @@ export class LokalniPodatki implements Podatki {
       .get(v.datum) as { n: number };
     this.db
       .prepare(
-        `insert into plan_naloge (id, datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status)
-         values (?,?,?,?,?,?,?,'odprto')`,
+        `insert into plan_naloge (id, datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status, vloga_id)
+         values (?,?,?,?,?,?,?,'odprto', (select lastnik_vloga_id from recepti where id = ?))`,
       )
-      .run(id, v.datum, n, v.receptId, v.besedilo, v.narocilo ? JSON.stringify(v.narocilo) : null, v.opomba);
+      .run(id, v.datum, n, v.receptId, v.besedilo, v.narocilo ? JSON.stringify(v.narocilo) : null, v.opomba, v.receptId);
     return id;
   }
 
@@ -964,6 +1057,8 @@ export class LokalniPodatki implements Podatki {
       this.db
         .prepare("update plan_naloge set koncal_id=?, koncal_cas=? where id=?")
         .run(s.koncalId, s.koncalId ? zdaj : null, id);
+    if (s.privzetiLastnikId !== undefined)
+      this.db.prepare("update plan_naloge set privzeti_lastnik_id=? where id=?").run(s.privzetiLastnikId, id);
   }
 
   async razporediDan(datum: string, ids: string[]) {
@@ -1009,12 +1104,12 @@ export class LokalniPodatki implements Podatki {
     const r = this.db
       .prepare(
         `insert or ignore into plan_naloge
-         (id, datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status, fiksna_naloga_id, fiksna_datum)
-         values (?,?,?,?,?,?,?,'odprto',?,?)`,
+         (id, datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status, fiksna_naloga_id, fiksna_datum, vloga_id)
+         values (?,?,?,?,?,?,?,'odprto',?,?, (select lastnik_vloga_id from recepti where id = ?))`,
       )
       .run(
         randomUUID(), datum, n, f.receptId, f.besedilo, f.narocilo ? JSON.stringify(f.narocilo) : null, f.opomba, f.id,
-        datum,
+        datum, f.receptId,
       );
     return Number(r.changes) === 1;
   }
@@ -1180,6 +1275,10 @@ function vNalogo(v: Vrstica): PlanNaloga {
     koncalCas: ms(v.koncal_cas),
     arhivirano: ms(v.arhivirano),
     fiksnaNalogaId: (v.fiksna_naloga_id as string | null) ?? null,
+    vlogaId: (v.vloga_id as string | null) ?? null,
+    vlogaIme: (v.vloga_ime as string | null) ?? null,
+    privzetiLastnikId: (v.privzeti_lastnik_id as string | null) ?? null,
+    privzetiLastnikIme: (v.privzeti_ime as string | null) ?? null,
   };
 }
 

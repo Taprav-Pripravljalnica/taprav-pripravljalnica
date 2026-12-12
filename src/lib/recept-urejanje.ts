@@ -115,6 +115,7 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
     stdCasDeloMin: Math.max(0, stevilo(v.stdCasDeloMin) || 0),
     stdCasPospravljanjeMin: Math.max(0, stevilo(v.stdCasPospravljanjeMin) || 0),
     aktiven: v.aktiven !== false,
+    lastnikVlogaId: besedilo(v.lastnikVlogaId, 60) || null,
     sestavine,
     pripomocki: seznam(v.pripomocki, 120),
     kktPredZacetkom: seznam(v.kktPredZacetkom),
@@ -194,6 +195,7 @@ export function razlikeVerzij(stara: ReceptVsebina | null, nova: ReceptVsebina):
   for (const [ime, f] of polja) {
     if (String(f(stara) ?? "") !== String(f(nova) ?? "")) r.push(`${ime}: ${f(stara) ?? "–"} → ${f(nova) ?? "–"}`);
   }
+  if ((stara.lastnikVlogaId ?? null) !== (nova.lastnikVlogaId ?? null)) r.push("Spremenjena vloga lastnika naloge.");
   const stareS = new Map(stara.sestavine.map((s) => [s.kljuc, s]));
   const noveS = new Map(nova.sestavine.map((s) => [s.kljuc, s]));
   for (const [k, s] of noveS) {

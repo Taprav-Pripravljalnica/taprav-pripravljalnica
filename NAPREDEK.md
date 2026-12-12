@@ -155,7 +155,9 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
   - Številčna KKT (samo v korakih): v urejevalniku »Vpis vrednosti« + najmanj/največ/enota. Izven meje rdeče, naprej samo prek »Ni OK«. Vrednost se zapiše v izvedbo.
   - »Ni OK« pri vsaki KKT (tudi pred začetkom): obvezno »kaj je narobe« in »kaj je bilo narejeno«; delo se nato lahko nadaljuje.
   - Admin → Odstopanja: seznam po mesecih, samo za branje. Migracija `20261212000013_kkt_odstopanja.sql`.
-- [ ] Del C (3/8) – »3 – Dopolnilo 3 C – vloge in urnik«
+- [x] Del C (3/8) – »3 – Dopolnilo 3 C – vloge in urnik« (delovanje: SPEC.md, »Dopolnilo 3, del C«)
+  - Admin → Vloge in urnik (vloge, urniki, odsotnosti); delovne vloge pri Uporabnikih; vloga lastnika v urejevalniku recepta.
+  - Plan, Teden in Moje naloge kažejo lastnika; opozorilo pri »Potrdi plan«. Migracija `20261212000014_vloge_urnik.sql`.
 - [ ] Del D (4/8) – »4 – Dopolnilo 3 D – zaloga in serije«
 - [ ] Del E (5/8) – »5 – Dopolnilo 3 E – ciljna zaloga«
 - [ ] Del F (6/8) – »6 – Dopolnilo 3 F – vrste nalog«

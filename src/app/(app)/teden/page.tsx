@@ -5,6 +5,7 @@ import { besedila } from "@/lib/jezik";
 import { danes, dodajDni, imeDneva, veljavenDatum, zacetekTedna } from "@/lib/datum";
 import { podatki } from "@/lib/podatki";
 import { zagotoviFiksne } from "@/lib/plan-streznik";
+import { zLastniki } from "@/lib/vloge-streznik";
 import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { trenutniUporabnik } from "@/lib/seja";
 import { imaPravico } from "@/lib/pravice";
@@ -24,7 +25,7 @@ export default async function Teden({ searchParams }: PageProps<"/teden">) {
   await zagotoviFiksne(pon, ned, dan);
 
   const p = await podatki();
-  const naloge = await p.planNaloge(pon, ned);
+  const naloge = await zLastniki(await p.planNaloge(pon, ned));
   const recepti = new Map(
     await Promise.all(
       [...new Set(naloge.map((n) => n.receptId).filter((x): x is string => !!x))].map(
@@ -51,7 +52,7 @@ export default async function Teden({ searchParams }: PageProps<"/teden">) {
           kolicina: n.receptId && n.narocilo && recepti.get(n.receptId) ? povzetekKolicine(recepti.get(n.receptId)!, n.narocilo) : null,
           opomba: n.opomba,
           status: n.status,
-          oseba: n.status === "koncano" ? n.koncalIme : n.prevzelIme,
+          oseba: n.status === "koncano" ? n.koncalIme : (n.prevzelIme ?? n.zaVlogo ?? null),
           fiksna: !!n.fiksnaNalogaId,
         }),
       ),
@@ -89,7 +90,7 @@ export default async function Teden({ searchParams }: PageProps<"/teden">) {
           {B.seznam.gumbSeznam}
         </Link>
       )}
-      <TedenPlan key={naloge.map((n) => `${n.id}:${n.datum}:${n.vrstniRed}:${n.status}`).join("|")} dnevi={dnevi} admin={u?.vloga === "admin"} />
+      <TedenPlan key={naloge.map((n) => `${n.id}:${n.datum}:${n.vrstniRed}:${n.status}:${n.prevzelId}:${n.zaVlogo}`).join("|")} dnevi={dnevi} admin={u?.vloga === "admin"} />
     </section>
   );
 }

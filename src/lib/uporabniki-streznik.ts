@@ -30,16 +30,26 @@ async function ostaneAdmin(brez: string) {
   if (!admini.length) throw new NapakaUporabnikov("Vsaj en aktiven admin mora ostati.");
 }
 
-export async function dodajUporabnika(u: Uporabnik, v: { ime: unknown; vloga: unknown; pin: unknown }) {
+/** Obdrži samo obstoječe delovne vloge. */
+async function delovneVlogeIz(x: unknown): Promise<string[]> {
+  const vse = await (await podatki()).seznamVlog();
+  return vse.filter((v) => Array.isArray(x) && x.includes(v.id)).map((v) => v.id);
+}
+
+export async function dodajUporabnika(u: Uporabnik, v: { ime: unknown; vloga: unknown; pin: unknown; delovneVloge?: unknown }) {
   samoAdmin(u);
   const ime = typeof v.ime === "string" ? v.ime.trim().slice(0, 60) : "";
   if (!ime) throw new NapakaUporabnikov("Vpiši ime.");
   const vloga = VLOGE.includes(v.vloga as Vloga) ? (v.vloga as Vloga) : "uporabnik";
   const pin = typeof v.pin === "string" ? v.pin.trim() : "";
-  return zNapako(async () => (await podatki()).ustvariUporabnika({ ime, vloga, pin }));
+  return zNapako(async () => {
+    const p = await podatki();
+    const novi = await p.ustvariUporabnika({ ime, vloga, pin });
+    return p.posodobiUporabnika(novi.id, { delovneVloge: await delovneVlogeIz(v.delovneVloge) });
+  });
 }
 
-export async function urediUporabnika(u: Uporabnik, id: string, v: { ime: unknown; vloga: unknown }) {
+export async function urediUporabnika(u: Uporabnik, id: string, v: { ime: unknown; vloga: unknown; delovneVloge?: unknown }) {
   samoAdmin(u);
   const ime = typeof v.ime === "string" ? v.ime.trim().slice(0, 60) : "";
   if (!ime) throw new NapakaUporabnikov("Vpiši ime.");
@@ -49,7 +59,8 @@ export async function urediUporabnika(u: Uporabnik, id: string, v: { ime: unknow
   const o = await p.uporabnikPoId(id);
   if (!o) throw new NapakaUporabnikov("Uporabnik ne obstaja.");
   if (o.vloga === "admin" && vloga !== "admin") await ostaneAdmin(id);
-  return zNapako(() => p.posodobiUporabnika(id, { ime, vloga }));
+  const delovneVloge = v.delovneVloge === undefined ? undefined : await delovneVlogeIz(v.delovneVloge);
+  return zNapako(() => p.posodobiUporabnika(id, { ime, vloga, delovneVloge }));
 }
 
 /** Arhiv (aktiven = false) ali obnovitev. */

@@ -46,6 +46,10 @@ import type {
   Pravica,
   Uporabnik,
   Vloga,
+  DelovnaVloga,
+  Urnik,
+  Odsotnost,
+  VrstaOdsotnosti,
 } from "../tipi";
 
 type Vrstica = Record<string, unknown>;
@@ -71,6 +75,7 @@ function vUporabnika(v: Vrstica): Uporabnik {
     aktiven: v.aktiven === true,
     jezik: ((v.jezik as Jezik) ?? "sl") as Jezik,
     pravice: ocistiPravice(v.pravice),
+    delovneVloge: (v.delovne_vloge as string[]) ?? [],
   };
 }
 
@@ -140,6 +145,10 @@ function vNalogo(v: Vrstica): PlanNaloga {
     koncalCas: ms(v.koncal_cas),
     arhivirano: ms(v.arhivirano),
     fiksnaNalogaId: (v.fiksna_naloga_id as string | null) ?? null,
+    vlogaId: (v.vloga_id as string | null) ?? null,
+    vlogaIme: (v.vloga_ime as string | null) ?? null,
+    privzetiLastnikId: (v.privzeti_lastnik_id as string | null) ?? null,
+    privzetiLastnikIme: (v.privzeti_ime as string | null) ?? null,
   };
 }
 
@@ -222,15 +231,18 @@ export class PostgresPodatki implements Podatki {
     return vUporabnika(v);
   }
 
-  async posodobiUporabnika(id: string, v: { ime?: string; vloga?: Vloga; aktiven?: boolean; pravice?: Pravica[] }) {
+  async posodobiUporabnika(
+    id: string,
+    v: { ime?: string; vloga?: Vloga; aktiven?: boolean; pravice?: Pravica[]; delovneVloge?: string[] },
+  ) {
     const o = await this.uporabnikPoId(id);
     if (!o) throw new Error("Uporabnik ne obstaja.");
     const ime = (v.ime ?? o.ime).trim();
     if (!ime) throw new Error("Ime je obvezno.");
     const [r] = await this.db.q(
       `update uporabniki set ime = $1, vloga = $2, aktiven = $3,
-         pravice = array(select jsonb_array_elements_text($4::jsonb)) where id = $5 returning *`,
-      [ime, v.vloga ?? o.vloga, v.aktiven ?? o.aktiven, js(ocistiPravice(v.pravice ?? o.pravice)), id],
+         pravice = array(select jsonb_array_elements_text($4::jsonb)), delovne_vloge = $6::jsonb where id = $5 returning *`,
+      [ime, v.vloga ?? o.vloga, v.aktiven ?? o.aktiven, js(ocistiPravice(v.pravice ?? o.pravice)), id, js(v.delovneVloge ?? o.delovneVloge)],
     );
     return vUporabnika(r);
   }
@@ -246,6 +258,89 @@ export class PostgresPodatki implements Podatki {
       if (await bcrypt.compare(pin, v.pin_hash as string)) throw new Error("Ta PIN že uporablja nekdo drug.");
     }
     await this.db.q("update uporabniki set pin_hash = $1 where id = $2", [await bcrypt.hash(pin, BCRYPT_KROGI), id]);
+  }
+
+  // --- Delovne vloge in urnik ---------------------------------------------
+
+  async seznamVlog(): Promise<DelovnaVloga[]> {
+    return (await this.db.q("select * from delovne_vloge order by ustvarjeno, id")).map((v) => ({
+      id: v.id as string,
+      ime: v.ime as string,
+      aktivna: v.aktivna === true,
+    }));
+  }
+
+  private async preveriImeVloge(ime: string, razen: string | null): Promise<string> {
+    const t = ime.trim();
+    if (!t) throw new Error("Ime vloge je obvezno.");
+    const kljuc = t.toLocaleLowerCase("sl");
+    if ((await this.seznamVlog()).some((x) => x.id !== razen && x.ime.toLocaleLowerCase("sl") === kljuc))
+      throw new Error(`Vloga »${t}« že obstaja.`);
+    return t;
+  }
+
+  async dodajVlogo(ime: string): Promise<DelovnaVloga> {
+    const [v] = await this.db.q("insert into delovne_vloge (ime) values ($1) returning id, ime", [
+      await this.preveriImeVloge(ime, null),
+    ]);
+    return { id: v.id as string, ime: v.ime as string, aktivna: true };
+  }
+
+  async posodobiVlogo(id: string, v: { ime?: string; aktivna?: boolean }) {
+    if (v.ime !== undefined)
+      await this.db.q("update delovne_vloge set ime = $1 where id = $2", [await this.preveriImeVloge(v.ime, id), id]);
+    if (v.aktivna !== undefined) await this.db.q("update delovne_vloge set aktivna = $1 where id = $2", [v.aktivna, id]);
+  }
+
+  async seznamUrnikov(): Promise<Urnik[]> {
+    return (await this.db.q("select * from urniki where aktiven order by ustvarjeno")).map((v) => ({
+      id: v.id as string,
+      uporabnikId: (v.uporabnik_id as string | null) ?? null,
+      vlogaId: (v.vloga_id as string | null) ?? null,
+      dnevi: v.dnevi as number[],
+      od: (v.od_ure as string | null) ?? null,
+      do_: (v.do_ure as string | null) ?? null,
+    }));
+  }
+
+  async dodajUrnik(v: Omit<Urnik, "id">) {
+    const [r] = await this.db.q(
+      "insert into urniki (uporabnik_id, vloga_id, dnevi, od_ure, do_ure) values ($1,$2,$3::jsonb,$4,$5) returning id",
+      [v.uporabnikId, v.vlogaId, js(v.dnevi), v.od, v.do_],
+    );
+    return r.id as string;
+  }
+
+  async arhivirajUrnik(id: string) {
+    await this.db.q("update urniki set aktiven = false where id = $1", [id]);
+  }
+
+  async seznamOdsotnosti(od: string): Promise<Odsotnost[]> {
+    return (
+      await this.db.q(
+        `select *, to_char(od, 'YYYY-MM-DD') as od_b, to_char(do_dne, 'YYYY-MM-DD') as do_b
+         from odsotnosti where not preklicano and do_dne >= $1::date order by od, vneseno`,
+        [od],
+      )
+    ).map((v) => ({
+      id: v.id as string,
+      uporabnikId: v.uporabnik_id as string,
+      od: v.od_b as string,
+      do_: v.do_b as string,
+      vrsta: v.vrsta as VrstaOdsotnosti,
+    }));
+  }
+
+  async dodajOdsotnost(v: Omit<Odsotnost, "id"> & { vneselId: string }) {
+    const [r] = await this.db.q(
+      "insert into odsotnosti (uporabnik_id, od, do_dne, vrsta, vnesel_id) values ($1,$2::date,$3::date,$4,$5) returning id",
+      [v.uporabnikId, v.od, v.do_, v.vrsta, v.vneselId],
+    );
+    return r.id as string;
+  }
+
+  async prekliciOdsotnost(id: string) {
+    await this.db.q("update odsotnosti set preklicano = true where id = $1", [id]);
   }
 
   // --- Omejitev poskusov prijave -------------------------------------------
@@ -325,6 +420,7 @@ export class PostgresPodatki implements Podatki {
       stdCasPospravljanjeMin: Number(r.std_cas_pospravljanje_min),
       aktiven: r.aktiven === true,
       prevodi: (r.prevodi as Recept["prevodi"]) ?? {},
+      lastnikVlogaId: (r.lastnik_vloga_id as string | null) ?? null,
       sestavine: sestavine.map((s) => ({
         kljuc: s.kljuc as string,
         surovinaId: (s.surovina_id as string | null) ?? null,
@@ -394,6 +490,7 @@ export class PostgresPodatki implements Podatki {
           [...polja, verzija, rid],
         );
       }
+      await t.q("update recepti set lastnik_vloga_id = $1 where id = $2", [v.lastnikVlogaId ?? null, rid]);
       for (const [i, s] of v.sestavine.entries())
         await t.q(
           "insert into sestavine (recept_id, kljuc, surovina_id, ime, kolicina_g, vrstni_red) values ($1,$2,$3,$4,$5,$6)",
@@ -897,11 +994,14 @@ export class PostgresPodatki implements Podatki {
   // --- Plan dela -----------------------------------------------------------
 
   private static PLAN_SELECT = `select pn.*, to_char(pn.datum, 'YYYY-MM-DD') as datum_besedilo,
-    r.ime as recept_ime, u1.ime as prevzel_ime, u2.ime as koncal_ime
+    r.ime as recept_ime, u1.ime as prevzel_ime, u2.ime as koncal_ime,
+    dv.ime as vloga_ime, u3.ime as privzeti_ime
     from plan_naloge pn
     left join recepti r on r.id = pn.recept_id
     left join uporabniki u1 on u1.id = pn.prevzel_id
-    left join uporabniki u2 on u2.id = pn.koncal_id`;
+    left join uporabniki u2 on u2.id = pn.koncal_id
+    left join delovne_vloge dv on dv.id = pn.vloga_id
+    left join uporabniki u3 on u3.id = pn.privzeti_lastnik_id`;
 
   async planNaloge(od: string, do_: string) {
     return (
@@ -919,9 +1019,9 @@ export class PostgresPodatki implements Podatki {
 
   async dodajPlanNalogo(v: NovaPlanNaloga) {
     const [r] = await this.db.q(
-      `insert into plan_naloge (datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status)
+      `insert into plan_naloge (datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status, vloga_id)
        values ($1::date, (select coalesce(max(vrstni_red), -1) + 1 from plan_naloge where datum = $1::date),
-               $2, $3, $4::jsonb, $5, 'odprto') returning id`,
+               $2, $3, $4::jsonb, $5, 'odprto', (select lastnik_vloga_id from recepti where id = $2)) returning id`,
       [v.datum, v.receptId, v.besedilo, js(v.narocilo), v.opomba],
     );
     return r.id as string;
@@ -949,6 +1049,8 @@ export class PostgresPodatki implements Podatki {
         "update plan_naloge set prevzel_id=$1, prevzel_cas=case when $1::uuid is null then null else now() end where id=$2",
         [s.prevzelId, id],
       );
+    if (s.privzetiLastnikId !== undefined)
+      await this.db.q("update plan_naloge set privzeti_lastnik_id=$1 where id=$2", [s.privzetiLastnikId, id]);
     if (s.koncalId !== undefined)
       await this.db.q(
         "update plan_naloge set koncal_id=$1, koncal_cas=case when $1::uuid is null then null else now() end where id=$2",
@@ -990,9 +1092,9 @@ export class PostgresPodatki implements Podatki {
   async dodajIzFiksne(f: FiksnaNaloga, datum: string) {
     const r = await this.db.q(
       `insert into plan_naloge
-       (datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status, fiksna_naloga_id, fiksna_datum)
+       (datum, vrstni_red, recept_id, besedilo, razdelitev, opomba, status, fiksna_naloga_id, fiksna_datum, vloga_id)
        values ($1::date, (select coalesce(max(vrstni_red), -1) + 1 from plan_naloge where datum = $1::date),
-               $2, $3, $4::jsonb, $5, 'odprto', $6, $1::date)
+               $2, $3, $4::jsonb, $5, 'odprto', $6, $1::date, (select lastnik_vloga_id from recepti where id = $2))
        on conflict (fiksna_naloga_id, fiksna_datum) where fiksna_naloga_id is not null do nothing returning id`,
       [datum, f.receptId, f.besedilo, js(f.narocilo), f.opomba, f.id],
     );

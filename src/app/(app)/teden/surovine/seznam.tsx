@@ -80,6 +80,14 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
           {B.seznam.brezRecepta}: {podatki.brezRecepta.join(", ")}
         </p>
       )}
+      {podatki.brezLastnika.length > 0 && (
+        <p className="rounded-lg bg-amber-100 p-3 text-lg text-amber-900 print:hidden">
+          <b>{B.seznam.brezLastnika}:</b>{" "}
+          {podatki.brezLastnika
+            .map((n) => `${n.ime} (${n.datum.slice(8)}.${n.datum.slice(5, 7)}., ${n.vloga})`)
+            .join(", ")}
+        </p>
+      )}
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
 
       {podatki.vrstice.length === 0 ? (
