@@ -5,7 +5,8 @@ import { CheckCircle2, Clock, PlayCircle } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { Recept } from "@/lib/podatki/tipi";
 import type { PodatkiStroska } from "@/lib/stroski-streznik";
-import { izracunajStrosek, planiraniMin } from "@/lib/strosek";
+import { izracunajStrosek } from "@/lib/strosek";
+import { standardIzvedbe } from "@/lib/standard";
 import { opisMeje } from "@/lib/kkt";
 import { aktivniKoraki, besediloKoraka, fmt, preracunaj, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
@@ -16,6 +17,7 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
   const [narocilo, setNarocilo] = useState<Narocilo>({ nacin: "sarze", sarze: 1, kosi: {} });
   const p = useMemo(() => preracunaj(r, narocilo), [r, narocilo]);
   const koraki = aktivniKoraki(r, p);
+  const std = useMemo(() => standardIzvedbe(r, narocilo, strosek?.oprema), [r, narocilo, strosek]);
   const s = useMemo(
     () =>
       strosek &&
@@ -25,9 +27,10 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
         cene: new Map(strosek.cene),
         nastavitve: strosek.nastavitve,
         imenaSurovin: new Map(strosek.imena),
-        delovniMin: planiraniMin(r),
+        delovniMin: std.osebaMin,
+        brezCasa: std.brezCasa,
       }),
-    [r, p, strosek],
+    [r, p, strosek, std],
   );
   const evro = (n: number) =>
     new Intl.NumberFormat(B.locale, { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
@@ -155,7 +158,8 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
               </ul>
             </>
           )}
-          <p className="mt-2 text-gray-600">{B.strosek.pojasnilo(B.recepti.min(planiraniMin(r)))}</p>
+          <p className="mt-2 text-gray-600">{B.strosek.pojasnilo(B.recepti.min(Math.round(std.osebaMin * 10) / 10))}
+            {std.ocena.length > 0 && ` ${B.standard.ocena(std.manjka)}.`}</p>
         </Razdelek>
       )}
 

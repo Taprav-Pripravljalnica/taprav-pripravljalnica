@@ -149,7 +149,10 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
                       <td className="p-2">{x.oseba}</td>
                       <td className="p-2 text-right tabular-nums">{x.stevilo}</td>
                       <td className="p-2 text-right font-mono tabular-nums">{min(x.casMs)}</td>
-                      <td className="p-2 text-right font-mono tabular-nums">{x.stdMs ? min(x.stdMs) : "–"}</td>
+                      <td className="p-2 text-right font-mono tabular-nums">
+                        {x.stdMs ? min(x.stdMs) : "–"}
+                        {x.stdMs && x.stdStevilo < x.stevilo ? ` (${x.stdStevilo}/${x.stevilo})` : ""}
+                      </td>
                       <td className="p-2 text-right tabular-nums">{x.izplenPct !== null ? `${fmt(x.izplenPct, 1)} %` : "–"}</td>
                       <td className="p-2 text-right tabular-nums">{x.odpisG ? `${fmt(x.odpisG)} g` : "–"}</td>
                     </tr>
@@ -203,7 +206,10 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
                       {min(v.casi.priprava)} / {min(v.casi.delo)} / {min(v.casi.pospravljanje)}
                     </td>
                     <td className="p-2 text-right font-mono font-bold tabular-nums">{min(v.casi.skupaj)}</td>
-                    <td className="p-2 text-right font-mono tabular-nums">{v.stdMs ? min(v.stdMs) : "–"}</td>
+                    <td className="p-2 text-right font-mono tabular-nums">
+                      {v.stdMs ? `${v.ocena.length ? "≈ " : ""}${min(v.stdMs)}` : "–"}
+                      {v.ocena.length > 0 && <span className="block font-sans text-sm text-amber-900">{B.standard.ocena(v.ocena)}</span>}
+                    </td>
                     <td className="p-2 text-right tabular-nums">{odstopanje(v.odstopanjePct)}</td>
                     <td className="p-2 text-right tabular-nums whitespace-nowrap">
                       {v.izplenPct !== null ? `${fmt(v.izplenPct, 1)} %` : "–"}
@@ -234,8 +240,8 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
                 {admin && <span className="text-lg">{v.oseba}</span>}
                 <span className="text-lg">
                   {B.rezultati.cas}: <b className="font-mono">{min(v.casi.skupaj)}</b>
-                  {v.stdMs ? ` / ${min(v.stdMs)} · ` : " "}
-                  {odstopanje(v.odstopanjePct)}
+                  {v.stdMs ? ` / ${v.ocena.length ? "≈ " : ""}${min(v.stdMs)} · ` : " "}
+                  {v.ocena.length ? <span className="text-base text-amber-900">{B.standard.ocena(v.ocena)}</span> : odstopanje(v.odstopanjePct)}
                 </span>
                 <span className="text-gray-700">
                   {B.rezultati.izplen}: {v.izplenPct !== null ? `${fmt(v.izplenPct, 1)} %` : "–"} · {B.rezultati.odpis}:{" "}

@@ -14,7 +14,7 @@ export default async function Izvedba({ params }: PageProps<"/izvedba/[id]">) {
     if (e instanceof NapakaIzvedbe) notFound();
     throw e;
   }
-  const { izvedba, recept, dnevnik, odpisi, casStreznika } = podatki;
+  const { izvedba, recept, dnevnik, odpisi, oprema, casStreznika } = podatki;
 
   return (
     <IzvedbaZaslon
@@ -22,6 +22,7 @@ export default async function Izvedba({ params }: PageProps<"/izvedba/[id]">) {
       recept={await vJeziku(recept)}
       dnevnik={dnevnik}
       odpisi={odpisi}
+      oprema={oprema}
       casStreznika={casStreznika}
     />
   );

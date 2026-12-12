@@ -1,26 +1,13 @@
 // Osnutek plana (Dopolnilo 3 H): razporeditev nalog po dnevih in osebah. Čista logika brez baze.
 
 import { danVTednu, dodajDni } from "./datum";
-import { ponovitve, steviloSarz, zasedenost, type NalogaZaOpremo } from "./oprema";
-import { pogojVelja, preracunaj } from "./preracun";
-import type { NarociloKolicine, Oprema, ReceptVsebina } from "./podatki/tipi";
+import { zasedenost, type NalogaZaOpremo } from "./oprema";
+import { standardIzvedbe } from "./standard";
+import type { Faza, NarociloKolicine, Oprema, ReceptVsebina } from "./podatki/tipi";
 
-/**
- * Minute dela oseb. Če imajo vsi aktivni koraki vpisan čas, se seštejejo koraki (skaliranje, število oseb),
- * sicer veljajo standardni časi recepta.
- */
+/** Minute dela oseb (osebo-minute) po skupnem standardu. */
 export function minuteNaloge(r: ReceptVsebina, narocilo: NarociloKolicine | null, oprema: readonly Oprema[] = []): number {
-  const p = preracunaj(r, narocilo ?? { nacin: "sarze", sarze: 1, kosi: {} });
-  const sarz = steviloSarz(r, narocilo, p.skupajG);
-  const aktivni = r.koraki.filter((k) => k.tip !== "cakanje" && pogojVelja(k.pogoj, p));
-  if (!aktivni.length || aktivni.some((k) => !k.stdCasMin))
-    return (r.stdCasPripravaMin + r.stdCasDeloMin + r.stdCasPospravljanjeMin) * sarz;
-  const faktor = r.osnovnaSarzaG ? p.skupajG / r.osnovnaSarzaG : 1;
-  const kapaciteta = new Map(oprema.map((o) => [o.id, o.kapaciteta]));
-  return aktivni.reduce(
-    (a, k) => a + k.stdCasMin! * ponovitve(k, sarz, faktor, kapaciteta.get(k.opremaId ?? "")) * Math.max(1, k.minOseb ?? 1),
-    0,
-  );
+  return standardIzvedbe(r, narocilo, oprema).osebaMin;
 }
 
 /**
@@ -45,13 +32,15 @@ export function deliRecept(r: ReceptVsebina): [ReceptVsebina, ReceptVsebina] | n
   const poKorakih = vsi.length > 0 && vsi.every((k) => k.stdCasMin);
   const del = (koraki: ReceptVsebina["koraki"]): ReceptVsebina => {
     // brez časov po korakih se standardni čas recepta razdeli po številu aktivnih korakov
-    const f = !poKorakih && vsi.length ? aktivni(koraki).length / vsi.length : 0;
+    const delez = vsi.length ? aktivni(koraki).length / vsi.length : 0;
+    // čas faze brez korakov (npr. priprava) se vedno razdeli, sicer bi se pri delitvi izgubil
+    const f = (faza: Faza) => (poKorakih && vsi.some((k) => k.faza === faza) ? 0 : delez);
     return {
       ...r,
       koraki: poKorakih ? koraki : koraki.map((k) => ({ ...k, stdCasMin: null })),
-      stdCasPripravaMin: r.stdCasPripravaMin * f,
-      stdCasDeloMin: r.stdCasDeloMin * f,
-      stdCasPospravljanjeMin: r.stdCasPospravljanjeMin * f,
+      stdCasPripravaMin: r.stdCasPripravaMin * f("priprava"),
+      stdCasDeloMin: r.stdCasDeloMin * f("delo"),
+      stdCasPospravljanjeMin: r.stdCasPospravljanjeMin * f("pospravljanje"),
     };
   };
   return [del(prvi), del(drugi)];

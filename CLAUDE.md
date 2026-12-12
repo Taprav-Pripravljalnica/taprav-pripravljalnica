@@ -85,3 +85,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 12. 12. 2026 | Razdelitev recepta na dva dni (čakanje čez noč) se mora narediti – zapisana je med odprtimi nalogami v `NAPREDEK.md`. |
 | 12. 12. 2026 | Končano delo se vedno prestavi v `NAPREDEK-arhiv.md` (zgodovina ostane); v `NAPREDEK.md` je samo stanje in odprto. |
 | 12. 12. 2026 | Ogled brez prijave ne sme nikoli ničesar zapisati v bazo. Fiksne naloge se ustvarijo ob prijavi in ob ogledu prijavljenega, največ 8 tednov naprej. |
+| 12. 12. 2026 | Standardni čas se računa na količino po skaliranju korakov. Strošek dela v osebo-minutah. Čakanje ne šteje ne v standardnem ne v izmerjenem času. Pri manjkajočih podatkih velja čas recepta × količina z oznako »ocena«. |

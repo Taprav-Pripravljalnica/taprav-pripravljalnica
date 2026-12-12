@@ -203,7 +203,7 @@ export const sl = {
     casi: "Tvoj čas proti standardu",
     faza: "Faza",
     tvoj: "Tvoj",
-    standard: "Standard (1 šarža)",
+    standard: "Standard",
     skupaj: "Skupaj",
     pavzeSkupaj: "Pavze",
     koncaj: "Končaj",
@@ -273,6 +273,11 @@ export const sl = {
     prometOpis: "Narejeno in izdano, promet in marža",
     ceniki: "Kupci in ceniki",
     cenikiOpis: "Prodajne cene po kupcih in marža",
+  },
+
+  standard: {
+    ocena: (manjka: ("cas" | "kapaciteta")[]) =>
+      `ocena – manjka ${manjka.map((m) => (m === "cas" ? "čas koraka" : "kapaciteta stroja")).join(", ")}`,
   },
 
   strosek: {
@@ -806,6 +811,7 @@ export const sl = {
       "Datum", "Ura", "Oseba", "Recept", "Šarža (×)", "Plan (kg)", "Priprava (min)", "Delo (min)",
       "Pospravljanje (min)", "Skupaj (min)", "Standard (min)", "Odstopanje (%)", "Čakanje (min)",
       "Izplen (kg)", "Izplen (%)", "Odpis (g)", "Odpis (kos)", "Komentar",
+      "Standard je ocena",
     ],
     csvGlavaStrosek: [
       "Strošek plan (€)", "Strošek dejanski (€)", "Dejanski: surovine (€)", "Dejanski: embalaža (€)",

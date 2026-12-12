@@ -5,6 +5,7 @@ import { CheckCircle2 } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
 import { fmt } from "@/lib/preracun";
+import { standardIzvedbe } from "@/lib/standard";
 import { Stevec } from "@/components/stevec";
 import type { Skupno } from "./izvedba-zaslon";
 import { GlavniGumb, Glava, SpodnjaVrstica } from "./deli";
@@ -23,13 +24,8 @@ export function ZaslonZakljucek(s: Skupno) {
   const izplenG = imaEmbalazo ? preracun.embalaza.reduce((v, e) => v + (kosi[e.kljuc] ?? 0) * e.vsebinaG, 0) : teza;
   const pct = s.izvedba.planiranoG > 0 ? (izplenG / s.izvedba.planiranoG) * 100 : 0;
 
-  const casi = casiPoFazah(iz.stanje, iz.zdaj);
-  const std = {
-    priprava: recept.stdCasPripravaMin,
-    delo: recept.stdCasDeloMin,
-    pospravljanje: recept.stdCasPospravljanjeMin,
-  };
-  const stdSkupaj = std.priprava + std.delo + std.pospravljanje;
+  const casi = casiPoFazah(iz.stanje, iz.zdaj, recept.koraki);
+  const std = standardIzvedbe(recept, s.izvedba.narocilo, s.oprema);
 
   function koncaj() {
     iz.dodaj({
@@ -120,11 +116,12 @@ export function ZaslonZakljucek(s: Skupno) {
             </thead>
             <tbody>
               {(["priprava", "delo", "pospravljanje"] as const).map((fz) => (
-                <VrsticaCasa key={fz} ime={B.recepti.faze[fz]} tvoj={casi[fz]} stdMin={std[fz]} />
+                <VrsticaCasa key={fz} ime={B.recepti.faze[fz]} tvoj={casi[fz]} stdMin={std.faze[fz]} ocena={std.ocena.includes(fz)} />
               ))}
-              <VrsticaCasa ime={B.izvedba.skupaj} tvoj={casi.skupaj} stdMin={stdSkupaj} krepko />
+              <VrsticaCasa ime={B.izvedba.skupaj} tvoj={casi.skupaj} stdMin={std.skupaj} ocena={std.ocena.length > 0} krepko />
             </tbody>
           </table>
+          {std.ocena.length > 0 && <p className="mt-2 text-lg text-amber-900">≈ {B.standard.ocena(std.manjka)}</p>}
           {casi.pavze > 0 && (
             <p className="mt-2 text-lg text-gray-600">
               {B.izvedba.pavzeSkupaj}: {formatCas(casi.pavze)}
@@ -147,16 +144,16 @@ export function ZaslonZakljucek(s: Skupno) {
   );
 }
 
-function VrsticaCasa({ ime, tvoj, stdMin, krepko }: { ime: string; tvoj: number; stdMin: number; krepko?: boolean }) {
-  const stdMs = stdMin * 60_000;
-  const cez = stdMs > 0 && tvoj > stdMs * 1.1;
+function VrsticaCasa({ ime, tvoj, stdMin, ocena, krepko }: { ime: string; tvoj: number; stdMin: number | null; ocena: boolean; krepko?: boolean }) {
+  const stdMs = (stdMin ?? 0) * 60_000;
+  const cez = !ocena && stdMs > 0 && tvoj > stdMs * 1.1;
   return (
     <tr className={`border-t border-gray-200 ${krepko ? "font-bold" : ""}`}>
       <td className="py-2">{ime}</td>
       <td className={`py-2 text-right font-mono tabular-nums ${cez ? "text-red-700" : "text-green-800"}`}>
         {formatCas(tvoj)}
       </td>
-      <td className="py-2 text-right font-mono tabular-nums">{stdMs > 0 ? formatCas(stdMs) : "–"}</td>
+      <td className="py-2 text-right font-mono tabular-nums">{stdMs > 0 ? `${ocena ? "≈ " : ""}${formatCas(stdMs)}` : "–"}</td>
     </tr>
   );
 }

@@ -5,7 +5,8 @@ import { casiPoFazah, stanjeIzDnevnika, vDogodek } from "@/lib/izvedba";
 import { danes } from "@/lib/datum";
 import { imaPravico } from "@/lib/pravice";
 import { preracunaj } from "@/lib/preracun";
-import { izracunajDejanskiStrosek, izracunajStrosek, planiraniMin, type Strosek } from "@/lib/strosek";
+import { standardIzvedbe } from "@/lib/standard";
+import { izracunajDejanskiStrosek, izracunajStrosek, type Strosek } from "@/lib/strosek";
 
 // Posnetek stroška izvedbe: planirani in dejanski strošek ob zaključku, po cenah tistega dne.
 // Posnetek se ne spreminja, če se cene pozneje spremenijo. Ponoven izračun (npr. ko dodaš
@@ -27,7 +28,7 @@ export async function posnemiStrosekIzvedbe(izvedbaId: string, izracunalId: stri
 
   const stanje = stanjeIzDnevnika(izvedba.zacetek, (await p.dogodkiIzvedbe(izvedbaId)).map(vDogodek));
   const konec = izvedba.konec ?? stanje.konec ?? izvedba.zacetek;
-  const casi = casiPoFazah(stanje, konec);
+  const casi = casiPoFazah(stanje, konec, recept.koraki, true);
 
   // Cene, ki so veljale na dan zaključka (najnovejša z datumom do tega dne)
   const dan = danes(new Date(konec));
@@ -39,7 +40,8 @@ export async function posnemiStrosekIzvedbe(izvedbaId: string, izracunalId: stri
   const nastavitve = await p.nastavitve();
   const pr = preracunaj(recept, izvedba.narocilo);
 
-  const planiran = izracunajStrosek({ recept, preracun: pr, cene, nastavitve, imenaSurovin, delovniMin: planiraniMin(recept) });
+  const std = standardIzvedbe(recept, izvedba.narocilo, await p.seznamOpreme());
+  const planiran = izracunajStrosek({ recept, preracun: pr, cene, nastavitve, imenaSurovin, delovniMin: std.osebaMin, brezCasa: std.brezCasa });
   const dejanski = izracunajDejanskiStrosek({
     recept,
     preracun: pr,

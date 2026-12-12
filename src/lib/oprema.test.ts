@@ -65,7 +65,7 @@ describe("skaliranje korakov (del G2)", () => {
   });
 
   it("ure oseb iz aktivnih korakov; brez časa pri koraku velja čas recepta", () => {
-    expect(minuteNaloge(recept("sorazmerno"), trojna)).toBe(60); // 10 min × 3 × 2 osebi
+    expect(minuteNaloge(recept("sorazmerno"), trojna)).toBe(96); // 10 min × 3 × 2 osebi + priprava in pospravljanje brez korakov (5 + 7) × 3
     const brez = { ...recept("sorazmerno"), koraki: [{ ...korak, stdCasMin: null }] };
     expect(minuteNaloge(brez, trojna)).toBe(minuteNaloge({ ...brez, koraki: [] }, trojna));
   });

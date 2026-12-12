@@ -103,13 +103,14 @@ export interface PodatkiCenikov {
 export async function podatkiCenikov(u: Uporabnik): Promise<PodatkiCenikov | null> {
   if (!imaPravico(u, "vidi_cene")) return null;
   const p = await podatki();
-  const [kupci, vnosi, surovine, ceneVse, nastavitve, povzetki] = await Promise.all([
+  const [kupci, vnosi, surovine, ceneVse, nastavitve, povzetki, oprema] = await Promise.all([
     p.seznamKupcev(),
     p.cenikVnosi(),
     p.seznamSurovin(),
     p.ceneSurovin(),
     p.nastavitve(),
     p.seznamReceptov(),
+    p.seznamOpreme(),
   ]);
   const cene = new Map<string, number>();
   for (const c of ceneVse) if (!cene.has(c.surovinaId)) cene.set(c.surovinaId, c.cenaNaEnoto);
@@ -118,7 +119,7 @@ export async function podatkiCenikov(u: Uporabnik): Promise<PodatkiCenikov | nul
   for (const rp of povzetki.filter((x) => x.aktiven)) {
     const r = await p.receptPoId(rp.id);
     if (!r) continue;
-    const stroski = new Map(stroskiNaEnoto(r, cene, nastavitve, imena).map((s) => [s.kljuc, s]));
+    const stroski = new Map(stroskiNaEnoto(r, cene, nastavitve, imena, oprema).map((s) => [s.kljuc, s]));
     for (const e of r.embalaza) {
       const s = stroski.get(e.kljuc);
       vrstice.push({

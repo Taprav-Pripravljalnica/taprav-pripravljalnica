@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { IzvedbaZaRezultate } from "./podatki/tipi";
+import type { IzvedbaZaRezultate, ReceptVsebina } from "./podatki/tipi";
+import { SMETANOVA_OMAKA } from "./podatki/testni-podatki";
 import { povprecja, vrsticaRezultata } from "./rezultati";
 
 const MIN = 60_000;
@@ -32,7 +33,7 @@ const izvedba = (id: string, oseba: string, delo: number, izplenPct: number, odp
   odpisG,
   odpisKos: 0,
 });
-const STD = { priprava: 5, delo: 28, pospravljanje: 7 };
+const STD: ReceptVsebina = { ...SMETANOVA_OMAKA, koraki: [] }; // časi 5 / 28 / 7 iz recepta
 
 describe("rezultati", () => {
   it("čas po fazah proti standardu (čakanje ni delo)", () => {
@@ -57,9 +58,9 @@ describe("rezultati", () => {
       vrsticaRezultata(izvedba("c", "Marko", 29, 100), STD), // 36 min
     ];
     expect(povprecja(vrstice)).toEqual([
-      { receptId: "r1", recept: "Smetanova omaka", oseba: "Vsi", stevilo: 3, casMs: 41.333 * MIN + 20, stdMs: 40 * MIN, izplenPct: 98, odpisG: 100 },
-      { receptId: "r1", recept: "Smetanova omaka", oseba: "Ana", stevilo: 2, casMs: 44 * MIN, stdMs: 40 * MIN, izplenPct: 97, odpisG: 100 },
-      { receptId: "r1", recept: "Smetanova omaka", oseba: "Marko", stevilo: 1, casMs: 36 * MIN, stdMs: 40 * MIN, izplenPct: 100, odpisG: 0 },
+      { receptId: "r1", recept: "Smetanova omaka", oseba: "Vsi", stevilo: 3, casMs: 41.333 * MIN + 20, stdMs: 40 * MIN, stdStevilo: 3, izplenPct: 98, odpisG: 100 },
+      { receptId: "r1", recept: "Smetanova omaka", oseba: "Ana", stevilo: 2, casMs: 44 * MIN, stdMs: 40 * MIN, stdStevilo: 2, izplenPct: 97, odpisG: 100 },
+      { receptId: "r1", recept: "Smetanova omaka", oseba: "Marko", stevilo: 1, casMs: 36 * MIN, stdMs: 40 * MIN, stdStevilo: 1, izplenPct: 100, odpisG: 0 },
     ]);
   });
 });

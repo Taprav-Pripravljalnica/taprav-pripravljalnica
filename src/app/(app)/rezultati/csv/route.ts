@@ -36,6 +36,7 @@ export async function GET(req: Request) {
       v.odpisG,
       v.odpisKos,
       v.komentar,
+      v.ocena.length ? "da" : "ne",
       stroski[v.id]?.planiran.skupaj ?? null,
       stroski[v.id]?.dejanski.skupaj ?? null,
       stroski[v.id]?.dejanski.surovine ?? null,

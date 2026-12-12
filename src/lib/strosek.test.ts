@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { preracunaj } from "./preracun";
-import { izracunajDejanskiStrosek, izracunajStrosek, planiraniMin, vrednostOdpisov } from "./strosek";
+import { izracunajDejanskiStrosek, izracunajStrosek, vrednostOdpisov } from "./strosek";
+import { standardIzvedbe } from "./standard";
 import { SMETANOVA_OMAKA } from "./podatki/testni-podatki";
 import type { ReceptVsebina } from "./podatki/tipi";
 
@@ -34,7 +35,7 @@ describe("strošek izdelka", () => {
     // 1 šarža = 1000 g: 2 vrečki KT? ne: 1 vrečka (ostanek ne gre v omačnice, ker je ostanek zadnja embalaža = omačnica)
     const p = preracunaj(recept, { nacin: "sarze", sarze: 1, kosi: { vrecka: 1 } });
     expect(p.embalaza.map((e) => e.kosi)).toEqual([1, 0]);
-    const s = izracunajStrosek({ recept, preracun: p, cene, nastavitve, imenaSurovin: imena, delovniMin: planiraniMin(recept) });
+    const s = izracunajStrosek({ recept, preracun: p, cene, nastavitve, imenaSurovin: imena, delovniMin: standardIzvedbe(recept, null).osebaMin });
     expect(s.surovine).toBeCloseTo(600 * 0.01 + 400 * 0.02, 4); // 14
     expect(s.embalaza).toBeCloseTo(0.1 + 0.05, 4); // vrečka + nalepka
     expect(s.delo).toBeCloseTo((60 / 60) * 12, 4); // 12

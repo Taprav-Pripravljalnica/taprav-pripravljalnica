@@ -2,13 +2,8 @@
 // po receptu in osebi. Čista logika (testirana posebej).
 
 import { casiPoFazah, type CasiPoFazah, type StanjeIzvedbe } from "./izvedba";
-import type { IzvedbaZaRezultate } from "./podatki/tipi";
-
-export interface Standard {
-  priprava: number; // min
-  delo: number;
-  pospravljanje: number;
-}
+import { standardIzvedbe, type ManjkaZaStandard } from "./standard";
+import type { IzvedbaZaRezultate, Oprema, ReceptVsebina } from "./podatki/tipi";
 
 export interface VrsticaRezultata {
   id: string;
@@ -20,7 +15,9 @@ export interface VrsticaRezultata {
   faktor: number;
   planiranoKg: number;
   casi: CasiPoFazah; // ms
-  stdMs: number | null; // standard za 1 šaržo (skupaj)
+  stdMs: number | null; // standard za to količino (skupaj)
+  /** Zakaj je standard samo ocena; prazno = ni ocena. */
+  ocena: ManjkaZaStandard[];
   odstopanjePct: number | null; // + = počasneje od standarda
   izplenG: number | null;
   izplenPct: number | null;
@@ -29,16 +26,23 @@ export interface VrsticaRezultata {
   komentar: string | null;
 }
 
-export function vrsticaRezultata(r: IzvedbaZaRezultate, std: Standard | null): VrsticaRezultata {
+export function vrsticaRezultata(
+  r: IzvedbaZaRezultate,
+  recept: ReceptVsebina | null,
+  oprema: readonly Oprema[] = [],
+): VrsticaRezultata {
   const i = r.izvedba;
   const casi = casiPoFazah(
     {
-      koraki: r.koraki.map((k) => ({ ...k, korakSt: null, kkt: null })),
+      koraki: r.koraki.map((k) => ({ ...k, korakSt: k.korakSt ?? null, kkt: null })),
       pavze: r.pavze.map((p) => ({ ...p, vrsta: p.vrsta as "malica" })),
     } as unknown as StanjeIzvedbe,
     i.konec ?? i.zacetek,
+    recept?.koraki,
   );
-  const stdMs = std ? (std.priprava + std.delo + std.pospravljanje) * 60_000 : null;
+  const std = recept && standardIzvedbe(recept, i.narocilo, oprema);
+  const stdMs = std?.skupaj ? std.skupaj * 60_000 : null;
+  const ocena = stdMs && std!.ocena.length ? std!.manjka : [];
   return {
     id: i.id,
     konec: i.konec ?? i.zacetek,
@@ -50,7 +54,8 @@ export function vrsticaRezultata(r: IzvedbaZaRezultate, std: Standard | null): V
     planiranoKg: i.planiranoG / 1000,
     casi,
     stdMs,
-    odstopanjePct: stdMs ? Math.round(((casi.skupaj - stdMs) / stdMs) * 1000) / 10 : null,
+    ocena,
+    odstopanjePct: stdMs && !ocena.length ? Math.round(((casi.skupaj - stdMs) / stdMs) * 1000) / 10 : null,
     izplenG: i.izplenG,
     izplenPct: i.izplenPct,
     odpisG: r.odpisG,
@@ -65,7 +70,9 @@ export interface Povprecje {
   oseba: string; // ime ali »Vsi«
   stevilo: number;
   casMs: number; // povprečen čas dela
-  stdMs: number | null;
+  stdMs: number | null; // povprečje brez ocen
+  /** Koliko izvedb ima potrjen standard (ne ocene). */
+  stdStevilo: number;
   izplenPct: number | null;
   odpisG: number; // skupaj
 }
@@ -82,6 +89,7 @@ export function povprecja(vrstice: VrsticaRezultata[], vsi = "Vsi"): Povprecje[]
   }
   return [...skupine.entries()]
     .map(([kljuc, s]) => {
+      const standardi = s.filter((x) => !x.ocena.length).map((x) => x.stdMs).filter((x): x is number => x !== null);
       const izpleni = s.map((x) => x.izplenPct).filter((x): x is number => x !== null);
       return {
         receptId: s[0].receptId,
@@ -89,7 +97,8 @@ export function povprecja(vrstice: VrsticaRezultata[], vsi = "Vsi"): Povprecje[]
         oseba: kljuc.endsWith("|*") ? vsi : s[0].oseba,
         stevilo: s.length,
         casMs: Math.round(povp(s.map((x) => x.casi.skupaj))!),
-        stdMs: s[0].stdMs,
+        stdMs: standardi.length ? Math.round(povp(standardi)!) : null,
+        stdStevilo: standardi.length,
         izplenPct: izpleni.length ? Math.round(povp(izpleni)! * 10) / 10 : null,
         odpisG: s.reduce((a, x) => a + x.odpisG, 0),
       };

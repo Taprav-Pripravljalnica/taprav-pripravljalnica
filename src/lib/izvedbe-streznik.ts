@@ -182,7 +182,7 @@ export async function naloziIzvedbo(u: Uporabnik, izvedbaId: string) {
   if (!recept) throw new NapakaIzvedbe("Verzija recepta ne obstaja.");
   const dnevnik = (await p.dogodkiIzvedbe(izvedbaId)).map(vDogodek);
   const odpisi = await p.odpisiIzvedbe(izvedbaId);
-  return { izvedba, recept, dnevnik, odpisi, casStreznika: Date.now() };
+  return { izvedba, recept, dnevnik, odpisi, oprema: await p.seznamOpreme(), casStreznika: Date.now() };
 }
 
 /** Zapiše nove dogodke in ponovno izračuna izvedbo. */

@@ -1,8 +1,9 @@
 // Ceniki in marže (Dopolnilo 2): čista logika brez baze.
 
-import type { CenikVnos, Nastavitve, ReceptVsebina } from "./podatki/tipi";
+import type { CenikVnos, Nastavitve, Oprema, ReceptVsebina } from "./podatki/tipi";
 import { preracunaj } from "./preracun";
-import { izracunajStrosek, planiraniMin, type CeneMapa } from "./strosek";
+import { standardIzvedbe } from "./standard";
+import { izracunajStrosek, type CeneMapa } from "./strosek";
 
 export interface Marza {
   eur: number;
@@ -53,8 +54,10 @@ export function stroskiNaEnoto(
   cene: CeneMapa,
   nastavitve: Nastavitve,
   imenaSurovin: ReadonlyMap<string, { ime: string; enota: "g" | "kos" }>,
+  oprema: readonly Oprema[] = [],
 ): StrosekEnote[] {
   const p = preracunaj(recept, { nacin: "sarze", sarze: 1, kosi: {} });
-  const s = izracunajStrosek({ recept, preracun: p, cene, nastavitve, imenaSurovin, delovniMin: planiraniMin(recept) });
+  const std = standardIzvedbe(recept, null, oprema);
+  const s = izracunajStrosek({ recept, preracun: p, cene, nastavitve, imenaSurovin, delovniMin: std.osebaMin, brezCasa: std.brezCasa });
   return s.naEnoto.map((e) => ({ kljuc: e.kljuc, naKos: e.naKos, nepopoln: s.nepopoln, manjka: s.manjka }));
 }

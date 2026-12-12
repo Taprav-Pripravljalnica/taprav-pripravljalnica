@@ -49,8 +49,10 @@ export interface VhodStroska {
   cene: CeneMapa;
   nastavitve: Nastavitve;
   imenaSurovin: ReadonlyMap<string, { ime: string; enota: "g" | "kos" }>;
-  /** Delo v minutah: pri planiranem standard iz recepta, pri dejanskem dejanski čas. */
+  /** Delo v osebo-minutah: pri planiranem standard, pri dejanskem dejanski čas. */
   delovniMin: number;
+  /** Za del izvedbe ni standardnega časa: strošek dela je nepopoln. */
+  brezCasa?: boolean;
   /** Vrednost odpisa v tej izvedbi (€); pri planiranem 0. */
   odpisEur?: number;
   neovrednotenOdpis?: string[];
@@ -68,7 +70,7 @@ const zaokrozi = (n: number) => Math.round(n * 10000) / 10000;
  */
 export function izracunajStrosek(v: VhodStroska): Strosek {
   const { recept, preracun: p, cene, nastavitve, imenaSurovin } = v;
-  const manjka = new Set<string>();
+  const manjka = new Set<string>(v.brezCasa ? ["standardni čas"] : []);
   const imeS = (id: string, rezerva: string) => imenaSurovin.get(id)?.ime ?? rezerva;
   const cenaZa = (id: string | null, ime: string) => {
     const c = id ? cene.get(id) : undefined;
@@ -144,11 +146,6 @@ export function izracunajStrosek(v: VhodStroska): Strosek {
   };
 }
 
-/** Planirani delovni čas izvedbe: standard recepta (priprava + delo + pospravljanje). Kot pri Rezultatih velja za izvedbo, ne glede na količino. */
-export function planiraniMin(r: Pick<ReceptVsebina, "stdCasPripravaMin" | "stdCasDeloMin" | "stdCasPospravljanjeMin">) {
-  return r.stdCasPripravaMin + r.stdCasDeloMin + r.stdCasPospravljanjeMin;
-}
-
 // --- Dejanski strošek izvedbe ------------------------------------------------
 
 export interface OdpisZaStrosek {
@@ -192,7 +189,7 @@ export interface VhodDejanskega {
   /** Dejanski izplen po embalaži (kosi) in v g. */
   izplenKosi: Record<string, number> | null;
   izplenG: number | null;
-  /** Dejanski čas dela v minutah (brez pavz in čakanja). */
+  /** Dejanski čas dela v osebo-minutah (brez pavz in čakanja). */
   delovniMin: number;
   odpisi: OdpisZaStrosek[];
   cene: CeneMapa;

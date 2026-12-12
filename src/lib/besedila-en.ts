@@ -193,7 +193,7 @@ export const en: DelniPrevod = {
     casi: "Your time vs. standard",
     faza: "Phase",
     tvoj: "Yours",
-    standard: "Standard (1 batch)",
+    standard: "Standard",
     skupaj: "Total",
     pavzeSkupaj: "Breaks",
     koncaj: "Finish",
@@ -262,6 +262,11 @@ export const en: DelniPrevod = {
     prometOpis: "Produced and issued, revenue and margin",
     ceniki: "Customers and price lists",
     cenikiOpis: "Selling prices per customer and margin",
+  },
+
+  standard: {
+    ocena: (manjka: ("cas" | "kapaciteta")[]) =>
+      `estimate – missing ${manjka.map((m) => (m === "cas" ? "step time" : "machine capacity")).join(", ")}`,
   },
 
   strosek: {

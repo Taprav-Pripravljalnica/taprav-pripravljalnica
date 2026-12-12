@@ -10,6 +10,8 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Odprto
 
+- [ ] Jaka: preveri korake, nastavljene na »fiksno« (stari koraki so to dobili samodejno) – v urejevalniku »Čas glede na količino«.
+- [ ] Jaka: odloči, kako šteti fazo brez korakov (npr. priprava): zdaj čas recepta × količina z oznako »ocena«.
 - [ ] Na Supabase zagnati migracije 015–023 (`supabase/migrations/`); po zapisih še niso zagnane.
 - [ ] Jaka: uvoz receptov – tabelo MERITVE izvozi kot XLSX, Admin → Uvoz receptov → »Preveri«, preglej povzetek, nato »Uvozi«. S pravim Googlovim izvozom še ni preizkušeno.
 - [ ] Po uvozu dopolni v urejevalniku: embalažo (teža, kupec), manjkajoče količine, zasedeno kapaciteto pri korakih s strojem.

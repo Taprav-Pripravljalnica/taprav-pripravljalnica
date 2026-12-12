@@ -2,7 +2,7 @@
 // je zapisano kot dogodek v dnevniku. Iz dnevnika se izračuna stanje in čas
 // po fazah – enako na napravi (tudi brez povezave) in na strežniku.
 
-import type { Faza } from "./podatki/tipi";
+import type { Faza, Korak } from "./podatki/tipi";
 
 /** Nove pavze so vedno »pavza«; »malica« in »drugo« sta samo v starih zapisih. */
 export type VrstaPavze = "malica" | "pavza" | "drugo";
@@ -181,10 +181,23 @@ function trajanjeBrezPavz(i: Interval, pavze: Interval[], zdaj: number): number 
 
 export type CasiPoFazah = Record<Faza, number> & { skupaj: number; pavze: number; cakanje: number };
 
-/** Čas dela po fazah v ms (pavze in čakanje niso všteti; čakanje se šteje posebej). */
-export function casiPoFazah(s: StanjeIzvedbe, zdaj: number): CasiPoFazah {
+/**
+ * Čas dela po fazah v ms (pavze in čakanje niso všteti; čakanje se šteje posebej). `recept` so koraki recepta:
+ * korak tipa čakanje šteje med čakanje, kot ga ne šteje standard. `poOsebah` = osebo-čas (strošek dela).
+ */
+export function casiPoFazah(
+  s: StanjeIzvedbe,
+  zdaj: number,
+  recept: readonly Pick<Korak, "tip" | "minOseb">[] = [],
+  poOsebah = false,
+): CasiPoFazah {
   const c: CasiPoFazah = { priprava: 0, delo: 0, pospravljanje: 0, skupaj: 0, pavze: 0, cakanje: 0 };
-  for (const k of s.koraki) c[k.faza] += trajanjeBrezPavz(k, s.pavze, zdaj);
+  for (const k of s.koraki) {
+    const korak = k.korakSt === null ? undefined : recept[k.korakSt];
+    const ms = trajanjeBrezPavz(k, s.pavze, zdaj);
+    if (korak?.tip === "cakanje") c.cakanje += ms;
+    else c[k.faza] += ms * (poOsebah ? Math.max(1, korak?.minOseb ?? 1) : 1);
+  }
   c.skupaj = c.priprava + c.delo + c.pospravljanje;
   for (const p of s.pavze) {
     const t = Math.max(0, (p.konec ?? zdaj) - p.zacetek);
