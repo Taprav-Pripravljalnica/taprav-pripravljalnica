@@ -18,6 +18,9 @@ function Obrazec({ stroj, oprema }: { stroj: Oprema | null; oprema: Oprema[] }) 
     ureNaDan: String(stroj?.ureNaDan ?? 8).replace(".", ","),
     nadomestekId: stroj?.nadomestekId ?? "",
     aktivna: stroj?.aktivna ?? true,
+    vrsta: stroj?.vrsta ?? ("ozko_grlo" as "ozko_grlo" | "pribor"),
+    kapaciteta: String(stroj?.kapaciteta ?? "").replace(".", ","),
+    enota: stroj?.enota ?? "",
   };
   const [v, setV] = useState(zacetno);
   const [napaka, setNapaka] = useState<string | null>(null);
@@ -47,6 +50,23 @@ function Obrazec({ stroj, oprema }: { stroj: Oprema | null; oprema: Oprema[] }) 
           <input value={v.ime} onChange={(e) => setV({ ...v, ime: e.target.value })} className={polje} />
         </label>
         <label className="flex flex-col text-base text-gray-700">
+          {B.oprema.vrsta}
+          <select value={v.vrsta} onChange={(e) => setV({ ...v, vrsta: e.target.value as typeof v.vrsta })} className={polje}>
+            <option value="ozko_grlo">{B.oprema.vrste.ozko_grlo}</option>
+            <option value="pribor">{B.oprema.vrste.pribor}</option>
+          </select>
+        </label>
+        {v.vrsta === "ozko_grlo" && (
+        <>
+        <label className="flex flex-col text-base text-gray-700">
+          {B.oprema.kapaciteta}
+          <input inputMode="decimal" value={v.kapaciteta} onChange={(e) => setV({ ...v, kapaciteta: e.target.value })} className={polje} />
+        </label>
+        <label className="flex flex-col text-base text-gray-700">
+          {B.oprema.enota}
+          <input value={v.enota} placeholder="GN" onChange={(e) => setV({ ...v, enota: e.target.value })} className={polje} />
+        </label>
+        <label className="flex flex-col text-base text-gray-700">
           {B.oprema.ureNaDan}
           <input inputMode="decimal" value={v.ureNaDan} onChange={(e) => setV({ ...v, ureNaDan: e.target.value })} className={polje} />
         </label>
@@ -54,11 +74,13 @@ function Obrazec({ stroj, oprema }: { stroj: Oprema | null; oprema: Oprema[] }) 
           {B.oprema.nadomestek}
           <select value={v.nadomestekId} onChange={(e) => setV({ ...v, nadomestekId: e.target.value })} className={polje}>
             <option value="">{B.oprema.brez}</option>
-            {oprema.filter((o) => o.id !== stroj?.id && (o.aktivna || o.id === v.nadomestekId)).map((o) => (
+            {oprema.filter((o) => o.id !== stroj?.id && ((o.aktivna && o.vrsta !== "pribor") || o.id === v.nadomestekId)).map((o) => (
               <option key={o.id} value={o.id}>{o.ime}</option>
             ))}
           </select>
         </label>
+        </>
+        )}
       </div>
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
       <div className="flex gap-2">

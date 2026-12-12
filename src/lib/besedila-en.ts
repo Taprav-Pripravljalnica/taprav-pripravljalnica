@@ -431,11 +431,32 @@ export const en: DelniPrevod = {
     shranjeno: "Settings saved.",
   },
 
+  korak: {
+    tip: "Step type",
+    tipi: { aktivno: "Active (person works)", cakanje: "Waiting (product waits)" },
+    stdCas: "Standard time for 1 batch (min)",
+    skaliranje: "Time vs. quantity",
+    skaliranja: { fiksno: "Fixed (per fill)", sorazmerno: "Proportional to quantity", po_turah: "Per machine load" },
+    minOseb: "Minimum people",
+    minCakanje: "Minimum wait (min)",
+    dlje: "Can wait longer (also overnight)",
+    kapaciteta: (enota: string, max: number | null) =>
+      `Capacity used (1 batch)${max ? ` of ${max}` : ""} ${enota}`.trim(),
+    odvisnosti: (pred: number, vzp: number) => `Order and parallel work (${pred} before, ${vzp} parallel)`,
+    predTem: "Must be finished first",
+    vzporedno: "Can run in parallel with",
+    drugi: "other products",
+  },
+
   oprema: {
     pojasnilo: "Machines and how many hours a day they are available. Pick a machine on a recipe step; daily load is shown in the weekly ingredient list.",
     ime: "Machine name",
     ureNaDan: "Hours per day",
     nadomestek: "Backup machine",
+    vrsta: "Type",
+    vrste: { ozko_grlo: "Bottleneck (planner counts it)", pribor: "Utensil (station only)" },
+    kapaciteta: "Capacity",
+    enota: "Unit (e.g. GN)",
     brez: "none",
     nov: "New machine",
     prazno: "No machines yet.",

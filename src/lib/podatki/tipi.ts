@@ -176,6 +176,12 @@ export interface MejaKkt {
   max: number | null;
 }
 
+export const TIPI_KORAKA = ["aktivno", "cakanje"] as const;
+export type TipKoraka = (typeof TIPI_KORAKA)[number];
+export const SKALIRANJA = ["fiksno", "sorazmerno", "po_turah"] as const;
+export type Skaliranje = (typeof SKALIRANJA)[number];
+export const DRUGI_IZDELKI = "drugi";
+
 export interface Korak {
   id?: string;
   faza: Faza;
@@ -188,6 +194,15 @@ export interface Korak {
   kktMeje?: (MejaKkt | null)[]; // po vrstnem redu kkt; null = navadna kljukica
   opremaId?: string | null; // stroj, ki ga korak zasede
   opremaMin?: number | null; // koliko minut ga zasede (ena šarža)
+  // Del G2. Vsa polja so neobvezna: stari recepti jih nimajo.
+  kljuc?: string; // stalni ključ koraka čez verzije
+  tip?: TipKoraka;
+  minOseb?: number; // 0 pri čakanju
+  skaliranje?: Skaliranje; // brez = fiksno
+  opremaKolicina?: number | null; // koliko kapacitete stroja zasede ena šarža
+  predTem?: string[]; // ključi korakov, ki morajo biti končani prej
+  vzporedno?: string[]; // ključi korakov ali DRUGI_IZDELKI
+  cakanjeDlje?: boolean; // čakanje lahko traja dlje (tudi čez noč)
 }
 
 /** Stroj (Dopolnilo 3 G). */
@@ -197,6 +212,9 @@ export interface Oprema {
   ureNaDan: number;
   nadomestekId: string | null;
   aktivna: boolean;
+  vrsta?: "ozko_grlo" | "pribor"; // planer upošteva samo ozka grla
+  kapaciteta?: number | null;
+  enota?: string | null;
 }
 
 /** Vsebina recepta, kot jo ureja admin (brez id-ja in verzije). */

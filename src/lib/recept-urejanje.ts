@@ -2,7 +2,7 @@
 // in opis razlik med verzijami. Čista logika – uporablja jo strežnik
 // (pred shranjevanjem) in urejevalnik (sproti, za opozorila).
 
-import { SKLADISCA, VRSTE_NALOG, type Faza, type MejaKkt, type ReceptVsebina, type Surovina } from "./podatki/tipi";
+import { DRUGI_IZDELKI, SKALIRANJA, SKLADISCA, VRSTE_NALOG, type Faza, type MejaKkt, type ReceptVsebina, type Surovina } from "./podatki/tipi";
 import { razpolozljiveSpremenljivke } from "./preracun";
 
 /** "Česen v prahu" -> "cesen_v_prahu" (ime spremenljivke za korake). */
@@ -139,6 +139,13 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
   const dovoljene = new Set(razpolozljiveSpremenljivke({ ...osnova, koraki: [] }));
   const vhodKoraki = Array.isArray(v.koraki) ? v.koraki : [];
   if (!vhodKoraki.length) napake.push("Dodaj vsaj en korak.");
+  // Stalni ključi korakov (novi dobijo svojega)
+  const kljuciKorakov: string[] = [];
+  for (const x of vhodKoraki) {
+    let kljuc = besedilo((x as Record<string, unknown> | null)?.kljuc, 60);
+    while (!kljuc || kljuc === DRUGI_IZDELKI || kljuciKorakov.includes(kljuc)) kljuc = novKljucKoraka();
+    kljuciKorakov.push(kljuc);
+  }
   const koraki = vhodKoraki.map((x, i) => {
     const k = (x ?? {}) as Record<string, unknown>;
     const t = besedilo(k.besedilo, 2000);
@@ -180,6 +187,7 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
       videoUrl,
       stdCasMin: neobvezno(k.stdCasMin),
       ...stroj(k, i, napake),
+      ...modelKoraka(k, i, kljuciKorakov, napake),
       kkt: kkt.map((x) => x.b),
       ...(kkt.some((x) => x.meja) ? { kktMeje: kkt.map((x) => x.meja) } : {}),
     };
@@ -195,6 +203,32 @@ function stroj(k: Record<string, unknown>, i: number, napake: string[]) {
   const opremaMin = opremaId ? Number(k.opremaMin) : null;
   if (opremaMin !== null && !(opremaMin > 0)) napake.push(`Korak ${i + 1}: vpiši, koliko minut je stroj zaseden.`);
   return { opremaId, opremaMin };
+}
+
+export const novKljucKoraka = () => `k${Math.random().toString(36).slice(2, 10)}`;
+
+/** Polja koraka za planer (del G2). */
+function modelKoraka(k: Record<string, unknown>, i: number, kljuci: string[], napake: string[]) {
+  const tip = k.tip === "cakanje" ? ("cakanje" as const) : ("aktivno" as const);
+  const skaliranje = SKALIRANJA.find((x) => x === k.skaliranje) ?? "fiksno";
+  const opremaKolicina = k.opremaId ? neobvezno(k.opremaKolicina) : null;
+  if (skaliranje === "po_turah" && !opremaKolicina)
+    napake.push(`Korak ${i + 1}: za »po turah« izberi stroj in vpiši, koliko kapacitete zasede.`);
+  const seznam = (x: unknown) => [...new Set((Array.isArray(x) ? x : []).map((y) => besedilo(y, 60)))];
+  // Odstranjeni koraki tiho izpadejo; »pred tem« mora kazati na korak, ki je višje na seznamu.
+  const predTem = seznam(k.predTem).filter((x) => kljuci.includes(x));
+  if (predTem.some((x) => kljuci.indexOf(x) >= i))
+    napake.push(`Korak ${i + 1}: »pred tem končano« kaže na korak, ki je za njim – popravi vrstni red.`);
+  return {
+    kljuc: kljuci[i],
+    tip,
+    minOseb: tip === "cakanje" ? 0 : Math.max(1, Math.round(neobvezno(k.minOseb) ?? 1)),
+    skaliranje,
+    opremaKolicina,
+    predTem,
+    vzporedno: seznam(k.vzporedno).filter((x) => x === DRUGI_IZDELKI || (x !== kljuci[i] && kljuci.includes(x))),
+    cakanjeDlje: tip === "cakanje" && k.cakanjeDlje === true,
+  };
 }
 
 /** Kaj se je spremenilo med dvema verzijama (za zgodovino). */
@@ -244,7 +278,11 @@ export function razlikeVerzij(stara: ReceptVsebina | null, nova: ReceptVsebina):
   seznam("Embalaža –", stara.embalaza.map(opisE), nova.embalaza.map(opisE));
 
   const opisK = (k: ReceptVsebina["koraki"][number]) =>
-    JSON.stringify([k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.kkt, k.kktMeje, k.opremaId ?? null, k.opremaMin ?? null]);
+    JSON.stringify([
+      k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.kkt, k.kktMeje, k.opremaId ?? null, k.opremaMin ?? null,
+      k.stdCasMin ?? null, k.tip ?? "aktivno", k.minOseb ?? 1, k.skaliranje ?? "fiksno", k.opremaKolicina ?? null,
+      k.predTem ?? [], k.vzporedno ?? [], k.cakanjeDlje ?? false,
+    ]);
   const n = Math.max(stara.koraki.length, nova.koraki.length);
   for (let i = 0; i < n; i++) {
     const a = stara.koraki[i];

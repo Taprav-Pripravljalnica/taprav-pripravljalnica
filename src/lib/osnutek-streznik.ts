@@ -48,13 +48,14 @@ async function okolje(od: string, ned: string, receptIds: Iterable<string> = [])
     if (r) recepti.set(id, r);
   }
   const s = await stanjeUrnika(p);
+  const oprema = await p.seznamOpreme();
   const osebe = (n: PlanNaloga) => (n.prevzelId ? [n.prevzelId] : n.vlogaId ? kdoLahko(n.vlogaId, n.datum, s) : []);
   const opravilo = (n: PlanNaloga): Opravilo => {
     const r = n.receptId ? recepti.get(n.receptId) : undefined;
-    return { datum: n.datum, min: r ? minuteNaloge(r, n.narocilo) : 0, osebe: osebe(n) };
+    return { datum: n.datum, min: r ? minuteNaloge(r, n.narocilo, oprema) : 0, osebe: osebe(n) };
   };
   const { maxUrNaDan = 6 } = await p.nastavitve();
-  return { p, naloge, recepti, s, opravilo, oprema: await p.seznamOpreme(), maxMin: maxUrNaDan * 60 };
+  return { p, naloge, recepti, s, opravilo, oprema, maxMin: maxUrNaDan * 60 };
 }
 
 export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
@@ -239,7 +240,7 @@ export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: R
       const vloga = r?.lastnikVlogaId;
       return {
         datum: n.datum,
-        min: r ? minuteNaloge(r, n.narocilo) : 0,
+        min: r ? minuteNaloge(r, n.narocilo, o.oprema) : 0,
         osebe: n.osebaId ? [n.osebaId] : vloga ? kdoLahko(vloga, n.datum, o.s) : [],
       };
     }),
@@ -273,7 +274,7 @@ export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: R
           return {
             kljuc: n.kljuc,
             ime: imena.get(n.receptId) ?? "?",
-            min: r ? minuteNaloge(r, n.narocilo) : 0,
+            min: r ? minuteNaloge(r, n.narocilo, o.oprema) : 0,
             osebaId: n.osebaId,
             razlog: n.razlog,
             nujno: n.nujno,

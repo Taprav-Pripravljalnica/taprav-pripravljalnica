@@ -168,6 +168,9 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
   - [x] 2. del – Admin → Ciklični plan, prosti dnevi, predlogi po zalogi (dodatni termin, manjša šarža, izpust). Migracija `20261212000019_cikel.sql` – **na Supabase še ni zagnana**.
 - [x] Del G (7/8) – »7 – Dopolnilo 3 G – oprema« (delovanje: SPEC.md, »Dopolnilo 3, del G«)
   - Admin → Oprema, stroj pri koraku recepta, zasedenost po dnevih v seznamu surovin. Migracija `20261212000020_oprema.sql` – **na Supabase še ni zagnana**.
+- [ ] Del G2 – »7b – model koraka in oprema« (delovanje: SPEC.md, »Dopolnilo 3, del G2«)
+  - [x] 1. del – oprema (ozko grlo / pribor, kapaciteta), polja koraka, stalni ključ koraka, skaliranje v zasedenosti in urah. Migracija `20261212000022_model_koraka.sql` – **na Supabase še ni zagnana**.
+  - [ ] 2. del – meritve po korakih (mediana kot predlog ali lastna vrednost, meri se vedno, sprememba koraka in časa od takrat), delovni način: »Na čakanje« z minimalnim časom in »lahko že začneš: …«.
 - [x] Del H (8/8) – »8 – Dopolnilo 3 H – osnutek plana«
   - [x] 1. del – Teden → »Osnutek plana« (admin): sestavi iz obhoda in cikla, razporedi po dnevih in osebah, razlog pri nalogi, ure po osebah in strojih, urejanje z izbirniki, »Potrdi plan«. Meja ur v Admin → Nastavitve. Migracija `20261212000021_osnutek.sql` – **na Supabase še ni zagnana**.
   - [x] 2. del – premikanje nalog v osnutku z vlečenjem; delovni dnevi v Admin → Nastavitve (privzeto pon–pet).
@@ -175,6 +178,9 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 ## Naslednji korak
 
 Možnosti (Jaka izbere):
+- Del G2, 2. del (meritve in delovni način).
+- **Ne pozabi (Jaka, 12. 12. 2026):** planer naj recept s korakom »čakanje lahko traja dlje« razdeli na dva dni (npr. piškoti: masa 1. dan, peka 2. dan). Podatek se že shrani, razporejanje ga še ne upošteva. Takrat upoštevati tudi »pred tem končano«, »lahko vzporedno z« in več nalog hkrati v istem stroju.
+- Del U – uvoz receptov iz MERITVE (»7c«), po 2. delu G2.
 - Samodejni prevod receptov ob shranjevanju (ko programer nastavi ključ prevajalske storitve).
 (`PREDAJA.md` je napisana – Jaka jo da programerju skupaj z dostopom do GitHuba.)
 

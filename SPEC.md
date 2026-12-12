@@ -278,3 +278,12 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 - **Urejanje:** nalogo potegneš na drug dan (ali dan in osebo izbereš z izbirnikom), odstraniš, dodaš recept (1 šarža).
 - **Delovni dnevi** (Admin → Nastavitve, privzeto pon–pet): osnutek in predlogi po obhodu dajejo nove naloge samo na te dni; ročno jih admin lahko prestavi na kateri koli prihodnji dan.
 - **Potrdi plan:** naloge gredo v plan, osebe jih dobijo, hkrati se potrdi tedenski seznam surovin.
+
+## Dopolnilo 3, del G2 (Jaka, 12. 12. 2026) – model koraka in oprema
+
+- **Oprema** ima vrsto: **ozko grlo** (kapaciteta z enoto, ure na dan, nadomestni stroj) ali **pribor**. Planer upošteva samo ozka grla. Seznam pripomočkov pri receptu (postaja) ostane, kot je.
+- **Korak recepta:** tip (aktivno / čakanje), najmanj oseb (0 pri čakanju), standardni čas za 1 šaržo, skaliranje, stroj z minutami in zasedeno kapaciteto, »pred tem končano« (samo koraki višje na seznamu), »lahko vzporedno z« (koraki ali drugi izdelki); pri čakanju najmanjši čas (polje timer) in »lahko traja dlje«.
+- **Skaliranje:** fiksno = čas na vsako polnitev največje šarže; sorazmerno = čas × količina / osnovna šarža; po turah = čas × število polnitev stroja. Stari koraki so »fiksno« (obnašanje kot prej).
+- **Ure oseb:** če imajo vsi aktivni koraki vpisan čas, se seštejejo (s skaliranjem × najmanj oseb), sicer veljajo standardni časi recepta.
+- **Meritve (2. del):** po 3 meritvah aplikacija predlaga mediano; admin jo potrdi ali vpiše svojo vrednost. Meri se vedno naprej. Ob spremembi koraka se vidi datum spremembe in sprememba časa od takrat.
+- **Še ni narejeno:** razdelitev recepta na dva dni (glej NAPREDEK.md).

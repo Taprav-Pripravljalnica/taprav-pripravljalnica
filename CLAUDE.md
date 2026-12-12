@@ -79,3 +79,6 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK.md` in v dopolnilih v
 | 12. 12. 2026 | Osnutek plana: naloge, ki so že v planu, ostanejo, kjer so, in štejejo v ure; osnutek razporeja samo nove. |
 | 12. 12. 2026 | Osnutek plana: ob več prisotnih z isto vlogo predlaga najmanj zasedeno osebo in ji ob potrditvi nalogo dodeli (v osnutku jo admin lahko pusti na vlogi). |
 | 12. 12. 2026 | Delovni dnevi so nastavitev v aplikaciji (trenutno pon–pet, lahko se spremeni). |
+| 12. 12. 2026 | Standardni čas koraka: aplikacija predlaga mediano, admin jo potrdi ali sam vpiše svojo vrednost. |
+| 12. 12. 2026 | Meritve tečejo vedno (tudi po 3 meritvah). Ob spremembi koraka se zgodovina ne izbriše: vidi se, kdaj je bil korak spremenjen in kako se je od takrat spremenil čas. |
+| 12. 12. 2026 | Razdelitev recepta na dva dni (čakanje čez noč) se mora narediti – zapisana je med odprtimi nalogami v `NAPREDEK.md`. |

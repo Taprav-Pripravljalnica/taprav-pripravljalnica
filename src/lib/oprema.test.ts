@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { zasedenost } from "./oprema";
+import { minuteNaloge } from "./osnutek";
 import { SMETANOVA_OMAKA } from "./podatki/testni-podatki";
 import type { Oprema, ReceptVsebina } from "./podatki/tipi";
 
@@ -40,5 +41,32 @@ describe("zasedenost opreme", () => {
     expect(zasedenost([n], recepti, [soker, zamrz]).map((x) => x.opremaId)).toEqual(["s"]);
     const poln = zasedenost([naloga("2031-01-06", 60)], recepti, [soker, { ...zamrz, ureNaDan: 1 }]);
     expect(poln.find((x) => x.opremaId === "s")!.nadomestek).toBeNull();
+  });
+});
+
+describe("skaliranje korakov (del G2)", () => {
+  const korak = { ...SMETANOVA_OMAKA.koraki[0], pogoj: null, opremaId: "s", opremaMin: 60, opremaKolicina: 8, stdCasMin: 10, minOseb: 2 };
+  const recept = (skaliranje: "fiksno" | "sorazmerno" | "po_turah"): ReceptVsebina => ({
+    ...SMETANOVA_OMAKA,
+    sarzaMaxKg: null,
+    koraki: [{ ...korak, skaliranje }, { ...korak, tip: "cakanje", opremaId: null, stdCasMin: null }],
+  });
+  const trojna = { nacin: "sarze" as const, sarze: 3, kosi: {} };
+  const stroj: Oprema = { ...soker, kapaciteta: 10 };
+  const min = (s: "fiksno" | "sorazmerno" | "po_turah", o = stroj) =>
+    zasedenost([{ datum: "2031-01-06", receptId: "r", narocilo: trojna }], new Map([["r", recept(s)]]), [o])[0]?.minute;
+
+  it("čas stroja: fiksno, sorazmerno, po turah; pribor ne šteje", () => {
+    expect(min("fiksno")).toBe(60);
+    expect(min("sorazmerno")).toBe(180);
+    expect(min("po_turah")).toBe(180); // 3 × 8 GN v stroj z 10 GN = 3 ture
+    expect(min("po_turah", { ...stroj, kapaciteta: 30 })).toBe(60);
+    expect(min("fiksno", { ...stroj, vrsta: "pribor" })).toBeUndefined();
+  });
+
+  it("ure oseb iz aktivnih korakov; brez časa pri koraku velja čas recepta", () => {
+    expect(minuteNaloge(recept("sorazmerno"), trojna)).toBe(60); // 10 min × 3 × 2 osebi
+    const brez = { ...recept("sorazmerno"), koraki: [{ ...korak, stdCasMin: null }] };
+    expect(minuteNaloge(brez, trojna)).toBe(minuteNaloge({ ...brez, koraki: [] }, trojna));
   });
 });

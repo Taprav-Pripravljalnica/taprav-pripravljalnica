@@ -272,6 +272,17 @@ export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: st
   ["fiksne_naloge", "teden_cikla", "integer check (teden_cikla between 1 and 52)"],
   ["koraki", "oprema_id", "text references oprema(id)"],
   ["koraki", "oprema_min", "real check (oprema_min > 0)"],
+  ["oprema", "vrsta", "text not null default 'ozko_grlo' check (vrsta in ('ozko_grlo','pribor'))"],
+  ["oprema", "kapaciteta", "real check (kapaciteta > 0)"],
+  ["oprema", "enota", "text"],
+  ["koraki", "kljuc", "text"],
+  ["koraki", "tip", "text not null default 'aktivno' check (tip in ('aktivno','cakanje'))"],
+  ["koraki", "min_oseb", "integer not null default 1 check (min_oseb >= 0)"],
+  ["koraki", "skaliranje", "text not null default 'fiksno' check (skaliranje in ('fiksno','sorazmerno','po_turah'))"],
+  ["koraki", "oprema_kolicina", "real check (oprema_kolicina > 0)"],
+  ["koraki", "pred_tem", "text not null default '[]'"],
+  ["koraki", "vzporedno", "text not null default '[]'"],
+  ["koraki", "cakanje_dlje", "integer not null default 0"],
 ];
 
 /** Indeksi, ki se ustvarijo po dopolnitvah. */

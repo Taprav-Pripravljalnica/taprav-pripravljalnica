@@ -51,6 +51,8 @@ import type {
   Vloga,
   DelovnaVloga,
   Oprema,
+  Skaliranje,
+  TipKoraka,
   Osnutek,
   OsnutekNaloga,
   Urnik,
@@ -280,16 +282,19 @@ export class PostgresPodatki implements Podatki {
       ureNaDan: Number(v.ure_na_dan),
       nadomestekId: (v.nadomestek_id as string | null) ?? null,
       aktivna: v.aktivna === true,
+      vrsta: v.vrsta as Oprema["vrsta"],
+      kapaciteta: st(v.kapaciteta),
+      enota: (v.enota as string | null) ?? null,
     }));
   }
 
   async shraniOpremo(v: Omit<Oprema, "id">, id?: string): Promise<string> {
-    const polja = [v.ime, v.ureNaDan, v.nadomestekId, v.aktivna];
+    const polja = [v.ime, v.ureNaDan, v.nadomestekId, v.aktivna, v.vrsta ?? "ozko_grlo", v.kapaciteta ?? null, v.enota ?? null];
     if (id) {
-      await this.db.q("update oprema set ime = $1, ure_na_dan = $2, nadomestek_id = $3, aktivna = $4 where id = $5", [...polja, id]);
+      await this.db.q("update oprema set ime = $1, ure_na_dan = $2, nadomestek_id = $3, aktivna = $4, vrsta = $5, kapaciteta = $6, enota = $7 where id = $8", [...polja, id]);
       return id;
     }
-    const [n] = await this.db.q("insert into oprema (ime, ure_na_dan, nadomestek_id, aktivna) values ($1,$2,$3,$4) returning id", polja);
+    const [n] = await this.db.q("insert into oprema (ime, ure_na_dan, nadomestek_id, aktivna, vrsta, kapaciteta, enota) values ($1,$2,$3,$4,$5,$6,$7) returning id", polja);
     return n.id as string;
   }
 
@@ -488,6 +493,14 @@ export class PostgresPodatki implements Podatki {
           stdCasMin: st(k.std_cas_min),
           opremaId: (k.oprema_id as string | null) ?? null,
           opremaMin: st(k.oprema_min),
+          kljuc: (k.kljuc as string | null) ?? (k.id as string),
+          tip: k.tip as TipKoraka,
+          minOseb: Number(k.min_oseb),
+          skaliranje: k.skaliranje as Skaliranje,
+          opremaKolicina: st(k.oprema_kolicina),
+          predTem: JSON.parse(k.pred_tem as string) as string[],
+          vzporedno: JSON.parse(k.vzporedno as string) as string[],
+          cakanjeDlje: k.cakanje_dlje === true,
           kkt: preverjanja.map((x) => x.besedilo as string),
           ...mejeIzVrstic(preverjanja),
         };
@@ -554,9 +567,11 @@ export class PostgresPodatki implements Podatki {
         );
       for (const [i, k] of v.koraki.entries()) {
         const [kr] = await t.q(
-          `insert into koraki (recept_id, vrstni_red, faza, besedilo, pogoj, timer_min, video_url, std_cas_min, oprema_id, oprema_min)
-           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`,
-          [rid, i, k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.stdCasMin, k.opremaId ?? null, k.opremaMin ?? null],
+          `insert into koraki (recept_id, vrstni_red, faza, besedilo, pogoj, timer_min, video_url, std_cas_min, oprema_id, oprema_min, kljuc, tip, min_oseb, skaliranje, oprema_kolicina, pred_tem, vzporedno, cakanje_dlje)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) returning id`,
+          [rid, i, k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.stdCasMin, k.opremaId ?? null, k.opremaMin ?? null,
+            k.kljuc ?? null, k.tip ?? "aktivno", k.minOseb ?? 1, k.skaliranje ?? "fiksno", k.opremaKolicina ?? null,
+            JSON.stringify(k.predTem ?? []), JSON.stringify(k.vzporedno ?? []), !!k.cakanjeDlje],
         );
         for (const [j, b] of k.kkt.entries())
           await t.q(

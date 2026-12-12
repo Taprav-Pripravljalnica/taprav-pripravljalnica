@@ -4,9 +4,9 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from "lucide-react";
 import { useB } from "@/components/jezik";
-import { SKLADISCA, VRSTE_NALOG, type DelovnaVloga, type Faza, type Oprema, type Recept, type ReceptVsebina, type Surovina } from "@/lib/podatki/tipi";
+import { DRUGI_IZDELKI, SKALIRANJA, SKLADISCA, TIPI_KORAKA, VRSTE_NALOG, type DelovnaVloga, type Faza, type Oprema, type Recept, type ReceptVsebina, type Skaliranje, type TipKoraka, type Surovina } from "@/lib/podatki/tipi";
 import { besediloKoraka, fmt, preracunaj, razpolozljiveSpremenljivke } from "@/lib/preracun";
-import { NapakaRecepta, kljucIzImena, preveriRecept } from "@/lib/recept-urejanje";
+import { NapakaRecepta, kljucIzImena, novKljucKoraka, preveriRecept } from "@/lib/recept-urejanje";
 import { dodajSurovinoAkcija, shraniReceptAkcija } from "./akcije";
 
 // --- Stanje urejevalnika (besedila, da se polja lahko prazna urejajo) -------
@@ -28,6 +28,15 @@ type KorakU = {
   videoUrl: string;
   opremaId: string;
   opremaMin: string;
+  opremaKolicina: string;
+  kljuc: string;
+  tip: TipKoraka;
+  minOseb: string;
+  stdCasMin: string;
+  skaliranje: Skaliranje;
+  predTem: string[];
+  vzporedno: string[];
+  cakanjeDlje: boolean;
   kkt: Vrsta[];
 };
 type Stanje = {
@@ -105,6 +114,15 @@ function zacetnoStanje(r: Recept | null): Stanje {
       videoUrl: k.videoUrl ?? "",
       opremaId: k.opremaId ?? "",
       opremaMin: s2(k.opremaMin),
+      opremaKolicina: s2(k.opremaKolicina),
+      kljuc: k.kljuc ?? novKljucKoraka(),
+      tip: k.tip ?? "aktivno",
+      minOseb: s2(k.minOseb || 1),
+      stdCasMin: s2(k.stdCasMin),
+      skaliranje: k.skaliranje ?? "fiksno",
+      predTem: k.predTem ?? [],
+      vzporedno: k.vzporedno ?? [],
+      cakanjeDlje: k.cakanjeDlje ?? false,
       kkt: vrste(k.kkt).map((x, j) => {
         const m = k.kktMeje?.[j];
         return { ...x, meja: m ? { enota: m.enota, min: s2(m.min), max: s2(m.max) } : null };
@@ -158,9 +176,17 @@ function vVsebino(s: Stanje, surovine: Surovina[]) {
       pogoj: k.pogoj || null,
       timerMin: st(k.timerMin),
       videoUrl: k.videoUrl || null,
-      stdCasMin: null,
+      stdCasMin: st(k.stdCasMin),
       opremaId: k.opremaId || null,
       opremaMin: st(k.opremaMin),
+      opremaKolicina: st(k.opremaKolicina),
+      kljuc: k.kljuc,
+      tip: k.tip,
+      minOseb: st(k.minOseb) ?? 1,
+      skaliranje: k.skaliranje,
+      predTem: k.predTem,
+      vzporedno: k.vzporedno,
+      cakanjeDlje: k.cakanjeDlje,
       kkt: k.kkt.map((x) => x.t),
       kktMeje: k.kkt.map((x) => (x.meja ? { enota: x.meja.enota, min: st(x.meja.min), max: st(x.meja.max) } : null)),
     })),
@@ -638,6 +664,19 @@ export function Urejevalnik({
       <Razdelek naslov={B.urejevalnik.koraki}>
         {s.koraki.map((k, i) => {
           const spremeni = (v: Partial<KorakU>) => nastavi("koraki", s.koraki.map((y) => (y.uid === k.uid ? { ...y, ...v } : y)));
+          const stroj = oprema.find((o) => o.id === k.opremaId);
+          const izbira = (seznam: "predTem" | "vzporedno", kljuc: string, oznaka: string) => (
+            <label key={kljuc} className="flex min-h-10 items-center gap-2 text-lg">
+              <input
+                type="checkbox"
+                checked={k[seznam].includes(kljuc)}
+                onChange={(e) => spremeni({ [seznam]: e.target.checked ? [...k[seznam], kljuc] : k[seznam].filter((x) => x !== kljuc) })}
+                className="h-6 w-6 shrink-0"
+              />
+              {oznaka}
+            </label>
+          );
+          const imeKoraka = (y: KorakU, j: number) => `${j + 1}. ${y.besedilo.slice(0, 40)}`;
           return (
             <div key={k.uid} className="flex flex-col gap-3 rounded-xl border-2 border-gray-300 p-3">
               <div className="flex items-center justify-between gap-2">
@@ -682,11 +721,35 @@ export function Urejevalnik({
                   {besediloKoraka(k.besedilo, zaPreracun, preracun).map((d, j) => (d.tip === "vrednost" ? <b key={j}>{d.vsebina}</b> : <span key={j}>{d.vsebina}</span>))}
                 </p>
               )}
+              <div className="grid gap-3 md:grid-cols-4">
+                <Polje oznaka={B.korak.tip}>
+                  <select value={k.tip} onChange={(e) => spremeni({ tip: e.target.value as TipKoraka })} className={polje}>
+                    {TIPI_KORAKA.map((x) => (
+                      <option key={x} value={x}>{B.korak.tipi[x]}</option>
+                    ))}
+                  </select>
+                </Polje>
+                <Polje oznaka={B.korak.stdCas}>
+                  <input inputMode="decimal" value={k.stdCasMin} onChange={(e) => spremeni({ stdCasMin: e.target.value })} className={polje} />
+                </Polje>
+                <Polje oznaka={B.korak.skaliranje}>
+                  <select value={k.skaliranje} onChange={(e) => spremeni({ skaliranje: e.target.value as Skaliranje })} className={polje}>
+                    {SKALIRANJA.map((x) => (
+                      <option key={x} value={x}>{B.korak.skaliranja[x]}</option>
+                    ))}
+                  </select>
+                </Polje>
+                {k.tip === "aktivno" && (
+                  <Polje oznaka={B.korak.minOseb}>
+                    <input inputMode="numeric" value={k.minOseb} onChange={(e) => spremeni({ minOseb: e.target.value })} className={polje} />
+                  </Polje>
+                )}
+              </div>
               <div className="grid gap-3 md:grid-cols-3">
                 <Polje oznaka={B.urejevalnik.pogoj}>
                   <input value={k.pogoj} onChange={(e) => spremeni({ pogoj: e.target.value })} className={`${polje} font-mono`} />
                 </Polje>
-                <Polje oznaka={B.urejevalnik.timer}>
+                <Polje oznaka={k.tip === "cakanje" ? B.korak.minCakanje : B.urejevalnik.timer}>
                   <input inputMode="decimal" value={k.timerMin} onChange={(e) => spremeni({ timerMin: e.target.value })} className={polje} />
                 </Polje>
                 <Polje oznaka={B.urejevalnik.video}>
@@ -697,7 +760,7 @@ export function Urejevalnik({
                 <Polje oznaka={B.urejevalnik.stroj}>
                   <select value={k.opremaId} onChange={(e) => spremeni({ opremaId: e.target.value })} className={polje}>
                     <option value="">–</option>
-                    {oprema.filter((o) => o.aktivna || o.id === k.opremaId).map((o) => (
+                    {oprema.filter((o) => (o.aktivna && o.vrsta !== "pribor") || o.id === k.opremaId).map((o) => (
                       <option key={o.id} value={o.id}>{o.ime}</option>
                     ))}
                   </select>
@@ -707,7 +770,34 @@ export function Urejevalnik({
                     <input inputMode="decimal" value={k.opremaMin} onChange={(e) => spremeni({ opremaMin: e.target.value })} className={polje} />
                   </Polje>
                 )}
+                {k.opremaId && (
+                  <Polje oznaka={B.korak.kapaciteta(stroj?.enota ?? "", stroj?.kapaciteta ?? null)}>
+                    <input inputMode="decimal" value={k.opremaKolicina} onChange={(e) => spremeni({ opremaKolicina: e.target.value })} className={polje} />
+                  </Polje>
+                )}
               </div>
+              {k.tip === "cakanje" && (
+                <label className="flex min-h-10 items-center gap-2 text-lg">
+                  <input type="checkbox" checked={k.cakanjeDlje} onChange={(e) => spremeni({ cakanjeDlje: e.target.checked })} className="h-6 w-6 shrink-0" />
+                  {B.korak.dlje}
+                </label>
+              )}
+              <details>
+                <summary className="min-h-10 cursor-pointer text-lg font-semibold">
+                  {B.korak.odvisnosti(k.predTem.length, k.vzporedno.length)}
+                </summary>
+                <div className="grid gap-3 md:grid-cols-2">
+                  <fieldset>
+                    <legend className="text-base font-semibold text-gray-700">{B.korak.predTem}</legend>
+                    {s.koraki.map((y, j) => (y.uid !== k.uid && (j < i || k.predTem.includes(y.kljuc)) ? izbira("predTem", y.kljuc, imeKoraka(y, j)) : null))}
+                  </fieldset>
+                  <fieldset>
+                    <legend className="text-base font-semibold text-gray-700">{B.korak.vzporedno}</legend>
+                    {izbira("vzporedno", DRUGI_IZDELKI, B.korak.drugi)}
+                    {s.koraki.map((y, j) => (y.uid !== k.uid ? izbira("vzporedno", y.kljuc, imeKoraka(y, j)) : null))}
+                  </fieldset>
+                </div>
+              </details>
               <span className="text-base font-semibold text-gray-700">{B.urejevalnik.kkt}</span>
               <SeznamBesedil stevilcne vrednost={k.kkt} onChange={(v) => spremeni({ kkt: v })} oznaka={B.urejevalnik.kkt} />
             </div>
@@ -715,7 +805,7 @@ export function Urejevalnik({
         })}
         <button
           type="button"
-          onClick={() => nastavi("koraki", [...s.koraki, { uid: uid(), faza: "delo", besedilo: "", pogoj: "", timerMin: "", videoUrl: "", opremaId: "", opremaMin: "", kkt: [] }])}
+          onClick={() => nastavi("koraki", [...s.koraki, { uid: uid(), faza: "delo", besedilo: "", pogoj: "", timerMin: "", videoUrl: "", opremaId: "", opremaMin: "", opremaKolicina: "", kljuc: novKljucKoraka(), tip: "aktivno", minOseb: "1", stdCasMin: "", skaliranje: "sorazmerno", predTem: [], vzporedno: [], cakanjeDlje: false, kkt: [] }])}
           className={dodajGumb}
         >
           <Plus size={22} /> {B.urejevalnik.dodajKorak}

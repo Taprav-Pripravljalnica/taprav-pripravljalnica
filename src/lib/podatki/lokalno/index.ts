@@ -54,6 +54,8 @@ import type {
   Vloga,
   DelovnaVloga,
   Oprema,
+  Skaliranje,
+  TipKoraka,
   Osnutek,
   OsnutekNaloga,
   Urnik,
@@ -237,18 +239,21 @@ export class LokalniPodatki implements Podatki {
       ureNaDan: v.ure_na_dan as number,
       nadomestekId: (v.nadomestek_id as string | null) ?? null,
       aktivna: v.aktivna === 1,
+      vrsta: v.vrsta as Oprema["vrsta"],
+      kapaciteta: (v.kapaciteta as number | null) ?? null,
+      enota: (v.enota as string | null) ?? null,
     }));
   }
 
   async shraniOpremo(v: Omit<Oprema, "id">, id?: string): Promise<string> {
-    const polja = [v.ime, v.ureNaDan, v.nadomestekId, v.aktivna ? 1 : 0];
+    const polja = [v.ime, v.ureNaDan, v.nadomestekId, v.aktivna ? 1 : 0, v.vrsta ?? "ozko_grlo", v.kapaciteta ?? null, v.enota ?? null];
     if (id) {
-      this.db.prepare("update oprema set ime = ?, ure_na_dan = ?, nadomestek_id = ?, aktivna = ? where id = ?").run(...polja, id);
+      this.db.prepare("update oprema set ime = ?, ure_na_dan = ?, nadomestek_id = ?, aktivna = ?, vrsta = ?, kapaciteta = ?, enota = ? where id = ?").run(...polja, id);
       return id;
     }
     const nov = randomUUID();
     this.db
-      .prepare("insert into oprema (ime, ure_na_dan, nadomestek_id, aktivna, id, ustvarjeno) values (?,?,?,?,?,?)")
+      .prepare("insert into oprema (ime, ure_na_dan, nadomestek_id, aktivna, vrsta, kapaciteta, enota, id, ustvarjeno) values (?,?,?,?,?,?,?,?,?)")
       .run(...polja, nov, new Date().toISOString());
     return nov;
   }
@@ -451,6 +456,14 @@ export class LokalniPodatki implements Podatki {
           stdCasMin: (k.std_cas_min as number | null) ?? null,
           opremaId: (k.oprema_id as string | null) ?? null,
           opremaMin: (k.oprema_min as number | null) ?? null,
+          kljuc: (k.kljuc as string | null) ?? (k.id as string),
+          tip: k.tip as TipKoraka,
+          minOseb: k.min_oseb as number,
+          skaliranje: k.skaliranje as Skaliranje,
+          opremaKolicina: (k.oprema_kolicina as number | null) ?? null,
+          predTem: JSON.parse(k.pred_tem as string) as string[],
+          vzporedno: JSON.parse(k.vzporedno as string) as string[],
+          cakanjeDlje: k.cakanje_dlje === 1,
           kkt: preverjanja.map((x) => x.besedilo as string),
           ...mejeIzVrstic(preverjanja),
         };
@@ -542,9 +555,11 @@ export class LokalniPodatki implements Podatki {
         const kid = randomUUID();
         this.db
           .prepare(
-            "insert into koraki (id, recept_id, vrstni_red, faza, besedilo, pogoj, timer_min, video_url, std_cas_min, oprema_id, oprema_min) values (?,?,?,?,?,?,?,?,?,?,?)",
+            "insert into koraki (id, recept_id, vrstni_red, faza, besedilo, pogoj, timer_min, video_url, std_cas_min, oprema_id, oprema_min, kljuc, tip, min_oseb, skaliranje, oprema_kolicina, pred_tem, vzporedno, cakanje_dlje) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
           )
-          .run(kid, r, i, k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.stdCasMin, k.opremaId ?? null, k.opremaMin ?? null);
+          .run(kid, r, i, k.faza, k.besedilo, k.pogoj, k.timerMin, k.videoUrl, k.stdCasMin, k.opremaId ?? null, k.opremaMin ?? null,
+            k.kljuc ?? kid, k.tip ?? "aktivno", k.minOseb ?? 1, k.skaliranje ?? "fiksno", k.opremaKolicina ?? null,
+            JSON.stringify(k.predTem ?? []), JSON.stringify(k.vzporedno ?? []), k.cakanjeDlje ? 1 : 0);
         k.kkt.forEach((b, j) =>
           this.db
             .prepare("insert into koraki_kkt (id, korak_id, besedilo, vrstni_red, enota, meja_min, meja_max) values (?,?,?,?,?,?,?)")

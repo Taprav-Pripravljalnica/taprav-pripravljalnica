@@ -1,7 +1,7 @@
 // Oprema (Dopolnilo 3 G): zasedenost strojev po dnevih. Čista logika brez baze.
 
 import { pogojVelja, preracunaj } from "./preracun";
-import type { NarociloKolicine, Oprema, ReceptVsebina } from "./podatki/tipi";
+import type { Korak, NarociloKolicine, Oprema, ReceptVsebina } from "./podatki/tipi";
 
 export interface NalogaZaOpremo {
   datum: string;
@@ -24,7 +24,18 @@ export function steviloSarz(r: ReceptVsebina, narocilo: NarociloKolicine | null,
   return r.sarzaMaxKg && narocilo ? Math.max(1, Math.ceil(skupajG / 1000 / r.sarzaMaxKg - 1e-9)) : 1;
 }
 
-/** Sešteje čas strojev po dnevih. Naloga, večja od največje šarže, šteje večkrat; brez količine enkrat. */
+/**
+ * Kolikokrat se za to količino ponovi čas koraka: fiksno = na vsako polnitev največje šarže,
+ * sorazmerno = po količini glede na osnovno šaržo, po turah = po polnitvah stroja.
+ */
+export function ponovitve(k: Korak, sarz: number, faktor: number, kapaciteta?: number | null): number {
+  if (k.skaliranje === "sorazmerno") return faktor;
+  if (k.skaliranje === "po_turah" && k.opremaKolicina && kapaciteta)
+    return Math.max(1, Math.ceil((k.opremaKolicina * faktor) / kapaciteta - 1e-9));
+  return sarz;
+}
+
+/** Sešteje čas ozkih grl po dnevih (pribor ne šteje). */
 export function zasedenost(
   naloge: readonly NalogaZaOpremo[],
   recepti: ReadonlyMap<string, ReceptVsebina>,
@@ -37,10 +48,12 @@ export function zasedenost(
     if (!r) continue;
     const p = preracunaj(r, n.narocilo ?? { nacin: "sarze", sarze: 1, kosi: {} });
     const sarz = steviloSarz(r, n.narocilo, p.skupajG);
+    const faktor = r.osnovnaSarzaG ? p.skupajG / r.osnovnaSarzaG : 1;
     for (const k of r.koraki) {
-      if (!k.opremaId || !k.opremaMin || !stroji.has(k.opremaId) || !pogojVelja(k.pogoj, p)) continue;
-      const kljuc = `${n.datum}|${k.opremaId}`;
-      minute.set(kljuc, (minute.get(kljuc) ?? 0) + sarz * k.opremaMin);
+      const stroj = k.opremaId ? stroji.get(k.opremaId) : undefined;
+      if (!stroj || stroj.vrsta === "pribor" || !k.opremaMin || !pogojVelja(k.pogoj, p)) continue;
+      const kljuc = `${n.datum}|${stroj.id}`;
+      minute.set(kljuc, (minute.get(kljuc) ?? 0) + ponovitve(k, sarz, faktor, stroj.kapaciteta) * k.opremaMin);
     }
   }
   return [...minute]

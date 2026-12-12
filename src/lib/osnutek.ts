@@ -1,14 +1,26 @@
 // Osnutek plana (Dopolnilo 3 H): razporeditev nalog po dnevih in osebah. Čista logika brez baze.
 
 import { danVTednu } from "./datum";
-import { steviloSarz, zasedenost, type NalogaZaOpremo } from "./oprema";
-import { preracunaj } from "./preracun";
+import { ponovitve, steviloSarz, zasedenost, type NalogaZaOpremo } from "./oprema";
+import { pogojVelja, preracunaj } from "./preracun";
 import type { NarociloKolicine, Oprema, ReceptVsebina } from "./podatki/tipi";
 
-/** Aktivno delo po standardnih časih recepta. */
-export function minuteNaloge(r: ReceptVsebina, narocilo: NarociloKolicine | null): number {
-  const skupajG = preracunaj(r, narocilo ?? { nacin: "sarze", sarze: 1, kosi: {} }).skupajG;
-  return (r.stdCasPripravaMin + r.stdCasDeloMin + r.stdCasPospravljanjeMin) * steviloSarz(r, narocilo, skupajG);
+/**
+ * Minute dela oseb. Če imajo vsi aktivni koraki vpisan čas, se seštejejo koraki (skaliranje, število oseb),
+ * sicer veljajo standardni časi recepta.
+ */
+export function minuteNaloge(r: ReceptVsebina, narocilo: NarociloKolicine | null, oprema: readonly Oprema[] = []): number {
+  const p = preracunaj(r, narocilo ?? { nacin: "sarze", sarze: 1, kosi: {} });
+  const sarz = steviloSarz(r, narocilo, p.skupajG);
+  const aktivni = r.koraki.filter((k) => k.tip !== "cakanje" && pogojVelja(k.pogoj, p));
+  if (!aktivni.length || aktivni.some((k) => !k.stdCasMin))
+    return (r.stdCasPripravaMin + r.stdCasDeloMin + r.stdCasPospravljanjeMin) * sarz;
+  const faktor = r.osnovnaSarzaG ? p.skupajG / r.osnovnaSarzaG : 1;
+  const kapaciteta = new Map(oprema.map((o) => [o.id, o.kapaciteta]));
+  return aktivni.reduce(
+    (a, k) => a + k.stdCasMin! * ponovitve(k, sarz, faktor, kapaciteta.get(k.opremaId ?? "")) * Math.max(1, k.minOseb ?? 1),
+    0,
+  );
 }
 
 export interface Opravilo {
@@ -56,7 +68,7 @@ export function razporedi<T extends ZaRazporeditev>(novi: readonly T[], o: Okolj
   const vrsta = [...novi].sort((a, b) => Number(b.nujno) - Number(a.nujno) || (a.rok ?? "9999").localeCompare(b.rok ?? "9999"));
   return vrsta.map((n) => {
     const r = o.recepti.get(n.receptId)!;
-    const min = minuteNaloge(r, n.narocilo);
+    const min = minuteNaloge(r, n.narocilo, o.oprema);
     const od = r.najzgodnejeDan ?? 1;
     const primerni = o.dnevi.filter((d) => danVTednu(d) >= od);
     const dnevi = n.datum ? [n.datum] : primerni.length ? primerni : o.dnevi;

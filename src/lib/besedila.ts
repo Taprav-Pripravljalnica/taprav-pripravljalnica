@@ -442,11 +442,32 @@ export const sl = {
     shranjeno: "Nastavitve so shranjene.",
   },
 
+  korak: {
+    tip: "Tip koraka",
+    tipi: { aktivno: "Aktivno (oseba dela)", cakanje: "Čakanje (izdelek čaka)" },
+    stdCas: "Standardni čas za 1 šaržo (min)",
+    skaliranje: "Čas glede na količino",
+    skaliranja: { fiksno: "Fiksno (na polnitev)", sorazmerno: "Sorazmerno s količino", po_turah: "Po turah stroja" },
+    minOseb: "Najmanj oseb",
+    minCakanje: "Najmanj čakanja (min)",
+    dlje: "Čakanje lahko traja dlje (tudi čez noč)",
+    kapaciteta: (enota: string, max: number | null) =>
+      `Zasede kapacitete (1 šarža)${max ? ` od ${String(max).replace(".", ",")}` : ""} ${enota}`.trim(),
+    odvisnosti: (pred: number, vzp: number) => `Vrstni red in vzporedno delo (${pred} prej, ${vzp} vzporedno)`,
+    predTem: "Pred tem mora biti končano",
+    vzporedno: "Lahko teče vzporedno z",
+    drugi: "drugi izdelki",
+  },
+
   oprema: {
     pojasnilo: "Stroji in koliko ur na dan so na voljo. Pri koraku recepta izbereš stroj; zasedenost po dnevih vidiš v seznamu surovin tedna.",
     ime: "Ime stroja",
     ureNaDan: "Ur na dan",
     nadomestek: "Nadomestni stroj",
+    vrsta: "Vrsta",
+    vrste: { ozko_grlo: "Ozko grlo (planer upošteva)", pribor: "Pribor (samo za postajo)" },
+    kapaciteta: "Kapaciteta",
+    enota: "Enota (npr. GN)",
     brez: "brez",
     nov: "Nov stroj",
     prazno: "Ni še nobenega stroja.",
