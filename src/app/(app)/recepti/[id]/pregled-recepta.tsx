@@ -72,10 +72,15 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
 
       <Razdelek naslov={B.recepti.sestavine}>
         <ul className="divide-y divide-gray-200">
-          {p.sestavine.map((s) => (
-            <li key={s.kljuc} className="flex justify-between gap-4 py-2 text-xl">
-              <span>{s.ime}</span>
-              <b className="tabular-nums">{fmt(s.g)} g</b>
+          {p.sestavine.map((s, i) => (
+            <li key={s.kljuc} className="flex flex-col py-2 text-xl">
+              {s.skupina && s.skupina !== p.sestavine[i - 1]?.skupina && (
+                <span className="text-base font-bold text-gray-600">{s.skupina}</span>
+              )}
+              <span className="flex justify-between gap-4">
+                <span>{s.ime}</span>
+                <b className="tabular-nums">{fmt(s.g)} g</b>
+              </span>
             </li>
           ))}
         </ul>

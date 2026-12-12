@@ -2,7 +2,7 @@
 
 import { ponovitve, steviloSarz } from "./oprema";
 import { pogojVelja, preracunaj } from "./preracun";
-import type { IzvedbaZaRezultate, Korak, Oprema, ReceptVerzija, ReceptVsebina } from "./podatki/tipi";
+import type { IzvedbaZaRezultate, Korak, Oprema, ReceptVerzija, ReceptVsebina, UvozenaMeritev } from "./podatki/tipi";
 
 export const MIN_MERITEV = 3;
 
@@ -78,8 +78,15 @@ export function povzetekKoraka(
   verzije: readonly ReceptVerzija[],
   izvedbe: readonly IzvedbaZaRezultate[],
   oprema: readonly Oprema[],
+  uvozene: readonly UvozenaMeritev[] = [],
 ): PovzetekKoraka {
   const vse = meritveKoraka(korak, izvedbe, new Map(verzije.map((v) => [v.verzija, v.vsebina])), oprema);
+  const kapaciteta = oprema.find((o) => o.id === korak.opremaId)?.kapaciteta;
+  for (const m of uvozene) {
+    if (m.korakKljuc !== korak.kljuc) continue;
+    const sarz = Math.max(1, Math.ceil(m.faktor - 1e-9));
+    vse.push({ verzija: m.verzija, min: m.minute / ponovitve(korak, sarz, m.faktor, kapaciteta) });
+  }
   const s = zadnjaSprememba(korak, verzije);
   const od = s?.verzija ?? 0;
   const po = vse.filter((m) => m.verzija >= od).map((m) => m.min);

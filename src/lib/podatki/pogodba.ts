@@ -714,5 +714,24 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect((await p.receptPoId(r.id))!.koraki[1]).toMatchObject(g2);
       expect((await p.receptVerzija(r.id, r.trenutnaVerzija + 1))!.koraki[0]).toMatchObject({ opremaId: id, opremaMin: 45 });
     });
+
+    it("uvoz: povezava z receptom, skupina sestavine in uvožene meritve", async () => {
+      const p = await nova();
+      const u = (await p.seznamUporabnikov())[0];
+      const r = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
+      await p.shraniRecept({ ...r, sestavine: r.sestavine.map((x, i) => (i === 0 ? { ...x, skupina: "Testo" } : x)) }, u.id, r.id);
+      const po = (await p.receptPoId(r.id))!;
+      expect(po.sestavine[0].skupina).toBe("Testo");
+      expect(po.sestavine[1].skupina).toBeUndefined();
+
+      await p.shraniUvozPovezavo("ABC", r.id);
+      await p.shraniUvozPovezavo("ABC", r.id);
+      expect(await p.uvozPovezave()).toEqual([{ izdelekId: "ABC", receptId: r.id }]);
+
+      const m = { meritevId: "M1", korakKljuc: "ABC-01", receptId: r.id, verzija: 2, datum: "2026-11-04", minute: 6.5, faktor: 0.5 };
+      await p.shraniUvozeneMeritve([m, { ...m, meritevId: "M2", datum: null }]);
+      await p.shraniUvozeneMeritve([{ ...m, minute: 7, verzija: 9 }]);
+      expect(await p.uvozeneMeritve(r.id)).toEqual([{ ...m, minute: 7 }, { ...m, meritevId: "M2", datum: null }]);
+    });
   });
 }

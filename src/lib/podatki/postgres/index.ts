@@ -51,6 +51,7 @@ import type {
   Vloga,
   DelovnaVloga,
   Oprema,
+  UvozenaMeritev,
   Skaliranje,
   TipKoraka,
   Osnutek,
@@ -275,6 +276,42 @@ export class PostgresPodatki implements Podatki {
 
   // --- Oprema -------------------------------------------------------------
 
+  async uvozPovezave() {
+    return (await this.db.q("select * from uvoz_recepti")).map((v) => ({
+      izdelekId: v.izdelek_id as string,
+      receptId: v.recept_id as string,
+    }));
+  }
+
+  async shraniUvozPovezavo(izdelekId: string, receptId: string) {
+    await this.db.q(
+      "insert into uvoz_recepti (izdelek_id, recept_id) values ($1,$2) on conflict (izdelek_id) do update set recept_id = excluded.recept_id",
+      [izdelekId, receptId],
+    );
+  }
+
+  async uvozeneMeritve(receptId: string): Promise<UvozenaMeritev[]> {
+    return (
+      await this.db.q("select *, datum::text as dan from uvoz_meritve where recept_id = $1 order by meritev_id, korak_kljuc", [receptId])
+    ).map((v) => ({
+      meritevId: v.meritev_id as string,
+      korakKljuc: v.korak_kljuc as string,
+      receptId: v.recept_id as string,
+      verzija: v.verzija as number,
+      datum: (v.dan as string | null) ?? null,
+      minute: v.minute as number,
+      faktor: v.faktor as number,
+    }));
+  }
+
+  async shraniUvozeneMeritve(m: UvozenaMeritev[]) {
+    for (const x of m)
+      await this.db.q(
+        "insert into uvoz_meritve (meritev_id, korak_kljuc, recept_id, verzija, datum, minute, faktor) values ($1,$2,$3,$4,$5,$6,$7) on conflict (meritev_id, korak_kljuc) do update set datum = excluded.datum, minute = excluded.minute, faktor = excluded.faktor",
+        [x.meritevId, x.korakKljuc, x.receptId, x.verzija, x.datum, x.minute, x.faktor],
+      );
+  }
+
   async seznamOpreme(): Promise<Oprema[]> {
     return (await this.db.q("select * from oprema order by ustvarjeno, id")).map((v) => ({
       id: v.id as string,
@@ -465,6 +502,7 @@ export class PostgresPodatki implements Podatki {
       sarzaMaxKg: st(r.sarza_max_kg),
       najzgodnejeDan: st(r.najzgodneje_dan),
       sestavine: sestavine.map((s) => ({
+        ...(s.skupina ? { skupina: s.skupina as string } : {}),
         kljuc: s.kljuc as string,
         surovinaId: (s.surovina_id as string | null) ?? null,
         ime: s.ime as string,
@@ -553,8 +591,8 @@ export class PostgresPodatki implements Podatki {
       );
       for (const [i, s] of v.sestavine.entries())
         await t.q(
-          "insert into sestavine (recept_id, kljuc, surovina_id, ime, kolicina_g, vrstni_red) values ($1,$2,$3,$4,$5,$6)",
-          [rid, s.kljuc, s.surovinaId ?? null, s.ime, s.kolicinaG, i],
+          "insert into sestavine (recept_id, kljuc, surovina_id, ime, kolicina_g, vrstni_red, skupina) values ($1,$2,$3,$4,$5,$6,$7)",
+          [rid, s.kljuc, s.surovinaId ?? null, s.ime, s.kolicinaG, i, s.skupina ?? null],
         );
       for (const [i, p] of v.pripomocki.entries())
         await t.q("insert into pripomocki (recept_id, ime, vrstni_red) values ($1,$2,$3)", [rid, p, i]);

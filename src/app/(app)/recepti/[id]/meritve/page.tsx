@@ -16,10 +16,11 @@ export default async function Meritve({ params }: PageProps<"/recepti/[id]/merit
   const recept = await p.receptPoId(id);
   if (!recept) notFound();
   // shortcut: bere vse končane izvedbe recepta (baza vrne največ 2000 najnovejših).
-  const [verzije, izvedbe, oprema] = await Promise.all([
+  const [verzije, izvedbe, oprema, uvozene] = await Promise.all([
     p.verzijeRecepta(id),
     p.koncaneIzvedbe({ od: "2000-01-01T00:00:00Z", do_: "2100-01-01T00:00:00Z", uporabnikId: null, receptId: id }),
     p.seznamOpreme(),
+    p.uvozeneMeritve(id),
   ]);
   const datum = new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", year: "numeric", timeZone: "Europe/Ljubljana" });
   const min = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
@@ -33,7 +34,7 @@ export default async function Meritve({ params }: PageProps<"/recepti/[id]/merit
       <p className="text-lg text-gray-700">{B.meritve.pojasnilo}</p>
       <ol className="flex flex-col gap-3">
         {recept.koraki.map((k, i) => {
-          const m = povzetekKoraka(k, verzije, izvedbe, oprema);
+          const m = povzetekKoraka(k, verzije, izvedbe, oprema, uvozene);
           return (
             <li key={k.id} className="flex flex-col gap-2 rounded-xl border border-gray-300 p-4">
               <p className="text-lg font-semibold">

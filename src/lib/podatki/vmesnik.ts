@@ -36,6 +36,7 @@ import type {
   Vloga,
   DelovnaVloga,
   Oprema,
+  UvozenaMeritev,
   Osnutek,
   OsnutekNaloga,
   Urnik,
@@ -69,6 +70,13 @@ export interface Podatki {
   // --- Oprema -------------------------------------------------------------
   /** Vsi stroji (tudi arhivirani), po vrstnem redu nastanka. */
   seznamOpreme(): Promise<Oprema[]>;
+
+  // Uvoz iz tabele MERITVE
+  uvozPovezave(): Promise<{ izdelekId: string; receptId: string }[]>;
+  shraniUvozPovezavo(izdelekId: string, receptId: string): Promise<void>;
+  uvozeneMeritve(receptId: string): Promise<UvozenaMeritev[]>;
+  /** Ista meritev in korak: posodobi čas, verzija ostane od prvega uvoza. */
+  shraniUvozeneMeritve(m: UvozenaMeritev[]): Promise<void>;
   /** Brez id doda nov stroj, z id ga spremeni. */
   shraniOpremo(v: Omit<Oprema, "id">, id?: string): Promise<string>;
 

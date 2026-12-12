@@ -77,6 +77,7 @@ export interface Sestavina {
   surovinaId?: string | null; // povezava na šifrant surovin
   ime: string; // ime surovine ob shranjevanju recepta
   kolicinaG: number; // za osnovno šaržo
+  skupina?: string | null; // npr. »Testo«, »Nadev« (stolpec Komponenta)
 }
 
 export interface Embalaza {
@@ -465,6 +466,17 @@ export interface IzvedbaZaRezultate {
   pavze: { vrsta: string; zacetek: number; konec: number | null }[];
   odpisG: number;
   odpisKos: number;
+}
+
+/** Meritev koraka, uvožena iz tabele (Dopolnilo 3 U); ni izvedba v aplikaciji. */
+export interface UvozenaMeritev {
+  meritevId: string;
+  korakKljuc: string;
+  receptId: string;
+  verzija: number; // verzija recepta ob prvem uvozu
+  datum: string | null; // YYYY-MM-DD
+  minute: number; // neto čas za celotno količino
+  faktor: number; // faktor šarže
 }
 
 export interface Kupec {

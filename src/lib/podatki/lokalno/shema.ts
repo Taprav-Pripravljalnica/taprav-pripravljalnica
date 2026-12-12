@@ -234,6 +234,19 @@ create table if not exists odsotnosti (
   vrsta text not null check (vrsta in ('dopust','bolniska','prost_dan')), preklicano integer not null default 0,
   vnesel_id text references uporabniki(id), vneseno text not null, check (do_dne >= od)
 );
+
+create table if not exists uvoz_recepti (
+  izdelek_id text primary key,
+  recept_id text not null references recepti(id)
+);
+create table if not exists uvoz_meritve (
+  meritev_id text not null, korak_kljuc text not null,
+  recept_id text not null references recepti(id),
+  verzija integer not null, datum text,
+  minute real not null check (minute > 0),
+  faktor real not null check (faktor > 0),
+  primary key (meritev_id, korak_kljuc)
+);
 `;
 
 /**
@@ -283,6 +296,7 @@ export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: st
   ["koraki", "pred_tem", "text not null default '[]'"],
   ["koraki", "vzporedno", "text not null default '[]'"],
   ["koraki", "cakanje_dlje", "integer not null default 0"],
+  ["sestavine", "skupina", "text"],
 ];
 
 /** Indeksi, ki se ustvarijo po dopolnitvah. */

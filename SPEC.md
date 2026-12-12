@@ -289,3 +289,14 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 - **Sprememba koraka** (besedilo, tip, število oseb, skaliranje, stroj): meritve se od nje štejejo znova, stare ostanejo; vidi se datum, mediana prej in od takrat ter razlika v %.
 - **Delovni način:** korak čakanja, ki teče vzporedno z drugimi izdelki in ima najmanjši čas, ima gumb »Postavi na čakanje«; pri koraku se izpišejo poznejši vzporedni koraki (»Lahko že začneš«), ko je njihovo »pred tem« končano.
 - **Še ni narejeno:** razdelitev recepta na dva dni (glej NAPREDEK.md).
+
+## Dopolnilo 3, del U (12. 12. 2026) – uvoz receptov iz tabele MERITVE
+
+- Admin → Uvoz receptov: naložiš XLSX izvoz tabele MERITVE PRIPRAVLJALNICE. »Preveri« pokaže povzetek in ničesar ne zapiše, »Uvozi« zapiše.
+- Uvozijo se vsi izdelki (tudi »v merjenju«). Ponovni uvoz posodobi po Izdelek ID in Korak ID, doda nove, ničesar ne briše (vsaka sprememba recepta je nova verzija).
+- Recept z istim imenom, ki je že v aplikaciji, se posodobi. Tabela določa sestavine in korake; embalaža, prevodi, vloga, vrsta naloge in ročno dodani koraki ostanejo.
+- Sestavine: g in kg v grame; »kos« z opombo »cca N g« se vpiše v gramih; ostalo v kosih (tortilje, embalaža) gre med pripomočke. Manjkajoča količina je 0 g in je navedena v povzetku.
+- Koraki: »OPUŠČENO« in »Združeno (…)« se ne uvozijo. Vrstni red po »#«, a nikoli pred korakom iz »pred tem končano«. Privzeto čakanje = fiksno, aktivno = sorazmerno.
+- Ozko grlo iz stolpca Oprema se poveže s strojem (nov stroj dobi 8 ur na dan); zasedeno kapaciteto vpiše admin.
+- Standardni čas koraka = mediana z lista Standardi.
+- Meritve gredo v svojo tabelo (ne med izvedbe): štejejo v Recept → »Meritve«, ne v zalogo, rezultate ali stroške. Meritve z oznako »ni za standard« se ne uvozijo.

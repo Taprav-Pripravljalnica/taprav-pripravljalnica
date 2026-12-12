@@ -175,11 +175,14 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
   - [x] 1. del – Teden → »Osnutek plana« (admin): sestavi iz obhoda in cikla, razporedi po dnevih in osebah, razlog pri nalogi, ure po osebah in strojih, urejanje z izbirniki, »Potrdi plan«. Meja ur v Admin → Nastavitve. Migracija `20261212000021_osnutek.sql` – **na Supabase še ni zagnana**.
   - [x] 2. del – premikanje nalog v osnutku z vlečenjem; delovni dnevi v Admin → Nastavitve (privzeto pon–pet).
 
+- [x] Del U – uvoz iz MERITVE (»7c«; delovanje: SPEC.md, »Dopolnilo 3, del U«). Admin → Uvoz receptov. Migracija `20261212000023_uvoz.sql` – **na Supabase še ni zagnana**.
+  - [ ] Jaka: izvozi tabelo MERITVE kot XLSX, pritisni »Preveri«, preglej povzetek in šele nato »Uvozi«. S pravim Googlovim izvozom uvoz še ni preizkušen (samo s preizkusno datoteko).
+  - [ ] Po uvozu dopolni v urejevalniku: embalažo (teža, kupec), manjkajoče količine, zasedeno kapaciteto pri korakih s strojem.
+
 ## Naslednji korak
 
 Možnosti (Jaka izbere):
 - **Ne pozabi (Jaka, 12. 12. 2026):** planer naj recept s korakom »čakanje lahko traja dlje« razdeli na dva dni (npr. piškoti: masa 1. dan, peka 2. dan). Podatek se že shrani, razporejanje ga še ne upošteva. Takrat upoštevati tudi »pred tem končano«, »lahko vzporedno z« in več nalog hkrati v istem stroju.
-- Del U – uvoz receptov iz MERITVE (»7c«), (G2 je narejen).
 - Samodejni prevod receptov ob shranjevanju (ko programer nastavi ključ prevajalske storitve).
 (`PREDAJA.md` je napisana – Jaka jo da programerju skupaj z dostopom do GitHuba.)
 

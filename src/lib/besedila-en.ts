@@ -772,4 +772,23 @@ export const en: DelniPrevod = {
 
   splosno: { manj: "less", vec: "more", sarza: "batch", pogledPlana: "Plan view", stoparica: "Stopwatch", premakni: "Move", nalepk: "labels" },
   kmalu: "This tab will be available soon.",
+  uvoz: {
+    naslov: "Import recipes",
+    opis: "From the measurements spreadsheet (XLSX)",
+    navodilo: "In the measurements spreadsheet choose File → Download → Microsoft Excel (.xlsx) and pick the file here. You see a summary first; nothing is saved until you press Import.",
+    datoteka: "XLSX file",
+    preveri: "Check",
+    uvozi: "Import",
+    prevelika: "The file is too large (max 900 kB). Remove empty rows or images from the spreadsheet.",
+    napaka: "Import failed. Try again.",
+    koncano: "Imported. Importing the same file again does not create duplicates.",
+    novi: (n: number) => `New recipes: ${n}`,
+    posodobljeni: (n: number) => `Updated recipes: ${n}`,
+    nespremenjeni: (n: number) => `Unchanged: ${n}`,
+    stevila: (s: number, k: number, m: number) => `Ingredients: ${s} · steps: ${k} · measurements: ${m}`,
+    noveSurovine: "New raw materials",
+    noviStroji: "New machines (set to 8 hours a day – fix in Admin → Equipment)",
+    kapacitete: "Steps with a machine where you must enter the used capacity",
+    opozorila: "Missing or unclear",
+  },
 };

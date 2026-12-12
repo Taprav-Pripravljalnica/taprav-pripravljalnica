@@ -54,6 +54,7 @@ import type {
   Vloga,
   DelovnaVloga,
   Oprema,
+  UvozenaMeritev,
   Skaliranje,
   TipKoraka,
   Osnutek,
@@ -231,6 +232,40 @@ export class LokalniPodatki implements Podatki {
   }
 
   // --- Oprema -------------------------------------------------------------
+
+  async uvozPovezave() {
+    return (this.db.prepare("select * from uvoz_recepti").all() as Vrstica[]).map((v) => ({
+      izdelekId: v.izdelek_id as string,
+      receptId: v.recept_id as string,
+    }));
+  }
+
+  async shraniUvozPovezavo(izdelekId: string, receptId: string) {
+    this.db
+      .prepare("insert into uvoz_recepti (izdelek_id, recept_id) values (?,?) on conflict (izdelek_id) do update set recept_id = excluded.recept_id")
+      .run(izdelekId, receptId);
+  }
+
+  async uvozeneMeritve(receptId: string): Promise<UvozenaMeritev[]> {
+    return (this.db.prepare("select * from uvoz_meritve where recept_id = ? order by meritev_id, korak_kljuc").all(receptId) as Vrstica[]).map((v) => ({
+      meritevId: v.meritev_id as string,
+      korakKljuc: v.korak_kljuc as string,
+      receptId: v.recept_id as string,
+      verzija: v.verzija as number,
+      datum: (v.datum as string | null) ?? null,
+      minute: v.minute as number,
+      faktor: v.faktor as number,
+    }));
+  }
+
+  async shraniUvozeneMeritve(m: UvozenaMeritev[]) {
+    const vstavi = this.db.prepare(
+      "insert into uvoz_meritve (meritev_id, korak_kljuc, recept_id, verzija, datum, minute, faktor) values (?,?,?,?,?,?,?) on conflict (meritev_id, korak_kljuc) do update set datum = excluded.datum, minute = excluded.minute, faktor = excluded.faktor",
+    );
+    this.transakcija(() => {
+      for (const x of m) vstavi.run(x.meritevId, x.korakKljuc, x.receptId, x.verzija, x.datum, x.minute, x.faktor);
+    });
+  }
 
   async seznamOpreme(): Promise<Oprema[]> {
     return (this.db.prepare("select * from oprema order by ustvarjeno, rowid").all() as Vrstica[]).map((v) => ({
@@ -424,6 +459,7 @@ export class LokalniPodatki implements Podatki {
       sarzaMaxKg: (r.sarza_max_kg as number | null) ?? null,
       najzgodnejeDan: (r.najzgodneje_dan as number | null) ?? null,
       sestavine: vse("sestavine").map((s) => ({
+        ...(s.skupina ? { skupina: s.skupina as string } : {}),
         kljuc: s.kljuc as string,
         surovinaId: (s.surovina_id as string | null) ?? null,
         ime: s.ime as string,
@@ -530,9 +566,9 @@ export class LokalniPodatki implements Podatki {
       v.sestavine.forEach((s, i) =>
         this.db
           .prepare(
-            "insert into sestavine (id, recept_id, kljuc, surovina_id, ime, kolicina_g, vrstni_red) values (?,?,?,?,?,?,?)",
+            "insert into sestavine (id, recept_id, kljuc, surovina_id, ime, kolicina_g, vrstni_red, skupina) values (?,?,?,?,?,?,?,?)",
           )
-          .run(randomUUID(), r, s.kljuc, s.surovinaId ?? null, s.ime, s.kolicinaG, i),
+          .run(randomUUID(), r, s.kljuc, s.surovinaId ?? null, s.ime, s.kolicinaG, i, s.skupina ?? null),
       );
       v.pripomocki.forEach((p, i) =>
         this.db

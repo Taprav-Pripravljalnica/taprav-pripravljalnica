@@ -65,7 +65,8 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
     else if (kljuci.has(kljuc)) napake.push(`Spremenljivka »${kljuc}« je uporabljena dvakrat.`);
     kljuci.add(kljuc);
     if (!(g > 0)) napake.push(`Sestavina ${su?.ime ?? i + 1}: količina mora biti večja od 0 g.`);
-    return { kljuc, surovinaId: su?.id ?? null, ime: su?.ime ?? "", kolicinaG: Math.round(g * 10) / 10 };
+    const skupina = besedilo(s.skupina, 40) || null;
+    return { kljuc, surovinaId: su?.id ?? null, ime: su?.ime ?? "", kolicinaG: Math.round(g * 10) / 10, ...(skupina ? { skupina } : {}) };
   });
   const osnovnaSarzaG = Math.round(sestavine.reduce((a, s) => a + (s.kolicinaG > 0 ? s.kolicinaG : 0), 0));
 
@@ -260,7 +261,7 @@ export function razlikeVerzij(stara: ReceptVsebina | null, nova: ReceptVsebina):
   for (const [k, s] of noveS) {
     const o = stareS.get(k);
     if (!o) r.push(`Dodana sestavina: ${s.ime} ${s.kolicinaG} g`);
-    else if (o.kolicinaG !== s.kolicinaG || o.ime !== s.ime)
+    else if (o.kolicinaG !== s.kolicinaG || o.ime !== s.ime || (o.skupina ?? null) !== (s.skupina ?? null))
       r.push(`Sestavina ${s.ime}: ${o.kolicinaG} g → ${s.kolicinaG} g`);
   }
   for (const [k, s] of stareS) if (!noveS.has(k)) r.push(`Odstranjena sestavina: ${s.ime}`);

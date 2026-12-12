@@ -16,7 +16,7 @@ const uid = () => `u${++stevec}`;
 
 type MejaU = { enota: string; min: string; max: string };
 type Vrsta = { uid: string; t: string; meja?: MejaU | null };
-type SestavinaU = { uid: string; kljuc: string; kljucAuto: boolean; surovinaId: string; kolicinaG: string };
+type SestavinaU = { uid: string; kljuc: string; kljucAuto: boolean; surovinaId: string; kolicinaG: string; skupina?: string | null };
 type MaterialU = { uid: string; surovinaId: string; kolicina: string };
 type EmbalazaU = { uid: string; kljuc: string; kljucAuto: boolean; ime: string; vsebinaG: string; kupec: string; nalepka: boolean; material: MaterialU[] };
 type KorakU = {
@@ -159,6 +159,7 @@ function vVsebino(s: Stanje, surovine: Surovina[]) {
       surovinaId: x.surovinaId || null,
       ime: surovine.find((y) => y.id === x.surovinaId)?.ime ?? "",
       kolicinaG: st(x.kolicinaG) ?? 0,
+      skupina: x.skupina ?? null,
     })),
     pripomocki: besedila(s.pripomocki),
     kktPredZacetkom: besedila(s.kktPredZacetkom),

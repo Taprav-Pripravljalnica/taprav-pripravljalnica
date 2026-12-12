@@ -52,6 +52,7 @@ Pomembna načela iz speca (prosim upoštevaj):
    20. `20261212000020_oprema.sql` (stroji; stroj in minute pri koraku recepta)
    21. `20261212000021_osnutek.sql` (osnutek plana)
    22. `20261212000022_model_koraka.sql` (vrste opreme in polja koraka)
+   23. `20261212000023_uvoz.sql` (uvoz receptov iz MERITVE)
 3. RLS je vklopljen na vseh tabelah **brez politik** → dostop ima samo povezava z vlogo `postgres` (strežnik). Ne dodajaj politik za `anon`/`authenticated`, razen če se kasneje odločimo za Realtime v brskalniku.
 4. Povezava: **Project Settings → Database → Connection string → Transaction pooler (vrata 6543)**. To gre v `DATABASE_URL`. (Gonilnik uporablja `prepare: false`, kar transaction pooler zahteva.)
 5. Varnostne kopije: preveri, kaj ima izbrani paket (dnevne kopije / PITR). Podatki so HACCP evidenca – priporočam vsaj dnevne kopije.

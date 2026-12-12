@@ -443,6 +443,26 @@ export const sl = {
     shranjeno: "Nastavitve so shranjene.",
   },
 
+  uvoz: {
+    naslov: "Uvoz receptov",
+    opis: "Iz tabele MERITVE (datoteka XLSX)",
+    navodilo: "V tabeli MERITVE PRIPRAVLJALNICE izberi Datoteka → Prenesi → Microsoft Excel (.xlsx) in datoteko izberi tukaj. Najprej vidiš povzetek, v aplikacijo se nič ne zapiše, dokler ne pritisneš »Uvozi«.",
+    datoteka: "Datoteka XLSX",
+    preveri: "Preveri",
+    uvozi: "Uvozi",
+    prevelika: "Datoteka je prevelika (največ 900 kB). V tabeli izbriši prazne vrstice ali slike.",
+    napaka: "Uvoz ni uspel. Poskusi znova.",
+    koncano: "Uvoženo. Ponovni uvoz iste datoteke ničesar ne podvoji.",
+    novi: (n: number) => `Novi recepti: ${n}`,
+    posodobljeni: (n: number) => `Posodobljeni recepti: ${n}`,
+    nespremenjeni: (n: number) => `Brez sprememb: ${n}`,
+    stevila: (s: number, k: number, m: number) => `Sestavin: ${s} · korakov: ${k} · meritev: ${m}`,
+    noveSurovine: "Nove surovine v šifrantu",
+    noviStroji: "Novi stroji (vpisanih 8 ur na dan – popravi v Admin → Oprema)",
+    kapacitete: "Koraki s strojem, kjer moraš v urejevalniku vpisati zasedeno kapaciteto",
+    opozorila: "Manjka ali ni jasno",
+  },
+
   meritve: {
     naslov: "Meritve",
     pojasnilo:
