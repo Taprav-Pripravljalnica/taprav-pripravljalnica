@@ -75,7 +75,7 @@ function Kartica({ n, rocaj, uredi }: { n: NalogaVTednu; rocaj?: React.ReactNode
           )}
         </span>
         {uredi && n.recept && premakljiva(n) && (
-          <Link href={`/plan/${n.id}`} className="flex min-h-10 items-center gap-1 self-start text-sm font-semibold text-green-900 underline">
+          <Link href={`/plan/${n.id}`} className="flex min-h-14 items-center gap-1 self-start text-sm font-semibold text-green-900 underline">
             <Pencil size={14} /> {B.plan.kolicina}
           </Link>
         )}
@@ -120,13 +120,13 @@ function Stolpec({ dan, ids, naloge, admin }: { dan: Dan; ids: string[]; naloge:
       <h2 className="flex items-center justify-between gap-1 px-1 text-lg font-bold first-letter:uppercase">
         <span>{dan.ime}</span>
         {admin && !dan.preteklo && (
-          <Link href={`/plan/nova?datum=${dan.datum}`} aria-label={`${B.plan.dodaj} ${dan.ime}`} className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-green-900">
+          <Link href={`/plan/nova?datum=${dan.datum}`} aria-label={`${B.plan.dodaj} ${dan.ime}`} className="flex h-14 w-14 items-center justify-center rounded-lg bg-white text-green-900">
             <Plus size={22} />
           </Link>
         )}
       </h2>
       <SortableContext id={dan.datum} items={ids} strategy={verticalListSortingStrategy}>
-        <ul ref={setNodeRef} className="flex min-h-11 flex-col gap-2">
+        <ul ref={setNodeRef} className="flex min-h-14 flex-col gap-2">
           {ids.map((id) => {
             const n = naloge.get(id)!;
             return <PremakljivaKartica key={id} n={n} admin={admin} onemogoceno={!admin || dan.preteklo || !premakljiva(n)} />;

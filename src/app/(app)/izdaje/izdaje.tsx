@@ -9,8 +9,8 @@ import type { NarociloKupca, StatusNarocila } from "@/lib/podatki/tipi";
 import { dodajNarociloAkcija, izdajAkcija, nastaviStatusNarocilaAkcija, stornirajIzdajoAkcija, type RezultatIzdaj } from "./akcije";
 
 const polje = "h-10 max-w-full rounded-xl border border-gray-300 px-3 text-lg font-normal";
-const gumb = "min-h-10 rounded-xl bg-green-800 px-4 text-lg font-bold text-white disabled:opacity-40";
-const manjsi = "flex min-h-11 items-center gap-1 rounded-lg bg-gray-200 px-3 text-base font-semibold disabled:opacity-40";
+const gumb = "min-h-14 rounded-xl bg-green-800 px-4 text-lg font-bold text-white disabled:opacity-40";
+const manjsi = "flex min-h-14 items-center gap-1 rounded-lg bg-gray-200 px-3 text-base font-semibold disabled:opacity-40";
 const datumKratko = (d: string) => `${Number(d.slice(8, 10))}. ${Number(d.slice(5, 7))}.`;
 
 export function Izdaje({ podatki, danes }: { podatki: PodatkiIzdaj; danes: string }) {

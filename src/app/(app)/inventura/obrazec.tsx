@@ -65,7 +65,7 @@ export function ObrazecInventure({ skupine, izdelki }: { skupine: Skupina[]; izd
       ))}
       {izdelki.length > 0 && (
         <details>
-          <summary className="min-h-10 cursor-pointer text-2xl font-bold">{B.zaloga.izdelki}</summary>
+          <summary className="min-h-14 cursor-pointer text-2xl font-bold">{B.zaloga.izdelki}</summary>
           <div className="mt-2 flex flex-col gap-2">{polja(izdelki, vpisaniIzdelki, setVpisaniIzdelki, "numeric")}</div>
         </details>
       )}
@@ -87,7 +87,7 @@ export function ObrazecInventure({ skupine, izdelki }: { skupine: Skupina[]; izd
             router.refresh();
           })
         }
-        className="min-h-11 rounded-2xl bg-green-800 text-2xl font-bold text-white disabled:opacity-40"
+        className="min-h-14 rounded-2xl bg-green-800 text-2xl font-bold text-white disabled:opacity-40"
       >
         {B.zaloga.inventuraShrani}
       </button>

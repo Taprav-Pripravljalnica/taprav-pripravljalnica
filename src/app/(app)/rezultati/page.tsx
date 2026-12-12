@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Download } from "lucide-react";
 import { besedila } from "@/lib/jezik";
 import { formatCas } from "@/lib/izvedba";
@@ -74,6 +75,17 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
         <span className="sr-only">{B.zavihki.rezultati} · </span>
         {admin ? B.rezultati.vse : B.rezultati.moji}
       </h1>
+
+      {/* zavihek Admin vidi samo admin, zato pot do cenikov in prometa tu */}
+      {smeCene && !admin && (
+        <div className="flex flex-wrap gap-2">
+          {([["/admin/ceniki", B.admin.ceniki], ["/admin/promet", B.admin.promet]] as const).map(([pot, ime]) => (
+            <Link key={pot} href={pot} className="flex min-h-10 items-center rounded-xl bg-gray-200 px-4 text-lg font-bold active:bg-gray-300">
+              {ime}
+            </Link>
+          ))}
+        </div>
+      )}
 
       <form className="grid gap-3 rounded-xl bg-gray-100 p-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end" method="get">
         <label className="flex flex-col gap-1">

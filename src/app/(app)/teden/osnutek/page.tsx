@@ -18,7 +18,7 @@ export default async function OsnutekStran({ searchParams }: PageProps<"/teden/o
   const podatki = await pogledOsnutka(u, pon, vJeziku);
 
   const fmt = (x: string) => new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", timeZone: "UTC" }).format(new Date(`${x}T12:00:00Z`));
-  const zavihek = "flex min-h-10 items-center rounded-xl px-4 text-lg font-bold";
+  const zavihek = "flex min-h-14 items-center rounded-xl px-4 text-lg font-bold";
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col items-center">

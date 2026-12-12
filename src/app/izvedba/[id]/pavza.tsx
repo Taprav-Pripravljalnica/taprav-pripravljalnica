@@ -30,7 +30,7 @@ export function NaCakanjeDialog({ s, zapri }: { s: Skupno; zapri: () => void }) 
             key={m}
             type="button"
             onClick={() => setMinut(m)}
-            className={`min-h-10 min-w-12 rounded-xl px-3 text-xl font-bold ${minut === m ? "bg-green-700 text-white" : "bg-gray-200"}`}
+            className={`min-h-14 min-w-12 rounded-xl px-3 text-xl font-bold ${minut === m ? "bg-green-700 text-white" : "bg-gray-200"}`}
           >
             {m}
           </button>
@@ -54,7 +54,7 @@ export function NaCakanjeDialog({ s, zapri }: { s: Skupno; zapri: () => void }) 
           s.iz.dodaj({ vrsta: "na_cakanje", minut: Math.round(minut), razlog: razlog.trim() });
           zapri();
         }}
-        className="flex min-h-11 items-center justify-center gap-3 rounded-2xl bg-green-700 text-2xl font-bold text-white active:bg-green-800 disabled:opacity-40"
+        className="flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-green-700 text-2xl font-bold text-white active:bg-green-800 disabled:opacity-40"
       >
         <Hourglass size={30} /> {B.izvedba.postaviNaCakanje}
       </button>
@@ -128,7 +128,7 @@ function CakanjePrekrivalo({ iz, izvedbaId, razlog }: { iz: ReturnType<typeof us
           <p>{B.izvedba.zeAktivna(druga.ime)}</p>
           <Link
             href={`/izvedba/${druga.id}`}
-            className="flex min-h-11 items-center justify-center rounded-2xl bg-green-700 px-4 text-2xl font-bold text-white active:bg-green-800"
+            className="flex min-h-14 items-center justify-center rounded-2xl bg-green-700 px-4 text-2xl font-bold text-white active:bg-green-800"
           >
             {B.izvedba.odpri}: {druga.ime}
           </Link>
@@ -145,7 +145,7 @@ function CakanjePrekrivalo({ iz, izvedbaId, razlog }: { iz: ReturnType<typeof us
       {!poteklo && (
         <Link
           href="/moje-naloge"
-          className="flex min-h-11 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-white text-2xl font-bold text-green-950"
+          className="flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-white text-2xl font-bold text-green-950"
         >
           <ListTodo size={30} /> {B.izvedba.drugaNaloga}
         </Link>

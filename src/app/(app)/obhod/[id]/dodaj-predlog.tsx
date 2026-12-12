@@ -23,7 +23,7 @@ export function DodajPredlog({ receptId, ciklicni, napis }: { receptId: string; 
             router.refresh();
           })
         }
-        className="flex min-h-10 items-center gap-1 rounded-xl bg-green-800 px-4 text-lg font-bold text-white disabled:opacity-40"
+        className="flex min-h-14 items-center gap-1 rounded-xl bg-green-800 px-4 text-lg font-bold text-white disabled:opacity-40"
       >
         <Plus size={22} /> {napis ?? B.zaloga.dodajVPlan}
       </button>

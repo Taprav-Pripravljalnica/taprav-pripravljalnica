@@ -16,7 +16,8 @@ const stevilo = (s: string) => {
   return s.trim() !== "" && Number.isFinite(n) && n >= 0 ? n : null;
 };
 
-export function Ceniki({ podatki, danes }: { podatki: PodatkiCenikov; danes: string }) {
+/** ureja = false: samo ogled (urejanje strežnik tako ali tako dovoli samo adminu). */
+export function Ceniki({ podatki, danes, ureja }: { podatki: PodatkiCenikov; danes: string; ureja: boolean }) {
   const B = useB();
   const router = useRouter();
   const [izbran, setIzbran] = useState<string>(KAJ_CE);
@@ -50,7 +51,7 @@ export function Ceniki({ podatki, danes }: { podatki: PodatkiCenikov; danes: str
                 {k.ime}
                 {k.opomba && <span className="ml-2 font-normal text-gray-600">· {k.opomba}</span>}
               </span>
-              <button
+              {ureja && <button
                 type="button"
                 disabled={poteka}
                 onClick={() => izvedi(() => arhivirajKupcaAkcija(k.id, !k.aktiven))}
@@ -58,12 +59,12 @@ export function Ceniki({ podatki, danes }: { podatki: PodatkiCenikov; danes: str
               >
                 {k.aktiven ? <Archive size={18} /> : <ArchiveRestore size={18} />}
                 {k.aktiven ? B.ceniki.arhiviraj : B.ceniki.obnovi}
-              </button>
+              </button>}
             </li>
           ))}
           {podatki.kupci.length === 0 && <li className="text-gray-600">{B.ceniki.brezKupcev}</li>}
         </ul>
-        <div className="flex flex-wrap items-end gap-2">
+        {ureja && <div className="flex flex-wrap items-end gap-2">
           <label className="flex flex-col gap-1 text-base font-semibold">
             {B.ceniki.imeKupca}
             <input value={ime} onChange={(e) => setIme(e.target.value)} className={`${polje} w-64 font-normal`} />
@@ -80,7 +81,7 @@ export function Ceniki({ podatki, danes }: { podatki: PodatkiCenikov; danes: str
           >
             {B.ceniki.dodajKupca}
           </button>
-        </div>
+        </div>}
       </div>
 
       <div className="flex flex-col gap-3">
@@ -93,8 +94,8 @@ export function Ceniki({ podatki, danes }: { podatki: PodatkiCenikov; danes: str
             ))}
           </select>
         </label>
-        {kupecId === null && <p className="text-gray-700">{B.ceniki.kajCePojasnilo}</p>}
-        <p className="text-gray-700">{B.ceniki.pojasnilo}</p>
+        {ureja && kupecId === null && <p className="text-gray-700">{B.ceniki.kajCePojasnilo}</p>}
+        {ureja && <p className="text-gray-700">{B.ceniki.pojasnilo}</p>}
         <ul className="flex flex-col gap-3">
           {podatki.vrstice.map((v) => {
             const trenutna = veljavnaCena(podatki.vnosi, kupecId, v.receptId, v.embalazaKljuc, danes);
@@ -106,6 +107,7 @@ export function Ceniki({ podatki, danes }: { podatki: PodatkiCenikov; danes: str
                 veljaOd={trenutna?.veljaOd ?? null}
                 danes={danes}
                 poteka={poteka}
+                ureja={ureja}
                 shrani={(cena, veljaOd) =>
                   izvedi(() => nastaviCenoAkcija({ kupecId, receptId: v.receptId, embalazaKljuc: v.embalazaKljuc, cena, veljaOd }))
                 }
@@ -119,13 +121,14 @@ export function Ceniki({ podatki, danes }: { podatki: PodatkiCenikov; danes: str
 }
 
 function VrsticaCene({
-  vrstica: v, trenutna, veljaOd, danes, poteka, shrani,
+  vrstica: v, trenutna, veljaOd, danes, poteka, ureja, shrani,
 }: {
   vrstica: PodatkiCenikov["vrstice"][number];
   trenutna: number | null;
   veljaOd: string | null;
   danes: string;
   poteka: boolean;
+  ureja: boolean;
   shrani: (cena: string, veljaOd: string) => void;
 }) {
   const B = useB();
@@ -151,7 +154,8 @@ function VrsticaCene({
         </span>
       </div>
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-base font-semibold">
+        {!ureja && <span className="text-lg">{B.ceniki.cena}: <b>{trenutna === null ? "–" : evro(trenutna)}</b></span>}
+        {ureja && <><label className="flex flex-col gap-1 text-base font-semibold">
           {B.ceniki.cena}
           <input inputMode="decimal" value={cena} onChange={(e) => setCena(e.target.value)} className={`${polje} w-32 font-normal`} />
         </label>
@@ -166,7 +170,7 @@ function VrsticaCene({
           className="min-h-10 rounded-xl bg-green-800 px-4 text-lg font-bold text-white disabled:opacity-40"
         >
           {B.ceniki.shrani}
-        </button>
+        </button></>}
         {marza && (
           <span className={`text-lg font-bold ${marza.eur < 0 ? "text-red-800" : "text-green-900"}`}>
             {B.ceniki.marza}: {evro(marza.eur)}{marza.pct !== null && ` (${String(marza.pct).replace(".", ",")} %)`}

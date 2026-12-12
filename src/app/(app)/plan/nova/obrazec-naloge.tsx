@@ -10,7 +10,7 @@ import { IzbiraKolicine } from "@/components/izbira-kolicine";
 import { dodajNalogo } from "../../plan-akcije";
 
 const izbira = (aktivna: boolean) =>
-  `min-h-10 rounded-xl px-4 text-lg font-semibold text-left ${aktivna ? "bg-green-800 text-white" : "bg-gray-200"}`;
+  `min-h-14 rounded-xl px-4 text-lg font-semibold text-left ${aktivna ? "bg-green-800 text-white" : "bg-gray-200"}`;
 
 export function ObrazecNaloge({
   recepti,
@@ -91,7 +91,7 @@ export function ObrazecNaloge({
               </button>
             ))}
           </div>
-          <label className="flex min-h-10 items-center gap-3 text-xl">
+          <label className="flex min-h-14 items-center gap-3 text-xl">
             <input
               type="checkbox"
               checked={zKolicino}
@@ -128,7 +128,7 @@ export function ObrazecNaloge({
         type="button"
         onClick={shrani}
         disabled={shranjujem}
-        className="flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
+        className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
       >
         <Plus size={28} /> {B.plan.shrani}
       </button>

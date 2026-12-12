@@ -257,7 +257,7 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 
 ## Dopolnilo 3, del F (Jaka, 12. 12. 2026) – vrste nalog (1. del)
 
-- **Recept** ima neobvezno: vrsto naloge (tedenska fiksna / ciklična / po potrebi), najmanjšo in največjo šaržo v kg in »najzgodneje na dan«. Shrani se z verzijo recepta.
+- **Recept** ima neobvezno: vrsto naloge (tedenska fiksna / ciklična / po potrebi), najmanjšo in največjo šaržo v kg in »najzgodneje na dan«. Shrani se z verzijo recepta. Polje »vrsta naloge« je v urejevalniku skrito (12. 12. 2026); shranjene vrednosti ostanejo.
 - **Po obhodu** (»Pripravi plan dela«): za recepte z manjkom do ciljne zaloge predlog šarž (manjko po embalaži, zaokrožen med najmanjšo in največjo šaržo). Več šarž gre na zaporedne dni od jutri; dnevi pred »najzgodneje na dan« se preskočijo. V plan gre šele s klikom »Dodaj v plan«. Če je recept v planu že v naslednjih 7 dneh, predloga ni mogoče dodati.
 - **Količino** naloge z receptom lahko admin spremeni, dokler se delo ne začne.
 - **Admin → Ciklični plan:** dolžina cikla (privzeto 6 tednov), kateri teden je zdaj, prosti (rezervni) dnevi in naloge po tednu in dnevu. Naloge se v plan dodajajo same, kot fiksne. Sprememba cikla že dodanih nalog ne premakne.
@@ -307,3 +307,8 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 ## Zaslon ob napaki in med nalaganjem (12. 12. 2026)
 
 - Med nalaganjem se pokaže »Nalagam …«. Ob nepričakovani napaki se pokaže obvestilo z gumbom »Poskusi znova«; glava in meni ostaneta.
+
+## Drobni popravki (Jaka, 12. 12. 2026)
+
+- Gumbi na zaslonih med delom so visoki vsaj 56 px (glej `DESIGN.md`).
+- Pravica »vidi cene« odpre Cenike in Promet (tudi izvoz CSV) samo za ogled; do njiju vodita gumba na zaslonu Rezultati. Kupce in cene ureja samo admin (preveri strežnik).

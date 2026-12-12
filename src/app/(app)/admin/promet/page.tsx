@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Download } from "lucide-react";
 import { besedila } from "@/lib/jezik";
-import { zahtevajAdmina } from "@/lib/seja";
+import { zahtevajPravico } from "@/lib/seja";
 import { preberiFilterPrometa, pregledPrometa } from "@/lib/promet-streznik";
 import { OBDOBJA, RAZVRSTITVE, type Vsota } from "@/lib/promet";
 
@@ -9,7 +9,7 @@ const polje = "h-10 rounded-xl border border-gray-300 px-3 text-lg";
 
 export default async function Promet({ searchParams }: PageProps<"/admin/promet">) {
   const B = await besedila();
-  const u = await zahtevajAdmina();
+  const u = await zahtevajPravico("vidi_cene");
   const f = preberiFilterPrometa(await searchParams);
   const p = await pregledPrometa(u, f);
   const evro = (n: number) => new Intl.NumberFormat(B.locale, { style: "currency", currency: "EUR" }).format(n);

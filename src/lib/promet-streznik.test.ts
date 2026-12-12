@@ -51,5 +51,11 @@ describe("promet: strošek iz serij", () => {
     expect(a.strosek).toBe(prva.strosek);
     expect(b.strosek!).toBeGreaterThan(a.strosek! * 10);
     expect(a.enotBrezStroska + b.enotBrezStroska).toBe(0);
+
+    // promet vidi samo, kdor ima pravico »vidi_cene«
+    const filter = pr.preberiFilterPrometa({});
+    await expect(pr.pregledPrometa(ana, filter)).rejects.toThrow(/pravice/);
+    const sme = await p.posodobiUporabnika(ana.id, { pravice: ["vidi_cene"] });
+    expect((await pr.pregledPrometa(sme, filter)).izdaje).toHaveLength(2);
   });
 });

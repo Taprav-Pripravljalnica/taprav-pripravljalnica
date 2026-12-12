@@ -67,7 +67,7 @@ function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, oprema, casS
           </h1>
           <Link
             href="/"
-            className="flex min-h-11 items-center rounded-2xl bg-green-800 px-6 text-2xl font-bold text-white"
+            className="flex min-h-14 items-center rounded-2xl bg-green-800 px-6 text-2xl font-bold text-white"
           >
             {B.izvedba.naPlan}
           </Link>

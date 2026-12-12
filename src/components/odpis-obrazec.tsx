@@ -59,7 +59,7 @@ export function OdpisObrazec({
     });
 
   const izbira = (aktivna: boolean) =>
-    `min-h-10 rounded-xl px-4 text-lg font-semibold ${aktivna ? "bg-green-800 text-white" : "bg-gray-200"}`;
+    `min-h-14 rounded-xl px-4 text-lg font-semibold ${aktivna ? "bg-green-800 text-white" : "bg-gray-200"}`;
 
   return (
     <div className="flex flex-col gap-4">
@@ -128,7 +128,7 @@ export function OdpisObrazec({
         type="button"
         onClick={oddaj}
         disabled={shranjujem}
-        className="min-h-11 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
+        className="min-h-14 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
       >
         {B.odpis.shrani}
       </button>

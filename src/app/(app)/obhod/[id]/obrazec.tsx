@@ -58,7 +58,7 @@ export function ObrazecObhoda({ nalogaId, skupine }: { nalogaId: string; skupine
             router.refresh();
           })
         }
-        className="min-h-11 rounded-2xl bg-green-800 text-2xl font-bold text-white disabled:opacity-40"
+        className="min-h-14 rounded-2xl bg-green-800 text-2xl font-bold text-white disabled:opacity-40"
       >
         {B.zaloga.shrani}
       </button>

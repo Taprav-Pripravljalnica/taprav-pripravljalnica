@@ -17,6 +17,6 @@ Veljajo za vsako spremembo zaslona. Razlog je zapisan ob pravilu.
 - Stanja: rdeča = nujno ali napaka, jantarna = opozorilo.
 - Topla kremna podlaga, bele kartice, bež robovi, zaobljeni vogali (videz po taprav.si).
 - Pisava Space Grotesk, brez krepkejše od 600.
-- Gumbi in povezave so visoki vsaj 40 px, `min-h-10` (tipka se s prstom v kuhinji).
+- Gumbi in povezave so visoki vsaj 40 px, `min-h-10`; gumbi na zaslonih med delom (plan, teden, recept, izvedba, moje naloge, odpisi, obhod, inventura, izdaje, spodnji meni) vsaj 56 px, `min-h-14` (tipka se s prstom v kuhinji).
 - Deluje na telefonu, tablici in računalniku.
 - Besedila so v `besedila.ts` in `besedila-en.ts` (aplikacija je dvojezična).

@@ -105,3 +105,6 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 12. 12. 2026 | Promet: strošek in marža iz dejanskega (ne planiranega) stroška serij po FIFO. Poraba, ki se pokaže ob obhodu, najprej zmanjša najstarejše serije. |
 | 12. 12. 2026 | Izdaj, vpisanih pred obhodom, obhod ne popravlja za nazaj (strošek in marža ostaneta). |
 | 12. 12. 2026 | Oblikovna pravila so v ločeni datoteki `DESIGN.md`; `CLAUDE.md` kaže nanjo. |
+| 12. 12. 2026 | Gumbi na zaslonih med delom (tudi v planu) so visoki vsaj 56 px. |
+| 12. 12. 2026 | Pravica »vidi cene« odpre Cenike in Promet samo za ogled; urejanje ostane adminu. |
+| 12. 12. 2026 | Polje »vrsta naloge« na receptu je skrito; podatki se ne brišejo. |

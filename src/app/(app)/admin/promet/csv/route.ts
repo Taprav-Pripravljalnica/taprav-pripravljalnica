@@ -1,14 +1,15 @@
 import { SL as B } from "@/lib/besedila";
 import { vCsv } from "@/lib/csv";
+import { imaPravico } from "@/lib/pravice";
 import { preberiFilterPrometa, pregledPrometa } from "@/lib/promet-streznik";
 import { trenutniUporabnik } from "@/lib/seja";
 
 const r2 = (n: number | null) => (n === null ? null : Math.round(n * 100) / 100);
 
-/** Izvoz prometa v CSV (samo admin): pogled = obdobje | izdelek | kupec | izdaje. */
+/** Izvoz prometa v CSV (pravica »vidi_cene«): pogled = obdobje | izdelek | kupec | izdaje. */
 export async function GET(req: Request) {
   const u = await trenutniUporabnik();
-  if (!u || u.vloga !== "admin") return new Response("Samo za admine.", { status: 403 });
+  if (!u || !imaPravico(u, "vidi_cene")) return new Response("Nimaš pravice videti cen.", { status: 403 });
   const q = new URL(req.url).searchParams;
   const f = preberiFilterPrometa({ od: q.get("od"), do: q.get("do"), obdobje: q.get("obdobje"), razvrsti: q.get("razvrsti") });
   const pogled = q.get("pogled") ?? "izdaje";

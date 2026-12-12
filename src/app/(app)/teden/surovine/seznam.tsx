@@ -8,7 +8,7 @@ import type { PodatkiTedna, PosnetekSeznama } from "@/lib/seznam-streznik";
 import { besediloNarocila, izpisKolicine, type VrsticaNarocila } from "@/lib/seznam-surovin";
 import { nastaviZalogoAkcija, potrdiTedenAkcija, shraniPrejemAkcija } from "./akcije";
 
-const gumb = "flex min-h-10 items-center gap-2 rounded-xl px-4 text-lg font-bold disabled:opacity-40";
+const gumb = "flex min-h-14 items-center gap-2 rounded-xl px-4 text-lg font-bold disabled:opacity-40";
 const datumCas = (iso: string) =>
   new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Ljubljana" }).format(new Date(iso));
 
@@ -211,7 +211,7 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
       )}
       {podatki.prejem && !podatki.prejem.prejeto && podatki.smePrejeti && podatki.prejem.vrstice.length > 0 && (
         <details className="rounded-xl border-2 border-green-800 p-3 print:hidden">
-          <summary className="min-h-10 cursor-pointer text-xl font-bold text-green-900">{B.seznam.prejem}</summary>
+          <summary className="min-h-14 cursor-pointer text-xl font-bold text-green-900">{B.seznam.prejem}</summary>
           <p className="my-2 text-gray-700">{B.seznam.prejemPojasnilo}</p>
           <ul className="flex flex-col gap-2">
             {podatki.prejem.vrstice.map((v) => (

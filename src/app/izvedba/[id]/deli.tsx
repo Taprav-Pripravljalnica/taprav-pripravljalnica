@@ -26,7 +26,7 @@ export function Kljukica({
       role="checkbox"
       aria-checked={oznacena}
       onClick={() => onChange(!oznacena)}
-      className={`flex min-h-11 w-full items-center gap-4 rounded-xl border-2 px-4 py-3 text-left ${
+      className={`flex min-h-14 w-full items-center gap-4 rounded-xl border-2 px-4 py-3 text-left ${
         velika ? "text-2xl" : "text-xl"
       } ${oznacena ? "border-green-700 bg-green-50" : "border-gray-300 bg-white"}`}
     >
@@ -72,21 +72,21 @@ export function SpodnjaVrstica({ s, children }: { s: Skupno; children: React.Rea
         <button
           type="button"
           onClick={() => s.iz.dodaj({ vrsta: "pavza", tip: "pavza" })}
-          className="flex min-h-11 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
+          className="flex min-h-14 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
         >
           <Coffee size={28} /> {B.izvedba.pavza}
         </button>
         <button
           type="button"
           onClick={() => setDialog("cakanje")}
-          className="flex min-h-11 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
+          className="flex min-h-14 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
         >
           <Hourglass size={28} /> {B.izvedba.naCakanje}
         </button>
         <button
           type="button"
           onClick={() => setDialog("odpis")}
-          className="flex min-h-11 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
+          className="flex min-h-14 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
         >
           <Trash2 size={28} /> {B.izvedba.odpis}
         </button>
@@ -112,7 +112,7 @@ export function GlavniGumb({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex min-h-11 flex-1 basis-full items-center justify-center gap-2 rounded-2xl bg-green-800 sm:basis-0 px-3 text-2xl font-bold text-white active:bg-green-900 disabled:bg-gray-300 disabled:text-gray-600"
+      className="flex min-h-14 flex-1 basis-full items-center justify-center gap-2 rounded-2xl bg-green-800 sm:basis-0 px-3 text-2xl font-bold text-white active:bg-green-900 disabled:bg-gray-300 disabled:text-gray-600"
     >
       {children}
     </button>
@@ -135,7 +135,7 @@ export function Dialog({ naslov, zapri, children }: { naslov: string; zapri: () 
           <button
             type="button"
             onClick={zapri}
-            className="min-h-10 rounded-xl bg-gray-200 px-4 text-lg font-semibold"
+            className="min-h-14 rounded-xl bg-gray-200 px-4 text-lg font-semibold"
           >
             {B.izvedba.zapri}
           </button>

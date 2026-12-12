@@ -11,7 +11,7 @@ import type { PogledOsnutka } from "@/lib/osnutek-streznik";
 import { potrdiAkcija, sestaviAkcija, urediAkcija, type RezultatOsnutka } from "./akcije";
 
 const izbira = "h-10 min-w-0 rounded-xl border border-gray-300 bg-white px-2 text-base";
-const glavni = "min-h-10 rounded-xl bg-green-800 px-4 text-lg font-bold text-white disabled:opacity-40";
+const glavni = "min-h-14 rounded-xl bg-green-800 px-4 text-lg font-bold text-white disabled:opacity-40";
 const ure = (min: number) => `${(Math.round(min / 6) / 10).toLocaleString("sl-SI")} h`;
 
 function Stolpec({ datum, sprejema, children }: { datum: string; sprejema: boolean; children: ReactNode }) {
@@ -77,7 +77,7 @@ export function Osnutek({ podatki: d }: { podatki: PogledOsnutka }) {
       {d.stanje === "potrjen" && <p className="rounded-xl bg-green-100 p-3 text-lg font-semibold text-green-900">{t.potrjen}</p>}
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={poteka || !d.izbiraDni.length} onClick={() => poslji(() => sestaviAkcija(d.teden))} className={odprt ? "min-h-10 rounded-xl bg-gray-200 px-4 text-lg font-bold disabled:opacity-40" : glavni}>
+        <button type="button" disabled={poteka || !d.izbiraDni.length} onClick={() => poslji(() => sestaviAkcija(d.teden))} className={odprt ? "min-h-14 rounded-xl bg-gray-200 px-4 text-lg font-bold disabled:opacity-40" : glavni}>
           {odprt ? t.znova : t.sestavi}
         </button>
         {odprt && (
@@ -125,7 +125,7 @@ export function Osnutek({ podatki: d }: { podatki: PogledOsnutka }) {
                       <option key={o.id} value={o.id}>{o.ime}</option>
                     ))}
                   </select>
-                  <button type="button" disabled={poteka} onClick={() => poslji(() => urediAkcija(d.teden, { vrsta: "odstrani", kljuc: n.kljuc }))} className="min-h-10 text-base text-red-800 underline">
+                  <button type="button" disabled={poteka} onClick={() => poslji(() => urediAkcija(d.teden, { vrsta: "odstrani", kljuc: n.kljuc }))} className="min-h-14 text-base text-red-800 underline">
                     {t.odstrani}
                   </button>
                 </div>

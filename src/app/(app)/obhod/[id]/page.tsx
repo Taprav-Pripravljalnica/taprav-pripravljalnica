@@ -49,7 +49,7 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
           ))}
           {u.vloga === "admin" && (
             <details className="rounded-xl border-2 border-green-800 p-3">
-              <summary className="min-h-10 cursor-pointer text-xl font-bold text-green-900">{B.zaloga.pripraviPlan}</summary>
+              <summary className="min-h-14 cursor-pointer text-xl font-bold text-green-900">{B.zaloga.pripraviPlan}</summary>
               <ul className="mt-2 flex flex-col gap-2">
                 {[...new Map(izdelki.map((i) => [i.receptId, i.recept]))].map(([receptId, ime]) => (
                   <li key={receptId} className="flex flex-wrap items-center justify-between gap-2">
@@ -93,7 +93,7 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
                     ) : (
                       <Link
                         href={`/plan/nova?datum=${dodajDni(danes(), 1)}&recept=${receptId}&nazaj=/obhod/${n.id}`}
-                        className="flex min-h-10 items-center gap-1 rounded-xl bg-gray-200 px-4 text-lg font-bold"
+                        className="flex min-h-14 items-center gap-1 rounded-xl bg-gray-200 px-4 text-lg font-bold"
                       >
                         <Plus size={22} /> {B.plan.shrani}
                       </Link>

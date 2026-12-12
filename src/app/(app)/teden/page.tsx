@@ -59,7 +59,7 @@ export default async function Teden({ searchParams }: PageProps<"/teden">) {
   }));
 
   const fmt = (d: string) => new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
-  const puscica = "flex h-10 w-11 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300";
+  const puscica = "flex h-14 w-14 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300";
   const jeTaTeden = pon === zacetekTedna(dan);
 
   return (
@@ -85,7 +85,7 @@ export default async function Teden({ searchParams }: PageProps<"/teden">) {
       {u?.vloga === "admin" && pon >= zacetekTedna(dan) && pon <= dodajDni(zacetekTedna(dan), 7) && (
         <Link
           href={`/teden/osnutek?od=${pon}`}
-          className="flex min-h-10 items-center justify-center rounded-xl border-2 border-green-800 px-4 text-lg font-bold text-green-900"
+          className="flex min-h-14 items-center justify-center rounded-xl border-2 border-green-800 px-4 text-lg font-bold text-green-900"
         >
           {B.osnutek.naslov}
         </Link>
@@ -93,7 +93,7 @@ export default async function Teden({ searchParams }: PageProps<"/teden">) {
       {(imaPravico(u, "potrdi_plan") || imaPravico(u, "ureja_zalogo")) && (
         <Link
           href={`/teden/surovine?od=${pon}`}
-          className="flex min-h-10 items-center justify-center rounded-xl bg-green-800 px-4 text-lg font-bold text-white"
+          className="flex min-h-14 items-center justify-center rounded-xl bg-green-800 px-4 text-lg font-bold text-white"
         >
           {B.seznam.gumbSeznam}
         </Link>

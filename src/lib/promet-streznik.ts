@@ -1,5 +1,6 @@
 import "server-only";
 import { podatki } from "@/lib/podatki";
+import { imaPravico } from "@/lib/pravice";
 import type { Uporabnik } from "@/lib/podatki/tipi";
 import { danes, dodajDni, polnocLjubljana, veljavenDatum } from "@/lib/datum";
 import { podatkiCenikov } from "@/lib/ceniki-streznik";
@@ -27,9 +28,9 @@ export function preberiFilterPrometa(v: { od?: unknown; do?: unknown; obdobje?: 
   };
 }
 
-/** Pregled prometa (narejeno in izdano) samo za admina; vsebuje cene in marže. */
+/** Pregled prometa (narejeno in izdano); vsebuje cene in marže, zato samo s pravico »vidi_cene«. */
 export async function pregledPrometa(u: Uporabnik, f: FilterPrometa) {
-  if (u.vloga !== "admin") throw new Error("To lahko vidi samo admin.");
+  if (!imaPravico(u, "vidi_cene")) throw new Error("Nimaš pravice videti cen.");
   const p = await podatki();
 
   // Narejeno: zaključene izvedbe v obdobju (po datumu zaključka)

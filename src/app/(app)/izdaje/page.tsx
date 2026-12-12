@@ -12,7 +12,7 @@ export default async function IzdajeStran() {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="sr-only">{B.izdaje.naslov}</h1>
-      <Link href="/inventura" className="flex min-h-10 items-center self-start rounded-xl bg-gray-200 px-4 text-lg font-bold">
+      <Link href="/inventura" className="flex min-h-14 items-center self-start rounded-xl bg-gray-200 px-4 text-lg font-bold">
         {B.zaloga.inventura}
       </Link>
       <Izdaje podatki={d} danes={danes()} />

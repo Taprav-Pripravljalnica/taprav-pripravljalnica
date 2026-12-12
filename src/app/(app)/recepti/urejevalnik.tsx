@@ -428,14 +428,7 @@ export function Urejevalnik({
               ))}
             </select>
           </Polje>
-          <Polje oznaka={B.vrsteNalog.vrsta}>
-            <select value={s.vrstaNaloge} onChange={(e) => nastavi("vrstaNaloge", e.target.value)} className={polje}>
-              <option value="">{B.vrsteNalog.brez}</option>
-              {VRSTE_NALOG.map((x) => (
-                <option key={x} value={x}>{B.vrsteNalog.imena[x]}</option>
-              ))}
-            </select>
-          </Polje>
+          {/* »vrsta naloge« je skrita; vrednost ostane v stanju in se shrani nespremenjena */}
           <Polje oznaka={B.vrsteNalog.min}>
             <input inputMode="decimal" value={s.sarzaMinKg} onChange={(e) => nastavi("sarzaMinKg", e.target.value)} className={polje} />
           </Polje>

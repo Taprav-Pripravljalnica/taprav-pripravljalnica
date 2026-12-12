@@ -79,7 +79,7 @@ export function KktVrstica({ iz, kkt, brezKljukice = false }: { iz: Izvedba; kkt
                 type="button"
                 aria-label={B.izvedba.kktPredznak}
                 onClick={() => iz.nastaviVrednost(kljuc, vnos.startsWith("-") ? vnos.slice(1) : `-${vnos}`)}
-                className="h-12 w-12 shrink-0 rounded-xl bg-gray-200 text-2xl font-bold active:bg-gray-300"
+                className="h-14 w-14 shrink-0 rounded-xl bg-gray-200 text-2xl font-bold active:bg-gray-300"
               >
                 ±
               </button>
@@ -90,7 +90,7 @@ export function KktVrstica({ iz, kkt, brezKljukice = false }: { iz: Izvedba; kkt
                 onChange={(e) => iz.nastaviVrednost(kljuc, e.target.value)}
                 aria-label={kkt.besedilo}
                 aria-invalid={izven}
-                className={`h-12 w-32 min-w-0 rounded-xl border-2 bg-white px-3 text-2xl font-bold tabular-nums ${
+                className={`h-14 w-32 min-w-0 rounded-xl border-2 bg-white px-3 text-2xl font-bold tabular-nums ${
                   izven ? "border-red-700 text-red-700" : "border-gray-400"
                 }`}
               />
@@ -103,7 +103,7 @@ export function KktVrstica({ iz, kkt, brezKljukice = false }: { iz: Izvedba; kkt
             )}
           </div>
         ) : brezKljukice ? (
-          <p className="flex min-h-12 items-center rounded-xl bg-gray-100 px-4 py-3 text-2xl">
+          <p className="flex min-h-14 items-center rounded-xl bg-gray-100 px-4 py-3 text-2xl">
             <span>{oznaka}</span>
           </p>
         ) : (
@@ -116,7 +116,7 @@ export function KktVrstica({ iz, kkt, brezKljukice = false }: { iz: Izvedba; kkt
         type="button"
         onClick={() => setNiOk(true)}
         aria-label={`${B.izvedba.niOk}: ${kkt.besedilo}`}
-        className={`min-h-12 rounded-xl border-2 border-red-700 px-4 text-xl font-bold ${
+        className={`min-h-14 rounded-xl border-2 border-red-700 px-4 text-xl font-bold ${
           izven ? "bg-red-700 text-white" : "bg-white text-red-800 active:bg-red-50"
         }`}
       >
@@ -156,7 +156,7 @@ function NiOkDialog({ opis, zapri, shrani }: { opis: string; zapri: () => void; 
         type="button"
         disabled={!narobe.trim() || !ukrep.trim()}
         onClick={() => shrani(narobe.trim(), ukrep.trim())}
-        className="min-h-12 rounded-2xl bg-red-700 text-2xl font-bold text-white active:bg-red-800 disabled:bg-gray-300 disabled:text-gray-600"
+        className="min-h-14 rounded-2xl bg-red-700 text-2xl font-bold text-white active:bg-red-800 disabled:bg-gray-300 disabled:text-gray-600"
       >
         {B.izvedba.zapisiOdstopanje}
       </button>
