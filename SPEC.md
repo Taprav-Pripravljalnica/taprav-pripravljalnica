@@ -120,6 +120,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 - Urejevalnik v aplikaciji: osnovni podatki, sestavine, pripomočki, KKT pred začetkom, embalaža, koraki (dodaj, briši, premakni z drag and drop), standardni časi po fazah.
 - Besedilo koraka uporablja **spremenljivke**, ki se preračunajo: npr. `Zmešaj {kisla_smetana} in {majoneza} z metlico.` → »Zmešaj 10.000 g kisle smetane in 5.000 g majoneze z metlico.« Plus izračunane vrednosti: `{st_omacnic}`, `{st_vreck_kt}`, `{st_nalepk}`, `{skupaj_kg}`.
 - **Zgodovina sprememb**: vsaka shranjena sprememba je nova verzija recepta (kdo, kdaj, kaj). Izvedba si zapomni verzijo, po kateri je bila narejena (HACCP sledljivost).
+- **Iskanje po receptih** (13. 12. 2026): polje na vrhu seznama, zadetki se filtrirajo med tipkanjem po imenu in kategoriji. Šumniki in vrstni red besed niso pomembni, v daljših besedah oprosti tipkarsko napako.
 - Uporabniki vidijo vse recepte v načinu za branje (tudi izven izvedbe, z možnostjo izbire količine).
 
 ### 8. Odpisi

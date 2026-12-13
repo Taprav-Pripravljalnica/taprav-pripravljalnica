@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useB } from "@/components/jezik";
+import { enostavno } from "@/lib/iskanje";
 import type { VnosOdpisa } from "@/lib/izvedbe-streznik";
 import type { MoznostiOdpisa, Odpis, RazlogOdpisa } from "@/lib/podatki/tipi";
 
@@ -37,8 +38,6 @@ export function OdpisObrazec({
   const surovina = izbran?.vrsta === "surovina" ? moznosti.surovine.find((s) => s.id === izbran.id) : undefined;
   const velja = surovina?.enota ?? enota;
 
-  // iskanje brez šumnikov, da »cesen« najde »Česen«
-  const enostavno = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("sl");
   const najdi = <T extends { id: string; ime: string }>(seznam: T[]) =>
     seznam
       .filter((x) => enostavno(x.ime).includes(enostavno(iskanje.trim())))

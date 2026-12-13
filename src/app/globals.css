@@ -190,6 +190,13 @@ p:is(.bg-amber-100, .bg-gray-100):not(.flex)::before {
   }
 }
 
+/* Med iskanjem (odprta tipkovnica) spodnja vrstica ne zakriva zadetkov */
+@media (max-width: 63.999rem) {
+  body:has([data-iskanje]:focus) nav.fixed {
+    display: none;
+  }
+}
+
 /* Računalnik (od 1024 px): manjše mere po Oddu. Tablica ostane pri večjih. */
 @media (min-width: 64rem) {
   :root {
