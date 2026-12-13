@@ -193,3 +193,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 13. 12. 2026: Odpisi se izberejo s seznama, česar ni na njem, gre pod »Drugo« (ne šteje v zalogo, admin vidi). Na Supabase zagnane migracije 013–024 (varnostna kopija pred tem je na Jakovem računalniku, v Dokumentih).
 
 - [x] 13. 12. 2026: dizajn po Oddu (barve, pisava, mere za računalnik in telefon, lebdeča spodnja vrstica, okna, uporabniški meni).
+- [x] 13. 12. 2026: kartice v planu kažejo, kaj nastane; kljukica »Vpiši količino« odstranjena (tudi pri fiksnih nalogah).

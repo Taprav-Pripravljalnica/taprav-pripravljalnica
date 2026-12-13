@@ -63,7 +63,7 @@ function Kartica({ n, rocaj, uredi }: { n: NalogaVTednu; rocaj?: React.ReactNode
           {n.recept && <BookOpen size={18} className="mt-1 shrink-0 text-green-900" />}
           <span className="min-w-0 break-words">{n.ime}</span>
         </span>
-        {n.kolicina && <span className="text-sm text-gray-700">{n.kolicina}</span>}
+        {n.recept && <span className="text-sm text-gray-700">{n.kolicina ?? B.plan.brezKolicine}</span>}
         {n.opomba && <span className="text-sm italic text-gray-700">{n.opomba}</span>}
         <span className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
           <span>{B.plan.status[n.status]}</span>

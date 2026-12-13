@@ -29,7 +29,6 @@ export function ObrazecNaloge({
   const [vrsta, setVrsta] = useState<"recept" | "prosta" | "obhod">(recepti.length ? "recept" : "prosta");
   const [receptId, setReceptId] = useState(recepti.find((r) => r.id === zacetniRecept)?.id ?? recepti[0]?.id ?? "");
   const [besedilo, setBesedilo] = useState("");
-  const [zKolicino, setZKolicino] = useState(false);
   const [narocilo, setNarocilo] = useState<Narocilo>({ nacin: "sarze", sarze: 1, kosi: {} });
   const [opomba, setOpomba] = useState("");
   const [napaka, setNapaka] = useState<string | null>(null);
@@ -45,7 +44,7 @@ export function ObrazecNaloge({
         datum,
         receptId: vrsta === "recept" ? receptId : null,
         besedilo: vrsta === "prosta" ? besedilo : "",
-        narocilo: vrsta === "recept" && zKolicino ? narocilo : null,
+        narocilo: vrsta === "recept" ? narocilo : null,
         opomba,
         vrsta: vrsta === "obhod" ? "obhod" : undefined,
       });
@@ -91,16 +90,7 @@ export function ObrazecNaloge({
               </button>
             ))}
           </div>
-          <label className="flex min-h-14 items-center gap-3 text-xl">
-            <input
-              type="checkbox"
-              checked={zKolicino}
-              onChange={(e) => setZKolicino(e.target.checked)}
-              className="h-8 w-8"
-            />
-            {B.plan.vpisiKolicino}
-          </label>
-          {zKolicino && recept && preracun && (
+          {recept && preracun && (
             <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={preracun} />
           )}
         </>

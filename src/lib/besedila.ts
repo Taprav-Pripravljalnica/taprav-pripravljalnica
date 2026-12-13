@@ -95,7 +95,6 @@ export const sl = {
     prostaNaloga: "Prosta naloga",
     besedilo: "Naloga (npr. čiščenje hladilnice)",
     brezKolicine: "Količina ni vpisana",
-    vpisiKolicino: "Vpiši količino",
     opomba: "Opomba (kupec, posebnosti …)",
     shrani: "Dodaj v plan",
     mojeDanes: "Moje naloge v planu",

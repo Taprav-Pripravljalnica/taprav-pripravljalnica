@@ -85,7 +85,6 @@ export const en: DelniPrevod = {
     prostaNaloga: "Other task",
     besedilo: "Task (e.g. clean the cold room)",
     brezKolicine: "No quantity entered",
-    vpisiKolicino: "Enter quantity",
     opomba: "Note (customer, details …)",
     shrani: "Add to plan",
     mojeDanes: "My tasks in the plan",
