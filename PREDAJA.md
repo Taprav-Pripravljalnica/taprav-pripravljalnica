@@ -64,7 +64,7 @@ Opomba: testni podatki z računalnika (Ana, Marko …) se **ne** prenesejo. Na S
 
 ## 3. Vercel
 
-1. **Import** GitHub repozitorija `jakasodja/taprav-pripravljalnica` (Framework: Next.js, privzete nastavitve gradnje).
+1. **Import** GitHub repozitorija `Taprav-Pripravljalnica/taprav-pripravljalnica` (Framework: Next.js, privzete nastavitve gradnje).
 2. Node.js: **22.x ali novejši**.
 3. Regija funkcij: `vercel.json` nastavi **`fra1`** (Frankfurt, blizu Supabase).
 4. **Environment Variables** (Production in Preview):
@@ -128,5 +128,5 @@ Nove spremembe sheme: dodaj novo datoteko v `supabase/migrations/` (ne spreminja
 
 ## 7. Dostop do kode
 
-Repozitorij je zaseben: `github.com/jakasodja/taprav-pripravljalnica`. Jaka te doda kot sodelavca (Settings → Collaborators → Add people).
+Repozitorij je **javen** (vanj nikoli ne gredo gesla, ključi ali podatki iz baze): `github.com/Taprav-Pripravljalnica/taprav-pripravljalnica`. Jaka te doda kot sodelavca (Settings → Collaborators → Add people).
 Commit sporočila so v slovenščini; po vsaki večji spremembi `push` na `main`.

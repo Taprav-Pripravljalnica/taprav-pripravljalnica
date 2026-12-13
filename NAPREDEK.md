@@ -12,11 +12,9 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Odprto
 
-- [ ] Odpisi iz seznama in »Drugo« (13. 12. 2026): narejeno in preizkušeno lokalno, **ni objavljeno**. Pred objavo zagnati migracije na Supabase, nato push na `main`.
 - [ ] Jaka: preveri korake, nastavljene na »fiksno« (stari koraki so to dobili samodejno) – v urejevalniku »Čas glede na količino«.
 - [ ] Jaka: v Prometu preveri enote »brez stroška«; pri teh serijah v Rezultatih pritisni »Preračunaj« (po potrebi prej vpiši ceno s takratnim datumom). Serije, shranjene pred 12. 12. 2026, ob »Preračunaj« dobijo današnjo urno postavko in režijo.
 - [ ] Jaka: odloči, kako šteti fazo brez korakov (npr. priprava): zdaj čas recepta × količina z oznako »ocena«.
-- [ ] Na Supabase zagnati migracije 015–024 (`supabase/migrations/`); po zapisih še niso zagnane.
 - [ ] Jaka: uvoz receptov – tabelo MERITVE izvozi kot XLSX, Admin → Uvoz receptov → »Preveri«, preglej povzetek, nato »Uvozi«. S pravim Googlovim izvozom še ni preizkušeno.
 - [ ] Po uvozu dopolni v urejevalniku: embalažo (teža, kupec), manjkajoče količine, zasedeno kapaciteto pri korakih s strojem.
 - [ ] Uvoz cen surovin iz tabele RVC (CSV/XLSX): pozneje, ko bo tabela urejena.
