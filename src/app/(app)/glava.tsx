@@ -16,7 +16,7 @@ const NASLOVI: { predpona: string; ime: "plan" | "mojeNaloge" | "recepti" | "odp
   { predpona: "/admin", ime: "admin" },
 ];
 
-/** Bela glava: naslov strani levo, jezik in profil desno. */
+/** Bela glava: naslov strani levo, profil (z izbiro jezika) ali prijava desno. */
 export function Glava({ prijavljen, ime }: { prijavljen: boolean; ime?: string }) {
   const B = useB();
   const pot = usePathname();
@@ -27,7 +27,6 @@ export function Glava({ prijavljen, ime }: { prijavljen: boolean; ime?: string }
     <header className="sticky top-0 z-10 flex min-h-16 items-center justify-between gap-3 border-b border-gray-300 bg-white px-4 text-gray-900">
       <span className="min-w-0 truncate text-[1.375rem] font-extrabold lg:text-2xl">{naslov}</span>
       <div className="flex items-center gap-2">
-        <IzbiraJezika temno={false} />
         {prijavljen ? (
           <>
             <button
@@ -44,6 +43,10 @@ export function Glava({ prijavljen, ime }: { prijavljen: boolean; ime?: string }
               className="fixed inset-auto top-16 right-3 m-0 w-48 rounded-md border border-gray-300 bg-white p-2 shadow-lg"
             >
               <p className="truncate px-2 py-1 text-lg font-bold">{ime}</p>
+              <div className="flex min-h-14 items-center justify-between px-2 text-lg">
+                <span aria-hidden>{B.jezik.izbira}</span>
+                <IzbiraJezika temno={false} />
+              </div>
               <form action={odjava}>
                 <button type="submit" className="flex min-h-14 w-full items-center gap-2 rounded-xl px-2 text-lg active:bg-gray-100">
                   <LogOut size={22} aria-hidden /> {B.prijava.odjava}

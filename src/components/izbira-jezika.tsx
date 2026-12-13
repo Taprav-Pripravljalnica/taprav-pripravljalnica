@@ -2,7 +2,6 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Languages } from "lucide-react";
 import { JEZIKI } from "@/lib/podatki/tipi";
 import { nastaviJezikAkcija } from "@/app/jezik-akcije";
 import { useB, useJezik } from "./jezik";
@@ -15,7 +14,6 @@ export function IzbiraJezika({ temno = true }: { temno?: boolean }) {
   const [poteka, zacni] = useTransition();
   return (
     <label className={`flex items-center gap-1 rounded-xl px-2 ${temno ? "bg-white/15 text-white" : "bg-gray-200"}`}>
-      <Languages size={22} aria-hidden />
       <span className="sr-only">{B.jezik.izbira}</span>
       <select
         value={jezik}

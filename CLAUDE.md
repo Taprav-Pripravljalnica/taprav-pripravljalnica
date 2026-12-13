@@ -118,3 +118,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 13. 12. 2026 | Ikona aplikacije je `ikona.svg` z Google Drive (odložišče s kljukico na opečnati `#B85C3A`); vrstica na vrhu telefona je iste barve. Gumbi ostanejo turkizni. |
 | 13. 12. 2026 | Surovine z isto vsebino so združene (odvečne arhivirane): česen granulat/suh = česen v prahu, vsa smetana = smetana za stepanje, temna čokolada = čokolada 52 %, moka = moka T500, rjava čebula = čebula. Sveže, suhe in zamrznjene oblike ostanejo ločene. |
 | 13. 12. 2026 | »Razveljavi«: v delu ga lahko naredi lastnik ali admin (naloga gre iz plana), končano nalogo in odpis samo admin; nič se ne izbriše, a nikjer ne šteje. |
+| 13. 12. 2026 | Izbira jezika ni v zgornji vrstici, ampak v meniju pod ikono osebe (in na prijavi), brez znaka 文A. |

@@ -197,3 +197,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 13. 12. 2026: nova ikona aplikacije (favicon, iPhone, namestitev) namesto »TP«; vrstica na vrhu telefona opečnata. Brez spremembe v bazi.
 - [x] 13. 12. 2026: gumb »Razveljavi« za naloge v delu, končane naloge in odpise (migracija 025, zagnana na Supabase).
 - [x] 13. 12. 2026: iskanje po receptih (sprotno, odpusti napake in vrstni red besed). Brez spremembe v bazi.
+- [x] 13. 12. 2026 – Izbira jezika prestavljena iz zgornje vrstice v meni pod ikono osebe, brez znaka 文A (tudi na prijavi).
