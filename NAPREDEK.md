@@ -18,8 +18,8 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 - [ ] Jaka: preveri korake, nastavljene na »fiksno« (stari koraki so to dobili samodejno) – v urejevalniku »Čas glede na količino«.
 - [ ] Jaka: v Prometu preveri enote »brez stroška«; pri teh serijah v Rezultatih pritisni »Preračunaj« (po potrebi prej vpiši ceno s takratnim datumom). Serije, shranjene pred 12. 12. 2026, ob »Preračunaj« dobijo današnjo urno postavko in režijo.
 - [ ] Jaka: odloči, kako šteti fazo brez korakov (npr. priprava): zdaj čas recepta × količina z oznako »ocena«.
-- [ ] Jaka: uvoz receptov na **spletu** – Admin → Uvoz receptov, datoteka `lokalni-podatki/uvoz-vsi-recepti.xlsx` (65 receptov: 29 iz MERITVE, 36 iz Knjige receptur; lokalno uvoženo 13. 12. 2026). Datoteka ni v gitu. V receptih iz knjige: 1 ml = 1 g, stroji pri korakih niso določeni.
-- [ ] Po uvozu dopolni v urejevalniku: embalažo (teža, kupec), manjkajoče količine, zasedeno kapaciteto pri korakih s strojem.
+- [ ] Jaka: preveri uvožene recepte (65, na spletu od 13. 12. 2026): alergene z opozorilom »preveri«, manjkajoče količine, podvojene surovine pod različnimi imeni. V 36 receptih iz Knjige receptur: 1 ml = 1 g, brez časov in strojev. Datoteka `lokalni-podatki/uvoz-vsi-recepti.xlsx` (ni v gitu).
+- [ ] Jaka: dopolni v urejevalniku: embalažo (teža, kupec), manjkajoče količine, zasedeno kapaciteto pri korakih s strojem.
 - [ ] Uvoz cen surovin iz tabele RVC (CSV/XLSX): pozneje, ko bo tabela urejena.
 - [ ] Samodejni prevod receptov ob shranjevanju (programer nastavi ključ prevajalske storitve).
 - [ ] Sporočila o napakah s strežnika in izvozi CSV so samo v slovenščini.
