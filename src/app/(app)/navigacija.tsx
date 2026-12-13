@@ -40,7 +40,7 @@ export function Navigacija({ vloga, pravice }: { vloga: "admin" | "uporabnik" | 
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-20 flex border-t border-gray-300 bg-white pb-[env(safe-area-inset-bottom)]
-                 md:inset-x-auto md:inset-y-0 md:left-0 md:w-28 md:flex-col md:border-t-0 md:border-r md:pt-4"
+                 md:inset-x-auto md:inset-y-0 md:left-0 md:w-28 md:flex-col md:gap-1 md:border-t-0 md:border-r md:px-2 md:py-4"
     >
       {zavihki.map(({ pot: href, ime, ikona: Ikona }) => {
         const aktiven = href === "/" ? pot === "/" || pot.startsWith("/teden") || pot.startsWith("/plan") : pot.startsWith(href);
@@ -50,8 +50,8 @@ export function Navigacija({ vloga, pravice }: { vloga: "admin" | "uporabnik" | 
             key={href}
             href={zaklenjen ? `/prijava?nazaj=${encodeURIComponent(href)}` : href}
             aria-current={aktiven ? "page" : undefined}
-            className={`relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 px-1 text-center text-xs font-medium leading-tight md:flex-none md:py-4 md:text-sm
-              ${aktiven ? "text-poudarek" : "text-gray-600"} ${zaklenjen ? "opacity-50" : ""}`}
+            className={`relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 px-1 text-center text-xs font-medium leading-tight md:flex-none md:rounded-md md:py-3 md:text-sm
+              ${aktiven ? "bg-poudarek-podlaga text-poudarek" : "text-gray-600"} ${href === "/admin" ? "md:mt-auto" : ""} ${zaklenjen ? "opacity-50" : ""}`}
           >
             <Ikona size={24} strokeWidth={aktiven ? 2 : 1.75} />
             <span>{B.zavihki[ime]}</span>

@@ -1,23 +1,33 @@
 @import "tailwindcss";
 
-/* Oblikovni jezik po vzoru referenčne aplikacije za urnike:
-   topla kremna podlaga, modrozelena glavna barva, terakota za aktivno stanje,
-   zaobljene kartice z bež robom. */
+/* Oblikovni jezik po vzoru Odda; pravila so v DESIGN.md.
+   Vse barve, velikosti pisave in zaobljenost se določajo samo tukaj. */
 :root {
-  --background: #f9f7f4;
-  --foreground: #1f2937;
-  --primarna: #1d6f7a;
-  --poudarek: #c0522d;
+  --background: #faf8f6;
+  --foreground: #1a1a1a;
+  --primarna: #1b6f7a;
+  --poudarek: #b85c3a;
+  --poudarek-podlaga: #f4ebe4;
+  --obroba: #e8e2d9;
+  --drugotno: #6b6b6b;
+  --vikend: #ede5da;
+  --nedelja: #f4f2fa;
 }
 
 @theme inline {
-  --color-poudarek: var(--poudarek);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-osnovna), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-osnovna), ui-sans-serif, system-ui, sans-serif;
+  --color-poudarek: var(--poudarek);
+  --color-poudarek-podlaga: var(--poudarek-podlaga);
+  --color-vikend: var(--vikend);
+  --color-nedelja: var(--nedelja);
+  --font-sans: var(--font-osnovna), system-ui, sans-serif;
+  --font-display: var(--font-osnovna), system-ui, sans-serif;
+}
 
-  /* velikosti besedila kot v referenci (mobilno): osnova 16 px, naslovi 18–24 px */
+/* brez "inline": velikosti so spremenljivke, da jih računalnik spodaj zmanjša */
+@theme {
+  /* telefon in tablica */
   --text-sm: 0.875rem;
   --text-lg: 1rem;
   --text-xl: 1.125rem;
@@ -25,37 +35,53 @@
   --text-3xl: 1.5rem;
   --text-4xl: 1.75rem;
 
-  --radius-lg: 0.5rem;
-  --radius-2xl: 0.75rem;
-  --radius-3xl: 1rem;
+  /* 4,5 px gumbi in polja, 6 px kartice in navigacija */
+  --radius-md: 0.375rem;
+  --radius-lg: 0.28125rem;
+  --radius-xl: 0.28125rem;
+  --radius-2xl: 0.375rem;
+  --radius-3xl: 0.375rem;
 
-  /* debeline kot v referenci: lahka osnova, naslovi srednje do polkrepko */
   --font-weight-medium: 400;
   --font-weight-semibold: 500;
   --font-weight-bold: 500;
   --font-weight-extrabold: 600;
 
-  /* "zelena" v aplikaciji je zdaj modrozelena (gumbi, oznake) */
+  /* "green" je primarna turkizna (gumbi, značke) */
   --color-green-50: #eef6f6;
-  --color-green-100: #e1f0f0;
-  --color-green-200: #bfdfe0;
-  --color-green-400: #5aa3aa;
-  --color-green-500: #2f8590;
-  --color-green-600: #1d6f7a;
-  --color-green-700: #1d6f7a;
-  --color-green-800: #175a63;
-  --color-green-900: #134a52;
-  --color-green-950: #0d363c;
+  --color-green-100: #e1f0f1;
+  --color-green-200: #bfdde0;
+  --color-green-400: #5a9fa7;
+  --color-green-500: #2f838e;
+  --color-green-600: #1b6f7a;
+  --color-green-700: #1b6f7a;
+  --color-green-800: #1b6f7a;
+  --color-green-900: #165b64;
+  --color-green-950: #0f4148;
 
-  /* sivine so tople (bež robovi, kremne ploskve) */
-  --color-gray-100: #f1ece4;
-  --color-gray-200: #ece4d9;
-  --color-gray-300: #e5dccf;
-  --color-gray-400: #d6c9b8;
+  --color-gray-50: #faf8f6;
+  --color-gray-100: #f4f1ec;
+  --color-gray-200: #e8e2d9;
+  --color-gray-300: #e8e2d9;
+  --color-gray-400: #8a8a8a;
+  --color-gray-500: #8a8a8a;
+  --color-gray-600: #6b6b6b;
+  --color-gray-700: #6b6b6b;
+  --color-gray-800: #1a1a1a;
+  --color-gray-900: #1a1a1a;
 
-  /* opozorila: topla pastelna */
-  --color-amber-50: #fef6d9;
-  --color-amber-100: #fdeeb4;
+  /* napaka */
+  --color-red-50: #fef3f2;
+  --color-red-100: #fde8e6;
+  --color-red-500: #b42318;
+  --color-red-600: #b42318;
+  --color-red-700: #b42318;
+  --color-red-800: #b42318;
+  --color-red-900: #8c1b13;
+
+  /* opozorilo: svetlo rumeno */
+  --color-amber-50: #fef9e4;
+  --color-amber-100: #fdf1bd;
   --color-amber-200: #fbe38a;
   --color-amber-300: #f7d65e;
   --color-amber-400: #f2c230;
@@ -69,20 +95,6 @@ body {
   font-size: 16px;
 }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
-  letter-spacing: -0.005em;
-}
-
-/* velike ploščice in kartice kot na taprav.si */
-article,
-section.rounded-xl,
-.rounded-xl {
-  border-radius: 0.75rem;
-}
-
 :focus-visible {
   outline: 3px solid var(--primarna);
   outline-offset: 2px;
@@ -91,13 +103,88 @@ section.rounded-xl,
 @layer base {
   b,
   strong,
-  th {
-    font-weight: 500;
-  }
+  th,
   h1,
   h2,
   h3,
   h4 {
     font-weight: 500;
+  }
+}
+
+/* --- Gradniki. Zunaj plasti, da veljajo na vseh zaslonih. --- */
+
+/* kartica: bela, z obrobo */
+.border-gray-300:not([class*="bg-"], input, select, textarea) {
+  background-color: #fff;
+}
+:is(div, section, article, li, form, details, fieldset, a.border).rounded-xl {
+  border-radius: var(--radius-md);
+}
+
+/* polja */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea):not(.bg-transparent) {
+  background-color: var(--background);
+}
+input,
+select {
+  accent-color: var(--primarna);
+}
+
+/* drugotni gumb: bel z obrobo */
+:is(button, a, summary, label).bg-gray-200 {
+  background-color: #fff;
+  border: 1px solid var(--obroba);
+}
+:is(button, a, summary, label).bg-gray-200:active {
+  background-color: var(--background);
+}
+
+/* tabela */
+table {
+  background-color: #fff;
+}
+th {
+  color: var(--drugotno);
+  font-weight: 600;
+}
+
+/* značka: okrogla pilula */
+span.rounded {
+  border-radius: 9999px;
+}
+
+/* Računalnik (od 1024 px): manjše mere po Oddu. Tablica ostane pri večjih. */
+@media (min-width: 64rem) {
+  :root {
+    --text-xs: 0.65625rem;
+    --text-sm: 0.65625rem;
+    --text-base: 0.8125rem;
+    --text-lg: 0.8125rem;
+    --text-xl: 0.9375rem;
+    --text-2xl: 1.125rem;
+  }
+  /* delovni zaslon med receptom ostane velik (bere se od daleč) */
+  .delovni {
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1rem;
+    --text-xl: 1.125rem;
+    --text-2xl: 1.25rem;
+  }
+  body {
+    font-size: 0.8125rem;
+  }
+  th {
+    font-size: 0.65625rem;
+  }
+  /* 33 px zunaj delovnih zaslonov; gumbi med delom so min-h-14 in ostanejo 56 px */
+  :is(button, a, summary).min-h-10 {
+    min-height: 2.0625rem;
+    font-size: 0.65625rem;
+  }
+  :is(input, select, button, a, div).h-10 {
+    height: 2.0625rem;
   }
 }

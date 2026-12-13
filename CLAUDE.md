@@ -10,7 +10,7 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 | `NAPREDEK.md` | stanje in odprto delo |
 | `NAPREDEK-arhiv.md` | končano delo (zgodovina; beri samo po potrebi) |
 | `SPEC.md` | kaj naj aplikacija dela |
-| [`DESIGN.md`](DESIGN.md) | oblikovna pravila; preberi pred vsako spremembo zaslona |
+| [`DESIGN.md`](DESIGN.md) | oblikovna pravila; preberi pred vsako spremembo zaslona, upošteva jih vsak nov zaslon |
 | `PREDAJA.md` | navodila programerju (Supabase, Vercel) |
 
 ## Kako delamo
@@ -110,3 +110,5 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 12. 12. 2026 | Polje »vrsta naloge« na receptu je skrito; podatki se ne brišejo. |
 | 13. 12. 2026 | Odpis se izbere s seznama; česar ni na njem, se vpiše pod »Drugo« z opozorilom, da se ne odšteje od zaloge, in admin te vpise vidi. Stari odpisi ostanejo, kot so. |
 | 13. 12. 2026 | Spremembe z odpisi (migracija 024) se ne objavijo na `main`, dokler migracije niso zagnane na Supabase. Pred zagonom: preveriti stanje in podatke, narediti varnostno kopijo, počakati na OK. |
+| 13. 12. 2026 | Dizajn celotne aplikacije sledi Oddu (app.oddo-app.si), ne Taprav grafični podobi; Oddovega logotipa ne kopiramo. Spodnja vrstica po referenci (Instagram) je nadgradnja. Pravila za telefon in tablico so predlog, še niso potrjena. |
+| 13. 12. 2026 | Potrjeno: pravila dizajna so v obstoječem `DESIGN.md`; male računalniške mere šele od 1024 px (tablica ostane pri večjih); gumbi zunaj dela so na računalniku visoki 33 px. |

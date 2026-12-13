@@ -25,7 +25,7 @@ export function Glava({ prijavljen, ime }: { prijavljen: boolean; ime?: string }
 
   return (
     <header className="sticky top-0 z-10 flex min-h-16 items-center justify-between gap-3 border-b border-gray-300 bg-white px-4 text-gray-900">
-      <span className="min-w-0 truncate text-xl font-bold">{naslov}</span>
+      <span className="min-w-0 truncate text-[1.375rem] font-extrabold lg:text-2xl">{naslov}</span>
       <div className="flex items-center gap-2">
         <IzbiraJezika temno={false} />
         {prijavljen ? (

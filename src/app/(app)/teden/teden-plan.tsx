@@ -110,12 +110,18 @@ function PremakljivaKartica({ n, onemogoceno, admin }: { n: NalogaVTednu; onemog
   );
 }
 
+/** Vikend in nedelja imata svojo podlago. */
+const podlagaDneva = (datum: string) => {
+  const d = new Date(`${datum}T12:00:00Z`).getUTCDay();
+  return d === 0 ? "bg-nedelja" : d === 6 ? "bg-vikend" : "bg-gray-100";
+};
+
 function Stolpec({ dan, ids, naloge, admin }: { dan: Dan; ids: string[]; naloge: Map<string, NalogaVTednu>; admin: boolean }) {
   const B = useB();
   const { setNodeRef, isOver } = useDroppable({ id: dan.datum, disabled: !admin || dan.preteklo });
   return (
     <section
-      className={`flex min-w-0 flex-col gap-2 rounded-xl p-2 ${dan.danes ? "bg-green-100" : "bg-gray-100"} ${isOver ? "ring-4 ring-green-600" : ""} ${dan.preteklo ? "opacity-80" : ""}`}
+      className={`flex min-w-0 flex-col gap-2 rounded-xl p-2 ${dan.danes ? "bg-green-100" : podlagaDneva(dan.datum)} ${isOver ? "ring-4 ring-green-600" : ""} ${dan.preteklo ? "opacity-80" : ""}`}
     >
       <h2 className="flex items-center justify-between gap-1 px-1 text-lg font-bold first-letter:uppercase">
         <span>{dan.ime}</span>

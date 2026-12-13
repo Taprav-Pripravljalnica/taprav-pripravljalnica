@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk } from "next/font/google";
+import { Sofia_Sans } from "next/font/google";
 import "./globals.css";
 import { JezikPonudnik } from "@/components/jezik";
 import { trenutniJezik } from "@/lib/jezik";
 
-const osnovna = Space_Grotesk({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--font-osnovna" });
+const osnovna = Sofia_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--font-osnovna" });
 
 export const metadata: Metadata = {
   title: "Taprav Pripravljalnica",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1d6f7a",
+  themeColor: "#1b6f7a",
   width: "device-width",
   initialScale: 1,
 };
