@@ -26,6 +26,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 - Če admin doda ali premakne korake recepta, preveri prevode (vezani so na vrstni red korakov).
 - Zvočno opozorilo po čakanju deluje, samo ko je aplikacija odprta.
+- 13. 12. 2026: spletni plan je obvisel na »Nalagam …«. Izklopljeno cevljenje poizvedb (`postgres/povezava.ts`), vzrok še ni potrjen. Če se ponovi: dnevniki na Vercelu in Supabase.
 - Predaja programerju: `PREDAJA.md`.
 
 ## Uporabni ukazi
