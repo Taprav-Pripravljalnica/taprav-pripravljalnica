@@ -123,7 +123,7 @@ function Stolpec({ dan, ids, naloge, admin }: { dan: Dan; ids: string[]; naloge:
     <section
       className={`flex min-w-0 flex-col gap-2 rounded-xl p-2 ${dan.danes ? "bg-green-100" : podlagaDneva(dan.datum)} ${isOver ? "ring-4 ring-green-600" : ""} ${dan.preteklo ? "opacity-80" : ""}`}
     >
-      <h2 className="flex items-center justify-between gap-1 px-1 text-lg font-bold first-letter:uppercase">
+      <h2 className={`flex items-center justify-between gap-1 rounded-md px-1 text-lg font-bold first-letter:uppercase ${new Date(`${dan.datum}T12:00:00Z`).getUTCDay() === 6 ? "bg-vikend-glava" : ""}`}>
         <span>{dan.ime}</span>
         {admin && !dan.preteklo && (
           <Link href={`/plan/nova?datum=${dan.datum}`} aria-label={`${B.plan.dodaj} ${dan.ime}`} className="flex h-14 w-14 items-center justify-center rounded-lg bg-white text-green-900">

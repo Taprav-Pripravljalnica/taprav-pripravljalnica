@@ -258,7 +258,7 @@ export function SeznamSurovin({ surovine, cene }: { surovine: Surovina[]; cene: 
             setNapake([]);
             setUrejam("nova");
           }}
-          className={`${gumb} self-start bg-green-800 text-white`}
+          className={`${gumb} self-stretch bg-green-800 text-white md:self-end`}
         >
           <Plus size={24} /> {B.surovine.nova}
         </button>

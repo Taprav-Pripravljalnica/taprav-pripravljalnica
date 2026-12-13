@@ -67,7 +67,7 @@ export function FiksneNaloge({
   return (
     <div className="flex flex-col gap-4">
       {!odprto ? (
-        <button type="button" onClick={() => setOdprto(true)} className={`${gumb} self-start bg-green-800 text-white`}>
+        <button type="button" onClick={() => setOdprto(true)} className={`${gumb} self-stretch bg-green-800 text-white md:self-end`}>
           <Plus size={24} /> {tednov ? B.cikel.nova : B.fiksne.nova}
         </button>
       ) : (

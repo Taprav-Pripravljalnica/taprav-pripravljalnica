@@ -18,16 +18,16 @@ export default async function OsnutekStran({ searchParams }: PageProps<"/teden/o
   const podatki = await pogledOsnutka(u, pon, vJeziku);
 
   const fmt = (x: string) => new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", timeZone: "UTC" }).format(new Date(`${x}T12:00:00Z`));
-  const zavihek = "flex min-h-14 items-center rounded-xl px-4 text-lg font-bold";
+  const zavihek = "flex min-h-14 items-center border-b-2 px-4 text-lg font-bold";
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col items-center">
         <h1 className="text-2xl font-bold">{B.osnutek.naslov}</h1>
         <Link href={`/teden?od=${pon}`} className="text-lg text-green-900 underline">{B.seznam.nazajNaPlan}</Link>
       </div>
-      <div className="flex justify-center gap-2">
+      <div className="flex justify-center border-b border-gray-300 bg-transparent">
         {[ta, dodajDni(ta, 7)].map((t) => (
-          <Link key={t} href={`/teden/osnutek?od=${t}`} className={`${zavihek} ${t === pon ? "bg-green-800 text-white" : "bg-gray-200"}`}>
+          <Link key={t} href={`/teden/osnutek?od=${t}`} className={`${zavihek} ${t === pon ? "border-green-800 text-green-900" : "border-transparent text-gray-600"}`}>
             {B.plan.tedenNaslov(fmt(t), fmt(dodajDni(t, 6)))}
           </Link>
         ))}

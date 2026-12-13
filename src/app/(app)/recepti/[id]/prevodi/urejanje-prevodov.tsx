@@ -134,7 +134,7 @@ export function UrejanjePrevodov({ recept: r, jezik }: { recept: Recept; jezik: 
         </p>
       )}
 
-      <div className="fixed inset-x-0 bottom-[72px] z-10 border-t border-gray-300 bg-white p-3 md:bottom-0 md:left-28">
+      <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-10 border-t border-gray-300 bg-white p-3 lg:bottom-0 lg:left-28">
         <button
           type="button"
           onClick={shrani}

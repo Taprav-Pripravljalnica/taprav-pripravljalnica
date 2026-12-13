@@ -24,19 +24,20 @@ Pomenske barve samo za stanje.
 
 Sofia Sans, rezerva system-ui. Brez krepkejše od 600.
 
-| | Računalnik (od 1024 px) | Telefon in tablica (predlog, ni potrjeno) |
-|---|---|---|
-| Naslov strani | 18 / 600 | 22 / 600 |
-| Podnaslov, naslov okna | 15 / 500 | 18 |
-| Besedilo | 13 | 16 |
-| Gumbi in polja | 10,5 / 500 | 16 / 500 |
-| Glava tabele (siva) | 10,5 / 600 | 14 / 600 |
+| | Računalnik (od 1024 px) | Tablica | Telefon (pod 768 px) |
+|---|---|---|---|
+| Naslov strani | 18 / 600 | 22 / 600 | 22 / 600 |
+| Podnaslov, naslov okna | 15 / 500 | 18 | 18 |
+| Besedilo | 13 | 16 | 15 |
+| Gumbi in polja | 10,5 / 500 | 16 / 500 | 15 / 500 |
+| Napisi v spodnji vrstici | – | 12 | 12 |
 
-Uporabi Tailwind `text-lg` za besedilo, `text-xl` za podnaslov, `text-2xl` za naslov: računalnik jih zmanjša sam. Zaslon med receptom (`.delovni`) ostane velik.
+Uporabi Tailwind `text-lg` za besedilo, `text-xl` za podnaslov, `text-2xl` za naslov: računalnik jih zmanjša sam. Zaslon med receptom (`.delovni`) ostane velik (besedilo 16).
 
 ## Oblike in višine
 
 - Zaobljenost: gumbi in polja 4,5 px (`rounded-xl`), navigacija in kartice 6 px (`rounded-md`), značke okrogle (`rounded-full`).
+- Na telefonu: zaobljenost gumbov in polj 6 px, kartic 8 px; gumbi in polja visoki približno 40 px.
 - Brez težkih senc; ločevanje z obrobo in barvo ozadja.
 - Gumbi na zaslonih med delom (plan, teden, recept, izvedba, moje naloge, odpisi, obhod, inventura, izdaje, spodnji meni) vsaj 56 px, `min-h-14`.
 - Drugje `min-h-10`: 40 px na telefonu in tablici, 33 px na računalniku.
@@ -64,6 +65,15 @@ Uporabi Tailwind `text-lg` za besedilo, `text-xl` za podnaslov, `text-2xl` za na
 - Glava strani: naslov levo, dejanja desno, primarno čisto desno.
 - Menjava obdobja: puščica, mesec, puščica na sredini.
 - Meja za telefon: pod 768 px.
+- Telefon: rob strani 16 px, elementi drug pod drugim, glavni gumb čez celo širino.
+- Telefon: seznam so kartice; široke primerjalne tabele drsijo vodoravno s pritrjenim prvim stolpcem.
+
+## Spodnja vrstica (telefon in tablica, pod 1024 px)
+
+- Lebdeča bela pilula z obrobo in mehko senco, odmik od robov; spodaj safe area, vsebina ima prostor.
+- Obrisna ikona in kratek napis, `aria-label`; aktivni zavihek podlaga `#F4EBE4`, ikona in napis `#B85C3A`.
+- Največ 5 mest; če je zavihkov več: Plan, Moje naloge, Recepti, Odpisi in »Več«.
+- Rdeča pika samo, kjer obvestilo že obstaja. Dotik vsaj 56 px.
 
 ## Vedno
 

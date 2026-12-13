@@ -22,7 +22,23 @@ export function NaCakanjeDialog({ s, zapri }: { s: Skupno; zapri: () => void }) 
   const [razlog, setRazlog] = useState("");
 
   return (
-    <Dialog naslov={B.izvedba.naCakanjeNaslov} zapri={zapri}>
+    <Dialog
+      naslov={B.izvedba.naCakanjeNaslov}
+      zapri={zapri}
+      gumb={
+        <button
+          type="button"
+          disabled={!(minut >= 1)}
+          onClick={() => {
+            s.iz.dodaj({ vrsta: "na_cakanje", minut: Math.round(minut), razlog: razlog.trim() });
+            zapri();
+          }}
+          className="flex min-h-14 flex-1 items-center justify-center gap-2 rounded-xl bg-green-700 px-6 text-xl font-bold text-white active:bg-green-800 disabled:opacity-40 md:flex-none"
+        >
+          <Hourglass size={24} /> {B.izvedba.postaviNaCakanje}
+        </button>
+      }
+    >
       <p className="text-lg text-gray-700">{B.izvedba.naCakanjePojasnilo}</p>
       <div className="flex flex-wrap gap-2">
         {HITRE_MINUTE.map((m) => (
@@ -47,17 +63,6 @@ export function NaCakanjeDialog({ s, zapri }: { s: Skupno; zapri: () => void }) 
         aria-label={B.izvedba.razlogCakanja}
         className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
       />
-      <button
-        type="button"
-        disabled={!(minut >= 1)}
-        onClick={() => {
-          s.iz.dodaj({ vrsta: "na_cakanje", minut: Math.round(minut), razlog: razlog.trim() });
-          zapri();
-        }}
-        className="flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-green-700 text-2xl font-bold text-white active:bg-green-800 disabled:opacity-40"
-      >
-        <Hourglass size={30} /> {B.izvedba.postaviNaCakanje}
-      </button>
     </Dialog>
   );
 }

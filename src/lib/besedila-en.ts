@@ -38,6 +38,7 @@ export const en: DelniPrevod = {
     izdaje: "Issue",
     rezultati: "Results",
     admin: "Admin",
+    vec: "More",
   },
 
   prijava: {
@@ -790,7 +791,7 @@ export const en: DelniPrevod = {
     pocasneje: "slower",
   },
 
-  splosno: { manj: "less", vec: "more", sarza: "batch", pogledPlana: "Plan view", stoparica: "Stopwatch", premakni: "Move", nalepk: "labels" },
+  splosno: { preklici: "Cancel", manj: "less", vec: "more", sarza: "batch", pogledPlana: "Plan view", stoparica: "Stopwatch", premakni: "Move", nalepk: "labels" },
   kmalu: "This tab will be available soon.",
   nalaganje: "Loading …",
   niVnosov: "Nothing here yet.",

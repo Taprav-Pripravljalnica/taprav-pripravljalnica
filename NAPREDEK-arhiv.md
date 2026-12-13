@@ -191,3 +191,5 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 12. 12. 2026 – grafična podoba po `DESIGN.md`: enake ploščice v Adminu, barve na enem mestu, urejeni razmiki, prazna stanja (ciljna zaloga, obhod), berljivejša kartica čakanja.
 - [x] 12. 12. 2026 – gumbi med delom vsaj 56 px; pravica »vidi cene« odpre Cenike in Promet samo za ogled; polje »vrsta naloge« skrito. Brez spremembe v bazi.
 - [x] 13. 12. 2026: Odpisi se izberejo s seznama, česar ni na njem, gre pod »Drugo« (ne šteje v zalogo, admin vidi). Na Supabase zagnane migracije 013–024 (varnostna kopija pred tem je na Jakovem računalniku, v Dokumentih).
+
+- [x] 13. 12. 2026: dizajn po Oddu (barve, pisava, mere za računalnik in telefon, lebdeča spodnja vrstica, okna, uporabniški meni).

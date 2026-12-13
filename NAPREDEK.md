@@ -12,8 +12,8 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Odprto
 
-- [ ] Dizajn, Prompt 2: lebdeča spodnja vrstica na telefonu in tablici (poglavje 6 navodil z dne 13. 12.; največ 5 zavihkov, ostalo pod »Več«).
-- [ ] Dizajn, česar še ni: zvonec s številko, uporabniški meni, iskanja in filtri (to so nove funkcije), okna z X in gumboma spodaj desno, podčrtani zavihki.
+- [ ] Dizajn: zvonec s številko ter iskanje in filtri – izpuščeno, dokler ni določeno, kaj štejejo in kje so (13. 12.).
+- [ ] Dizajn: pritrjen prvi stolpec v širokih tabelah na telefonu, zložljivi seznami in ikone za urejanje v tabelah.
 
 - [ ] Jaka: preveri korake, nastavljene na »fiksno« (stari koraki so to dobili samodejno) – v urejevalniku »Čas glede na količino«.
 - [ ] Jaka: v Prometu preveri enote »brez stroška«; pri teh serijah v Rezultatih pritisni »Preračunaj« (po potrebi prej vpiši ceno s takratnim datumom). Serije, shranjene pred 12. 12. 2026, ob »Preračunaj« dobijo današnjo urno postavko in režijo.

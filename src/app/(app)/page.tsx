@@ -110,7 +110,7 @@ export default async function PlanDela() {
         {u?.vloga === "admin" && (
           <Link
             href={`/plan/nova?datum=${dan}`}
-            className="flex min-h-14 items-center gap-2 rounded-xl bg-green-800 px-4 text-lg font-bold text-white active:bg-green-900"
+            className="flex min-h-14 items-center justify-center gap-2 rounded-xl max-md:w-full bg-green-800 px-4 text-lg font-bold text-white active:bg-green-900"
           >
             <Plus size={26} /> {B.plan.dodaj}
           </Link>

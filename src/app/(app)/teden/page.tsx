@@ -66,7 +66,7 @@ export default async function Teden({ searchParams }: PageProps<"/teden">) {
     <section className="flex flex-col gap-4">
       <Osvezevalec />
       <PogledPlana aktiven="teden" />
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-center gap-4">
         <Link href={`/teden?od=${dodajDni(pon, -7)}`} aria-label={B.plan.prejsnjiTeden} className={puscica}>
           <ChevronLeft size={30} />
         </Link>

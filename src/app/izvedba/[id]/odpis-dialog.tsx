@@ -18,6 +18,7 @@ export function OdpisDialog({ s, zapri }: { s: Skupno; zapri: () => void }) {
           ...s.recept.sestavine.flatMap((x) => x.surovinaId ?? []),
           ...s.recept.embalaza.flatMap((e) => (e.material ?? []).map((m) => m.surovinaId)),
         ]}
+        preklici={zapri}
         shrani={(v) => odpisMedReceptom(s.izvedba.id, v)}
         poShranjevanju={(o) => {
           s.dodanOdpis(o);

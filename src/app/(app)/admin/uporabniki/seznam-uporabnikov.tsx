@@ -136,7 +136,7 @@ export function SeznamUporabnikov({ uporabniki, vloge, jazId }: { uporabniki: Up
           </div>
         </section>
       ) : (
-        <button type="button" onClick={() => odpri({ vrsta: "nov" })} className={`${gumb} self-start bg-green-800 text-white`}>
+        <button type="button" onClick={() => odpri({ vrsta: "nov" })} className={`${gumb} self-stretch bg-green-800 text-white md:self-end`}>
           <Plus size={24} /> {B.uporabniki.nov}
         </button>
       )}

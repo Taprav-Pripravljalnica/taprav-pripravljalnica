@@ -28,7 +28,7 @@ export function NovOdpis({ moznosti }: { moznosti: MoznostiOdpisa }) {
             setOdprt(true);
             setShranjeno(false);
           }}
-          className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900"
+          className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-green-800 text-2xl md:self-end md:px-8 font-bold text-white active:bg-green-900"
         >
           <Plus size={30} /> {B.odpis.nov}
         </button>

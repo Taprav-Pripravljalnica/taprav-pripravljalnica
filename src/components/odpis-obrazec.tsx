@@ -15,11 +15,13 @@ export function OdpisObrazec({
   vReceptu = [],
   shrani,
   poShranjevanju,
+  preklici,
 }: {
   moznosti: MoznostiOdpisa;
   vReceptu?: string[]; // id-ji surovin in recepta te izvedbe: na vrhu seznama
   shrani: (v: VnosOdpisa) => Promise<Rezultat>;
   poShranjevanju: (o: Odpis) => void;
+  preklici?: () => void; // v oknu: gumb »Prekliči« levo od »Shrani«
 }) {
   const B = useB();
   const [izbran, setIzbran] = useState<{ vrsta: VnosOdpisa["vrsta"]; id: string | null } | null>(null);
@@ -180,14 +182,21 @@ export function OdpisObrazec({
 
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
 
-      <button
-        type="button"
-        onClick={oddaj}
-        disabled={shranjujem}
-        className="min-h-14 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
-      >
-        {B.odpis.shrani}
-      </button>
+      <div className="flex justify-end gap-2">
+        {preklici && (
+          <button type="button" onClick={preklici} className="min-h-14 rounded-xl bg-gray-200 px-4 text-lg font-semibold">
+            {B.splosno.preklici}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={oddaj}
+          disabled={shranjujem}
+          className="min-h-14 flex-1 rounded-xl bg-green-800 px-8 text-xl font-bold text-white active:bg-green-900 disabled:opacity-40 md:flex-none"
+        >
+          {B.odpis.shrani}
+        </button>
+      </div>
     </div>
   );
 }

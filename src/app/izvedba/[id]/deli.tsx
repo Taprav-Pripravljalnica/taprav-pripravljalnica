@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Coffee, Hourglass, Trash2 } from "lucide-react";
+import { Check, Coffee, Hourglass, Trash2, X } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
 import type { Skupno } from "./izvedba-zaslon";
@@ -120,7 +120,7 @@ export function GlavniGumb({
 }
 
 /** Prekrivni dialog (spodaj na telefonu). */
-export function Dialog({ naslov, zapri, children }: { naslov: string; zapri: () => void; children: React.ReactNode }) {
+export function Dialog({ naslov, zapri, gumb, children }: { naslov: string; zapri: () => void; gumb?: React.ReactNode; children: React.ReactNode }) {
   const B = useB();
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 md:items-center" onClick={zapri}>
@@ -135,12 +135,21 @@ export function Dialog({ naslov, zapri, children }: { naslov: string; zapri: () 
           <button
             type="button"
             onClick={zapri}
-            className="min-h-14 rounded-xl bg-gray-200 px-4 text-lg font-semibold"
+            aria-label={B.izvedba.zapri}
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl active:bg-gray-100"
           >
-            {B.izvedba.zapri}
+            <X size={26} aria-hidden />
           </button>
         </div>
         {children}
+        {gumb && (
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={zapri} className="min-h-14 rounded-xl bg-gray-200 px-4 text-lg font-semibold">
+              {B.splosno.preklici}
+            </button>
+            {gumb}
+          </div>
+        )}
       </div>
     </div>
   );

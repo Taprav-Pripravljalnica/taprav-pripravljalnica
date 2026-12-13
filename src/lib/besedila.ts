@@ -39,6 +39,7 @@ export const sl = {
     izdaje: "Izdaja",
     rezultati: "Rezultati",
     admin: "Admin",
+    vec: "Več",
   },
 
   prijava: {
@@ -833,7 +834,7 @@ export const sl = {
     ],
   },
 
-  splosno: { manj: "manj", vec: "več", sarza: "šarža", pogledPlana: "Pogled plana", stoparica: "Štoparica", premakni: "Premakni", nalepk: "nalepk" },
+  splosno: { preklici: "Prekliči", manj: "manj", vec: "več", sarza: "šarža", pogledPlana: "Pogled plana", stoparica: "Štoparica", premakni: "Premakni", nalepk: "nalepk" },
   kmalu: "Ta zavihek bo kmalu na voljo.",
   nalaganje: "Nalaganje …",
   niVnosov: "Tukaj še ni ničesar.",

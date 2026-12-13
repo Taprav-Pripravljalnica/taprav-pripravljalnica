@@ -142,7 +142,20 @@ function NiOkDialog({ opis, zapri, shrani }: { opis: string; zapri: () => void; 
   const [ukrep, setUkrep] = useState("");
   const polje = "rounded-xl border border-gray-300 p-3 text-xl";
   return (
-    <Dialog naslov={B.izvedba.niOk} zapri={zapri}>
+    <Dialog
+      naslov={B.izvedba.niOk}
+      zapri={zapri}
+      gumb={
+        <button
+          type="button"
+          disabled={!narobe.trim() || !ukrep.trim()}
+          onClick={() => shrani(narobe.trim(), ukrep.trim())}
+          className="min-h-14 flex-1 rounded-xl bg-red-700 px-6 text-xl font-bold text-white active:bg-red-800 disabled:opacity-40 md:flex-none"
+        >
+          {B.izvedba.zapisiOdstopanje}
+        </button>
+      }
+    >
       <p className="text-xl font-semibold">{opis}</p>
       <label className="flex flex-col gap-1 text-lg font-semibold">
         {B.izvedba.kajNarobe}
@@ -152,14 +165,6 @@ function NiOkDialog({ opis, zapri, shrani }: { opis: string; zapri: () => void; 
         {B.izvedba.kajNarejeno}
         <textarea rows={2} maxLength={1000} value={ukrep} onChange={(e) => setUkrep(e.target.value)} className={polje} />
       </label>
-      <button
-        type="button"
-        disabled={!narobe.trim() || !ukrep.trim()}
-        onClick={() => shrani(narobe.trim(), ukrep.trim())}
-        className="min-h-14 rounded-2xl bg-red-700 text-2xl font-bold text-white active:bg-red-800 disabled:bg-gray-300 disabled:text-gray-600"
-      >
-        {B.izvedba.zapisiOdstopanje}
-      </button>
     </Dialog>
   );
 }

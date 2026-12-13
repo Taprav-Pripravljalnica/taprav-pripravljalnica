@@ -21,7 +21,7 @@ export default async function SeznamTedna({ searchParams }: PageProps<"/teden/su
   const puscica = "flex h-14 w-14 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300";
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-center gap-4">
         <Link href={`/teden/surovine?od=${dodajDni(pon, -7)}`} aria-label={B.plan.prejsnjiTeden} className={puscica}>
           <ChevronLeft size={30} />
         </Link>

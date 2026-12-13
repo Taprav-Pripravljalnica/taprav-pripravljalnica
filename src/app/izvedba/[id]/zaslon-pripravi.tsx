@@ -120,18 +120,18 @@ export function ZaslonPripravi(s: Skupno) {
       {preklic && (
         <Dialog naslov={B.izvedba.preklici} zapri={() => setPreklic(false)}>
           <p className="text-xl">{B.izvedba.preklicVprasanje}</p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-row-reverse gap-2">
             <button
               type="button"
               onClick={() => iz.dodaj({ vrsta: "preklici" })}
-              className="min-h-14 rounded-2xl bg-red-700 text-2xl font-bold text-white"
+              className="min-h-14 flex-1 rounded-xl bg-red-700 px-8 text-xl font-bold text-white md:flex-none"
             >
               {B.izvedba.da}
             </button>
             <button
               type="button"
               onClick={() => setPreklic(false)}
-              className="min-h-14 rounded-2xl bg-gray-200 text-2xl font-bold"
+              className="min-h-14 flex-1 rounded-xl bg-gray-200 px-8 text-xl font-bold md:flex-none"
             >
               {B.izvedba.ne}
             </button>

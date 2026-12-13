@@ -43,7 +43,7 @@ export default async function Odpisi({ searchParams }: PageProps<"/odpisi">) {
       <h1 className="sr-only">{B.zavihki.odpisi}</h1>
       <NovOdpis moznosti={moznosti} />
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-center gap-4">
         <Link href={`/odpisi?mesec=${dodajMesece(mesec, -1)}`} aria-label={B.odpis.prejsnji} className={puscica}>
           <ChevronLeft size={30} />
         </Link>
