@@ -19,7 +19,7 @@ export function IzbiraKolicine({
 }) {
   const B = useB();
   const ostanek = ostanekKljuc(recept);
-  const nacini = (["sarze", "kg", "embalaza"] as const).filter(
+  const nacini = (["embalaza", "sarze", "kg"] as const).filter(
     (n) => n !== "embalaza" || recept.embalaza.length > 0,
   );
 

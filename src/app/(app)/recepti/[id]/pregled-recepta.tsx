@@ -8,13 +8,13 @@ import type { PodatkiStroska } from "@/lib/stroski-streznik";
 import { izracunajStrosek } from "@/lib/strosek";
 import { standardIzvedbe } from "@/lib/standard";
 import { opisMeje } from "@/lib/kkt";
-import { aktivniKoraki, besediloKoraka, fmt, preracunaj, type Narocilo } from "@/lib/preracun";
+import { aktivniKoraki, besediloKoraka, fmt, preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
 
 export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek: PodatkiStroska | null }) {
   const B = useB();
   // Kasneje: privzeto zadnja narejena šarža tega recepta.
-  const [narocilo, setNarocilo] = useState<Narocilo>({ nacin: "sarze", sarze: 1, kosi: {} });
+  const [narocilo, setNarocilo] = useState<Narocilo>(() => privzetoNarocilo(r));
   const p = useMemo(() => preracunaj(r, narocilo), [r, narocilo]);
   const koraki = aktivniKoraki(r, p);
   const std = useMemo(() => standardIzvedbe(r, narocilo, strosek?.oprema), [r, narocilo, strosek]);

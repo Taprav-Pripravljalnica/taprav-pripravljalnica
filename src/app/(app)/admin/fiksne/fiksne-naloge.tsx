@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Archive, BookOpen, Plus, RotateCcw } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { FiksnaNaloga, Recept } from "@/lib/podatki/tipi";
-import { preracunaj, type Narocilo } from "@/lib/preracun";
+import { preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
 import { dodajFiksnoAkcija, nastaviFiksnoAkcija } from "../../plan-akcije";
 
@@ -30,7 +30,7 @@ export function FiksneNaloge({
   const [vrsta, setVrsta] = useState<"recept" | "prosta" | "obhod">(recepti.length ? "recept" : "prosta");
   const [receptId, setReceptId] = useState(recepti[0]?.id ?? "");
   const [besedilo, setBesedilo] = useState("");
-  const [narocilo, setNarocilo] = useState<Narocilo>({ nacin: "sarze", sarze: 1, kosi: {} });
+  const [narocilo, setNarocilo] = useState<Narocilo>(() => privzetoNarocilo(recepti[0]));
   const [opomba, setOpomba] = useState("");
   const [napaka, setNapaka] = useState<string | null>(null);
   const [poteka, zacni] = useTransition();
@@ -106,7 +106,15 @@ export function FiksneNaloge({
             <>
               <div className="flex flex-col gap-2">
                 {recepti.map((r) => (
-                  <button key={r.id} type="button" className={izbira(r.id === receptId)} onClick={() => setReceptId(r.id)}>
+                  <button
+                    key={r.id}
+                    type="button"
+                    className={izbira(r.id === receptId)}
+                    onClick={() => {
+                      setReceptId(r.id);
+                      if (r.id !== receptId) setNarocilo(privzetoNarocilo(r));
+                    }}
+                  >
                     {r.stevilka !== null && `${r.stevilka}. `}
                     {r.ime}
                   </button>

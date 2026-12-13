@@ -158,7 +158,7 @@ export function pripraviUvoz(listi: Listi): UvozPodatki {
     if (!osnovna) {
       const batch = stevilo(v["Osnovni batch"]);
       osnovna = batch && /^kg/i.test(v["Enota batcha"]) ? Math.round(batch * 1000) : 1000;
-      opozorila.push(`${ime}: osnovna šarža ni znana iz sestavin, vpisano ${osnovna} g.`);
+      opozorila.push(`${ime}: osnovni batch ni znan iz sestavin, vpisano ${osnovna} g.`);
     }
 
     const mojiVsi = koraki.filter((k) => k["Izdelek ID"] === izdelekId && !izlocen(k));

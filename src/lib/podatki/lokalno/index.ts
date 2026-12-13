@@ -514,7 +514,7 @@ export class LokalniPodatki implements Podatki {
 
   private shraniReceptSync(v: ReceptVsebina, spremenilId: string | null, id?: string): string {
     if (!v.ime.trim()) throw new Error("Ime recepta je obvezno.");
-    if (!(v.osnovnaSarzaG > 0)) throw new Error("Osnovna šarža mora biti večja od 0.");
+    if (!(v.osnovnaSarzaG > 0)) throw new Error("Osnovni batch mora biti večji od 0.");
 
     return this.transakcija(() => {
       let rid = id;

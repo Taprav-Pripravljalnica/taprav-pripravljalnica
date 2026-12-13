@@ -128,6 +128,16 @@ export function preracunaj(r: ReceptVsebina, n: Narocilo): Preracun {
   return { faktor, skupajG, sestavine, embalaza, nalepke, neporabljenoG, premalo, spremenljivke };
 }
 
+/** Privzeta izbira količine: 1 batch po embalaži; brez embalaže (ali če ne napolni niti enega kosa) po batchih. */
+export function privzetoNarocilo(r?: ReceptVsebina): Narocilo {
+  const enBatch: Narocilo = { nacin: "sarze", sarze: 1, kosi: {} };
+  if (!r) return enBatch;
+  // Po embalaži se izgube prištejejo, zato jih tu odštejemo, da skupaj ostane 1 batch.
+  const p = preracunaj(r, { ...enBatch, sarze: 100 / (100 + pozitivno(r.izgubePct)) });
+  if (!p.embalaza.some((e) => e.kosi > 0)) return enBatch;
+  return { nacin: "embalaza", kosi: Object.fromEntries(p.embalaza.map((e) => [e.kljuc, e.kosi])) };
+}
+
 /** Seznam spremenljivk, ki jih lahko uporabi besedilo koraka (za urejevalnik). */
 export function razpolozljiveSpremenljivke(r: ReceptVsebina): string[] {
   return [

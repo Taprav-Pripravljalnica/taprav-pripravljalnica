@@ -113,4 +113,5 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 13. 12. 2026 | Dizajn celotne aplikacije sledi Oddu (app.oddo-app.si), ne Taprav grafični podobi; Oddovega logotipa ne kopiramo. Spodnja vrstica po referenci (Instagram) je nadgradnja. Pravila za telefon in tablico so predlog, še niso potrjena. |
 | 13. 12. 2026 | Potrjeno: pravila dizajna so v obstoječem `DESIGN.md`; male računalniške mere šele od 1024 px (tablica ostane pri večjih); gumbi zunaj dela so na računalniku visoki 33 px. |
 | 13. 12. 2026 | Spodnja vrstica: Plan, Moje naloge, Recepti, Odpisi in »Več« (Izdaja, Rezultati, Admin); na tablici velja spodnja vrstica, stranski meni šele od 1024 px. Zvonec in iskanje s filtri za zdaj izpustimo. |
-| 13. 12. 2026 | Na karticah nalog v planu piše samo, kaj nastane (kosi in embalaža), brez skupne teže. Količina se pri receptu izbere vedno (privzeto 1 šarža). |
+| 13. 12. 2026 | Na karticah nalog v planu piše samo, kaj nastane (kosi in embalaža), brez skupne teže. Količina se pri receptu izbere vedno (privzeto 1 šarža). (privzeta izbira zamenjana, 13. 12. 2026) |
+| 13. 12. 2026 | Pri izbiri količine je »Po embalaži« prvi in privzet (kosi iz 1 batcha). V vmesniku se »šarža« imenuje »batch«. |

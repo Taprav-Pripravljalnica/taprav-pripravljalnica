@@ -550,7 +550,7 @@ export class PostgresPodatki implements Podatki {
 
   async shraniRecept(v: ReceptVsebina, spremenilId: string | null, id?: string) {
     if (!v.ime.trim()) throw new Error("Ime recepta je obvezno.");
-    if (!(v.osnovnaSarzaG > 0)) throw new Error("Osnovna šarža mora biti večja od 0.");
+    if (!(v.osnovnaSarzaG > 0)) throw new Error("Osnovni batch mora biti večji od 0.");
     const rid = await this.db.transakcija(async (t) => {
       const polja = [
         v.stevilka, v.ime.trim(), v.kategorija, v.osnovnaSarzaG, v.izgubePct, v.rokUporabeDni,

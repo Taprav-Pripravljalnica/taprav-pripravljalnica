@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SMETANOVA_OMAKA as R } from "./podatki/testni-podatki";
-import { besediloKoraka, fmt, pogojVelja, preracunaj, razlogCakanja } from "./preracun";
+import { besediloKoraka, fmt, pogojVelja, preracunaj, privzetoNarocilo, razlogCakanja } from "./preracun";
 
 const besedilo = (i: number, p: ReturnType<typeof preracunaj>) =>
   besediloKoraka(R.koraki[i].besedilo, R, p).map((d) => d.vsebina).join("");
@@ -108,4 +108,11 @@ describe("razlog čakanja", () => {
     }
     expect(razlogCakanja("hlajenje", r, p)).toBe("hlajenje");
   });
+});
+
+it("privzeta izbira: 1 batch po embalaži, brez embalaže po batchih", () => {
+  const n = privzetoNarocilo({ ...R, izgubePct: 2 });
+  expect(n.nacin).toBe("embalaza");
+  expect(preracunaj({ ...R, izgubePct: 2 }, n).faktor).toBeCloseTo(1, 2);
+  expect(privzetoNarocilo({ ...R, embalaza: [] })).toEqual({ nacin: "sarze", sarze: 1, kosi: {} });
 });
