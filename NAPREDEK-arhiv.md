@@ -194,3 +194,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 
 - [x] 13. 12. 2026: dizajn po Oddu (barve, pisava, mere za računalnik in telefon, lebdeča spodnja vrstica, okna, uporabniški meni).
 - [x] 13. 12. 2026: kartice v planu kažejo, kaj nastane; kljukica »Vpiši količino« odstranjena (tudi pri fiksnih nalogah).
+- [x] 13. 12. 2026: nova ikona aplikacije (favicon, iPhone, namestitev) namesto »TP«; vrstica na vrhu telefona opečnata. Brez spremembe v bazi.

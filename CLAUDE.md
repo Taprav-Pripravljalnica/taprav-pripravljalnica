@@ -115,3 +115,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 13. 12. 2026 | Spodnja vrstica: Plan, Moje naloge, Recepti, Odpisi in »Več« (Izdaja, Rezultati, Admin); na tablici velja spodnja vrstica, stranski meni šele od 1024 px. Zvonec in iskanje s filtri za zdaj izpustimo. |
 | 13. 12. 2026 | Na karticah nalog v planu piše samo, kaj nastane (kosi in embalaža), brez skupne teže. Količina se pri receptu izbere vedno (privzeto 1 šarža). (privzeta izbira zamenjana, 13. 12. 2026) |
 | 13. 12. 2026 | Pri izbiri količine je »Po embalaži« prvi in privzet (kosi iz 1 batcha). V vmesniku se »šarža« imenuje »batch«. |
+| 13. 12. 2026 | Ikona aplikacije je `ikona.svg` z Google Drive (odložišče s kljukico na opečnati `#B85C3A`); vrstica na vrhu telefona je iste barve. Gumbi ostanejo turkizni. |
