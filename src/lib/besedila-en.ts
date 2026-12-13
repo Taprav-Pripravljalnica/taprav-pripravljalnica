@@ -74,6 +74,8 @@ export const en: DelniPrevod = {
     nadaljuj: "Continue recipe",
     odstrani: "Remove",
     odstraniVprasanje: "Remove? (kept in archive)",
+    razveljavi: "Undo",
+    razveljaviVprasanje: "Undo? It will not count anywhere.",
     dodeli: "Assign …",
     prevzel: (ime: string) => `Taken by: ${ime}`,
     koncal: (ime: string) => `Done by: ${ime}`,
@@ -215,6 +217,8 @@ export const en: DelniPrevod = {
   },
 
   odpis: {
+    razveljavi: "Undo",
+    razveljaviVprasanje: "Undo? It will not count anywhere.",
     naslov: "Write-off",
     pravilo: "Weigh first, then throw away. Record small amounts too.",
     kaj: "What are you writing off?",

@@ -315,3 +315,11 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 
 - Gumbi na zaslonih med delom so visoki vsaj 56 px (glej `DESIGN.md`).
 - Pravica »vidi cene« odpre Cenike in Promet (tudi izvoz CSV) samo za ogled; do njiju vodita gumba na zaslonu Rezultati. Kupce in cene ureja samo admin (preveri strežnik).
+
+## Razveljavitev (Jaka, 13. 12. 2026)
+
+- »Razveljavi« pomeni »kot da se ni naredilo«: nič se ne izbriše, a vnos nikjer več ne šteje (zaloga, poraba surovin, stroški, promet, rezultati, standardni časi). Gumb vpraša še enkrat.
+- Naloga v delu ali na čakanju: izvedbo prekliče in nalogo odstrani iz plana tisti, ki jo dela, ali admin. Končana naloga: samo admin.
+- Odpis: razveljavi ga admin.
+- Obhoda in izdaje se tako ne razveljavlja: štetje popravi nov obhod ali inventura, izdajo storno.
+- Če so bile surovine res porabljene, se ne razveljavlja, ampak vpiše odpis.

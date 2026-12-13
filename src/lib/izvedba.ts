@@ -31,7 +31,8 @@ export type DogodekVsebina =
       izplenG: number | null;
       komentar: string;
     }
-  | { vrsta: "preklici" };
+  | { vrsta: "preklici" }
+  | { vrsta: "razveljavi" }; // zapiše samo strežnik, velja tudi po koncu
 
 export type Dogodek = DogodekVsebina & {
   id: string; // določi naprava (za varno ponovno pošiljanje)
@@ -85,7 +86,8 @@ export function stanjeIzDnevnika(zacetek: number, dnevnik: Dogodek[]): StanjeIzv
   const odprt = () => s.koraki.find((k) => k.konec === null);
 
   for (const d of [...dnevnik].sort((a, b) => a.zapSt - b.zapSt)) {
-    if (s.status === "koncano" || s.status === "preklicano") break;
+    if (d.vrsta === "razveljavi") s.status = "preklicano";
+    if (s.status === "koncano" || s.status === "preklicano") continue;
     switch (d.vrsta) {
       case "zacni_delo": {
         const k = odprt();

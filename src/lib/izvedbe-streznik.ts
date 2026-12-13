@@ -299,6 +299,15 @@ export async function dodajOdpisIzvenRecepta(u: Uporabnik, v: VnosOdpisa) {
   return dodajOdpisPreverjeno(await podatki(), u, null, v);
 }
 
+export async function razveljaviOdpis(u: Uporabnik, id: string) {
+  if (u.vloga !== "admin") throw new NapakaIzvedbe("To lahko naredi samo admin.");
+  const p = await podatki();
+  const o = await p.razveljaviOdpis(id, u.id);
+  if (!o) throw new NapakaIzvedbe("Odpis ne obstaja več.");
+  // strošek končane serije je posnetek: brez preračuna bi odpis v njem ostal
+  if (o.izvedbaId && (await p.izvedbaPoId(o.izvedbaId))?.status === "koncano") await posnemiStrosekVarno(o.izvedbaId, u.id);
+}
+
 export const RAZLOGI = ["pokvarjeno", "pretecen_rok", "napaka", "test", "degustacija", "drugo"] as const;
 
 /** Ime in povezava po seznamu (shrani se slovensko ime, ne glede na jezik osebe). */

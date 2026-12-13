@@ -37,6 +37,9 @@ export async function izdanoAkcija(id: string, kolicina: string) {
 export async function odstraniNalogo(id: string) {
   return izvedi((u) => plan.odstrani(u, id));
 }
+export async function razveljaviNalogo(id: string) {
+  return izvedi((u) => plan.razveljavi(u, id));
+}
 export async function dodajNalogo(v: {
   datum: string;
   receptId: string | null;

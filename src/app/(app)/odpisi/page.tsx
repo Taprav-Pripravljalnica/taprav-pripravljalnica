@@ -6,6 +6,7 @@ import { podatki } from "@/lib/podatki";
 import { fmt } from "@/lib/preracun";
 import { zahtevajPrijavo } from "@/lib/seja";
 import { NovOdpis } from "./nov-odpis";
+import { Razveljavi } from "./razveljavi";
 import { moznostiOdpisa } from "@/lib/prevod-streznik";
 
 // Odpisi: vnos izven recepta + seznam po mesecih.
@@ -108,6 +109,7 @@ export default async function Odpisi({ searchParams }: PageProps<"/odpisi">) {
                   </span>
                 )}
                 {o.opomba && <p className="text-lg italic text-gray-700">{o.opomba}</p>}
+                {admin && <Razveljavi id={o.id} />}
               </li>
             ))}
           </ul>

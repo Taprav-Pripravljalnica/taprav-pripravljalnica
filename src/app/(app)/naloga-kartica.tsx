@@ -13,6 +13,7 @@ import {
   izdanoAkcija,
   koncajNalogo,
   odstraniNalogo,
+  razveljaviNalogo,
   prevzemiNalogo,
   sprostiNalogo,
   type RezultatPlana,
@@ -204,7 +205,7 @@ export function NalogaKartica({
             </Link>
           )}
 
-          {admin && n.status !== "v_delu" && (
+          {admin && n.status !== "v_delu" && n.status !== "na_cakanju" && (
             <button
               type="button"
               disabled={poteka}
@@ -216,6 +217,18 @@ export function NalogaKartica({
           )}
         </div>
       )}
+
+      {!n.vrsta &&
+        (((n.status === "v_delu" || n.status === "na_cakanju") && (moja || admin)) || (n.status === "koncano" && admin)) && (
+          <button
+            type="button"
+            disabled={poteka}
+            onClick={() => (brisem ? izvedi(() => razveljaviNalogo(n.id)) : setBrisem(true))}
+            className={`${gumb} self-start ${brisem ? "bg-red-700 text-white" : "bg-gray-200 text-red-800"} disabled:opacity-40`}
+          >
+            <Undo2 size={22} /> {brisem ? B.plan.razveljaviVprasanje : B.plan.razveljavi}
+          </button>
+        )}
     </article>
   );
 }

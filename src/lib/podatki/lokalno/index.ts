@@ -1207,6 +1207,27 @@ export class LokalniPodatki implements Podatki {
       .run(new Date().toISOString(), uporabnikId, id);
   }
 
+  async razveljaviIzvedbeNaloge(nalogaId: string, uporabnikId: string) {
+    this.transakcija(() => {
+      const zdaj = new Date().toISOString();
+      const izvedbe = this.db
+        .prepare("select id from izvedbe where plan_naloga_id = ? and status <> 'preklicano'")
+        .all(nalogaId) as Vrstica[];
+      for (const v of izvedbe) {
+        const id = v.id as string;
+        this.db.prepare("update izvedbe set status = 'preklicano', konec = coalesce(konec, ?) where id = ?").run(zdaj, id);
+        this.db.prepare("update izvedbe_koraki set konec = ? where izvedba_id = ? and konec is null").run(zdaj, id);
+        this.db.prepare("update pavze set konec = ? where izvedba_id = ? and konec is null").run(zdaj, id);
+        this.db
+          .prepare(
+            `insert into izvedbe_dogodki (id, izvedba_id, zap_st, vrsta, podatki, cas, prejeto)
+             select ?, ?, coalesce(max(zap_st), 0) + 1, 'razveljavi', ?, ?, ? from izvedbe_dogodki where izvedba_id = ?`,
+          )
+          .run(randomUUID(), id, JSON.stringify({ kdo: uporabnikId }), zdaj, zdaj, id);
+      }
+    });
+  }
+
   async prevzemiNalogo(id: string, uporabnikId: string) {
     const r = this.db
       .prepare("update plan_naloge set status='prevzeto', prevzel_id=?, prevzel_cas=? where id=? and status='odprto' and arhivirano is null")
@@ -1327,7 +1348,7 @@ export class LokalniPodatki implements Podatki {
     const ms = (x: unknown) => (x ? Date.parse(x as string) : null);
     const koraki = this.db.prepare("select korak_st, faza, zacetek, konec from izvedbe_koraki where izvedba_id = ?");
     const pavze = this.db.prepare("select vrsta, zacetek, konec from pavze where izvedba_id = ?");
-    const odpisi = this.db.prepare("select enota, sum(kolicina) as s from odpisi where izvedba_id = ? group by enota");
+    const odpisi = this.db.prepare("select enota, sum(kolicina) as s from odpisi where izvedba_id = ? and razveljavljen is null group by enota");
     return vrstice.map((v) => {
       const o = odpisi.all(v.id as string) as { enota: string; s: number }[];
       return {
@@ -1378,6 +1399,13 @@ export class LokalniPodatki implements Podatki {
     return o;
   }
 
+  async razveljaviOdpis(id: string, uporabnikId: string) {
+    const v = this.db
+      .prepare("update odpisi set razveljavljen = ?, razveljavil_id = ? where id = ? and razveljavljen is null returning izvedba_id")
+      .get(new Date().toISOString(), uporabnikId, id) as Vrstica | undefined;
+    return v ? { izvedbaId: (v.izvedba_id as string | null) ?? null } : null;
+  }
+
   async odpisiObdobja(od: string, do_: string, uporabnikId: string | null): Promise<OdpisPrikaz[]> {
     const pogoj = uporabnikId ? "and o.uporabnik_id = ?" : "";
     return (
@@ -1387,7 +1415,7 @@ export class LokalniPodatki implements Podatki {
            join uporabniki u on u.id = o.uporabnik_id
            left join izvedbe i on i.id = o.izvedba_id
            left join recepti r on r.id = i.recept_id
-           where o.datum >= ? and o.datum < ? ${pogoj} order by o.datum desc`,
+           where o.razveljavljen is null and o.datum >= ? and o.datum < ? ${pogoj} order by o.datum desc`,
         )
         .all(...[new Date(od).toISOString(), new Date(do_).toISOString(), ...(uporabnikId ? [uporabnikId] : [])]) as Vrstica[]
     ).map((v) => ({ ...vOdpis(v), uporabnikIme: v.uporabnik_ime as string, receptIme: (v.recept_ime as string | null) ?? null }));
@@ -1395,7 +1423,7 @@ export class LokalniPodatki implements Podatki {
 
   async odpisiIzvedbe(izvedbaId: string): Promise<Odpis[]> {
     return (
-      this.db.prepare("select * from odpisi where izvedba_id = ? order by datum").all(izvedbaId) as Vrstica[]
+      this.db.prepare("select * from odpisi where izvedba_id = ? and razveljavljen is null order by datum").all(izvedbaId) as Vrstica[]
     ).map(vOdpis);
   }
 }

@@ -458,6 +458,29 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       await p.arhivirajPlanNalogo(n2, jaka.id);
       expect(await p.prevzemiNalogo(n2, ana.id)).toBe(false);
     });
+    it("razveljavitev: izvedba in odpis ostaneta zapisana, a ne štejeta", async () => {
+      const p = await nova();
+      const [u] = await p.seznamUporabnikov();
+      const [{ id: receptId }] = await p.seznamReceptov();
+      const nalogaId = await p.dodajPlanNalogo({ datum: "2026-12-14", receptId, besedilo: null, narocilo: null, opomba: null });
+      const narocilo = { nacin: "sarze" as const, sarze: 1, kosi: {} };
+      const izvedba = await p.ustvariIzvedbo({
+        uporabnikId: u.id, receptId, receptVerzija: 1, planNalogaId: nalogaId,
+        faktor: 1, narocilo, planiranoG: 1000, zacetek: Date.now(),
+      });
+      const o = await p.dodajOdpis({
+        uporabnikId: u.id, izvedbaId: izvedba, izdelekAliSurovina: "Sol", vrsta: "drugo", surovinaId: null,
+        kolicina: 5, enota: "g", razlog: "napaka", opomba: null,
+      });
+      await p.razveljaviIzvedbeNaloge(nalogaId, u.id);
+      expect((await p.izvedbaPoId(izvedba))?.status).toBe("preklicano");
+      expect((await p.dogodkiIzvedbe(izvedba)).map((d) => d.vrsta)).toEqual(["razveljavi"]);
+
+      expect(await p.razveljaviOdpis(o.id, u.id)).toEqual({ izvedbaId: izvedba });
+      expect(await p.razveljaviOdpis(o.id, u.id)).toBeNull();
+      expect(await p.odpisiIzvedbe(izvedba)).toEqual([]);
+      expect(await p.odpisiObdobja("2000-01-01T00:00:00Z", "2100-01-01T00:00:00Z", null)).toEqual([]);
+    });
   });
 
   describe(`${ime}: tedenski plan in fiksne naloge`, () => {

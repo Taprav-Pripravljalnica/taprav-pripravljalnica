@@ -1200,6 +1200,24 @@ export class PostgresPodatki implements Podatki {
     );
   }
 
+  async razveljaviIzvedbeNaloge(nalogaId: string, uporabnikId: string) {
+    await this.db.transakcija(async (t) => {
+      const izvedbe = await t.q(
+        "update izvedbe set status = 'preklicano', konec = coalesce(konec, now()) where plan_naloga_id = $1 and status <> 'preklicano' returning id",
+        [nalogaId],
+      );
+      for (const v of izvedbe) {
+        await t.q("update izvedbe_koraki set konec = now() where izvedba_id = $1 and konec is null", [v.id]);
+        await t.q("update pavze set konec = now() where izvedba_id = $1 and konec is null", [v.id]);
+        await t.q(
+          `insert into izvedbe_dogodki (id, izvedba_id, zap_st, vrsta, podatki, cas, prejeto)
+           select $1, $2::uuid, coalesce(max(zap_st), 0) + 1, 'razveljavi', $3, now(), now() from izvedbe_dogodki where izvedba_id = $2::uuid`,
+          [randomUUID(), v.id, JSON.stringify({ kdo: uporabnikId })],
+        );
+      }
+    });
+  }
+
   async prevzemiNalogo(id: string, uporabnikId: string) {
     const r = await this.db.q(
       "update plan_naloge set status='prevzeto', prevzel_id=$1, prevzel_cas=now() where id=$2 and status='odprto' and arhivirano is null returning id",
@@ -1306,7 +1324,7 @@ export class PostgresPodatki implements Podatki {
       this.db.q(`select izvedba_id, korak_st, faza, zacetek, konec from izvedbe_koraki where izvedba_id in ${vIds}`, [ids]),
       this.db.q(`select izvedba_id, vrsta, zacetek, konec from pavze where izvedba_id in ${vIds}`, [ids]),
       this.db.q(
-        `select izvedba_id, enota, sum(kolicina) as s from odpisi where izvedba_id in ${vIds} group by izvedba_id, enota`,
+        `select izvedba_id, enota, sum(kolicina) as s from odpisi where razveljavljen is null and izvedba_id in ${vIds} group by izvedba_id, enota`,
         [ids],
       ),
     ]);
@@ -1349,6 +1367,14 @@ export class PostgresPodatki implements Podatki {
     return vOdpis(r);
   }
 
+  async razveljaviOdpis(id: string, uporabnikId: string) {
+    const [v] = await this.db.q(
+      "update odpisi set razveljavljen = now(), razveljavil_id = $2 where id = $1 and razveljavljen is null returning izvedba_id",
+      [id, uporabnikId],
+    );
+    return v ? { izvedbaId: (v.izvedba_id as string | null) ?? null } : null;
+  }
+
   async odpisiObdobja(od: string, do_: string, uporabnikId: string | null): Promise<OdpisPrikaz[]> {
     return (
       await this.db.q(
@@ -1356,7 +1382,7 @@ export class PostgresPodatki implements Podatki {
          join uporabniki u on u.id = o.uporabnik_id
          left join izvedbe i on i.id = o.izvedba_id
          left join recepti r on r.id = i.recept_id
-         where o.datum >= $1::timestamptz and o.datum < $2::timestamptz
+         where o.razveljavljen is null and o.datum >= $1::timestamptz and o.datum < $2::timestamptz
            and ($3::uuid is null or o.uporabnik_id = $3::uuid)
          order by o.datum desc`,
         [od, do_, uporabnikId],
@@ -1365,6 +1391,6 @@ export class PostgresPodatki implements Podatki {
   }
 
   async odpisiIzvedbe(izvedbaId: string) {
-    return (await this.db.q("select * from odpisi where izvedba_id = $1 order by datum", [izvedbaId])).map(vOdpis);
+    return (await this.db.q("select * from odpisi where izvedba_id = $1 and razveljavljen is null order by datum", [izvedbaId])).map(vOdpis);
   }
 }

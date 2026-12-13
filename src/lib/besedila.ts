@@ -78,6 +78,8 @@ export const sl = {
     nadaljuj: "Nadaljuj recept",
     odstrani: "Odstrani",
     odstraniVprasanje: "Res odstranim? (ostane v arhivu)",
+    razveljavi: "Razveljavi",
+    razveljaviVprasanje: "Res razveljavim? Ne bo nikjer štelo.",
     dodeli: "Dodeli …",
     prevzel: (ime: string) => `Prevzel(a): ${ime}`,
     koncal: (ime: string) => `Končal(a): ${ime}`,
@@ -225,6 +227,8 @@ export const sl = {
   },
 
   odpis: {
+    razveljavi: "Razveljavi",
+    razveljaviVprasanje: "Res razveljavim? Ne bo nikjer štelo.",
     naslov: "Odpis",
     pravilo: "Najprej stehtaj, nato zavrzi. Vpiši tudi majhne količine.",
     kaj: "Kaj odpisuješ?",

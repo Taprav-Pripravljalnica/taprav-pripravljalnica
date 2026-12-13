@@ -224,6 +224,8 @@ export interface Podatki {
   dodajPlanNalogo(v: NovaPlanNaloga): Promise<string>;
   /** »Odstrani« iz plana: naloga se samo arhivira (Dopolnilo 1 – nič se ne briše). */
   arhivirajPlanNalogo(id: string, uporabnikId: string): Promise<void>;
+  /** Vse izvedbe naloge prekliče (tudi končane): ostanejo zapisane, a nikjer ne štejejo. */
+  razveljaviIzvedbeNaloge(nalogaId: string, uporabnikId: string): Promise<void>;
   /** Prevzem: uspe samo, če je naloga še odprta (dva hkrati -> samo eden). */
   prevzemiNalogo(id: string, uporabnikId: string): Promise<boolean>;
   posodobiNalogo(id: string, s: SpremembaNaloge): Promise<void>;
@@ -250,6 +252,8 @@ export interface Podatki {
   // --- Odpisi ---------------------------------------------------------------
   dodajOdpis(v: Omit<Odpis, "id" | "datum">): Promise<Odpis>;
   odpisiIzvedbe(izvedbaId: string): Promise<Odpis[]>;
+  /** Razveljavljen odpis ostane v bazi, a ga nobeno branje ne vrne. null, če ga ni ali je že razveljavljen. */
+  razveljaviOdpis(id: string, uporabnikId: string): Promise<{ izvedbaId: string | null } | null>;
   /** Odpisi med dvema časoma (ISO, [od, do)), po želji samo ene osebe; najnovejši prvi. */
   odpisiObdobja(od: string, do_: string, uporabnikId: string | null): Promise<OdpisPrikaz[]>;
 }

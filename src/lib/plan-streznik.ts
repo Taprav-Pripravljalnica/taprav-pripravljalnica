@@ -82,7 +82,20 @@ export async function spremeniKolicino(u: Uporabnik, id: string, narocilo: unkno
 export async function odstrani(u: Uporabnik, id: string) {
   samoAdmin(u);
   const { p, n } = await naloga(id);
-  if (n.status === "v_delu") throw new NapakaPlana("Naloga je v delu – najprej naj se izvedba konča ali prekliče.");
+  if (n.status === "v_delu" || n.status === "na_cakanju") throw new NapakaPlana("Naloga je v delu – uporabi »Razveljavi«.");
+  await p.arhivirajPlanNalogo(id, u.id);
+}
+
+/** »Kot da se ni naredilo«: izvedbe se prekličejo, naloga gre iz plana. V delu: lastnik ali admin; končana: admin. */
+export async function razveljavi(u: Uporabnik, id: string) {
+  const { p, n } = await naloga(id);
+  if (n.status === "v_delu" || n.status === "na_cakanju") {
+    if (n.prevzelId !== u.id) samoAdmin(u);
+  } else if (n.status === "koncano") samoAdmin(u);
+  else throw new NapakaPlana("Delo se še ni začelo – uporabi »Odstrani«.");
+  // štetje ostane dejstvo, izdaja se stornira pri izdajah
+  if (n.vrsta) throw new NapakaPlana("Štetje popravi z novim obhodom, izdajo pa stornaj pri izdajah.");
+  await p.razveljaviIzvedbeNaloge(id, u.id);
   await p.arhivirajPlanNalogo(id, u.id);
 }
 
