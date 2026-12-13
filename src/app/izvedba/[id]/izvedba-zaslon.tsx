@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, WifiOff } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { Dogodek } from "@/lib/izvedba";
-import type { IzvedbaPodatki, Odpis, ReceptVsebina, Oprema } from "@/lib/podatki/tipi";
+import type { IzvedbaPodatki, MoznostiOdpisa, Odpis, ReceptVsebina, Oprema } from "@/lib/podatki/tipi";
 import { pogojVelja, preracunaj, razlogCakanja } from "@/lib/preracun";
 import { useIzvedba } from "./use-izvedba";
 import { ZaslonPripravi } from "./zaslon-pripravi";
@@ -22,6 +22,7 @@ export interface SkupnoIzvedbe {
   recept: ReceptVsebina;
   odpisi: Odpis[];
   oprema: Oprema[];
+  moznostiOdpisa: MoznostiOdpisa;
 }
 
 export function IzvedbaZaslon(props: SkupnoIzvedbe & { dnevnik: Dogodek[]; casStreznika: number }) {
@@ -31,7 +32,7 @@ export function IzvedbaZaslon(props: SkupnoIzvedbe & { dnevnik: Dogodek[]; casSt
   return <Izvedba {...props} />;
 }
 
-function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, oprema, casStreznika }: SkupnoIzvedbe & {
+function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, oprema, moznostiOdpisa, casStreznika }: SkupnoIzvedbe & {
   dnevnik: Dogodek[];
   casStreznika: number;
 }) {
@@ -44,7 +45,7 @@ function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, oprema, casS
     () => recept.koraki.map((k, korakSt) => ({ ...k, korakSt })).filter((k) => pogojVelja(k.pogoj, preracun)),
     [recept, preracun],
   );
-  const skupno = { izvedba, recept, odpisi, oprema, preracun, koraki, iz, dodanOdpis: (o: Odpis) => setOdpisi((x) => [...x, o]) };
+  const skupno = { izvedba, recept, odpisi, oprema, moznostiOdpisa, preracun, koraki, iz, dodanOdpis: (o: Odpis) => setOdpisi((x) => [...x, o]) };
 
   const { status } = iz.stanje;
 

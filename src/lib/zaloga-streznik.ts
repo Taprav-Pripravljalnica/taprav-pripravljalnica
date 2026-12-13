@@ -260,10 +260,11 @@ export async function zalogaSurovinZdaj(): Promise<Map<string, number>> {
       if (m.surovinaId) dogodki.push({ cas: i.konec ?? i.zacetek, surovinaId: m.surovinaId, sprememba: -m.kolicina });
     }
   }
-  // Odpis surovine se prepozna po imenu iz šifranta in enaki enoti (kot pri strošku).
+  // Odpis surovine: po povezavi na šifrant, star vpis po imenu; obakrat ob enaki enoti (kot pri strošku).
+  const poId = new Map(surovine.map((s) => [s.id, s]));
   const poImenu = new Map(surovine.map((s) => [kljucImena(s.ime), s]));
   for (const o of odpisi) {
-    const s = poImenu.get(kljucImena(o.izdelekAliSurovina));
+    const s = o.surovinaId ? poId.get(o.surovinaId) : o.vrsta ? undefined : poImenu.get(kljucImena(o.izdelekAliSurovina));
     if (s && s.enota === o.enota) dogodki.push({ cas: Date.parse(o.datum), surovinaId: s.id, sprememba: -o.kolicina });
   }
   return zalogaSurovin(dogodki, znane);

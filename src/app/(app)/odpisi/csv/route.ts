@@ -28,6 +28,7 @@ export async function GET(req: Request) {
       B.odpis.razlogi[o.razlog],
       o.opomba,
       o.receptIme,
+      o.vrsta === "drugo" ? B.odpis.neStejeVZalogo : "",
     ]),
   );
 

@@ -2,8 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { trenutniUporabnik } from "@/lib/seja";
-import { NapakaIzvedbe, dodajOdpisIzvenRecepta } from "@/lib/izvedbe-streznik";
-import type { VnosOdpisa } from "@/components/odpis-obrazec";
+import { NapakaIzvedbe, dodajOdpisIzvenRecepta, type VnosOdpisa } from "@/lib/izvedbe-streznik";
 
 /** Odpis izven recepta (datum in oseba se zapišeta samodejno). */
 export async function shraniOdpis(v: VnosOdpisa) {

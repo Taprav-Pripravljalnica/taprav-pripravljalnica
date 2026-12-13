@@ -1371,10 +1371,10 @@ export class LokalniPodatki implements Podatki {
     const o: Odpis = { ...v, id: randomUUID(), datum: new Date().toISOString() };
     this.db
       .prepare(
-        `insert into odpisi (id, datum, uporabnik_id, izvedba_id, izdelek_ali_surovina, kolicina, enota, razlog, opomba)
-         values (?,?,?,?,?,?,?,?,?)`,
+        `insert into odpisi (id, datum, uporabnik_id, izvedba_id, izdelek_ali_surovina, kolicina, enota, razlog, opomba, vrsta, surovina_id)
+         values (?,?,?,?,?,?,?,?,?,?,?)`,
       )
-      .run(o.id, o.datum, o.uporabnikId, o.izvedbaId, o.izdelekAliSurovina, o.kolicina, o.enota, o.razlog, o.opomba);
+      .run(o.id, o.datum, o.uporabnikId, o.izvedbaId, o.izdelekAliSurovina, o.kolicina, o.enota, o.razlog, o.opomba, o.vrsta, o.surovinaId);
     return o;
   }
 
@@ -1517,6 +1517,8 @@ function vOdpis(v: Vrstica): Odpis {
     uporabnikId: v.uporabnik_id as string,
     izvedbaId: (v.izvedba_id as string | null) ?? null,
     izdelekAliSurovina: v.izdelek_ali_surovina as string,
+    vrsta: (v.vrsta as Odpis["vrsta"] | undefined) ?? null,
+    surovinaId: (v.surovina_id as string | null) ?? null,
     kolicina: v.kolicina as number,
     enota: v.enota as Odpis["enota"],
     razlog: v.razlog as Odpis["razlog"],

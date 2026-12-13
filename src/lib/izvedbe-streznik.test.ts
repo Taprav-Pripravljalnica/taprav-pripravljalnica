@@ -83,10 +83,12 @@ describe("izvedba na strežniku (lokalna baza)", () => {
     const id = await s.zacniIzvedbo(ana!, receptId, { nacin: "sarze", sarze: 1, kosi: {} });
     await expect(s.zapisiDogodke(ana!, id, [{ vrsta: "zbrisi_vse" }])).rejects.toThrow(/Neveljaven/);
     await expect(
-      s.dodajOdpisIzvedbe(ana!, id, { izdelekAliSurovina: "Majoneza", kolicina: 0, enota: "g", razlog: "napaka", opomba: "" }),
+      s.dodajOdpisIzvedbe(ana!, id, { vrsta: "drugo", id: null, ime: "Majoneza", kolicina: 0, enota: "g", razlog: "napaka", opomba: "" }),
     ).rejects.toThrow();
     const o = await s.dodajOdpisIzvedbe(ana!, id, {
-      izdelekAliSurovina: "Majoneza",
+      vrsta: "drugo",
+      id: null,
+      ime: "Majoneza",
       kolicina: 120,
       enota: "g",
       razlog: "napaka",

@@ -84,7 +84,7 @@ describe("zaloga surovin: inventura, poraba, odpis, prejem (strežnik)", () => {
 
     await pocakaj();
     await izvedi();
-    await p.dodajOdpis({ uporabnikId: jaka.id, izvedbaId: null, izdelekAliSurovina: ime.toUpperCase(), kolicina: 500, enota: "g", razlog: "pokvarjeno", opomba: null });
+    await p.dodajOdpis({ uporabnikId: jaka.id, izvedbaId: null, izdelekAliSurovina: ime.toUpperCase(), vrsta: null, surovinaId: null, kolicina: 500, enota: "g", razlog: "pokvarjeno", opomba: null });
     const po = 100_000 - sest.kolicinaG - 500;
     expect(await stanje()).toBeCloseTo(po, 1);
 
@@ -178,5 +178,32 @@ describe("ciklične naloge (Dopolnilo 3 F)", () => {
     await zs.potrdiCiklicniPredlog(jaka, recept.id);
     expect(await vPlanu(cez1)).toHaveLength(0);
     expect((await zs.predlogiCikla(jaka)).has(recept.id)).toBe(false);
+  });
+});
+
+describe("zaloga surovin: odpis s seznama in pod »drugo«", () => {
+  it("s seznama se odšteje tudi po preimenovanju, »drugo« in izdelek nikoli", async () => {
+    const p = await podatki();
+    const jaka = (await p.seznamUporabnikov()).find((x) => x.vloga === "admin")!;
+    const { dodajOdpisIzvenRecepta } = await import("./izvedbe-streznik");
+    const su = await p.dodajSurovino({ ime: "Testni česen", enota: "g", kategorija: null, alergeni: [], opomba: null, prevodi: {} });
+    await zs.shraniInventuro(jaka, { [su.id]: "10" }, {});
+    await new Promise((r) => setTimeout(r, 5));
+    const stanje = async () => (await zs.zalogaSurovinZdaj()).get(su.id);
+    const v = { vrsta: "surovina" as const, id: su.id, ime: "", kolicina: 500, enota: "g" as const, razlog: "pokvarjeno", opomba: "" };
+
+    await expect(dodajOdpisIzvenRecepta(jaka, { ...v, enota: "kos" })).rejects.toThrow(/v enoti g/);
+    await expect(dodajOdpisIzvenRecepta(jaka, { ...v, id: "ni" })).rejects.toThrow(/ni na seznamu/);
+    expect((await dodajOdpisIzvenRecepta(jaka, v)).izdelekAliSurovina).toBe("Testni česen");
+    expect(await stanje()).toBe(9500);
+
+    // »drugo« z natanko enakim imenom se ne odšteje
+    await dodajOdpisIzvenRecepta(jaka, { ...v, vrsta: "drugo", id: null, ime: "Testni česen" });
+    const recept = (await p.seznamReceptov())[0];
+    await dodajOdpisIzvenRecepta(jaka, { ...v, vrsta: "izdelek", id: recept.id });
+    expect(await stanje()).toBe(9500);
+
+    await p.posodobiSurovino(su.id, { ime: "Česen po novem" });
+    expect(await stanje()).toBe(9500);
   });
 });

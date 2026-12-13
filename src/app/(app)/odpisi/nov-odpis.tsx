@@ -6,8 +6,9 @@ import { CheckCircle2, Plus } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { OdpisObrazec } from "@/components/odpis-obrazec";
 import { shraniOdpis } from "./akcije";
+import type { MoznostiOdpisa } from "@/lib/podatki/tipi";
 
-export function NovOdpis({ moznosti }: { moznosti: string[] }) {
+export function NovOdpis({ moznosti }: { moznosti: MoznostiOdpisa }) {
   const B = useB();
   const router = useRouter();
   const [odprt, setOdprt] = useState(false);

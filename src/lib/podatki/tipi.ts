@@ -371,16 +371,26 @@ export interface OdstopanjePrikaz extends Odstopanje {
 
 export type RazlogOdpisa = "pokvarjeno" | "pretecen_rok" | "napaka" | "test" | "degustacija" | "drugo";
 
+/** »drugo« (ni na seznamu) se nikoli ne odšteje od zaloge. */
+export type VrstaOdpisa = "surovina" | "izdelek" | "drugo";
+
 export interface Odpis {
   id: string;
   datum: string; // ISO
   uporabnikId: string;
   izvedbaId: string | null;
   izdelekAliSurovina: string;
+  vrsta: VrstaOdpisa | null; // null: star vpis s prostim besedilom (prepozna se po imenu)
+  surovinaId: string | null;
   kolicina: number;
   enota: "g" | "kos";
   razlog: RazlogOdpisa;
   opomba: string | null;
+}
+
+export interface MoznostiOdpisa {
+  surovine: { id: string; ime: string; enota: "g" | "kos" }[];
+  izdelki: { id: string; ime: string }[];
 }
 
 /** Odpis za seznam: z imenom osebe in recepta (če je bil med receptom). */

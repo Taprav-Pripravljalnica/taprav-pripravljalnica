@@ -32,9 +32,9 @@ describe("posnetek stroška izvedbe", () => {
     );
 
     const id = await iz.zacniIzvedbo(ana, r.id, { nacin: "sarze", sarze: 1, kosi: { vrecka_kt: 5 } });
-    await iz.dodajOdpisIzvedbe(ana, id, { izdelekAliSurovina: "Majoneza", kolicina: 120, enota: "g", razlog: "napaka", opomba: "" });
-    await iz.dodajOdpisIzvedbe(ana, id, { izdelekAliSurovina: r.ime, kolicina: 100, enota: "g", razlog: "test", opomba: "" });
-    await iz.dodajOdpisIzvedbe(ana, id, { izdelekAliSurovina: "Nekaj tretjega", kolicina: 1, enota: "kos", razlog: "napaka", opomba: "" });
+    await iz.dodajOdpisIzvedbe(ana, id, { vrsta: "surovina", id: (await p.seznamSurovin()).find((x) => x.ime === "Majoneza")!.id, ime: "", kolicina: 120, enota: "g", razlog: "napaka", opomba: "" });
+    await iz.dodajOdpisIzvedbe(ana, id, { vrsta: "izdelek", id: r.id, ime: "", kolicina: 100, enota: "g", razlog: "test", opomba: "" });
+    await iz.dodajOdpisIzvedbe(ana, id, { vrsta: "drugo", id: null, ime: "Nekaj tretjega", kolicina: 1, enota: "kos", razlog: "napaka", opomba: "" });
     await iz.zapisiDogodke(ana, id, [
       dog({ vrsta: "zacni_delo" }),
       dog({ vrsta: "zakljucek" }),

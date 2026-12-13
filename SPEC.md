@@ -124,6 +124,8 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 ### 8. Odpisi
 - Odpis izven recepta: datum (samodejno), izdelek ali surovina, količina (g ali kos), razlog (izbira: pokvarjeno, pretečen rok, napaka, test, degustacija, drugo + besedilo), oseba (samodejno).
 - Odpis med receptom se poveže z izvedbo.
+- **Kaj se odpisuje, se izbere s seznama** (dopolnilo 13. 12. 2026): surovine iz šifranta (tudi embalaža in nalepke; enota je določena s surovino) ali izdelek. Iskanje ne upošteva šumnikov. Česar ni na seznamu, se vpiše pod **»Drugo«** z opozorilom, da se **ne odšteje od zaloge**; admin ima te vpise na seznamu odpisov označene, s številom in filtrom, v CSV pa s stolpcem »Zaloga«.
+- Količina s piko za tisočice (»1.000«) se zavrne.
 - Pravilo iz pripravljalnice: najprej stehtaj, nato zavrzi; vpisuje se tudi majhne količine.
 - Seznam odpisov s filtrom po mesecu; admin izvoz v CSV.
 
@@ -243,7 +245,7 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 - **Serije** so zaključene izvedbe; kar je na zalogi, pripada najnovejšim (najprej se porabi najstarejše). Rok = datum izdelave + rok uporabe iz recepta.
 - **Opozorilo na rok** (prijavljenim na domačem zaslonu): pretečene serije, in tiste, ki potečejo v N dneh (nastavitve, privzeto 2) in novejše serije še ni.
 - **Izdaja:** naročilo kupca ustvari nalogo »Pripravi izdajo« na dan roka (brez roka ali z zamujenim rokom: danes). Gumb »Izdano« s količino zapiše izdajo; delna izdaja pusti nalogo odprto. Takojšnja izdaja brez naročila ostane v zavihku Izdaja.
-- **Zaloga surovin** (tudi embalaža in nalepke) = zadnje štetje + prejeto − poraba v zaključenih izvedbah (sestavine po receptu, material po dejansko napolnjenih kosih) − odpisi surovin (po imenu iz šifranta in enaki enoti). Stanje obstaja šele po prvem štetju ali prejemu in ni nikoli pod 0.
+- **Zaloga surovin** (tudi embalaža in nalepke) = zadnje štetje + prejeto − poraba v zaključenih izvedbah (sestavine po receptu, material po dejansko napolnjenih kosih) − odpisi surovin (izbranih s seznama; stari vpisi s prostim besedilom po imenu iz šifranta in enaki enoti; vpisi pod »Drugo« nikoli). Stanje obstaja šele po prvem štetju ali prejemu in ni nikoli pod 0.
 - **Inventura** (pravica »ureja zalogo«; gumb v zavihku Izdaja in na seznamu surovin): vpiše se samo prešteto, tudi izdelki. Razlika do izračuna se shrani.
 - **Prejem:** na potrjenem seznamu surovin so vpisane naročene količine; po popravku jih »Prejeto« prišteje k zalogi. Vsaka potrditev se prejme enkrat.
 - **Tedenski seznam:** »imamo« je izračunana zaloga; popravek velja kot štetje. Končane naloge niso več med »potrebno«. Pri prihodnjem tednu se v »manjka« upošteva še poraba odprtih nalog do tedna.

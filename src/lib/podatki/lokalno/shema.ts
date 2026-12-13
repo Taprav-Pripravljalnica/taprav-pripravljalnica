@@ -254,6 +254,8 @@ create table if not exists uvoz_meritve (
  * Obstoječa lokalna baza jih dobi ob zagonu, podatki ostanejo.
  */
 export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: string][] = [
+  ["odpisi", "surovina_id", "text references surovine(id)"],
+  ["odpisi", "vrsta", "text check (vrsta in ('surovina','izdelek','drugo'))"],
   ["plan_naloge", "arhivirano", "text"],
   ["plan_naloge", "arhiviral_id", "text references uporabniki(id)"],
   ["sestavine", "surovina_id", "text references surovine(id)"],

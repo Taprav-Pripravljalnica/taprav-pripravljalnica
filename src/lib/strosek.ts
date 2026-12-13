@@ -150,6 +150,8 @@ export function izracunajStrosek(v: VhodStroska): Strosek {
 
 export interface OdpisZaStrosek {
   ime: string; // kar je vpisano pri odpisu
+  vrsta?: "surovina" | "izdelek" | "drugo" | null;
+  surovinaId?: string | null;
   kolicina: number;
   enota: "g" | "kos";
 }
@@ -157,9 +159,9 @@ export interface OdpisZaStrosek {
 const kljucIme = (s: string) => s.trim().toLocaleLowerCase("sl");
 
 /**
- * Vrednost odpisov v izvedbi. Odpis surovine/embalaže (po imenu iz šifranta, enaka enota)
+ * Vrednost odpisov v izvedbi. Odpis surovine/embalaže (povezava na šifrant, pri starih vpisih ime; enaka enota)
  * = količina × cena. Odpis izdelka iz te izvedbe (po imenu recepta, v g) = količina × strošek
- * izdelka na gram (brez odpisa). Vse drugo je neovrednoteno in se izpiše posebej.
+ * izdelka na gram (brez odpisa). Vse drugo (tudi vpis pod »drugo«) je neovrednoteno in se izpiše posebej.
  */
 export function vrednostOdpisov(
   odpisi: OdpisZaStrosek[],
@@ -173,10 +175,12 @@ export function vrednostOdpisov(
   let eur = 0;
   const neovrednoteni: string[] = [];
   for (const o of odpisi) {
-    const su = poImenu.get(kljucIme(o.ime));
+    const s = o.surovinaId ? imenaSurovin.get(o.surovinaId) : undefined;
+    // »drugo« in izdelek se ne iščeta med surovinami
+    const su = s ? { id: o.surovinaId!, enota: s.enota } : !o.vrsta ? poImenu.get(kljucIme(o.ime)) : undefined;
     const cena = su ? cene.get(su.id) : undefined;
     if (su && cena !== undefined && su.enota === o.enota) eur += o.kolicina * cena;
-    else if (!su && kljucIme(o.ime) === kljucIme(imeRecepta) && o.enota === "g") eur += o.kolicina * strosekIzdelkaNaG;
+    else if (!su && o.vrsta !== "drugo" && kljucIme(o.ime) === kljucIme(imeRecepta) && o.enota === "g") eur += o.kolicina * strosekIzdelkaNaG;
     else neovrednoteni.push(`${o.ime} (${o.kolicina} ${o.enota})`);
   }
   return { eur, neovrednoteni };

@@ -12,8 +12,12 @@ export function OdpisDialog({ s, zapri }: { s: Skupno; zapri: () => void }) {
   return (
     <Dialog naslov={B.odpis.naslov} zapri={zapri}>
       <OdpisObrazec
-        moznosti={[s.recept.ime, ...s.recept.sestavine.map((x) => x.ime)]}
-        privzeto={s.recept.ime}
+        moznosti={s.moznostiOdpisa}
+        vReceptu={[
+          s.izvedba.receptId,
+          ...s.recept.sestavine.flatMap((x) => x.surovinaId ?? []),
+          ...s.recept.embalaza.flatMap((e) => (e.material ?? []).map((m) => m.surovinaId)),
+        ]}
         shrani={(v) => odpisMedReceptom(s.izvedba.id, v)}
         poShranjevanju={(o) => {
           s.dodanOdpis(o);

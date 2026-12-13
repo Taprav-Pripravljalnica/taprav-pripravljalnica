@@ -1,6 +1,6 @@
 import "server-only";
 import { podatki } from "@/lib/podatki";
-import type { Uporabnik } from "@/lib/podatki/tipi";
+import type { IzvedbaPodatki, Uporabnik, VrstaOdpisa } from "@/lib/podatki/tipi";
 import {
   casDogodkaNaStrezniku,
   naCakanju,
@@ -276,44 +276,69 @@ export async function zapisiDogodke(u: Uporabnik, izvedbaId: string, prejeti: un
   return { stanje: s.status };
 }
 
-export async function dodajOdpisIzvedbe(
-  u: Uporabnik,
-  izvedbaId: string,
-  v: { izdelekAliSurovina: string; kolicina: number; enota: "g" | "kos"; razlog: string; opomba: string },
-) {
+export interface VnosOdpisa {
+  vrsta: VrstaOdpisa;
+  id: string | null; // surovina ali recept s seznama
+  ime: string; // samo pri »drugo«
+  kolicina: number;
+  enota: "g" | "kos";
+  razlog: string;
+  opomba: string;
+}
+
+export async function dodajOdpisIzvedbe(u: Uporabnik, izvedbaId: string, v: VnosOdpisa) {
   const { p, izvedba } = await mojaIzvedba(u, izvedbaId);
-  const odpis = await dodajOdpisPreverjeno(p, u, izvedbaId, v);
+  const odpis = await dodajOdpisPreverjeno(p, u, izvedba, v);
   // Odpis po zaključku spremeni dejanski strošek: nov posnetek (stari ostane)
   if (izvedba.status === "koncano") await posnemiStrosekVarno(izvedbaId, u.id);
   return odpis;
 }
 
 /** Odpis izven recepta (zavihek Odpisi). */
-export async function dodajOdpisIzvenRecepta(
-  u: Uporabnik,
-  v: { izdelekAliSurovina: string; kolicina: number; enota: "g" | "kos"; razlog: string; opomba: string },
-) {
+export async function dodajOdpisIzvenRecepta(u: Uporabnik, v: VnosOdpisa) {
   return dodajOdpisPreverjeno(await podatki(), u, null, v);
 }
 
 export const RAZLOGI = ["pokvarjeno", "pretecen_rok", "napaka", "test", "degustacija", "drugo"] as const;
 
+/** Ime in povezava po seznamu (shrani se slovensko ime, ne glede na jezik osebe). */
+async function izSeznama(p: Awaited<ReturnType<typeof podatki>>, izvedba: IzvedbaPodatki | null, v: VnosOdpisa) {
+  if (v.vrsta === "surovina") {
+    const s = (await p.seznamSurovin()).find((x) => x.id === v.id);
+    if (!s) throw new NapakaIzvedbe("Te surovine ni na seznamu. Osveži stran.");
+    if (s.enota !== v.enota) throw new NapakaIzvedbe(`»${s.ime}« se vodi v enoti ${s.enota}.`);
+    return { ime: s.ime, surovinaId: s.id };
+  }
+  if (v.vrsta === "izdelek") {
+    const r = (await p.seznamReceptov()).find((x) => x.id === v.id);
+    if (!r) throw new NapakaIzvedbe("Tega izdelka ni na seznamu. Osveži stran.");
+    // med receptom velja ime verzije, po kateri se dela (z njim se ovrednoti strošek)
+    const verzija = izvedba?.receptId === r.id ? await p.receptVerzija(r.id, izvedba.receptVerzija) : null;
+    return { ime: verzija?.ime ?? r.ime, surovinaId: null };
+  }
+  if (v.vrsta !== "drugo") throw new NapakaIzvedbe("Vpiši, kaj odpisuješ.");
+  const ime = String(v.ime ?? "").trim().slice(0, 200);
+  if (!ime) throw new NapakaIzvedbe("Vpiši, kaj odpisuješ.");
+  return { ime, surovinaId: null };
+}
+
 async function dodajOdpisPreverjeno(
   p: Awaited<ReturnType<typeof podatki>>,
   u: Uporabnik,
-  izvedbaId: string | null,
-  v: { izdelekAliSurovina: string; kolicina: number; enota: "g" | "kos"; razlog: string; opomba: string },
+  izvedba: IzvedbaPodatki | null,
+  v: VnosOdpisa,
 ) {
-  const ime = String(v.izdelekAliSurovina ?? "").trim().slice(0, 200);
-  if (!ime) throw new NapakaIzvedbe("Vpiši, kaj odpisuješ.");
   if (!stevilo(v.kolicina) || v.kolicina <= 0) throw new NapakaIzvedbe("Količina mora biti večja od 0.");
   if (v.enota !== "g" && v.enota !== "kos") throw new NapakaIzvedbe("Neveljavna enota.");
   if (!RAZLOGI.includes(v.razlog as (typeof RAZLOGI)[number])) throw new NapakaIzvedbe("Izberi razlog.");
   if (v.razlog === "drugo" && !String(v.opomba ?? "").trim()) throw new NapakaIzvedbe("Pri »drugo« opiši razlog.");
+  const { ime, surovinaId } = await izSeznama(p, izvedba, v);
   return p.dodajOdpis({
     uporabnikId: u.id,
-    izvedbaId,
+    izvedbaId: izvedba?.id ?? null,
     izdelekAliSurovina: ime,
+    vrsta: v.vrsta,
+    surovinaId,
     kolicina: Math.round(v.kolicina * 10) / 10,
     enota: v.enota,
     razlog: v.razlog as (typeof RAZLOGI)[number],

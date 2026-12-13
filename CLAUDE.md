@@ -108,3 +108,5 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 12. 12. 2026 | Gumbi na zaslonih med delom (tudi v planu) so visoki vsaj 56 px. |
 | 12. 12. 2026 | Pravica »vidi cene« odpre Cenike in Promet samo za ogled; urejanje ostane adminu. |
 | 12. 12. 2026 | Polje »vrsta naloge« na receptu je skrito; podatki se ne brišejo. |
+| 13. 12. 2026 | Odpis se izbere s seznama; česar ni na njem, se vpiše pod »Drugo« z opozorilom, da se ne odšteje od zaloge, in admin te vpise vidi. Stari odpisi ostanejo, kot so. |
+| 13. 12. 2026 | Spremembe z odpisi (migracija 024) se ne objavijo na `main`, dokler migracije niso zagnane na Supabase. Pred zagonom: preveriti stanje in podatke, narediti varnostno kopijo, počakati na OK. |

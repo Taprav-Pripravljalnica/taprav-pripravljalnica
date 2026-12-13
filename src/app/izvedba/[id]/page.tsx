@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { NapakaIzvedbe, naloziIzvedbo } from "@/lib/izvedbe-streznik";
 import { zahtevajPrijavo } from "@/lib/seja";
-import { vJeziku } from "@/lib/prevod-streznik";
+import { moznostiOdpisa, vJeziku } from "@/lib/prevod-streznik";
 import { IzvedbaZaslon } from "./izvedba-zaslon";
 
 export default async function Izvedba({ params }: PageProps<"/izvedba/[id]">) {
@@ -23,6 +23,7 @@ export default async function Izvedba({ params }: PageProps<"/izvedba/[id]">) {
       dnevnik={dnevnik}
       odpisi={odpisi}
       oprema={oprema}
+      moznostiOdpisa={await moznostiOdpisa()}
       casStreznika={casStreznika}
     />
   );

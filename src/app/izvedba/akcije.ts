@@ -6,6 +6,7 @@ import {
   NapakaIzvedbe,
   aktivnaIzvedba,
   dodajOdpisIzvedbe,
+  type VnosOdpisa,
   zacniIzvedbo,
   zapisiDogodke,
 } from "@/lib/izvedbe-streznik";
@@ -51,7 +52,7 @@ export async function drugaAktivnaIzvedba(izvedbaId: string) {
 
 export async function odpisMedReceptom(
   izvedbaId: string,
-  v: { izdelekAliSurovina: string; kolicina: number; enota: "g" | "kos"; razlog: string; opomba: string },
+  v: VnosOdpisa,
 ) {
   const u = await uporabnik();
   return varno(() => dodajOdpisIzvedbe(u, izvedbaId, v));

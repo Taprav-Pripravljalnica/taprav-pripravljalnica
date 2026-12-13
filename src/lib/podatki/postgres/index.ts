@@ -203,6 +203,8 @@ function vOdpis(v: Vrstica): Odpis {
     uporabnikId: v.uporabnik_id as string,
     izvedbaId: (v.izvedba_id as string | null) ?? null,
     izdelekAliSurovina: v.izdelek_ali_surovina as string,
+    vrsta: (v.vrsta as Odpis["vrsta"] | undefined) ?? null,
+    surovinaId: (v.surovina_id as string | null) ?? null,
     kolicina: Number(v.kolicina),
     enota: v.enota as Odpis["enota"],
     razlog: v.razlog as Odpis["razlog"],
@@ -1340,9 +1342,9 @@ export class PostgresPodatki implements Podatki {
 
   async dodajOdpis(v: Omit<Odpis, "id" | "datum">) {
     const [r] = await this.db.q(
-      `insert into odpisi (uporabnik_id, izvedba_id, izdelek_ali_surovina, kolicina, enota, razlog, opomba)
-       values ($1,$2,$3,$4,$5,$6,$7) returning *`,
-      [v.uporabnikId, v.izvedbaId, v.izdelekAliSurovina, v.kolicina, v.enota, v.razlog, v.opomba],
+      `insert into odpisi (uporabnik_id, izvedba_id, izdelek_ali_surovina, kolicina, enota, razlog, opomba, vrsta, surovina_id)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning *`,
+      [v.uporabnikId, v.izvedbaId, v.izdelekAliSurovina, v.kolicina, v.enota, v.razlog, v.opomba, v.vrsta, v.surovinaId],
     );
     return vOdpis(r);
   }
