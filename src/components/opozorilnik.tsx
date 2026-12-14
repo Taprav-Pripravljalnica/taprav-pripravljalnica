@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { BellRing } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { alarm } from "@/lib/alarm";
+import { svezaOpozorila } from "@/app/opozorila-akcije";
 
 export interface Cakajoca {
   izvedbaId: string;
@@ -26,6 +27,13 @@ export function Opozorilnik({ cakajoce, casStreznika }: { cakajoce: Cakajoca[]; 
   const [zamik] = useState(() => casStreznika - Date.now());
   const [zdaj, setZdaj] = useState(() => Date.now() + zamik);
   const [utisano, setUtisano] = useState<string[]>([]);
+  // Ogrodje strani se ob preklopu zaslona ne naloži znova, zato stanje preverimo sami.
+  const [seznam, setSeznam] = useState(cakajoce);
+  const [prejsnji, setPrejsnji] = useState(cakajoce);
+  if (prejsnji !== cakajoce) {
+    setPrejsnji(cakajoce);
+    setSeznam(cakajoce);
+  }
 
   useEffect(() => {
     const t = setInterval(() => setZdaj(Date.now() + zamik), 1000);
@@ -33,9 +41,25 @@ export function Opozorilnik({ cakajoce, casStreznika }: { cakajoce: Cakajoca[]; 
   }, [zamik]);
 
   // Zaslon same izvedbe ima svoje opozorilo
-  const potekle = cakajoce.filter((c) => c.do <= zdaj && !pot.includes(c.izvedbaId));
+  const potekle = seznam.filter((c) => c.do <= zdaj && !pot.includes(c.izvedbaId));
   const glasne = potekle.filter((c) => !utisano.includes(`${c.izvedbaId}:${c.do}`));
   const zvoni = glasne.length > 0;
+
+  const opozarja = potekle.length > 0;
+  useEffect(() => {
+    if (!opozarja) return;
+    // Ne router.refresh(): brez povezave bi ta med izvedbo naložil stran znova.
+    const preveri = () => {
+      if (document.visibilityState === "visible") svezaOpozorila().then(setSeznam).catch(() => {});
+    };
+    preveri();
+    const t = setInterval(preveri, 10_000);
+    document.addEventListener("visibilitychange", preveri);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", preveri);
+    };
+  }, [opozarja, pot]);
 
   useEffect(() => {
     if (!zvoni) return;
