@@ -107,6 +107,7 @@ export default async function MojeNaloge() {
                 }}
                 jaz={{ id: u.id, vloga: u.vloga }}
                 uporabniki={[]}
+                zacniPrvi={u.vloga !== "admin" && n.datum <= dan}
               />
             </li>
           );

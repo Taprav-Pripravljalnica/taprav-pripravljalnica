@@ -9,6 +9,7 @@ import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { trenutniUporabnik } from "@/lib/seja";
 import { zagotoviFiksne } from "@/lib/plan-streznik";
 import { zLastniki } from "@/lib/vloge-streznik";
+import { razvrstiNaloge } from "@/lib/urnik";
 import { opozorilaRoka, posebneNaloge } from "@/lib/zaloga-streznik";
 import { AlertTriangle } from "lucide-react";
 import { PogledPlana } from "./pogled-plana";
@@ -89,8 +90,52 @@ export default async function PlanDela() {
         naloga={prikaz(n)}
         jaz={u ? { id: u.id, vloga: u.vloga } : null}
         uporabniki={uporabniki.map((x) => ({ id: x.id, ime: x.ime }))}
+        zacniPrvi={!!u && u.vloga !== "admin" && n.datum <= dan}
       />
     </li>
+  );
+
+  // Zaposleni: moje, prosto, delajo drugi (vrstica), končano (zaprto). Admin in ogled ostaneta po stanjih.
+  const moje = u && u.vloga !== "admin" ? razvrstiNaloge([...nujne, ...danasnje], u.id) : null;
+  const jeNujna = new Set(nujne.map((n) => n.id));
+  const karticaDanes = (n: PlanNaloga) => kartica(n, jeNujna.has(n.id));
+  const povzetek = "flex min-h-14 cursor-pointer items-center";
+  const zaZaposlenega = moje && (
+    <>
+      {([[B.plan.moje, moje.moje], [B.plan.prosto, moje.prosto]] as const).map(
+        ([naslov, seznam]) =>
+          seznam.length > 0 && (
+            <div key={naslov} className="flex flex-col gap-3">
+              <h2 className="text-2xl font-bold">
+                {naslov} <span className="text-gray-500">({seznam.length})</span>
+              </h2>
+              <ul className="flex flex-col gap-3">{seznam.map(karticaDanes)}</ul>
+            </div>
+          ),
+      )}
+      {moje.drugi.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <h2 className="text-2xl font-bold">{B.plan.delajoDrugi}</h2>
+          {moje.drugi.map((n) => (
+            <details key={n.id}>
+              <summary className={`${povzetek} text-lg ${jeNujna.has(n.id) ? "font-semibold text-red-700" : "text-gray-700"}`}>
+                {[n.vrsta === "obhod" ? B.zaloga.obhod : (prikaz(n).receptIme ?? n.besedilo), n.prevzelIme].filter(Boolean).join(" · ")}
+              </summary>
+              <ul>{karticaDanes(n)}</ul>
+            </details>
+          ))}
+        </div>
+      )}
+      {moje.koncano.length > 0 && (
+        <details>
+          <summary className={`${povzetek} text-xl font-bold`}>
+            {B.plan.koncanoDanes} ({moje.koncano.length})
+          </summary>
+          <ul className="flex flex-col gap-3">{moje.koncano.map(karticaDanes)}</ul>
+        </details>
+      )}
+      {nujne.length + danasnje.length === 0 && <p className="text-lg text-gray-500">{B.plan.prazno}</p>}
+    </>
   );
 
   return (
@@ -136,7 +181,7 @@ export default async function PlanDela() {
         </div>
       )}
 
-      {razdelki.map(({ naslov, naloge: seznam, nujno }) => (
+      {zaZaposlenega ?? razdelki.map(({ naslov, naloge: seznam, nujno }) => (
         <div key={naslov} className="flex flex-col gap-3">
           <h2 className={`text-2xl font-bold ${nujno ? "text-red-700" : ""}`}>
             {naslov} <span className={nujno ? "text-red-500" : "text-gray-500"}>({seznam.length})</span>

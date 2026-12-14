@@ -12,7 +12,6 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Odprto
 
-- [ ] Poenostavitev, 2. del: plan za zaposlenega (kaj vidi, kam pritisne).
 - [ ] Opomnik za pozabljen »Končaj« (izvedba, ki ostane odprta).
 - [ ] Poenostavitev, 3. del: sestavljanje plana (četrtek seznam za naslednji teden, ponedeljek razporeditev po dnevih in osebah). Najprej pogovor z Jako.
 - [ ] Poenostavitev: počistiti podvojene pripomočke in preverjanja v receptih iz uvoza (podatki, ne zasloni).

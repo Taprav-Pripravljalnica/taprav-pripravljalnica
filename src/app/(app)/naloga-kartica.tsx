@@ -36,8 +36,11 @@ export function NalogaKartica({
   jaz,
   uporabniki,
   nujno = false,
+  zacniPrvi = false,
 }: {
   nujno?: boolean;
+  /** Zaposleni, današnja prosta naloga z receptom: glavni gumb je »Začni recept«. */
+  zacniPrvi?: boolean;
   naloga: NalogaPrikaz;
   jaz: { id: string; vloga: "admin" | "uporabnik" } | null;
   uporabniki: { id: string; ime: string }[];
@@ -59,6 +62,7 @@ export function NalogaKartica({
 
   const moja = jaz && n.prevzelId === jaz.id;
   const admin = jaz?.vloga === "admin";
+  const prviZacni = zacniPrvi && n.status === "odprto" && !!n.receptId;
   const ime = n.vrsta === "obhod" ? B.zaloga.obhod : (n.receptIme ?? n.besedilo ?? "");
 
   return (
@@ -138,16 +142,18 @@ export function NalogaKartica({
               type="button"
               disabled={poteka}
               onClick={() => izvedi(() => prevzemiNalogo(n.id))}
-              className={`${gumb} flex-1 bg-green-800 text-white active:bg-green-900 disabled:opacity-40`}
+              className={`${gumb} disabled:opacity-40 ${
+                prviZacni ? "order-last w-full text-green-900 underline" : "flex-1 bg-green-800 text-white active:bg-green-900"
+              }`}
             >
-              <Hand size={24} /> {B.plan.prevzemi}
+              <Hand size={24} /> {prviZacni ? B.plan.prevzemiPozneje : B.plan.prevzemi}
             </button>
           )}
 
           {n.receptId && (n.status === "odprto" || (moja && n.status === "prevzeto")) && (
             <Link
               href={`/izvedba/nova/${n.receptId}?naloga=${n.id}`}
-              className={`${gumb} flex-1 ${n.status === "odprto" ? "bg-gray-200" : "bg-green-800 text-white"}`}
+              className={`${gumb} flex-1 ${n.status === "odprto" && !prviZacni ? "bg-gray-200" : "bg-green-800 text-white"}`}
             >
               <Play size={24} /> {B.plan.zacniRecept}
             </Link>

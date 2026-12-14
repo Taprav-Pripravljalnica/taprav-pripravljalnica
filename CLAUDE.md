@@ -127,3 +127,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 14. 12. 2026 | Pavza se imenuje »Premor« in je en gumb; med premorom gre lahko na drugo nalogo, čas prve se ne šteje. Malica ni ob stalni uri, zato se ne odšteva samodejno. Vse med delom naj bo čim lažje in samodejno, ker ljudje pozabljajo pritiskati. |
 | 14. 12. 2026 | Zaslon z gumbom za začetek dela (količina, priprava) naj na telefonu gre na eno stran; pravilo je v `DESIGN.md`. |
 | 14. 12. 2026 | Dve osebi na receptu: za izvedbo je odgovoren eden; pomočnik se ne pridružuje med delom, ampak se ob zaključku vpiše (kdo, koliko časa). Pozabljen premor aplikacija preveri ob zaključku, če je trajalo precej dlje kot običajno. |
+| 14. 12. 2026 | Plan za zaposlenega: »Moje«, »Prosto«, »Delajo drugi«, »Končano«; pri prosti nalogi z receptom je glavni gumb »Začni recept«. Recept za 2 lahko dela ena oseba – pomočnik ni obvezen. |

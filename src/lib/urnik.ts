@@ -46,3 +46,15 @@ export function zLastnikom(n: PlanNaloga, danes: string, s: StanjeUrnika): Nalog
   if (l.length === 1) return { ...n, status: "prevzeto", prevzelId: l[0].id, prevzelIme: l[0].ime, samodejni: true };
   return l.length ? { ...n, zaVlogo: n.vlogaIme, kandidati: l.map((u) => u.id) } : n;
 }
+
+/** Plan za zaposlenega: najprej njegove naloge, nato proste, tuje in končane. */
+export function razvrstiNaloge<T extends NalogaZLastnikom>(naloge: T[], uporabnikId: string) {
+  const r = { moje: [] as T[], prosto: [] as T[], drugi: [] as T[], koncano: [] as T[] };
+  for (const n of naloge) {
+    if (n.status === "koncano") r.koncano.push(n);
+    else if (n.prevzelId === uporabnikId || n.kandidati?.includes(uporabnikId)) r.moje.push(n);
+    else if (n.status === "odprto") r.prosto.push(n);
+    else r.drugi.push(n);
+  }
+  return r;
+}
