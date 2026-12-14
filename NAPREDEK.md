@@ -14,7 +14,8 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 - [ ] Opomnik za pozabljen »Končaj« (izvedba, ki ostane odprta).
 - [ ] Jaka: vpiši ciljne zaloge (Admin → Ciljna zaloga) – brez njih plan ne predlaga ničesar po zalogi.
-- [ ] Jaka: stalne naloge brez recepta (ne gredo na nabavni seznam) – poveži z receptom ali ga dodaj: priprava za KT, bidoni marmelada in BBQ, karamelizirana čebula, omačnice BBQ in spicy mayo, Gargamel polpet, testo in peka piškotov, malinov lonček, pakiranje sladic.
+- [ ] Jaka: preveri količine stalnih in cikličnih nalog – brez podatka je vpisan 1 batch, pri nekaterih receptih je to 40–76 kg (npr. tiramisu, cheesecake, polpet).
+- [ ] Jaka: stalne naloge brez recepta (ne gredo na nabavni seznam) – poveži z receptom ali ga dodaj: priprava za KT, bidoni marmelada in BBQ, karamelizirana čebula, omačnice BBQ in spicy mayo, testo in peka piškotov, pakiranje sladic.
 - [ ] Plan: ločiti, kaj je treba v ponedeljek še enkrat preveriti (zdaj ni posebnega koraka).
 - [ ] Poenostavitev: počistiti podvojene pripomočke in preverjanja v receptih iz uvoza (podatki, ne zasloni).
 - [ ] »Razveljavi« za izvedbe, začete neposredno iz recepta (brez naloge v planu) – zdaj ga ni.
