@@ -15,7 +15,6 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 - [ ] Poenostavitev, 2. del: plan za zaposlenega (kaj vidi, kam pritisne).
 - [ ] Poenostavitev, 3. del: sestavljanje plana (četrtek seznam za naslednji teden, ponedeljek razporeditev po dnevih in osebah). Najprej pogovor z Jako.
 - [ ] Poenostavitev: počistiti podvojene pripomočke in preverjanja v receptih iz uvoza (podatki, ne zasloni).
-- [ ] Jaka: odloči o pisavi trenutnega koraka (zdaj 32 px po specifikaciji; na telefonu je na zaslonu le nekaj stavkov).
 - [ ] »Razveljavi« za izvedbe, začete neposredno iz recepta (brez naloge v planu) – zdaj ga ni.
 - [ ] Dizajn: zvonec s številko ter iskanje in filtri – izpuščeno, dokler ni določeno, kaj štejejo in kje so (13. 12.).
 - [ ] Dizajn: pritrjen prvi stolpec v širokih tabelah na telefonu, zložljivi seznami in ikone za urejanje v tabelah.

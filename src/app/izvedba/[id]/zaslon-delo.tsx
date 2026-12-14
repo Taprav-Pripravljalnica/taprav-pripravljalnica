@@ -84,7 +84,7 @@ export function ZaslonDelo(s: Skupno) {
 
         {/* Trenutni korak */}
         <section className="flex flex-col gap-4 rounded-2xl border-4 border-green-800 p-4">
-          <div className="flex flex-col gap-3 text-[32px] leading-snug font-semibold md:text-[40px]">
+          <div className="flex flex-col gap-3 text-[24px] leading-snug font-semibold md:text-[40px]">
             {trenutni.naslov && <h2 className="font-bold text-green-900">{trenutni.naslov}</h2>}
             {trenutni.vrstice.map((v, j) => (
               <p key={j}>{besedilo(v)}</p>

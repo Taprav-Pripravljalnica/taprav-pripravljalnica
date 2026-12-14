@@ -121,4 +121,5 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 13. 12. 2026 | Izbira jezika ni v zgornji vrstici, ampak v meniju pod ikono osebe (in na prijavi), brez znaka 文A. |
 | 14. 12. 2026 | Zaposleni ne vidijo Rezultatov (tudi svojih ne). Aplikacijo poenostavimo, da zaposlenim vzame manj časa. |
 | 14. 12. 2026 | Aplikacija naj podatke (kaj in koliko, stroški, odpis, normativi, pravi recept) zbira v ozadju; zaposleni pritisne samo, iz česar nastane podatek. |
-| 14. 12. 2026 | KKT so pri koraku samo napisane (»Preveri okus«), brez kljukic; »Naprej« je zavestna potrditev. »Ni OK« ostane. Tudi številčna preverjanja so samo napisana, brez vpisa. Pred začetkom ni kljukic pri sestavinah in postaji. Komentar zaposlenega po končani nalogi ostane. |
+| 14. 12. 2026 | KKT so pri koraku samo napisane (»Preveri okus«), brez kljukic; »Naprej« je zavestna potrditev. »Ni OK« ostane. Tudi številčna preverjanja so samo napisana, brez vpisa. |
+| 14. 12. 2026 | Besedilo trenutnega koraka med delom je na telefonu 24 px (prej 32); na tablici in večjih ostane 40. Pred začetkom ni kljukic pri sestavinah in postaji. Komentar zaposlenega po končani nalogi ostane. |

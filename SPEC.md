@@ -162,7 +162,7 @@ Varnost: Row Level Security v Supabase ali vsi dostopi prek strežniških funkci
 - Next.js (App Router) + TypeScript + Tailwind, PWA (namestitev na domači zaslon, ikona).
 - Supabase (Postgres, regija EU) za bazo; realni čas (Realtime), da vsi takoj vidijo, kdo je kaj prevzel.
 - Gostovanje na Vercelu, koda na GitHubu (zasebni repozitorij). Supabase in Vercel nastavi in poveže programer Taprava; do takrat aplikacija teče lokalno s testnimi podatki.
-- Velik, kontrasten vmesnik za kuhinjo: gumbi vsaj 56 px, pisava v delovnem načinu vsaj 32 px, deluje tudi z rokavicami (veliki dotiki, brez drobnih elementov).
+- Velik, kontrasten vmesnik za kuhinjo: gumbi vsaj 56 px, pisava trenutnega koraka 24 px na telefonu, 40 px od 768 px naprej (14. 12. 2026), deluje tudi z rokavicami (veliki dotiki, brez drobnih elementov).
 - Deluje na telefonu in tablici (pokončno in ležeče).
 - Čas se beleži na strežniku (ne zanašaj se samo na uro naprave); če povezava pade, naj izvedba teče naprej in se sinhronizira, ko se povezava vrne (vsaj za tekočo izvedbo).
 
@@ -332,7 +332,7 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 Aplikacija zbira podatke v ozadju; zaposleni pritisne samo, iz česar nastane podatek. To poglavje ima prednost pred starejšimi opisi.
 
 - **Pred začetkom:** sestavine z gramaturami, pripomočki, preverjanja in embalaža so samo za branje, brez kljukic. En gumb »Začni delo«; ob njem se v izvedbo zapiše, kaj je bilo prikazano.
-- **Med delom:** vsak stavek koraka je v svoji vrstici, naslov pred dvopičjem (največ 3 besede) je poudarjen. Naslednja koraka pokažeta samo naslov ali prvi stavek. Gumb »Sestavine« odpre gramature in pripomočke.
+- **Med delom:** besedilo trenutnega koraka je na telefonu 24 px (od 768 px 40 px). Vsak stavek koraka je v svoji vrstici, naslov pred dvopičjem (največ 3 besede) je poudarjen. Naslednja koraka pokažeta samo naslov ali prvi stavek. Gumb »Sestavine« odpre gramature in pripomočke.
 - **Preverjanja (KKT):** samo napisana (»Preveri: …«), brez kljukic in brez vpisa številk (meje so izpisane). »Naprej« je vedno odklenjen in je zavestna potrditev; zapiše preverjanja koraka. »Ni OK« z opisom ostane.
 - **Zaključek:** izplen, odpisi, komentar, »Končaj«. Čas proti standardu vidi samo admin.
 - **Rezultati:** samo admin in oseba s pravico »vidi cene«.
