@@ -34,6 +34,11 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
       ) : (
         <>
           <p className="rounded-xl bg-green-100 p-3 text-lg font-semibold text-green-900">{B.zaloga.shranjeno}</p>
+          {u.vloga === "admin" && (
+            <Link href="/teden/naslednji" className="flex min-h-14 items-center justify-center rounded-xl bg-green-800 px-4 text-lg font-bold text-white">
+              {B.naslednji.nazaj}
+            </Link>
+          )}
           {skupine.map((s) => (
             <div key={s.ime} className="flex flex-col gap-2">
               <h2 className="text-2xl font-bold">{s.ime}</h2>

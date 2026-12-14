@@ -341,3 +341,11 @@ Aplikacija zbira podatke v ozadju; zaposleni pritisne samo, iz česar nastane po
 - **Pozabljen premor:** če je trajalo več kot 1,5-krat standard in vsaj 15 min dlje, zaključek vpraša »Si bil vmes odsoten?« (Ne/15/30/45/60 min). Izbrani čas se odšteje od najdaljšega koraka in šteje med premore.
 - **Plan za zaposlenega** (pogled »Danes«): razdelki »Moje«, »Prosto«, »Delajo drugi« (ena vrstica z imenom, dotik odpre kartico) in zaprto »Končano danes«; prazni so skriti. Pri prosti današnji nalogi z receptom je glavni gumb »Začni recept« (nalogo sam prevzame), »Prevzemi za pozneje« je spodaj. Admin in ogled brez prijave ostaneta po stanjih.
 - **Normativi po korakih:** pri koraku za eno osebo štejejo izvedbe brez pomočnika, pri koraku za 2 osebi samo izvedbe s pomočnikom.
+
+## Naslednji teden (Jaka, 14. 12. 2026)
+
+Cilj: plan nastane skoraj avtomatsko, človek samo prešteje zalogo in potrdi. Zaslon Teden → **Naslednji teden** (samo admin), trije koraki:
+
+1. **Preštej zalogo:** odpre obhod tega tedna (če ga ni, ga doda v plan za danes). Opozori na izdelke brez ciljne zaloge.
+2. **Preglej in potrdi plan:** ko je ta teden prešteto, se osnutek za naslednji teden sestavi sam (če ga še ni). Potrditev je na zaslonu Osnutek plana. Po ponovnem štetju obstoječega osnutka ne spremeni sam (gumb »Sestavi znova«).
+3. **Pošlji nabavniku:** po potrditvi surovine za naročilo in gumb »Kopiraj«.

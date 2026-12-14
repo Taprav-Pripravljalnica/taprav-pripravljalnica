@@ -128,3 +128,6 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 14. 12. 2026 | Zaslon z gumbom za začetek dela (količina, priprava) naj na telefonu gre na eno stran; pravilo je v `DESIGN.md`. |
 | 14. 12. 2026 | Dve osebi na receptu: za izvedbo je odgovoren eden; pomočnik se ne pridružuje med delom, ampak se ob zaključku vpiše (kdo, koliko časa). Pozabljen premor aplikacija preveri ob zaključku, če je trajalo precej dlje kot običajno. |
 | 14. 12. 2026 | Plan za zaposlenega: »Moje«, »Prosto«, »Delajo drugi«, »Končano«; pri prosti nalogi z receptom je glavni gumb »Začni recept«. Recept za 2 lahko dela ena oseba – pomočnik ni obvezen. |
+| 14. 12. 2026 | Sestava plana: v četrtek se napiše plan za cel naslednji teden, iz njega mora nastati nabavni seznam, ki se samo posreduje nabavniku. Količine so večinoma vsak teden enake, pri nekaterih stvareh se prej preveri zaloga. |
+| 14. 12. 2026 | Cilj: plan dela naj nastane skoraj avtomatsko; človek samo preveri zalogo in potrdi. |
+| 14. 12. 2026 | Sestava plana: en zaslon »Naslednji teden« (pot A). |

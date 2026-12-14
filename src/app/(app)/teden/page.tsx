@@ -82,7 +82,12 @@ export default async function Teden({ searchParams }: PageProps<"/teden">) {
           <ChevronRight size={30} />
         </Link>
       </div>
-      {u?.vloga === "admin" && pon >= zacetekTedna(dan) && pon <= dodajDni(zacetekTedna(dan), 7) && (
+      {u?.vloga === "admin" && (
+        <Link href="/teden/naslednji" className="flex min-h-14 items-center justify-center rounded-xl bg-green-800 px-4 text-lg font-bold text-white">
+          {B.naslednji.naslov}
+        </Link>
+      )}
+      {u?.vloga === "admin" && jeTaTeden && (
         <Link
           href={`/teden/osnutek?od=${pon}`}
           className="flex min-h-14 items-center justify-center rounded-xl border-2 border-green-800 px-4 text-lg font-bold text-green-900"
@@ -93,7 +98,7 @@ export default async function Teden({ searchParams }: PageProps<"/teden">) {
       {(imaPravico(u, "potrdi_plan") || imaPravico(u, "ureja_zalogo")) && (
         <Link
           href={`/teden/surovine?od=${pon}`}
-          className="flex min-h-14 items-center justify-center rounded-xl bg-green-800 px-4 text-lg font-bold text-white"
+          className="flex min-h-14 items-center justify-center rounded-xl bg-gray-200 px-4 text-lg font-bold"
         >
           {B.seznam.gumbSeznam}
         </Link>

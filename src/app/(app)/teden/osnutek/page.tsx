@@ -33,6 +33,11 @@ export default async function OsnutekStran({ searchParams }: PageProps<"/teden/o
         ))}
       </div>
       <Osnutek key={pon} podatki={podatki} />
+      {pon !== ta && (
+        <Link href="/teden/naslednji" className="flex min-h-14 items-center justify-center rounded-xl border-2 border-green-800 px-4 text-lg font-bold text-green-900">
+          {B.naslednji.nazaj}
+        </Link>
+      )}
     </section>
   );
 }

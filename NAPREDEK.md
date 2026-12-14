@@ -13,7 +13,8 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 ## Odprto
 
 - [ ] Opomnik za pozabljen »Končaj« (izvedba, ki ostane odprta).
-- [ ] Poenostavitev, 3. del: sestavljanje plana (četrtek seznam za naslednji teden, ponedeljek razporeditev po dnevih in osebah). Najprej pogovor z Jako.
+- [ ] Jaka: izpolni `plan-vnos.csv` (stalna opravila, oba cikla, ciljne zaloge; ni v gitu) – nato vpis v aplikacijo (Admin → Fiksne, Ciklični plan, Ciljna zaloga).
+- [ ] Plan: ločiti, kaj je treba v ponedeljek še enkrat preveriti (zdaj ni posebnega koraka).
 - [ ] Poenostavitev: počistiti podvojene pripomočke in preverjanja v receptih iz uvoza (podatki, ne zasloni).
 - [ ] »Razveljavi« za izvedbe, začete neposredno iz recepta (brez naloge v planu) – zdaj ga ni.
 - [ ] Dizajn: zvonec s številko ter iskanje in filtri – izpuščeno, dokler ni določeno, kaj štejejo in kje so (13. 12.).

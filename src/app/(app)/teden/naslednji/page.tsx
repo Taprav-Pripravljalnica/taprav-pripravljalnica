@@ -1,0 +1,94 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { Check } from "lucide-react";
+import { besedila } from "@/lib/jezik";
+import { dodajDni } from "@/lib/datum";
+import { zahtevajAdmina } from "@/lib/seja";
+import { naslednjiTeden } from "@/lib/osnutek-streznik";
+import { pripraviTeden } from "@/lib/seznam-streznik";
+import { besediloNarocila, izpisKolicine } from "@/lib/seznam-surovin";
+import { zacniStetjeAkcija } from "./akcije";
+import { Kopiraj } from "./kopiraj";
+
+const glavni = "flex min-h-14 w-full items-center justify-center rounded-xl bg-green-800 px-4 text-lg font-bold text-white";
+const drugi = "flex min-h-14 w-full items-center justify-center rounded-xl bg-gray-200 px-4 text-lg font-bold";
+
+function Korak({ st, naslov, narejen, children }: { st: number; naslov: string; narejen: boolean; children: ReactNode }) {
+  return (
+    <li className="flex flex-col gap-3 rounded-md border border-gray-300 bg-white p-3">
+      <h2 className="flex items-center gap-2 text-xl font-bold">
+        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${narejen ? "bg-green-800 text-white" : "bg-gray-100"}`}>
+          {narejen ? <Check size={20} /> : st}
+        </span>
+        {naslov}
+      </h2>
+      {children}
+    </li>
+  );
+}
+
+// Plan za naslednji teden v treh korakih (samo admin): preštej, potrdi, pošlji nabavniku.
+export default async function NaslednjiTeden() {
+  const B = await besedila();
+  const t = B.naslednji;
+  const u = await zahtevajAdmina();
+  const d = await naslednjiTeden(u);
+  const potrjen = d.stanje === "potrjen";
+  const seznam = potrjen ? await pripraviTeden(u, d.teden) : null;
+  const zaNarociti = seznam?.vrstice.filter((v) => v.naroci > 0) ?? [];
+
+  const fmt = (x: string) => new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", timeZone: "UTC" }).format(new Date(`${x}T12:00:00Z`));
+  const kdaj = d.presteto && new Date(d.presteto).toLocaleDateString(B.locale, { weekday: "long", day: "numeric", month: "numeric", timeZone: "Europe/Ljubljana" });
+
+  return (
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-col items-center">
+        <h1 className="text-2xl font-bold">{t.naslov}</h1>
+        <span className="text-lg">{B.plan.tedenNaslov(fmt(d.teden), fmt(dodajDni(d.teden, 6)))}</span>
+      </div>
+      <ol className="flex flex-col gap-3">
+        <Korak st={1} naslov={t.stetje} narejen={!!d.presteto}>
+          <p className="text-gray-700">{kdaj ? t.presteto(kdaj) : t.stetjePojasnilo}</p>
+          {d.brezCilja > 0 && (
+            <p className="rounded-lg bg-amber-100 p-3 text-amber-900">
+              {t.brezCilja(d.brezCilja, d.stIzdelkov)}{" "}
+              <Link href="/admin/cilji" className="font-semibold underline">{t.vpisiCilje}</Link>
+            </p>
+          )}
+          <form action={zacniStetjeAkcija}>
+            <button type="submit" className={d.presteto || potrjen ? drugi : glavni}>{d.presteto ? t.stejZnova : t.zacniStetje}</button>
+          </form>
+        </Korak>
+        <Korak st={2} naslov={t.plan} narejen={potrjen}>
+          <p className="text-gray-700">{potrjen ? t.potrjen : d.stanje === "odprt" ? t.pripravljen(d.stNovih) : t.cakaStetje}</p>
+          {potrjen ? (
+            <Link href={`/teden?od=${d.teden}`} className={drugi}>{t.odpriPlan}</Link>
+          ) : (
+            <Link href={`/teden/osnutek?od=${d.teden}`} className={d.stanje === "odprt" ? glavni : drugi}>{t.odpriPlan}</Link>
+          )}
+        </Korak>
+        <Korak st={3} naslov={t.nabava} narejen={false}>
+          {!seznam ? (
+            <p className="text-gray-700">{t.cakaPotrditev}</p>
+          ) : zaNarociti.length === 0 ? (
+            <p className="text-gray-700">{B.seznam.nicZaNarociti}</p>
+          ) : (
+            <>
+              <ul className="flex flex-col gap-1">
+                {zaNarociti.map((v) => (
+                  <li key={v.kljuc} className="flex justify-between gap-3 text-lg">
+                    <span>{v.ime}</span>
+                    <b>{izpisKolicine(v.naroci, v.enota)}</b>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-gray-700">{t.preveriImamo}</p>
+              <Kopiraj besedilo={besediloNarocila(seznam.vrstice, `${B.seznam.naslovNarocila} (${d.teden})`)} />
+            </>
+          )}
+          {seznam && <Link href={`/teden/surovine?od=${d.teden}`} className={drugi}>{t.celSeznam}</Link>}
+        </Korak>
+      </ol>
+    </section>
+  );
+}

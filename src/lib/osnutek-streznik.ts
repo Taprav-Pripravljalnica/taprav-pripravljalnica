@@ -2,8 +2,8 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { podatki } from "@/lib/podatki";
 import type { OsnutekNaloga, PlanNaloga, RazlogOsnutka, ReceptVsebina, Uporabnik } from "@/lib/podatki/tipi";
-import { danes, danVTednu, dodajDni, veljavenDatum, zacetekTedna } from "@/lib/datum";
-import { zagotoviFiksne } from "@/lib/plan-streznik";
+import { danes, danVTednu, dodajDni, polnocLjubljana, veljavenDatum, zacetekTedna } from "@/lib/datum";
+import { dodaj, zagotoviFiksne } from "@/lib/plan-streznik";
 import { stanjeUrnika, zabeleziPrivzetega } from "@/lib/vloge-streznik";
 import { jePrisoten, lastnikiVloge, type StanjeUrnika } from "@/lib/urnik";
 import { cilji, predlogiCikla } from "@/lib/zaloga-streznik";
@@ -310,3 +310,37 @@ export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: R
 }
 
 export type PogledOsnutka = Awaited<ReturnType<typeof pogledOsnutka>>;
+
+/** Odprt obhod tega tedna; če ga ni, ga doda v plan za danes. Vrne id naloge. */
+export async function zacniStetje(u: Uporabnik): Promise<string> {
+  if (u.vloga !== "admin") throw new NapakaOsnutka("Štetje od tu začne admin.");
+  const dan = danes();
+  const ta = zacetekTedna(dan);
+  const odprt = (await (await podatki()).planNaloge(ta, dodajDni(ta, 6))).find((n) => n.vrsta === "obhod" && n.status !== "koncano");
+  return odprt?.id ?? dodaj(u, { vrsta: "obhod", datum: dan, receptId: null, besedilo: null, narocilo: null, opomba: null });
+}
+
+/** Stanje treh korakov za naslednji teden. Ko je ta teden prešteto, osnutek sestavi sam. */
+export async function naslednjiTeden(u: Uporabnik) {
+  if (u.vloga !== "admin") throw new NapakaOsnutka("Plan pripravi admin.");
+  const ta = zacetekTedna(danes());
+  const pon = dodajDni(ta, 7);
+  const p = await podatki();
+  const odPonedeljka = Date.parse(polnocLjubljana(ta));
+  const presteto = Math.max(0, ...(await p.stetja()).map((s) => s.cas).filter((c) => c >= odPonedeljka)) || null;
+  const potrjen = (await p.potrditveTedna(pon)).length > 0;
+  let osnutek = await p.osnutek(pon);
+  if (presteto && !osnutek && !potrjen) {
+    await sestaviOsnutek(u, pon);
+    osnutek = await p.osnutek(pon);
+  }
+  const izdelki = await cilji();
+  return {
+    teden: pon,
+    presteto,
+    stanje: potrjen || osnutek?.potrjeno ? ("potrjen" as const) : osnutek ? ("odprt" as const) : ("ni" as const),
+    stNovih: osnutek?.naloge.length ?? 0,
+    stIzdelkov: izdelki.length,
+    brezCilja: izdelki.filter((i) => !i.cilj).length,
+  };
+}
