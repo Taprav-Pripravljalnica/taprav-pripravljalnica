@@ -85,7 +85,7 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 12. 12. 2026 | Jezika sta samo slovenščina in angleščina; drugih ne pripravljamo. |
 | 12. 12. 2026 | Projekt ima `CLAUDE.md` s pravili; odločitve se sproti beležijo sem. |
 | 12. 12. 2026 | Navodila za Dopolnilo 3 (deli A–H) so na Google Drive; seznam dokumentov je v `NAPREDEK.md`. |
-| 12. 12. 2026 | KKT se nikoli ne potrdi samodejno. Po »Ni OK« (obvezen opis) se delo lahko nadaljuje brez potrditve admina. Številčne KKT so samo v korakih. |
+| 12. 12. 2026 | KKT se nikoli ne potrdi samodejno. Po »Ni OK« (obvezen opis) se delo lahko nadaljuje brez potrditve admina. Številčne KKT so samo v korakih. (zamenjano, 14. 12. 2026) |
 | 12. 12. 2026 | Delovne vloge: kdor nima urnika, velja za prisotnega; ure urnika so samo za prikaz; naloge, ki so že v planu, ne dobijo lastnika za nazaj. Več prisotnih z isto vlogo → naloga ostane na vlogi. |
 | 12. 12. 2026 | Objava se vedno naredi po Claudovih preizkusih, brez dodatnega vprašanja. |
 | 12. 12. 2026 | Spletna verzija je zaenkrat samo testna: objavi se lahko tudi pred zagonom migracije na Supabase. |
@@ -119,3 +119,6 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 13. 12. 2026 | Surovine z isto vsebino so združene (odvečne arhivirane): česen granulat/suh = česen v prahu, vsa smetana = smetana za stepanje, temna čokolada = čokolada 52 %, moka = moka T500, rjava čebula = čebula. Sveže, suhe in zamrznjene oblike ostanejo ločene. |
 | 13. 12. 2026 | »Razveljavi«: v delu ga lahko naredi lastnik ali admin (naloga gre iz plana), končano nalogo in odpis samo admin; nič se ne izbriše, a nikjer ne šteje. |
 | 13. 12. 2026 | Izbira jezika ni v zgornji vrstici, ampak v meniju pod ikono osebe (in na prijavi), brez znaka 文A. |
+| 14. 12. 2026 | Zaposleni ne vidijo Rezultatov (tudi svojih ne). Aplikacijo poenostavimo, da zaposlenim vzame manj časa. |
+| 14. 12. 2026 | Aplikacija naj podatke (kaj in koliko, stroški, odpis, normativi, pravi recept) zbira v ozadju; zaposleni pritisne samo, iz česar nastane podatek. |
+| 14. 12. 2026 | KKT so pri koraku samo napisane (»Preveri okus«), brez kljukic; »Naprej« je zavestna potrditev. »Ni OK« ostane. Tudi številčna preverjanja so samo napisana, brez vpisa. Pred začetkom ni kljukic pri sestavinah in postaji. Komentar zaposlenega po končani nalogi ostane. |

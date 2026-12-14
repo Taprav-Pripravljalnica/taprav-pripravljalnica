@@ -5,7 +5,7 @@ import { formatCas } from "@/lib/izvedba";
 import { podatki } from "@/lib/podatki";
 import { fmt } from "@/lib/preracun";
 import { preberiFilter, rezultati } from "@/lib/rezultati-streznik";
-import { zahtevajPrijavo } from "@/lib/seja";
+import { zahtevajPravico } from "@/lib/seja";
 import { imaPravico } from "@/lib/pravice";
 import { PreracunajStrosek } from "./preracunaj";
 
@@ -13,7 +13,7 @@ import { PreracunajStrosek } from "./preracunaj";
 // Na računalniku široka tabela, na telefonu kartice.
 export default async function Rezultati({ searchParams }: PageProps<"/rezultati">) {
   const B = await besedila();
-  const u = await zahtevajPrijavo("/rezultati");
+  const u = await zahtevajPravico("vidi_cene", "/rezultati");
   const admin = u.vloga === "admin";
   const f = preberiFilter(await searchParams);
   const { vrstice, povprecja, stroski } = await rezultati(u, f);

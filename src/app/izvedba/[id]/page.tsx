@@ -25,6 +25,7 @@ export default async function Izvedba({ params }: PageProps<"/izvedba/[id]">) {
       oprema={oprema}
       moznostiOdpisa={await moznostiOdpisa()}
       casStreznika={casStreznika}
+      admin={u.vloga === "admin"}
     />
   );
 }

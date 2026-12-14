@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { Check, ChevronRight, Hourglass, PlayCircle, Timer } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { formatCas } from "@/lib/izvedba";
-import { besediloKoraka } from "@/lib/preracun";
+import { besediloKoraka, vrsticeKoraka } from "@/lib/preracun";
 import { lahkoZacne } from "@/lib/meritve";
 import { alarm } from "@/lib/alarm";
 import type { Skupno } from "./izvedba-zaslon";
@@ -24,11 +24,6 @@ export function ZaslonDelo(s: Skupno) {
   const kkt: Kkt[] = k
     ? k.kkt.map((besedilo, kktSt) => ({ korakSt: k.korakSt, kktSt, besedilo, meja: k.kktMeje?.[kktSt] ?? null }))
     : [];
-  const stanja = kkt.map((x) => stanjeKkt(iz, x));
-  // Edina KKT v koraku: potrdi jo glavni gumb z njenim besedilom (en klik)
-  const edina = stanja.length === 1 && !stanja[0].odstopanje ? stanja[0] : null;
-  const kktOk = edina ? edina.vMejah : stanja.every((x) => x.potrjena);
-
   // Ob menjavi koraka skoči na vrh
   const vsebina = useRef<HTMLElement>(null);
   const prikazan = useRef(0);
@@ -56,11 +51,18 @@ export function ZaslonDelo(s: Skupno) {
       ),
     );
 
+  // Naslednja koraka: samo naslov (ali prvi stavek)
+  const kratko = (t: string) => {
+    const v = vrsticeKoraka(t);
+    return v.naslov ?? v.vrstice[0] ?? "";
+  };
+  const trenutni = vrsticeKoraka(k.besedilo);
+
   function naprej(e: React.MouseEvent) {
     // Dvojni dotik ne sme potrditi KKT naslednjega koraka (gumb je na istem mestu)
     if (e.timeStamp - prikazan.current < 700) return;
     iz.dodaj(
-      { vrsta: "koncaj_korak", korakSt: k.korakSt, kkt: stanja.map((x) => x.zapis) },
+      { vrsta: "koncaj_korak", korakSt: k.korakSt, kkt: kkt.map((x) => stanjeKkt(iz, x).zapis) },
       naslednji
         ? { vrsta: "zacni_korak", korakSt: naslednji.korakSt, faza: naslednji.faza }
         : { vrsta: "zakljucek" },
@@ -82,7 +84,12 @@ export function ZaslonDelo(s: Skupno) {
 
         {/* Trenutni korak */}
         <section className="flex flex-col gap-4 rounded-2xl border-4 border-green-800 p-4">
-          <p className="text-[32px] leading-snug font-semibold md:text-[40px]">{besedilo(k.besedilo)}</p>
+          <div className="flex flex-col gap-3 text-[32px] leading-snug font-semibold md:text-[40px]">
+            {trenutni.naslov && <h2 className="font-bold text-green-900">{trenutni.naslov}</h2>}
+            {trenutni.vrstice.map((v, j) => (
+              <p key={j}>{besedilo(v)}</p>
+            ))}
+          </div>
           {cakanje && !zeCakal ? (
             <button
               type="button"
@@ -105,7 +112,7 @@ export function ZaslonDelo(s: Skupno) {
             </a>
           )}
           {kkt.map((x) => (
-            <KktVrstica key={`${x.korakSt}:${x.kktSt}`} iz={iz} kkt={x} brezKljukice={kkt.length === 1} />
+            <KktVrstica key={`${x.korakSt}:${x.kktSt}`} iz={iz} kkt={x} />
           ))}
         </section>
 
@@ -124,23 +131,15 @@ export function ZaslonDelo(s: Skupno) {
 
         {/* Naslednja koraka: manjša in bleda */}
         {koraki.slice(i + 1, i + 3).map((n, j) => (
-          <p key={n.korakSt} className={`text-xl ${j === 0 ? "text-gray-500" : "text-gray-400"}`}>
-            <span className="font-bold">{i + 2 + j}.</span> {besedilo(n.besedilo)}
+          <p key={n.korakSt} className={`line-clamp-2 text-xl ${j === 0 ? "text-gray-500" : "text-gray-400"}`}>
+            <span className="font-bold">{i + 2 + j}.</span> {besedilo(kratko(n.besedilo))}
           </p>
         ))}
       </main>
 
-      <SpodnjaVrstica s={s}>
-        <GlavniGumb onClick={naprej} disabled={!kktOk}>
-          {edina ? (
-            <span className="min-w-0 py-2 text-xl leading-tight break-words">
-              ✓ {edina.zapis} → {(naslednji ? B.izvedba.naprej : B.izvedba.zakljuci).toLocaleLowerCase()}
-            </span>
-          ) : (
-            <>
-              {naslednji ? B.izvedba.naprej : B.izvedba.zakljuci} <ChevronRight size={32} />
-            </>
-          )}
+      <SpodnjaVrstica s={s} sestavine>
+        <GlavniGumb onClick={naprej}>
+          {naslednji ? B.izvedba.naprej : B.izvedba.zakljuci} <ChevronRight size={32} />
         </GlavniGumb>
       </SpodnjaVrstica>
     </div>

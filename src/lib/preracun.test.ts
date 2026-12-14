@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SMETANOVA_OMAKA as R } from "./podatki/testni-podatki";
-import { besediloKoraka, fmt, pogojVelja, preracunaj, privzetoNarocilo, razlogCakanja } from "./preracun";
+import { besediloKoraka, fmt, pogojVelja, preracunaj, privzetoNarocilo, razlogCakanja, vrsticeKoraka } from "./preracun";
 
 const besedilo = (i: number, p: ReturnType<typeof preracunaj>) =>
   besediloKoraka(R.koraki[i].besedilo, R, p).map((d) => d.vsebina).join("");
@@ -115,4 +115,17 @@ it("privzeta izbira: 1 batch po embalaži, brez embalaže po batchih", () => {
   expect(n.nacin).toBe("embalaza");
   expect(preracunaj({ ...R, izgubePct: 2 }, n).faktor).toBeCloseTo(1, 2);
   expect(privzetoNarocilo({ ...R, embalaza: [] })).toEqual({ nacin: "sarze", sarze: 1, kosi: {} });
+});
+
+describe("vrsticeKoraka", () => {
+  it("naslov in vsak stavek v svojo vrstico", () => {
+    expect(vrsticeKoraka("Pakiranje: Napolni {st_omacnic} omačnic. Zapri npr. s pokrovom.\nOdnesi v hladilnico.")).toEqual({
+      naslov: "Pakiranje",
+      vrstice: ["Napolni {st_omacnic} omačnic.", "Zapri npr. s pokrovom.", "Odnesi v hladilnico."],
+    });
+  });
+  it("brez naslova; dvopičje sredi stavka ni naslov", () => {
+    expect(vrsticeKoraka("Zmešaj z metlico.")).toEqual({ naslov: null, vrstice: ["Zmešaj z metlico."] });
+    expect(vrsticeKoraka("V posodo natehtaj vse te sestavine po vrsti: sol.").naslov).toBeNull();
+  });
 });

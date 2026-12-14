@@ -50,7 +50,7 @@ Ena aplikacija, ki v pripravljalnici nadomesti liste na papirju: knjigo receptur
 - Prijava **samo s PIN kodo** (4 števke), brez uporabniškega imena in gesla. PIN je unikaten na uporabnika, shranjen kot hash (bcrypt/argon2). Seja ostane prijavljena na napravi (npr. 30 dni), odjava z enim gumbom. Omeji poskuse (npr. 5 napačnih → 1 minuta čakanja).
 - Vlogi:
   - **Admin** (Jaka, vodja izmene): ureja recepte, postopke, plan dela, uporabnike, fiksne naloge; vidi rezultate vseh.
-  - **Uporabnik**: vidi plan, recepte, prevzame in izvaja naloge, vpisuje odpis; vidi svoje rezultate.
+  - **Uporabnik**: vidi plan, recepte, prevzame in izvaja naloge, vpisuje odpis; Rezultatov ne vidi (spremenjeno 14. 12. 2026, glej »Poenostavitev«).
 - Jezik vmesnika: slovenščina. Besedila vmesnika naj bodo v eni datoteki s prevodi, da se kasneje doda angleščina (del ekipe so tujci).
 
 ### 3. Zavihki (MVP ima vse zavihke, nekateri so lahko še skoraj prazni)
@@ -59,7 +59,7 @@ Ena aplikacija, ki v pripravljalnici nadomesti liste na papirju: knjigo receptur
 2. **Moje naloge** (aktivna naloga, naloge na čakanju s timerji)
 3. **Recepti** (pregled vseh; admin ureja)
 4. **Odpisi** (odpis izven recepta + seznam)
-5. **Rezultati** (časi, izplen, odpis; uporabnik svoje, admin vse) – v MVP dovolj preprosta tabela
+5. **Rezultati** (časi, izplen, odpis; samo admin in oseba s pravico »vidi cene« (spremenjeno 14. 12. 2026, glej »Poenostavitev«)) – v MVP dovolj preprosta tabela
 6. **Admin** (uporabniki in PIN-i, fiksne naloge, standardni časi) – samo za admine
 
 Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stranski meni.
@@ -82,6 +82,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 - Vse količine sestavin, embalaže in nalepk se preračunajo samodejno (zaokroženo na cel gram). Recept ima polje »izgube %« (privzeto 0, admin nastavi), ki se prišteje pri preračunu iz embalaže v težo.
 
 #### Zaslon 2: Pripravi (štoparica že teče)
+- Kljukice in odklepanje spodaj ne veljajo več (spremenjeno 14. 12. 2026, glej »Poenostavitev«).
 - Gumb **»Začni pripravo«** zažene štoparico (faza PRIPRAVA).
 - **Seznam sestavin s pravimi težami** za izbrano šaržo, vsaka s kljukico. Brez lokacij.
 - **Seznam pripomočkov**, potrjen z **eno kljukico** »Postaja pripravljena«.
@@ -89,6 +90,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 - Gumb »Začni delo« se odklene, ko je vse obkljukano.
 
 #### Zaslon 3: Delovni način
+- Potrjevanje KKT spodaj ne velja več (spremenjeno 14. 12. 2026, glej »Poenostavitev«).
 - Lasten celozaslonski način, ki **ves čas ostane odprt med delom**. Zaslon ne ugasne (Screen Wake Lock API).
 - **Trenutni korak čez večino zaslona, velika pisava**, z natančnimi količinami za to šaržo. Prejšnji koraki zgoraj zatemnjeni in odkljukani, naslednji 1–2 koraka spodaj manjša in bleda, da se lahko pripravi naprej. Brez scrollanja in iskanja.
 - **Čim manj korakov** – en korak = ena logična enota dela (npr. »Natehtaj in zmešaj …«), ne vsaka sestavina posebej.
@@ -132,7 +134,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 - Seznam odpisov s filtrom po mesecu; admin izvoz v CSV.
 
 ### 9. Rezultati (MVP preprosto)
-- Uporabnik: svoje zadnje izvedbe – recept, šarža, čas proti standardu, izplen %, odpis.
+- Uporabnik brez pravice »vidi cene«: brez zavihka in brez dostopa (spremenjeno 14. 12. 2026, glej »Poenostavitev«).
 - Admin: vse izvedbe s filtri (oseba, recept, obdobje), povprečni čas na recept in osebo, izvoz v CSV.
 - Grafi kasneje.
 
@@ -324,3 +326,13 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 - Odpis: razveljavi ga admin.
 - Obhoda in izdaje se tako ne razveljavlja: štetje popravi nov obhod ali inventura, izdajo storno.
 - Če so bile surovine res porabljene, se ne razveljavlja, ampak vpiše odpis.
+
+## Poenostavitev (Jaka, 14. 12. 2026) – izvedba recepta
+
+Aplikacija zbira podatke v ozadju; zaposleni pritisne samo, iz česar nastane podatek. To poglavje ima prednost pred starejšimi opisi.
+
+- **Pred začetkom:** sestavine z gramaturami, pripomočki, preverjanja in embalaža so samo za branje, brez kljukic. En gumb »Začni delo«; ob njem se v izvedbo zapiše, kaj je bilo prikazano.
+- **Med delom:** vsak stavek koraka je v svoji vrstici, naslov pred dvopičjem (največ 3 besede) je poudarjen. Naslednja koraka pokažeta samo naslov ali prvi stavek. Gumb »Sestavine« odpre gramature in pripomočke.
+- **Preverjanja (KKT):** samo napisana (»Preveri: …«), brez kljukic in brez vpisa številk (meje so izpisane). »Naprej« je vedno odklenjen in je zavestna potrditev; zapiše preverjanja koraka. »Ni OK« z opisom ostane.
+- **Zaključek:** izplen, odpisi, komentar, »Končaj«. Čas proti standardu vidi samo admin.
+- **Rezultati:** samo admin in oseba s pravico »vidi cene«.

@@ -3,16 +3,6 @@
 import type { MejaKkt } from "./podatki/tipi";
 import { fmt } from "./preracun";
 
-/** Vpisano besedilo v število (»3,5«, »-18«); null, če ni veljavno. */
-export function vrednostIzVnosa(t: string): number | null {
-  const x = t.trim().replace("−", "-").replace(",", ".");
-  return /^-?\d+(\.\d+)?$/.test(x) ? Number(x) : null;
-}
-
-export function jeVMejah(v: number, m: MejaKkt): boolean {
-  return (m.min === null || v >= m.min) && (m.max === null || v <= m.max);
-}
-
 /** »2–4 °C«, »≤ 4 °C«, »≥ 75 °C« */
 export function opisMeje(m: MejaKkt): string {
   const meje =

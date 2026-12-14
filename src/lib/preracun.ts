@@ -167,6 +167,14 @@ export function besediloKoraka(besedilo: string, r: ReceptVsebina, p: Preracun):
   return deli;
 }
 
+/** Besedilo koraka za hiter pregled: naslov (»Pakiranje:«, največ 3 besede) in vsak stavek posebej. */
+export function vrsticeKoraka(t: string): { naslov: string | null; vrstice: string[] } {
+  const m = t.match(/^([^:.!?\n{]{1,40}):\s+/);
+  const naslov = m && m[1].trim().split(/\s+/).length <= 3 ? m[1].trim() : null;
+  const ostalo = naslov ? t.slice(m![0].length) : t;
+  return { naslov, vrstice: ostalo.split(/\n+|(?<=[.!?])\s+(?=[\p{Lu}{])/u).map((v) => v.trim()).filter(Boolean) };
+}
+
 /**
  * Razlog čakanja za prikaz. Starejša čakanja imajo shranjeno surovo besedilo koraka,
  * odrezano na 40 znakov (tudi sredi {oznake}): poiščemo cel korak in vstavimo količine.

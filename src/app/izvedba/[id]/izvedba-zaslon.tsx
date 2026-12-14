@@ -23,6 +23,7 @@ export interface SkupnoIzvedbe {
   odpisi: Odpis[];
   oprema: Oprema[];
   moznostiOdpisa: MoznostiOdpisa;
+  admin: boolean;
 }
 
 export function IzvedbaZaslon(props: SkupnoIzvedbe & { dnevnik: Dogodek[]; casStreznika: number }) {
@@ -32,7 +33,7 @@ export function IzvedbaZaslon(props: SkupnoIzvedbe & { dnevnik: Dogodek[]; casSt
   return <Izvedba {...props} />;
 }
 
-function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, oprema, moznostiOdpisa, casStreznika }: SkupnoIzvedbe & {
+function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, oprema, moznostiOdpisa, casStreznika, admin }: SkupnoIzvedbe & {
   dnevnik: Dogodek[];
   casStreznika: number;
 }) {
@@ -45,7 +46,7 @@ function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, oprema, mozn
     () => recept.koraki.map((k, korakSt) => ({ ...k, korakSt })).filter((k) => pogojVelja(k.pogoj, preracun)),
     [recept, preracun],
   );
-  const skupno = { izvedba, recept, odpisi, oprema, moznostiOdpisa, preracun, koraki, iz, dodanOdpis: (o: Odpis) => setOdpisi((x) => [...x, o]) };
+  const skupno = { izvedba, recept, odpisi, oprema, moznostiOdpisa, admin, preracun, koraki, iz, dodanOdpis: (o: Odpis) => setOdpisi((x) => [...x, o]) };
 
   const { status } = iz.stanje;
 

@@ -26,7 +26,7 @@ const ZAVIHKI: Zavihek[] = [
   { pot: "/recepti", ime: "recepti", ikona: BookOpen },
   { pot: "/odpisi", ime: "odpisi", ikona: Trash2 },
   { pot: "/izdaje", ime: "izdaje", ikona: PackageCheck, pravica: "ureja_zalogo" },
-  { pot: "/rezultati", ime: "rezultati", ikona: BarChart3 },
+  { pot: "/rezultati", ime: "rezultati", ikona: BarChart3, pravica: "vidi_cene" },
   { pot: "/admin", ime: "admin", ikona: Settings, samoAdmin: true },
 ];
 

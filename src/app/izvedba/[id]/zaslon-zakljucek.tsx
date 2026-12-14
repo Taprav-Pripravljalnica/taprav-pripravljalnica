@@ -104,6 +104,7 @@ export function ZaslonZakljucek(s: Skupno) {
           />
         </section>
 
+        {s.admin && (
         <section className="rounded-xl border border-gray-300 p-4">
           <h2 className="mb-2 text-2xl font-bold">{B.izvedba.casi}</h2>
           <table className="w-full text-xl">
@@ -133,6 +134,7 @@ export function ZaslonZakljucek(s: Skupno) {
             </p>
           )}
         </section>
+        )}
       </main>
 
       <SpodnjaVrstica s={s}>

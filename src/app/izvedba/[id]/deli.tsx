@@ -1,44 +1,41 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Coffee, Hourglass, Trash2, X } from "lucide-react";
+import { Coffee, Hourglass, List, Trash2, X } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
+import { fmt } from "@/lib/preracun";
 import type { Skupno } from "./izvedba-zaslon";
 import { NaCakanjeDialog } from "./pavza";
 import { OdpisDialog } from "./odpis-dialog";
 
-/** Velika vrstica s kljukico (dotik kjerkoli na vrstici). */
-export function Kljukica({
-  oznacena,
-  onChange,
-  children,
-  velika = false,
-}: {
-  oznacena: boolean;
-  onChange: (v: boolean) => void;
-  children: React.ReactNode;
-  velika?: boolean;
-}) {
+/** Sestavine z gramaturami in pripomočki, samo za branje. */
+export function SeznamSestavin({ preracun, pripomocki, brezNaslova = false }: { preracun: Skupno["preracun"]; pripomocki: string[]; brezNaslova?: boolean }) {
+  const B = useB();
   return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={oznacena}
-      onClick={() => onChange(!oznacena)}
-      className={`flex min-h-14 w-full items-center gap-4 rounded-xl border-2 px-4 py-3 text-left ${
-        velika ? "text-2xl" : "text-xl"
-      } ${oznacena ? "border-green-700 bg-green-50" : "border-gray-300 bg-white"}`}
-    >
-      <span
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-4 ${
-          oznacena ? "border-green-700 bg-green-700 text-white" : "border-gray-400"
-        }`}
-      >
-        {oznacena && <Check size={28} strokeWidth={4} />}
-      </span>
-      <span className="flex-1">{children}</span>
-    </button>
+    <>
+      <h2 className="text-2xl font-bold">
+        {!brezNaslova && B.recepti.sestavine} <span className="text-lg font-normal text-gray-600">({fmt(preracun.skupajG / 1000, 2)} kg)</span>
+      </h2>
+      <ul className="shrink-0 divide-y divide-gray-200 rounded-xl border border-gray-300 bg-white px-4 text-xl">
+        {preracun.sestavine.map((x) => (
+          <li key={x.kljuc} className="flex justify-between gap-3 py-2">
+            <span>{x.ime}</span>
+            <b className="tabular-nums">{fmt(x.g)} g</b>
+          </li>
+        ))}
+      </ul>
+      {pripomocki.length > 0 && (
+        <>
+          <h2 className="mt-3 text-2xl font-bold">{B.recepti.pripomocki}</h2>
+          <ul className="list-inside list-disc text-xl">
+            {pripomocki.map((x, i) => (
+              <li key={i}>{x}</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </>
   );
 }
 
@@ -63,12 +60,21 @@ export function Glava({ s, faza, desno }: { s: Skupno; faza: string; desno?: Rea
 }
 
 /** Gumbi, ki so vedno vidni: Pavza, Na čakanje, Odpis (+ glavni gumb; na telefonu v svoji vrstici). */
-export function SpodnjaVrstica({ s, children }: { s: Skupno; children: React.ReactNode }) {
+export function SpodnjaVrstica({ s, sestavine = false, children }: { s: Skupno; sestavine?: boolean; children: React.ReactNode }) {
   const B = useB();
-  const [dialog, setDialog] = useState<"cakanje" | "odpis" | null>(null);
+  const [dialog, setDialog] = useState<"sestavine" | "cakanje" | "odpis" | null>(null);
   return (
     <>
       <footer className="flex flex-wrap gap-2 border-t border-gray-300 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {sestavine && (
+          <button
+            type="button"
+            onClick={() => setDialog("sestavine")}
+            className="flex min-h-14 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
+          >
+            <List size={28} /> {B.recepti.sestavine}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => s.iz.dodaj({ vrsta: "pavza", tip: "pavza" })}
@@ -92,6 +98,11 @@ export function SpodnjaVrstica({ s, children }: { s: Skupno; children: React.Rea
         </button>
         {children}
       </footer>
+      {dialog === "sestavine" && (
+        <Dialog naslov={B.recepti.sestavine} zapri={() => setDialog(null)}>
+          <SeznamSestavin preracun={s.preracun} pripomocki={s.recept.pripomocki} brezNaslova />
+        </Dialog>
+      )}
       {dialog === "cakanje" && <NaCakanjeDialog s={s} zapri={() => setDialog(null)} />}
       {dialog === "odpis" && <OdpisDialog s={s} zapri={() => setDialog(null)} />}
     </>
