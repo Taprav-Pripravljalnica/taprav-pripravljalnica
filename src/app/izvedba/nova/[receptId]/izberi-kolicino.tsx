@@ -6,6 +6,7 @@ import { useB } from "@/components/jezik";
 import type { NarociloKolicine, Recept } from "@/lib/podatki/tipi";
 import { fmt, preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
+import { SeSpodaj } from "@/components/se-spodaj";
 import { zacniPripravo } from "../../akcije";
 
 export function IzberiKolicino({
@@ -50,6 +51,7 @@ export function IzberiKolicino({
       </section>
 
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
+      <SeSpodaj odmik={84} />
 
       <div className="fixed inset-x-0 bottom-0 border-t border-gray-300 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button

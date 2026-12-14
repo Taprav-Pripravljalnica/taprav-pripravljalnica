@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Play } from "lucide-react";
 import { useB } from "@/components/jezik";
+import { SeSpodaj } from "@/components/se-spodaj";
 import { fmt } from "@/lib/preracun";
 import type { Skupno } from "./izvedba-zaslon";
 import { Dialog, GlavniGumb, Glava, SeznamSestavin, SpodnjaVrstica } from "./deli";
@@ -53,6 +54,7 @@ export function ZaslonPripravi(s: Skupno) {
             <p className="text-lg">{embalazaBesedilo}</p>
           </>
         )}
+        <SeSpodaj />
         <button
           type="button"
           onClick={() => setPreklic(true)}

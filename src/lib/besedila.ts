@@ -154,6 +154,7 @@ export const sl = {
     zapisiOdstopanje: "Zapiši odstopanje",
     zacniIzvedbo: "Začni izvedbo",
     zacniPripravo: "Začni pripravo",
+    seSpodaj: "Še spodaj",
     predlogZadnja: "Predlagana količina = zadnji narejeni batch.",
     predlogPlan: "Količina iz plana dela.",
     priprava: "Priprava",

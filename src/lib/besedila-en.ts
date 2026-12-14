@@ -144,6 +144,7 @@ export const en: DelniPrevod = {
     zapisiOdstopanje: "Record deviation",
     zacniIzvedbo: "Start production",
     zacniPripravo: "Start preparation",
+    seSpodaj: "More below",
     predlogZadnja: "Suggested quantity = last batch made.",
     predlogPlan: "Quantity from the work plan.",
     priprava: "Preparation",
