@@ -476,6 +476,8 @@ export interface IzvedbaZaRezultate {
   pavze: { vrsta: string; zacetek: number; konec: number | null }[];
   odpisG: number;
   odpisKos: number;
+  /** Število pomočnikov; prazno = izvedba nima tega podatka. Dopolni ga stran Meritve. */
+  pomocnikov?: number | null;
 }
 
 /** Meritev koraka, uvožena iz tabele (Dopolnilo 3 U); ni izvedba v aplikaciji. */

@@ -30,9 +30,19 @@ export type DogodekVsebina =
       izplenKosi: Record<string, number> | null;
       izplenG: number | null;
       komentar: string;
+      /** Kdo je pomagal in koliko minut (null = ves čas). Polja ni v izvedbah pred 14. 12. 2026. */
+      pomocniki?: Pomocnik[];
+      /** Pozabljen premor: minute in korak, od katerega se odštejejo (null = priprava). */
+      odsoten?: { min: number; korakSt: number | null };
     }
   | { vrsta: "preklici" }
   | { vrsta: "razveljavi" }; // zapiše samo strežnik, velja tudi po koncu
+
+export interface Pomocnik {
+  id: string;
+  ime: string;
+  min: number | null;
+}
 
 export type Dogodek = DogodekVsebina & {
   id: string; // določi naprava (za varno ponovno pošiljanje)
@@ -159,13 +169,35 @@ export function stanjeIzDnevnika(zacetek: number, dnevnik: Dogodek[]): StanjeIzv
         s.konec = d.cas;
         s.status = d.vrsta === "koncaj" ? "koncano" : "preklicano";
         if (d.vrsta === "koncaj") {
-          s.zakljucek = { vrsta: "koncaj", izplenKosi: d.izplenKosi, izplenG: d.izplenG, komentar: d.komentar };
+          s.zakljucek = { vrsta: "koncaj", izplenKosi: d.izplenKosi, izplenG: d.izplenG, komentar: d.komentar, pomocniki: d.pomocniki };
+          if (d.odsoten) odstejOdsotnost(s, d.odsoten.korakSt, d.odsoten.min * 60_000);
         }
         break;
       }
     }
   }
   return s;
+}
+
+/**
+ * Pozabljen premor zapiše kot premor na koncu koraka (mimo že zabeleženih), da ga vsi izračuni
+ * (rezultati, strošek, meritve) upoštevajo brez posebnosti.
+ */
+function odstejOdsotnost(s: StanjeIzvedbe, korakSt: number | null, ms: number) {
+  for (const k of s.koraki.filter((x) => x.korakSt === korakSt && x.konec !== null).reverse()) {
+    let konec = k.konec!;
+    const prejsnje = s.pavze
+      .filter((x) => x.konec !== null && x.konec > k.zacetek && x.zacetek < k.konec!)
+      .sort((a, b) => b.zacetek - a.zacetek);
+    for (const meja of [...prejsnje, { zacetek: k.zacetek, konec: k.zacetek }]) {
+      const del = Math.min(ms, konec - Math.max(meja.konec!, k.zacetek));
+      if (del > 0) {
+        s.pavze.push({ vrsta: "pavza", zacetek: konec - del, konec });
+        ms -= del;
+      }
+      konec = Math.min(konec, meja.zacetek);
+    }
+  }
 }
 
 /** Dolžina intervala brez časa pavz, ki se z njim prekrivajo. */

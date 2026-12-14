@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { NapakaIzvedbe, naloziIzvedbo } from "@/lib/izvedbe-streznik";
 import { zahtevajPrijavo } from "@/lib/seja";
+import { podatki as baza } from "@/lib/podatki";
 import { moznostiOdpisa, vJeziku } from "@/lib/prevod-streznik";
 import { IzvedbaZaslon } from "./izvedba-zaslon";
 
@@ -15,6 +16,10 @@ export default async function Izvedba({ params }: PageProps<"/izvedba/[id]">) {
     throw e;
   }
   const { izvedba, recept, dnevnik, odpisi, oprema, casStreznika } = podatki;
+  // Za »Je kdo pomagal?«: samo id in ime (brez ostalih podatkov o osebi).
+  const sodelavci = (await (await baza()).seznamUporabnikov())
+    .filter((x) => x.aktiven && x.id !== u.id)
+    .map((x) => ({ id: x.id, ime: x.ime }));
 
   return (
     <IzvedbaZaslon
@@ -26,6 +31,7 @@ export default async function Izvedba({ params }: PageProps<"/izvedba/[id]">) {
       moznostiOdpisa={await moznostiOdpisa()}
       casStreznika={casStreznika}
       admin={u.vloga === "admin"}
+      sodelavci={sodelavci}
     />
   );
 }

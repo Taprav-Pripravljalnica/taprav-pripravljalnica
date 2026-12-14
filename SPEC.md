@@ -336,3 +336,7 @@ Aplikacija zbira podatke v ozadju; zaposleni pritisne samo, iz česar nastane po
 - **Preverjanja (KKT):** samo napisana (»Preveri: …«), brez kljukic in brez vpisa številk (meje so izpisane). »Naprej« je vedno odklenjen in je zavestna potrditev; zapiše preverjanja koraka. »Ni OK« z opisom ostane.
 - **Zaključek:** izplen, odpisi, komentar, »Končaj«. Čas proti standardu vidi samo admin.
 - **Rezultati:** samo admin in oseba s pravico »vidi cene«.
+- **Premor** (prej »pavza«): en gumb; čas se ne šteje. Na zaslonu premora sta »Nadaljuj« in »Na drugo nalogo«. Naloga na premoru ne šteje kot aktivna, zato se lahko začne druga; ob »Nadaljuj« aplikacija preveri, da druga ne teče. V »Moje naloge« piše pri njej »Premor«.
+- **Pomočnik:** na zaključku »Je kdo pomagal?« (ime in 10/20/30/60 min ali ves čas; največ toliko, kot je trajala izvedba). Strošek dela = čas izvedbe + čas pomočnikov. Pri receptu za 2 osebi opozorilo, če ni izbran nihče. Starejše izvedbe (brez tega podatka) se računajo kot prej, po »najmanj oseb«.
+- **Pozabljen premor:** če je trajalo več kot 1,5-krat standard in vsaj 15 min dlje, zaključek vpraša »Si bil vmes odsoten?« (Ne/15/30/45/60 min). Izbrani čas se odšteje od najdaljšega koraka in šteje med premore.
+- **Normativi po korakih:** pri koraku za eno osebo štejejo izvedbe brez pomočnika, pri koraku za 2 osebi samo izvedbe s pomočnikom.

@@ -98,12 +98,14 @@ describe("izvedba na strežniku (lokalna baza)", () => {
     expect((await s.naloziIzvedbo(ana!, id)).odpisi).toHaveLength(1);
   });
 
-  it("ena aktivna naloga: druga šele, ko je prva na čakanju; pavza je še vedno aktivna", async () => {
+  it("ena aktivna naloga: druga šele, ko je prva na čakanju; med premorom ni aktivna", async () => {
     const narocilo = { nacin: "sarze", sarze: 1, kosi: {} } as const;
     const a = await s.zacniIzvedbo(marko!, receptId, narocilo);
     await s.zapisiDogodke(marko!, a, [dog(Date.now(), { vrsta: "pavza", tip: "pavza" })]);
-    expect((await s.aktivnaIzvedba(marko!))?.id).toBe(a);
+    expect(await s.aktivnaIzvedba(marko!)).toBeNull();
+    await s.zapisiDogodke(marko!, a, [dog(Date.now(), { vrsta: "nadaljuj" })]);
     await expect(s.zacniIzvedbo(marko!, receptId, narocilo)).rejects.toThrow(/Že delaš/);
+    await s.zapisiDogodke(marko!, a, [dog(Date.now(), { vrsta: "pavza", tip: "pavza" })]);
 
     await s.zapisiDogodke(marko!, a, [
       dog(Date.now(), { vrsta: "nadaljuj" }),
@@ -120,5 +122,30 @@ describe("izvedba na strežniku (lokalna baza)", () => {
     const odprte = await p.odprteIzvedbeUporabnika(ana!.id);
     expect(odprte.every((i) => i.status !== "koncano")).toBe(true);
     expect(odprte.length).toBeGreaterThan(0);
+  });
+});
+
+describe("premor in zaključek", () => {
+  it("med premorom se lahko začne druga naloga", async () => {
+    const p = await podatki();
+    const u = (await p.seznamUporabnikov()).find((x) => x.ime === "Jaka")!;
+    const receptId = (await p.seznamReceptov())[0].id;
+    const prva = await s.zacniIzvedbo(u, receptId, { nacin: "sarze", sarze: 1, kosi: {} });
+    await expect(s.zacniIzvedbo(u, receptId, { nacin: "sarze", sarze: 1, kosi: {} })).rejects.toThrow(/premor/);
+    await s.zapisiDogodke(u, prva, [dog(Date.now(), { vrsta: "pavza", tip: "pavza" })]);
+    const druga = await s.zacniIzvedbo(u, receptId, { nacin: "sarze", sarze: 1, kosi: {} });
+    // prva je še vedno na premoru, zato druge ne ovira; druga pa ovira prvo
+    expect((await s.aktivnaIzvedba(u, prva))?.id).toBe(druga);
+    expect(await s.aktivnaIzvedba(u, druga)).toBeNull();
+  });
+
+  it("preveri pomočnike in odsotnost v zaključku", () => {
+    const v = s.preveriDogodek(dog(1, {
+      vrsta: "koncaj", izplenKosi: null, izplenG: 1, komentar: "",
+      pomocniki: [{ id: "a", ime: "Marko", min: 20 }, { id: "b", ime: "Ana", min: null }, { id: "c", ime: "X", min: -5 }, "smet"],
+      odsoten: { min: -1, korakSt: 0 },
+    })) as { pomocniki?: unknown[]; odsoten?: unknown };
+    expect(v.pomocniki).toEqual([{ id: "a", ime: "Marko", min: 20 }, { id: "b", ime: "Ana", min: null }]);
+    expect(v.odsoten).toBeUndefined();
   });
 });

@@ -26,6 +26,20 @@ function stevilo(x: unknown): x is number {
   return typeof x === "number" && Number.isFinite(x);
 }
 
+const minute = (x: unknown): x is number => stevilo(x) && x > 0 && x <= 24 * 60;
+
+function preveriPomocnika(x: unknown) {
+  const o = x as { id?: unknown; ime?: unknown; min?: unknown } | null;
+  if (typeof o?.id !== "string" || typeof o.ime !== "string" || !(o.min === null || minute(o.min))) return [];
+  return [{ id: o.id.slice(0, 50), ime: o.ime.slice(0, 100), min: o.min }];
+}
+
+function preveriOdsotnost(x: unknown) {
+  const o = x as { min?: unknown; korakSt?: unknown } | null | undefined;
+  if (!minute(o?.min) || !(o.korakSt === null || Number.isInteger(o.korakSt))) return {};
+  return { odsoten: { min: o.min, korakSt: o.korakSt as number | null } };
+}
+
 /** Preveri obliko dogodka, ki ga je poslala naprava. */
 export function preveriDogodek(x: unknown): Dogodek | null {
   if (!x || typeof x !== "object") return null;
@@ -94,6 +108,8 @@ export function preveriDogodek(x: unknown): Dogodek | null {
         izplenKosi: kosi,
         izplenG: stevilo(d.izplenG) && d.izplenG >= 0 ? d.izplenG : null,
         komentar: typeof d.komentar === "string" ? d.komentar.slice(0, 2000) : "",
+        ...(Array.isArray(d.pomocniki) ? { pomocniki: d.pomocniki.slice(0, 10).flatMap(preveriPomocnika) } : {}),
+        ...preveriOdsotnost(d.odsoten),
       };
       break;
     }
@@ -102,11 +118,15 @@ export function preveriDogodek(x: unknown): Dogodek | null {
 }
 
 
-/** Naenkrat je aktivna samo ena naloga (tudi na pavzi); ostale morajo biti na čakanju. */
+/** Naenkrat teče samo ena naloga; ostale morajo biti na premoru ali na čakanju. */
 export async function aktivnaIzvedba(u: Uporabnik, razenId?: string) {
   const p = await podatki();
-  const i = (await p.odprteIzvedbeUporabnika(u.id)).find((x) => x.status !== "na_cakanju" && x.id !== razenId);
-  return i ? { id: i.id, recept: await p.receptPoId(i.receptId) } : null;
+  for (const i of await p.odprteIzvedbeUporabnika(u.id)) {
+    if (i.status === "na_cakanju" || i.id === razenId) continue;
+    if (stanjeIzDnevnika(i.zacetek, (await p.dogodkiIzvedbe(i.id)).map(vDogodek)).vPavzi) continue;
+    return { id: i.id, recept: await p.receptPoId(i.receptId) };
+  }
+  return null;
 }
 
 export async function zacniIzvedbo(

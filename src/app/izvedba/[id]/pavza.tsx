@@ -69,9 +69,45 @@ export function NaCakanjeDialog({ s, zapri }: { s: Skupno; zapri: () => void }) 
 
 /** Med pavzo: čez cel zaslon, en velik gumb za nadaljevanje. */
 export function PavzaPrekrivalo({ iz, izvedbaId, razlog }: { iz: ReturnType<typeof useIzvedba>; izvedbaId: string; razlog: string }) {
-  const B = useB();
   const p = iz.stanje.vPavzi!;
   if (p.vrsta === "cakanje") return <CakanjePrekrivalo iz={iz} izvedbaId={izvedbaId} razlog={razlog} />;
+  return <PremorPrekrivalo iz={iz} izvedbaId={izvedbaId} />;
+}
+
+/** Nadaljevanje po premoru ali čakanju: najprej preveri, ali medtem teče druga naloga. */
+function useNadaljuj(iz: ReturnType<typeof useIzvedba>, izvedbaId: string) {
+  const [druga, setDruga] = useState<{ id: string; ime: string } | null>(null);
+  const [preverjam, setPreverjam] = useState(false);
+  async function nadaljuj() {
+    setPreverjam(true);
+    // Brez povezave preverjanje ni mogoče; delo mora teči naprej.
+    const aktivna = await drugaAktivnaIzvedba(izvedbaId).catch(() => null);
+    setPreverjam(false);
+    setDruga(aktivna);
+    if (!aktivna) iz.dodaj({ vrsta: "nadaljuj" });
+  }
+  return { druga, preverjam, nadaljuj };
+}
+
+function DrugaAktivna({ druga }: { druga: { id: string; ime: string } }) {
+  const B = useB();
+  return (
+    <div role="alert" className="flex w-full max-w-md flex-col gap-3 rounded-2xl bg-white p-4 text-xl text-gray-900">
+      <p>{B.izvedba.zeAktivna(druga.ime)}</p>
+      <Link
+        href={`/izvedba/${druga.id}`}
+        className="flex min-h-14 items-center justify-center rounded-2xl bg-green-700 px-4 text-2xl font-bold text-white active:bg-green-800"
+      >
+        {B.izvedba.odpri}: {druga.ime}
+      </Link>
+    </div>
+  );
+}
+
+function PremorPrekrivalo({ iz, izvedbaId }: { iz: ReturnType<typeof useIzvedba>; izvedbaId: string }) {
+  const B = useB();
+  const p = iz.stanje.vPavzi!;
+  const { druga, preverjam, nadaljuj } = useNadaljuj(iz, izvedbaId);
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-8 bg-amber-100 p-4 text-center">
       <Coffee size={80} className="text-amber-800" />
@@ -79,13 +115,21 @@ export function PavzaPrekrivalo({ iz, izvedbaId, razlog }: { iz: ReturnType<type
         {B.izvedba.vPavzi}
       </h1>
       <p className="font-mono text-6xl font-bold tabular-nums text-amber-950">{formatCas(iz.zdaj - p.zacetek)}</p>
+      {druga && <DrugaAktivna druga={druga} />}
       <button
         type="button"
-        onClick={() => iz.dodaj({ vrsta: "nadaljuj" })}
+        disabled={preverjam}
+        onClick={nadaljuj}
         className="flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-green-800 text-3xl font-bold text-white active:bg-green-900"
       >
         <Play size={36} /> {B.izvedba.nadaljuj}
       </button>
+      <Link
+        href="/"
+        className="flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-white text-2xl font-bold text-amber-950"
+      >
+        <ListTodo size={30} /> {B.izvedba.naDrugoNalogo}
+      </Link>
     </div>
   );
 }
@@ -96,17 +140,7 @@ function CakanjePrekrivalo({ iz, izvedbaId, razlog }: { iz: ReturnType<typeof us
   const c = iz.stanje.vPavzi!;
   const preostalo = (c.do ?? c.zacetek) - iz.zdaj;
   const poteklo = preostalo <= 0;
-  const [druga, setDruga] = useState<{ id: string; ime: string } | null>(null);
-  const [preverjam, setPreverjam] = useState(false);
-
-  async function nadaljuj() {
-    setPreverjam(true);
-    // Brez povezave preverjanje ni mogoče; delo mora teči naprej.
-    const aktivna = await drugaAktivnaIzvedba(izvedbaId).catch(() => null);
-    setPreverjam(false);
-    setDruga(aktivna);
-    if (!aktivna) iz.dodaj({ vrsta: "nadaljuj" });
-  }
+  const { druga, preverjam, nadaljuj } = useNadaljuj(iz, izvedbaId);
 
   useEffect(() => {
     if (!poteklo) return;
@@ -128,17 +162,7 @@ function CakanjePrekrivalo({ iz, izvedbaId, razlog }: { iz: ReturnType<typeof us
           {B.izvedba.preostalo} {formatCas(preostalo)}
         </p>
       )}
-      {druga && (
-        <div role="alert" className="flex w-full max-w-md flex-col gap-3 rounded-2xl bg-white p-4 text-xl text-gray-900">
-          <p>{B.izvedba.zeAktivna(druga.ime)}</p>
-          <Link
-            href={`/izvedba/${druga.id}`}
-            className="flex min-h-14 items-center justify-center rounded-2xl bg-green-700 px-4 text-2xl font-bold text-white active:bg-green-800"
-          >
-            {B.izvedba.odpri}: {druga.ime}
-          </Link>
-        </div>
-      )}
+      {druga && <DrugaAktivna druga={druga} />}
       <button
         type="button"
         disabled={preverjam}

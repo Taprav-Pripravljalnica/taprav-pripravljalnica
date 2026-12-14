@@ -200,3 +200,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 13. 12. 2026 – Izbira jezika prestavljena iz zgornje vrstice v meni pod ikono osebe, brez znaka 文A (tudi na prijavi).
 - [x] 14. 12. 2026: zaslona »količina« in »priprava« stisnjena, da na telefonu gresta na eno stran (daljši seznami še drsijo).
 - [x] 14. 12. 2026: znak »Še spodaj« na zaslonih »količina« in »priprava«; gumb za začetek ni zaklenjen.
+- [x] 14. 12. 2026: Premor (med njim druga naloga), »Je kdo pomagal?« (strošek dela), »Si bil vmes odsoten?«, normativi ločijo izvedbe s pomočnikom. Brez spremembe baze.

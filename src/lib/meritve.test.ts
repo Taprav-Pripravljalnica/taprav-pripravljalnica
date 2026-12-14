@@ -19,6 +19,22 @@ const izvedba = (v: number, min: number) =>
     pavze: [{ vrsta: "pavza", zacetek: M, konec: 6 * M }],
   }) as unknown as IzvedbaZaRezultate;
 
+describe("meritve s pomočnikom", () => {
+  const korak = verzija(1, "novo").vsebina.koraki[0];
+  const z = (pomocnikov: number | null) => ({ ...izvedba(1, 10), pomocnikov }) as IzvedbaZaRezultate;
+  const n = (k: typeof korak, pomocnikov: number | null) => povzetekKoraka(k, [verzija(1, "novo")], [z(pomocnikov)], []).n;
+
+  it("korak za eno osebo: izvedba s pomočnikom ne šteje; stare (brez podatka) štejejo", () => {
+    expect(n(korak, 0)).toBe(1);
+    expect(n(korak, 1)).toBe(0);
+    expect(n(korak, null)).toBe(1);
+  });
+  it("korak za dve osebi: šteje samo izvedba s pomočnikom", () => {
+    expect(n({ ...korak, minOseb: 2 }, 1)).toBe(1);
+    expect(n({ ...korak, minOseb: 2 }, 0)).toBe(0);
+  });
+});
+
 describe("meritve korakov", () => {
   const verzije = [verzija(3, "novo"), verzija(2, "novo"), verzija(1, "staro")];
   const korak = verzije[0].vsebina.koraki[0];

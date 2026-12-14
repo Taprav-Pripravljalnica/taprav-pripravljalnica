@@ -30,7 +30,11 @@ export async function posnemiStrosekIzvedbe(izvedbaId: string, izracunalId: stri
 
   const stanje = stanjeIzDnevnika(izvedba.zacetek, (await p.dogodkiIzvedbe(izvedbaId)).map(vDogodek));
   const konec = izvedba.konec ?? stanje.konec ?? izvedba.zacetek;
-  const casi = casiPoFazah(stanje, konec, recept.koraki, true);
+  // Zapisani pomočniki: resnični čas vodje + njihove minute. Starejše izvedbe: »najmanj oseb« iz recepta.
+  const pomocniki = stanje.zakljucek?.pomocniki;
+  const casi = casiPoFazah(stanje, konec, recept.koraki, !pomocniki);
+  const trajanjeMin = casi.skupaj / 60_000;
+  const delovniMin = (pomocniki ?? []).reduce((v, x) => v + Math.min(x.min ?? trajanjeMin, trajanjeMin), trajanjeMin);
 
   // Cene, ki so veljale na dan zaključka (najnovejša z datumom do tega dne)
   const dan = danes(new Date(konec));
@@ -52,7 +56,7 @@ export async function posnemiStrosekIzvedbe(izvedbaId: string, izracunalId: stri
     preracun: pr,
     izplenKosi: izvedba.izplenKosi,
     izplenG: izvedba.izplenG,
-    delovniMin: casi.skupaj / 60_000,
+    delovniMin,
     odpisi: (await p.odpisiIzvedbe(izvedbaId)).map((o) => ({
       ime: o.izdelekAliSurovina,
       vrsta: o.vrsta,

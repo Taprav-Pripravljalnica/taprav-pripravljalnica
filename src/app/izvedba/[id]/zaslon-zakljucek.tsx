@@ -7,6 +7,7 @@ import { casiPoFazah, formatCas } from "@/lib/izvedba";
 import { fmt } from "@/lib/preracun";
 import { standardIzvedbe } from "@/lib/standard";
 import { Stevec } from "@/components/stevec";
+import type { Pomocnik } from "@/lib/izvedba";
 import type { Skupno } from "./izvedba-zaslon";
 import { GlavniGumb, Glava, SpodnjaVrstica } from "./deli";
 
@@ -20,6 +21,8 @@ export function ZaslonZakljucek(s: Skupno) {
   );
   const [teza, setTeza] = useState(preracun.skupajG);
   const [komentar, setKomentar] = useState("");
+  const [pomocniki, setPomocniki] = useState<Pomocnik[]>([]);
+  const [odsoten, setOdsoten] = useState(0);
 
   const izplenG = imaEmbalazo ? preracun.embalaza.reduce((v, e) => v + (kosi[e.kljuc] ?? 0) * e.vsebinaG, 0) : teza;
   const pct = s.izvedba.planiranoG > 0 ? (izplenG / s.izvedba.planiranoG) * 100 : 0;
@@ -27,12 +30,31 @@ export function ZaslonZakljucek(s: Skupno) {
   const casi = casiPoFazah(iz.stanje, iz.zdaj, recept.koraki);
   const std = standardIzvedbe(recept, s.izvedba.narocilo, s.oprema);
 
+  // Precej dlje od standarda: verjetno pozabljen premor.
+  const skupajMin = casi.skupaj / 60_000;
+  const predolgo = !!std.skupaj && skupajMin > std.skupaj * 1.5 && skupajMin - std.skupaj >= 15;
+  const zaDva = recept.koraki.some((k) => (k.minOseb ?? 1) > 1);
+  const gumb = (izbran: boolean) =>
+    `min-h-14 rounded-xl border-2 px-4 text-xl font-semibold ${izbran ? "border-green-700 bg-green-700 text-white" : "border-gray-300 bg-white"}`;
+
+  // Odsotnost se odšteje od najdaljšega koraka (tam je bil premor najverjetneje pozabljen).
+  function najdaljsiKorak() {
+    const koraki = [...new Set(iz.stanje.koraki.map((k) => k.korakSt))].filter(
+      (st) => st === null || recept.koraki[st]?.tip !== "cakanje",
+    );
+    const trajanje = (st: number | null) =>
+      iz.stanje.koraki.filter((k) => k.korakSt === st).reduce((v, k) => v + (k.konec ?? iz.zdaj) - k.zacetek, 0);
+    return koraki.sort((a, b) => trajanje(b) - trajanje(a))[0] ?? null;
+  }
+
   function koncaj() {
     iz.dodaj({
       vrsta: "koncaj",
       izplenKosi: imaEmbalazo ? kosi : null,
       izplenG: imaEmbalazo ? null : teza,
       komentar,
+      pomocniki,
+      ...(predolgo && odsoten ? { odsoten: { min: odsoten, korakSt: najdaljsiKorak() } } : {}),
     });
   }
 
@@ -69,6 +91,65 @@ export function ZaslonZakljucek(s: Skupno) {
             </span>
           </p>
         </section>
+
+        {s.sodelavci.length > 0 && (
+          <section className="flex flex-col gap-3 rounded-xl border border-gray-300 p-4">
+            <h2 className="text-2xl font-bold">{B.izvedba.jeKdoPomagal}</h2>
+            <div className="flex flex-wrap gap-2">
+              {s.sodelavci.map((o) => {
+                const izbran = pomocniki.some((x) => x.id === o.id);
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    aria-pressed={izbran}
+                    onClick={() =>
+                      setPomocniki((x) => (izbran ? x.filter((y) => y.id !== o.id) : [...x, { ...o, min: null }]))
+                    }
+                    className={gumb(izbran)}
+                  >
+                    {o.ime}
+                  </button>
+                );
+              })}
+            </div>
+            {pomocniki.map((o) => (
+              <div key={o.id} className="flex flex-wrap items-center gap-2">
+                <span className="w-full text-lg font-semibold">{B.izvedba.kolikoCasa(o.ime)}</span>
+                {[10, 20, 30, 60, null].map((min) => (
+                  <button
+                    key={min ?? "ves"}
+                    type="button"
+                    aria-pressed={o.min === min}
+                    onClick={() => setPomocniki((x) => x.map((y) => (y.id === o.id ? { ...y, min } : y)))}
+                    className={gumb(o.min === min)}
+                  >
+                    {min === null ? B.izvedba.vesCas : `${min} min`}
+                  </button>
+                ))}
+              </div>
+            ))}
+            {zaDva && pomocniki.length === 0 && (
+              <p className="rounded-lg bg-amber-100 p-2 text-lg text-amber-950">{B.izvedba.receptZaDva}</p>
+            )}
+          </section>
+        )}
+
+        {predolgo && (
+          <section className="flex flex-col gap-3 rounded-xl border-2 border-amber-600 bg-amber-50 p-4">
+            <h2 className="text-2xl font-bold">{B.izvedba.siBilOdsoten}</h2>
+            <p className="text-lg">{B.izvedba.trajaloJe(Math.round(skupajMin))}</p>
+            <div className="flex flex-wrap gap-2">
+              {[0, 15, 30, 45, 60]
+                .filter((m) => m < skupajMin)
+                .map((m) => (
+                  <button key={m} type="button" aria-pressed={odsoten === m} onClick={() => setOdsoten(m)} className={gumb(odsoten === m)}>
+                    {m === 0 ? B.izvedba.ne : `${m} min`}
+                  </button>
+                ))}
+            </div>
+          </section>
+        )}
 
         <section className="rounded-xl border border-gray-300 p-4">
           <h2 className="mb-2 text-2xl font-bold">{B.izvedba.odpisiVIzvedbi}</h2>

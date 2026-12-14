@@ -124,4 +124,6 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 14. 12. 2026 | KKT so pri koraku samo napisane (»Preveri okus«), brez kljukic; »Naprej« je zavestna potrditev. »Ni OK« ostane. Tudi številčna preverjanja so samo napisana, brez vpisa. |
 | 14. 12. 2026 | Besedilo trenutnega koraka med delom je na telefonu 24 px (prej 32); na tablici in večjih ostane 40. Pred začetkom ni kljukic pri sestavinah in postaji. Komentar zaposlenega po končani nalogi ostane. |
 | 14. 12. 2026 | Zaposleni v planu vidi ves plan dela (ne samo svojih nalog), ker si nekatere naloge lahko sami izberejo. |
+| 14. 12. 2026 | Pavza se imenuje »Premor« in je en gumb; med premorom gre lahko na drugo nalogo, čas prve se ne šteje. Malica ni ob stalni uri, zato se ne odšteva samodejno. Vse med delom naj bo čim lažje in samodejno, ker ljudje pozabljajo pritiskati. |
 | 14. 12. 2026 | Zaslon z gumbom za začetek dela (količina, priprava) naj na telefonu gre na eno stran; pravilo je v `DESIGN.md`. |
+| 14. 12. 2026 | Dve osebi na receptu: za izvedbo je odgovoren eden; pomočnik se ne pridružuje med delom, ampak se ob zaključku vpiše (kdo, koliko časa). Pozabljen premor aplikacija preveri ob zaključku, če je trajalo precej dlje kot običajno. |

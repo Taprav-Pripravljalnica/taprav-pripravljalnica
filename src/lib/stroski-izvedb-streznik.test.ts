@@ -77,3 +77,25 @@ describe("posnetek stroška izvedbe", () => {
     expect(Object.keys(await st.posnetkiStroskov(smeAna, [id]))).toEqual([id]);
   });
 });
+
+describe("strošek dela s pomočnikom", () => {
+  it("prišteje minute pomočnika, omejene na trajanje", async () => {
+    const p = await podatki();
+    const ana = (await p.seznamUporabnikov()).find((x) => x.ime === "Marko")!;
+    const jaka = (await p.seznamUporabnikov()).find((x) => x.ime === "Jaka")!;
+    await p.shraniNastavitve({ urnaPostavkaEur: 60, rezijaPct: 0 }, jaka.id);
+    const receptId = (await p.seznamReceptov())[0].id;
+    const id = await iz.zacniIzvedbo(ana, receptId, { nacin: "sarze", sarze: 1, kosi: {} });
+    const z = (await p.izvedbaPoId(id))!.zacetek;
+    // 10 minut dela: čas dogodkov v preteklosti strežnik omeji na začetek, zato ura teče naprej
+    vi.spyOn(Date, "now").mockReturnValue(z + 10 * 60_000);
+    await iz.zapisiDogodke(ana, id, [
+      dog({ vrsta: "zacni_delo" }),
+      dog({ vrsta: "zakljucek" }),
+      dog({ vrsta: "koncaj", izplenKosi: null, izplenG: 100, komentar: "", pomocniki: [{ id: "a", ime: "Ana", min: null }, { id: "b", ime: "Jaka", min: 500 }] }),
+    ]);
+    vi.restoreAllMocks();
+    // 10 min vodja + 10 min ves čas + 10 min (500 omejeno) = 30 min po 60 €/h
+    expect((await st.posnetkiStroskov(jaka, [id]))[id].dejanski.delo).toBeCloseTo(30, 1);
+  });
+});

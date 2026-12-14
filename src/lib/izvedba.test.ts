@@ -125,3 +125,27 @@ it("oblika časa", () => {
   expect(formatCas(3_723_000)).toBe("1:02:03");
   expect(formatCas(-5)).toBe("0:00");
 });
+
+describe("pozabljen premor (»Si bil vmes odsoten?«)", () => {
+  const osnova: Dogodek[] = [
+    d(5, { vrsta: "zacni_delo" }),
+    d(5, { vrsta: "zacni_korak", korakSt: 0, faza: "delo" }),
+    d(65, { vrsta: "koncaj_korak", korakSt: 0, kkt: [] }),
+    d(65, { vrsta: "zakljucek" }),
+  ];
+  it("odsoten čas se odšteje od izbranega koraka in šteje med premore", () => {
+    const s = stanjeIzDnevnika(0, [...osnova, d(66, { vrsta: "koncaj", izplenKosi: null, izplenG: 1, komentar: "", odsoten: { min: 30, korakSt: 0 } })]);
+    expect(casKoraka(s, 0, 100 * MIN)).toBe(30 * MIN);
+    const c = casiPoFazah(s, 100 * MIN);
+    expect(c.skupaj).toBe(35 * MIN);
+    expect(c.pavze).toBe(30 * MIN);
+  });
+  it("že zabeležen premor se ne odšteje dvakrat; več od koraka se ne da odšteti", () => {
+    const z = [...osnova.slice(0, 2), d(10, { vrsta: "pavza", tip: "pavza" }), d(20, { vrsta: "nadaljuj" }), ...osnova.slice(2)];
+    // zapSt določa vrstni red, zato ga za ta primer oštevilčimo znova
+    const dnevnik = z.map((x, i) => ({ ...x, zapSt: i + 1 }));
+    const s = stanjeIzDnevnika(0, [...dnevnik, { ...d(66, { vrsta: "koncaj", izplenKosi: null, izplenG: 1, komentar: "", odsoten: { min: 500, korakSt: 0 } }), zapSt: 99 }]);
+    expect(casKoraka(s, 0, 100 * MIN)).toBe(0);
+    expect(casiPoFazah(s, 100 * MIN).pavze).toBe(60 * MIN);
+  });
+});

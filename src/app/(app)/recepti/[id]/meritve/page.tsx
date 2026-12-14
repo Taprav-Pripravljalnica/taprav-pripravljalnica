@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { besedila } from "@/lib/jezik";
+import { stanjeIzDnevnika, vDogodek } from "@/lib/izvedba";
 import { povzetekKoraka, MIN_MERITEV } from "@/lib/meritve";
 import { podatki } from "@/lib/podatki";
 import { besediloKoraka, preracunaj } from "@/lib/preracun";
@@ -23,6 +24,13 @@ export default async function Meritve({ params }: PageProps<"/recepti/[id]/merit
     p.seznamOpreme(),
     p.uvozeneMeritve(id),
   ]);
+  // shortcut: ena poizvedba na izvedbo; ko jih bo na recept na stotine, dodaj skupno poizvedbo v podatkovno plast.
+  const zPomocniki = await Promise.all(
+    izvedbe.map(async (i) => {
+      const s = stanjeIzDnevnika(i.izvedba.zacetek, (await p.dogodkiIzvedbe(i.izvedba.id)).map(vDogodek));
+      return { ...i, pomocnikov: s.zakljucek?.pomocniki?.length ?? null };
+    }),
+  );
   const datum = new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", year: "numeric", timeZone: "Europe/Ljubljana" });
   // meritve so preračunane na 1 šaržo, zato tudi količine v besedilu
   const sarza = preracunaj(recept, { nacin: "sarze", sarze: 1, kosi: {} });
@@ -37,7 +45,7 @@ export default async function Meritve({ params }: PageProps<"/recepti/[id]/merit
       <p className="text-lg text-gray-700">{B.meritve.pojasnilo}</p>
       <ol className="flex flex-col gap-3">
         {recept.koraki.map((k, i) => {
-          const m = povzetekKoraka(k, verzije, izvedbe, oprema, uvozene);
+          const m = povzetekKoraka(k, verzije, zPomocniki, oprema, uvozene);
           return (
             <li key={k.id} className="flex flex-col gap-2 rounded-xl border border-gray-300 p-4">
               <p className="text-lg font-semibold">

@@ -36,7 +36,9 @@ export function meritveKoraka(
   oprema: readonly Oprema[],
 ): Meritev[] {
   const rezultat: Meritev[] = [];
-  for (const { izvedba, koraki, pavze } of izvedbe) {
+  for (const { izvedba, koraki, pavze, pomocnikov } of izvedbe) {
+    // Normativ velja za toliko oseb, kot jih pričakuje korak (pomočnik lahko naredi korak vnaprej).
+    if (pomocnikov != null && pomocnikov > 0 !== (korak.minOseb ?? 1) > 1) continue;
     const r = verzije.get(izvedba.receptVerzija);
     if (!r) continue;
     const p = preracunaj(r, izvedba.narocilo);
