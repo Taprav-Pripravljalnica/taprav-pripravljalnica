@@ -205,3 +205,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 14. 12. 2026: Poenostavitev, 2. del: plan za zaposlenega (Moje, Prosto, Delajo drugi, Končano; »Začni recept« kot glavni gumb). Brez spremembe baze.
 - [x] 14. 12. 2026: Poenostavitev, 3. del: zaslon »Naslednji teden« (preštej, potrdi, pošlji nabavniku); osnutek po štetju nastane sam. Brez spremembe baze.
 - [x] 14. 12. 2026: Admin → Fiksne naloge → »Uvozi iz datoteke« (stalna opravila in cikli iz `plan-uvoz.csv`). Brez spremembe baze.
+- [x] 14. 12. 2026: na spletu uvoženih 57 stalnih in cikličnih nalog; cikel nastavljen tako, da je teden od 21. 12. 1. teden.

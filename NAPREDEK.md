@@ -13,7 +13,8 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 ## Odprto
 
 - [ ] Opomnik za pozabljen »Končaj« (izvedba, ki ostane odprta).
-- [ ] Jaka: izpolni `plan-vnos.csv` (stalna opravila, oba cikla, ciljne zaloge; ni v gitu) – nato vpis v aplikacijo (Admin → Fiksne, Ciklični plan, Ciljna zaloga).
+- [ ] Jaka: vpiši ciljne zaloge (Admin → Ciljna zaloga) – brez njih plan ne predlaga ničesar po zalogi.
+- [ ] Jaka: stalne naloge brez recepta (ne gredo na nabavni seznam) – poveži z receptom ali ga dodaj: priprava za KT, bidoni marmelada in BBQ, karamelizirana čebula, omačnice BBQ in spicy mayo, Gargamel polpet, testo in peka piškotov, malinov lonček, pakiranje sladic.
 - [ ] Plan: ločiti, kaj je treba v ponedeljek še enkrat preveriti (zdaj ni posebnega koraka).
 - [ ] Poenostavitev: počistiti podvojene pripomočke in preverjanja v receptih iz uvoza (podatki, ne zasloni).
 - [ ] »Razveljavi« za izvedbe, začete neposredno iz recepta (brez naloge v planu) – zdaj ga ni.
