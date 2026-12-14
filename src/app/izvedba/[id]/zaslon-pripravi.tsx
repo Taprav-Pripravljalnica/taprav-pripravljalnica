@@ -42,21 +42,21 @@ export function ZaslonPripravi(s: Skupno) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Glava s={s} faza={B.izvedba.priprava} />
-      <main className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
+      <main className="flex flex-1 flex-col gap-2 overflow-y-auto p-3">
         <SeznamSestavin preracun={preracun} pripomocki={recept.pripomocki} />
         {kktPred.map((k) => (
           <KktVrstica key={k.kktSt} iz={iz} kkt={k} />
         ))}
         {embalaza.length > 0 && (
           <>
-            <h2 className="mt-3 text-2xl font-bold">{B.recepti.embalaza}</h2>
-            <p className="text-xl">{embalazaBesedilo}</p>
+            <h2 className="text-xl font-bold">{B.recepti.embalaza}</h2>
+            <p className="text-lg">{embalazaBesedilo}</p>
           </>
         )}
         <button
           type="button"
           onClick={() => setPreklic(true)}
-          className="mt-6 min-h-14 self-center rounded-xl px-4 text-lg text-red-800 underline"
+          className="min-h-14 shrink-0 self-center rounded-xl px-4 text-lg text-red-800 underline"
         >
           {B.izvedba.preklici}
         </button>

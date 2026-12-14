@@ -23,13 +23,17 @@ export default async function NovaIzvedba({ params, searchParams }: PageProps<"/
   const zadnja = await p.zadnjaIzvedbaRecepta(receptId);
 
   return (
-    <main className="flex flex-col gap-4 p-4 pb-32">
-      <Link
-        href={izPlana ? "/" : `/recepti/${receptId}`}
-        className="flex min-h-14 items-center gap-1 self-start text-lg font-semibold text-green-900"
-      >
-        <ChevronLeft size={28} /> {izPlana ? "Plan dela" : recept.ime}
-      </Link>
+    <main className="flex flex-col gap-2 p-3 pb-24">
+      <header className="flex items-center gap-1">
+        <Link
+          href={izPlana ? "/" : `/recepti/${receptId}`}
+          aria-label={izPlana ? "Plan dela" : recept.ime}
+          className="flex min-h-14 min-w-14 shrink-0 items-center justify-center text-green-900"
+        >
+          <ChevronLeft size={28} />
+        </Link>
+        <h1 className="text-2xl font-bold">{recept.ime}</h1>
+      </header>
       <IzberiKolicino
         recept={recept}
         predlog={izPlana?.narocilo ?? zadnja?.narocilo ?? null}

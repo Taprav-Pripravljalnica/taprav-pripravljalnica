@@ -65,6 +65,7 @@ Uporabi Tailwind `text-lg` za besedilo, `text-xl` za podnaslov, `text-2xl` za na
 - Glava strani: naslov levo, dejanja desno, primarno čisto desno.
 - Menjava obdobja: puščica, mesec, puščica na sredini.
 - Meja za telefon: pod 768 px.
+- Telefon: zaslon z gumbom za začetek dela (količina, priprava) naj gre brez drsenja na en zaslon: tesni razmiki in vrstice, naslov samo enkrat. Zelo dolgi seznami smejo drseti.
 - Telefon: rob strani 16 px, elementi drug pod drugim, glavni gumb čez celo širino.
 - Telefon: seznam so kartice; široke primerjalne tabele drsijo vodoravno s pritrjenim prvim stolpcem.
 

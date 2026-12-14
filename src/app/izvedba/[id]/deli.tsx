@@ -14,12 +14,12 @@ export function SeznamSestavin({ preracun, pripomocki, brezNaslova = false }: { 
   const B = useB();
   return (
     <>
-      <h2 className="text-2xl font-bold">
+      <h2 className="text-xl font-bold">
         {!brezNaslova && B.recepti.sestavine} <span className="text-lg font-normal text-gray-600">({fmt(preracun.skupajG / 1000, 2)} kg)</span>
       </h2>
-      <ul className="shrink-0 divide-y divide-gray-200 rounded-xl border border-gray-300 bg-white px-4 text-xl">
+      <ul className="shrink-0 divide-y divide-gray-200 rounded-xl border border-gray-300 bg-white px-3 text-lg">
         {preracun.sestavine.map((x) => (
-          <li key={x.kljuc} className="flex justify-between gap-3 py-2">
+          <li key={x.kljuc} className="flex justify-between gap-3 py-1">
             <span>{x.ime}</span>
             <b className="tabular-nums">{fmt(x.g)} g</b>
           </li>
@@ -27,8 +27,8 @@ export function SeznamSestavin({ preracun, pripomocki, brezNaslova = false }: { 
       </ul>
       {pripomocki.length > 0 && (
         <>
-          <h2 className="mt-3 text-2xl font-bold">{B.recepti.pripomocki}</h2>
-          <ul className="list-inside list-disc text-xl">
+          <h2 className="text-xl font-bold">{B.recepti.pripomocki}</h2>
+          <ul className="list-inside list-disc text-lg">
             {pripomocki.map((x, i) => (
               <li key={i}>{x}</li>
             ))}

@@ -35,10 +35,8 @@ export function IzbiraKolicine({
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border-2 border-green-900 p-4">
-      <h2 className="text-2xl font-bold">{B.recepti.kolicina}</h2>
-
-      <div role="radiogroup" className="grid grid-cols-3 gap-2">
+    <div className="flex flex-col gap-2 rounded-xl border-2 border-green-900 p-3">
+      <div role="radiogroup" aria-label={B.recepti.kolicina} className="grid grid-cols-3 gap-2">
         {nacini.map((n) => (
           <button
             key={n}
@@ -56,23 +54,23 @@ export function IzbiraKolicine({
       </div>
 
       {narocilo.nacin === "sarze" && (
-        <Vrstica oznaka={B.recepti.steviloSarz}>
+        <div className="self-center">
           <Stevec
             oznaka={B.recepti.steviloSarz}
             korak={0.5}
             vrednost={narocilo.sarze ?? 0}
             onChange={(sarze) => onChange({ ...narocilo, sarze })}
           />
-        </Vrstica>
+        </div>
       )}
       {narocilo.nacin === "kg" && (
-        <Vrstica oznaka={B.recepti.skupajKg}>
+        <div className="self-center">
           <Stevec
             oznaka={B.recepti.skupajKg}
             vrednost={narocilo.kg ?? 0}
             onChange={(kg) => onChange({ ...narocilo, kg })}
           />
-        </Vrstica>
+        </div>
       )}
 
       {poPrioriteti(recept.embalaza).map((e) => {
@@ -96,7 +94,7 @@ export function IzbiraKolicine({
         );
       })}
 
-      <p className="text-2xl font-bold">
+      <p className="text-center text-xl font-bold">
         {B.recepti.skupaj}: {fmt(preracun.skupajG / 1000, 2)} kg
         <span className="ml-2 text-lg font-normal text-gray-600">
           ({fmt(preracun.faktor, 2)} × {B.splosno.sarza})
@@ -111,8 +109,8 @@ export function IzbiraKolicine({
 
 function Vrstica({ oznaka, children }: { oznaka: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <span className="text-lg font-semibold">{oznaka}</span>
+    <div className="flex items-center justify-between gap-2">
+      <span className="min-w-0 text-lg font-semibold">{oznaka}</span>
       {children}
     </div>
   );

@@ -29,20 +29,19 @@ export function IzberiKolicino({
 
   return (
     <>
-      <h1 className="text-3xl font-bold">{recept.ime}</h1>
       {izvorPredloga && (
-        <p className="text-lg text-gray-600">
+        <p className="text-sm text-gray-600">
           {izvorPredloga === "plan" ? B.izvedba.predlogPlan : B.izvedba.predlogZadnja}
         </p>
       )}
       {opomba && <p className="rounded-xl bg-amber-100 p-3 text-lg font-semibold text-amber-950">{opomba}</p>}
       <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={p} />
 
-      <section className="rounded-xl border border-gray-300 p-4 text-xl">
-        <h2 className="mb-2 text-2xl font-bold">{B.recepti.sestavine}</h2>
+      <section className="rounded-xl border border-gray-300 px-3 py-2 text-lg">
+        <h2 className="text-xl font-bold">{B.recepti.sestavine}</h2>
         <ul className="divide-y divide-gray-200">
           {p.sestavine.map((s) => (
-            <li key={s.kljuc} className="flex justify-between py-1">
+            <li key={s.kljuc} className="flex justify-between gap-3 py-1">
               <span>{s.ime}</span>
               <b className="tabular-nums">{fmt(s.g)} g</b>
             </li>
@@ -52,7 +51,7 @@ export function IzberiKolicino({
 
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-gray-300 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="fixed inset-x-0 bottom-0 border-t border-gray-300 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
           disabled={poteka || p.skupajG <= 0}

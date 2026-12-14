@@ -13,6 +13,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 ## Odprto
 
 - [ ] Poenostavitev, 2. del: plan za zaposlenega (kaj vidi, kam pritisne).
+- [ ] Dve osebi na istem receptu: kako se druga pridruži in kako se šteje čas (pogovor v teku, 14. 12.).
 - [ ] Poenostavitev, 3. del: sestavljanje plana (četrtek seznam za naslednji teden, ponedeljek razporeditev po dnevih in osebah). Najprej pogovor z Jako.
 - [ ] Poenostavitev: počistiti podvojene pripomočke in preverjanja v receptih iz uvoza (podatki, ne zasloni).
 - [ ] »Razveljavi« za izvedbe, začete neposredno iz recepta (brez naloge v planu) – zdaj ga ni.
