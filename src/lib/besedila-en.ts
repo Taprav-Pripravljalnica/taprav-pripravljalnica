@@ -681,6 +681,9 @@ export const en: DelniPrevod = {
   },
 
   fiksne: {
+    uvoz: "Import from file",
+    uvozeno: (n: number, p: number) => `Added: ${n}, skipped (already there): ${p}.`,
+    brezRecepta: "No recipe (not on the purchase list)",
     nova: "New recurring task",
     dan: "Day of the week",
     dnevi: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],

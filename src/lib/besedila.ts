@@ -712,6 +712,9 @@ export const sl = {
   },
 
   fiksne: {
+    uvoz: "Uvozi iz datoteke",
+    uvozeno: (n: number, p: number) => `Dodanih: ${n}, preskočenih (že obstajajo): ${p}.`,
+    brezRecepta: "Brez recepta (ne gredo na nabavni seznam)",
     nova: "Nova fiksna naloga",
     dan: "Dan v tednu",
     dnevi: ["ponedeljek", "torek", "sreda", "četrtek", "petek", "sobota", "nedelja"],

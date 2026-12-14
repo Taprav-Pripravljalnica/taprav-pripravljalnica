@@ -3,6 +3,7 @@ import { podatki, type Recept } from "@/lib/podatki";
 import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { zahtevajAdmina } from "@/lib/seja";
 import { FiksneNaloge } from "./fiksne-naloge";
+import { UvozPlana } from "./uvoz-plana";
 
 export default async function Fiksne() {
   const B = await besedila();
@@ -19,6 +20,7 @@ export default async function Fiksne() {
     <section className="flex flex-col gap-4">
       <h1 className="text-3xl font-bold">{B.admin.fiksne}</h1>
       <p className="text-lg text-gray-700">{B.fiksne.pojasnilo}</p>
+      <UvozPlana />
       <FiksneNaloge fiksne={fiksne} recepti={recepti} />
     </section>
   );

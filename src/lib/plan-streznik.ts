@@ -255,3 +255,59 @@ export async function shraniCikel(u: Uporabnik, v: { tednov: unknown; trenutni: 
     .filter((x) => Number.isInteger(x.teden) && x.teden >= 1 && x.teden <= tednov && Number.isInteger(x.dan) && x.dan >= 1 && x.dan <= 7);
   await shraniCikelBrezPreverjanja(u, { tednov, zacetek: dodajDni(zacetekTedna(danes()), -7 * (trenutni - 1)), prosti });
 }
+
+/**
+ * Uvoz stalnih in cikličnih nalog iz datoteke: »cikel_naslednji_teden;N«, nato »teden_cikla;dan;ime;kg«.
+ * Ime, ki je enako aktivnemu receptu, postane naloga z receptom (brez kg: 1 batch). Obstoječih ne podvoji.
+ */
+export async function uvoziPlan(u: Uporabnik, besedilo: unknown) {
+  samoAdmin(u);
+  const vrstice = String(besedilo ?? "").replace(/^\uFEFF/, "").split(/\r?\n/).map((v) => v.split(";").map((x) => x.trim()));
+  const naslednji = vrstice[0]?.[0] === "cikel_naslednji_teden" ? Number(vrstice[0][1]) : NaN;
+  if (!Number.isInteger(naslednji)) throw new NapakaPlana("To ni datoteka s planom (plan-uvoz.csv).");
+  const naloge = vrstice.slice(2).filter((v) => v[2]).map(([teden, dan, ime, kg]) => ({
+    tedenCikla: teden ? Number(teden) : null,
+    danVTednu: Number(dan),
+    ime,
+    kg: kg ? Number(kg.replace(",", ".")) : null,
+  }));
+  if (!naloge.length || naloge.length > 300) throw new NapakaPlana("Datoteka nima nalog ali jih ima preveč.");
+
+  const p = await podatki();
+  const cikel = await preberiCikel();
+  // vse preveri pred prvim zapisom, da napaka v datoteki ne pusti polovičnega uvoza
+  for (const n of naloge) {
+    if (!Number.isInteger(n.danVTednu) || n.danVTednu < 1 || n.danVTednu > 7) throw new NapakaPlana(`Napačen dan pri »${n.ime}«.`);
+    if (n.tedenCikla !== null && !(Number.isInteger(n.tedenCikla) && n.tedenCikla >= 1 && n.tedenCikla <= cikel.tednov))
+      throw new NapakaPlana(`Napačen teden cikla pri »${n.ime}«.`);
+    if (n.kg !== null && !(n.kg > 0)) throw new NapakaPlana(`Napačna količina pri »${n.ime}«.`);
+  }
+  // že nastavljenega cikla ne prestavi
+  if (!(await p.nastavitve()).cikel) {
+    const zdaj = ((naslednji - 2 + cikel.tednov) % cikel.tednov) + 1;
+    await shraniCikel(u, { tednov: cikel.tednov, trenutni: zdaj, prosti: [] });
+  }
+
+  const recepti = new Map((await p.seznamReceptov()).filter((r) => r.aktiven).map((r) => [r.ime.toLowerCase(), r.id]));
+  const kljuc = (teden: number | null | undefined, dan: number, kaj: string) => `${teden ?? ""}|${dan}|${kaj.toLowerCase()}`;
+  const obstojece = new Set((await p.seznamFiksnih()).map((f) => kljuc(f.tedenCikla, f.danVTednu, f.receptId ?? f.besedilo ?? "")));
+  let dodanih = 0;
+  const brezRecepta = new Set<string>();
+  for (const n of naloge) {
+    const receptId = recepti.get(n.ime.toLowerCase()) ?? null;
+    if (!receptId) brezRecepta.add(n.ime);
+    const k = kljuc(n.tedenCikla, n.danVTednu, receptId ?? n.ime);
+    if (obstojece.has(k)) continue;
+    await dodajFiksno(u, {
+      danVTednu: n.danVTednu,
+      tedenCikla: n.tedenCikla,
+      receptId,
+      besedilo: n.ime,
+      narocilo: n.kg ? { nacin: "kg", kg: n.kg } : { nacin: "sarze", sarze: 1 },
+      opomba: "",
+    });
+    obstojece.add(k);
+    dodanih++;
+  }
+  return { dodanih, preskocenih: naloge.length - dodanih, brezRecepta: [...brezRecepta] };
+}

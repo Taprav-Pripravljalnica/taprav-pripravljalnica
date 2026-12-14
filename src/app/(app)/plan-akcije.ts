@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { trenutniUporabnik } from "@/lib/seja";
 import * as plan from "@/lib/plan-streznik";
 import { koncajIzdajo, NapakaIzdaj } from "@/lib/izdaje-streznik";
@@ -72,4 +73,16 @@ export async function shraniCikelAkcija(v: { tednov: string; trenutni: string; p
 }
 export async function nastaviFiksnoAkcija(id: string, aktivna: boolean) {
   return izvedi((u) => plan.nastaviFiksno(u, id, aktivna));
+}
+export async function uvoziPlanAkcija(besedilo: string) {
+  const u = await trenutniUporabnik();
+  if (!u) redirect("/prijava?nazaj=%2Fadmin%2Ffiksne");
+  try {
+    const r = await plan.uvoziPlan(u, besedilo);
+    revalidatePath("/admin/fiksne");
+    return { ok: true as const, ...r };
+  } catch (e) {
+    if (e instanceof plan.NapakaPlana) return { ok: false as const, napaka: e.message };
+    throw e;
+  }
 }

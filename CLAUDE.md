@@ -131,3 +131,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 14. 12. 2026 | Sestava plana: v četrtek se napiše plan za cel naslednji teden, iz njega mora nastati nabavni seznam, ki se samo posreduje nabavniku. Količine so večinoma vsak teden enake, pri nekaterih stvareh se prej preveri zaloga. |
 | 14. 12. 2026 | Cilj: plan dela naj nastane skoraj avtomatsko; človek samo preveri zalogo in potrdi. |
 | 14. 12. 2026 | Sestava plana: en zaslon »Naslednji teden« (pot A). |
+| 14. 12. 2026 | Stalna opravila in oba cikla se vpišejo, kot so predlagani v `plan-vnos.csv`; popravki pozneje. |
