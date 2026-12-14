@@ -351,3 +351,13 @@ Cilj: plan nastane skoraj avtomatsko, človek samo prešteje zalogo in potrdi. Z
 3. **Pošlji nabavniku:** po potrditvi surovine za naročilo in gumb »Kopiraj«.
 
 **Uvoz plana:** Admin → Fiksne naloge → »Uvozi iz datoteke« vpiše stalna in ciklična opravila iz datoteke (`teden_cikla;dan;ime;kg`, prva vrstica `cikel_naslednji_teden;N`). Ime, enako receptu, postane naloga z receptom; obstoječih ne podvoji.
+
+## Plan dela – en sam pogled (Jaka, 14. 12. 2026)
+
+Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / Delajo drugi / Končano«.
+
+- Ena stran: izbrani teden (puščice), dan pod dnevom, na vseh zaslonih enako.
+- Vrstica naloge: ime, količina, kdo oziroma stanje. Kartica z gumbi se odpre ob pritisku na vrstico.
+- Moje naloge so odebeljene. Današnji dan je obrobljen; zamujene naloge so rdeče na vrhu; pretekli dnevi tekočega tedna so zaprti.
+- Admin premika naloge med dnevi z vlečenjem. Opozorila o roku so zložena v eno vrstico.
+- `/teden` preusmeri na `/`.

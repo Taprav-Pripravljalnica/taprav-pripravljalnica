@@ -206,3 +206,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 14. 12. 2026: Poenostavitev, 3. del: zaslon »Naslednji teden« (preštej, potrdi, pošlji nabavniku); osnutek po štetju nastane sam. Brez spremembe baze.
 - [x] 14. 12. 2026: Admin → Fiksne naloge → »Uvozi iz datoteke« (stalna opravila in cikli iz `plan-uvoz.csv`). Brez spremembe baze.
 - [x] 14. 12. 2026: na spletu uvoženih 57 stalnih in cikličnih nalog; cikel nastavljen tako, da je teden od 21. 12. 1. teden.
+- [x] 14. 12. 2026: Plan dela je ena sama stran po dnevih (prej Danes in Teden). Brez spremembe baze.

@@ -62,7 +62,7 @@ export default async function NaslednjiTeden() {
         <Korak st={2} naslov={t.plan} narejen={potrjen}>
           <p className="text-gray-700">{potrjen ? t.potrjen : d.stanje === "odprt" ? t.pripravljen(d.stNovih) : t.cakaStetje}</p>
           {potrjen ? (
-            <Link href={`/teden?od=${d.teden}`} className={drugi}>{t.odpriPlan}</Link>
+            <Link href={`/?od=${d.teden}`} className={drugi}>{t.odpriPlan}</Link>
           ) : (
             <Link href={`/teden/osnutek?od=${d.teden}`} className={d.stanje === "odprt" ? glavni : drugi}>{t.odpriPlan}</Link>
           )}

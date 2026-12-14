@@ -19,7 +19,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { BookOpen, GripVertical, Pencil, Plus, Repeat } from "lucide-react";
+import { BookOpen, ChevronRight, GripVertical, Plus } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { StatusNaloge } from "@/lib/podatki/tipi";
 import { razporediNaloge } from "../plan-akcije";
@@ -29,10 +29,13 @@ export interface NalogaVTednu {
   ime: string;
   recept: boolean;
   kolicina: string | null;
-  opomba: string | null;
   status: StatusNaloge;
   oseba: string | null;
-  fiksna: boolean;
+  /** Naloga prijavljenega: ime je odebeljeno. */
+  moja: boolean;
+  drugiDan: boolean;
+  /** Kartica z gumbi; pokaže se ob pritisku na vrstico. */
+  podrobnosti: React.ReactNode;
 }
 
 interface Dan {
@@ -43,63 +46,52 @@ interface Dan {
   naloge: NalogaVTednu[];
 }
 
-const BARVE: Record<StatusNaloge, string> = {
-  odprto: "border-gray-300 bg-white",
-  prevzeto: "border-green-400 bg-green-50",
-  v_delu: "border-green-700 bg-green-50",
-  na_cakanju: "border-amber-500 bg-amber-50",
-  koncano: "border-gray-200 bg-gray-50 text-gray-500",
-};
+const premakljiva = (n: NalogaVTednu) => !n.drugiDan && (n.status === "odprto" || n.status === "prevzeto");
 
-const premakljiva = (n: NalogaVTednu) => n.status === "odprto" || n.status === "prevzeto";
-
-function Kartica({ n, rocaj, uredi }: { n: NalogaVTednu; rocaj?: React.ReactNode; uredi?: boolean }) {
+function Vrstica({ n, rocaj }: { n: NalogaVTednu; rocaj?: React.ReactNode }) {
   const B = useB();
+  const koncano = n.status === "koncano";
+  const stanje = n.status === "odprto" ? (n.oseba ?? B.plan.prosto) : koncano ? (n.oseba ?? B.plan.status.koncano) : [n.oseba, B.plan.status[n.status]].filter(Boolean).join(" · ");
   return (
-    <div className={`flex gap-2 rounded-xl border-2 p-3 ${BARVE[n.status]}`}>
+    <div className="flex items-start border-t border-gray-200">
       {rocaj}
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="flex items-start gap-1 text-lg font-bold leading-tight">
-          {n.recept && <BookOpen size={18} className="mt-1 shrink-0 text-green-900" />}
-          <span className="min-w-0 break-words">{n.ime}</span>
-        </span>
-        {n.recept && <span className="text-sm text-gray-700">{n.kolicina ?? B.plan.brezKolicine}</span>}
-        {n.opomba && <span className="text-sm italic text-gray-700">{n.opomba}</span>}
-        <span className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
-          <span>{B.plan.status[n.status]}</span>
-          {n.oseba && <span className="text-green-900">· {n.oseba}</span>}
-          {n.fiksna && (
-            <span className="flex items-center gap-1 text-gray-500" title={B.plan.fiksna}>
-              <Repeat size={14} /> {B.plan.fiksna}
+      <details className="group min-w-0 flex-1">
+        <summary className={`flex min-h-14 cursor-pointer list-none items-center gap-2 py-2 ${koncano ? "text-gray-500" : ""}`}>
+          <ChevronRight size={20} className="shrink-0 text-gray-500 group-open:rotate-90" />
+          <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <span className={`flex items-center gap-1 text-lg leading-tight ${n.moja ? "font-bold" : ""}`}>
+              {n.recept && <BookOpen size={18} className="shrink-0 text-green-900" />}
+              <span className="min-w-0 break-words">{n.ime}</span>
             </span>
-          )}
-        </span>
-        {uredi && n.recept && premakljiva(n) && (
-          <Link href={`/plan/${n.id}`} className="flex min-h-14 items-center gap-1 self-start text-sm font-semibold text-green-900 underline">
-            <Pencil size={14} /> {B.plan.kolicina}
-          </Link>
-        )}
-      </div>
+            <span className="text-base text-gray-600 sm:shrink-0 sm:text-right">
+              {koncano && "✓ "}
+              {[n.kolicina, stanje].filter(Boolean).join(" · ")}
+            </span>
+          </span>
+        </summary>
+        <div className="pb-3">{n.podrobnosti}</div>
+      </details>
     </div>
   );
 }
 
-function PremakljivaKartica({ n, onemogoceno, admin }: { n: NalogaVTednu; onemogoceno: boolean; admin: boolean }) {
+function PremakljivaVrstica({ n, onemogoceno, admin }: { n: NalogaVTednu; onemogoceno: boolean; admin: boolean }) {
   const B = useB();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: n.id, disabled: onemogoceno });
   return (
     <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={isDragging ? "opacity-30" : ""}>
-      <Kartica
+      <Vrstica
         n={n}
-        uredi={admin}
         rocaj={
-          onemogoceno ? undefined : (
+          onemogoceno ? (
+            admin && <span className="w-8 shrink-0" />
+          ) : (
             <button
               type="button"
               {...attributes}
               {...listeners}
               aria-label={`${B.splosno.premakni}: ${n.ime}`}
-              className="flex w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg bg-black/5 active:cursor-grabbing"
+              className="flex h-14 w-8 shrink-0 cursor-grab touch-none items-center justify-center text-gray-400 active:cursor-grabbing"
             >
               <GripVertical size={22} />
             </button>
@@ -110,47 +102,65 @@ function PremakljivaKartica({ n, onemogoceno, admin }: { n: NalogaVTednu; onemog
   );
 }
 
-/** Vikend in nedelja imata svojo podlago. */
-const podlagaDneva = (datum: string) => {
-  const d = new Date(`${datum}T12:00:00Z`).getUTCDay();
-  return d === 0 ? "bg-nedelja" : d === 6 ? "bg-vikend" : "bg-gray-100";
-};
-
-function Stolpec({ dan, ids, naloge, admin }: { dan: Dan; ids: string[]; naloge: Map<string, NalogaVTednu>; admin: boolean }) {
+function Razdelek({ dan, ids, naloge, admin, zapri }: { dan: Dan; ids: string[]; naloge: Map<string, NalogaVTednu>; admin: boolean; zapri: boolean }) {
   const B = useB();
   const { setNodeRef, isOver } = useDroppable({ id: dan.datum, disabled: !admin || dan.preteklo });
+  const naslov = (
+    <h2 className="text-xl font-bold first-letter:uppercase">
+      {dan.ime}
+      {dan.danes && <span className="ml-2 text-green-900">· {B.plan.pogledDanes}</span>}
+    </h2>
+  );
+  const vsebina = (
+    <SortableContext id={dan.datum} items={ids} strategy={verticalListSortingStrategy}>
+      <ul ref={setNodeRef} className="flex flex-col">
+        {ids.map((id) => {
+          const n = naloge.get(id);
+          return n ? <PremakljivaVrstica key={id} n={n} admin={admin} onemogoceno={!admin || dan.preteklo || !premakljiva(n)} /> : null;
+        })}
+        {ids.length === 0 && <li className="border-t border-gray-200 py-2 text-base text-gray-500">{B.plan.prazno}</li>}
+      </ul>
+    </SortableContext>
+  );
+  const okvir = `rounded-xl border px-3 py-1 ${dan.danes ? "border-2 border-green-800 bg-white" : "border-gray-300 bg-white"} ${isOver ? "ring-4 ring-green-600" : ""}`;
+  if (zapri && dan.preteklo)
+    return (
+      <details className={`${okvir} text-gray-500`}>
+        <summary className="flex min-h-14 cursor-pointer items-center gap-2">
+          {naslov} <span>({ids.length})</span>
+        </summary>
+        {vsebina}
+      </details>
+    );
   return (
-    <section
-      className={`flex min-w-0 flex-col gap-2 rounded-xl p-2 ${dan.danes ? "bg-green-100" : podlagaDneva(dan.datum)} ${isOver ? "ring-4 ring-green-600" : ""} ${dan.preteklo ? "opacity-80" : ""}`}
-    >
-      <h2 className={`flex items-center justify-between gap-1 rounded-md px-1 text-lg font-bold first-letter:uppercase ${new Date(`${dan.datum}T12:00:00Z`).getUTCDay() === 6 ? "bg-vikend-glava" : ""}`}>
-        <span>{dan.ime}</span>
+    <section className={okvir}>
+      <div className="flex min-h-14 items-center justify-between gap-2">
+        {naslov}
         {admin && !dan.preteklo && (
-          <Link href={`/plan/nova?datum=${dan.datum}`} aria-label={`${B.plan.dodaj} ${dan.ime}`} className="flex h-14 w-14 items-center justify-center rounded-lg bg-white text-green-900">
-            <Plus size={22} />
+          <Link href={`/plan/nova?datum=${dan.datum}`} aria-label={`${B.plan.dodaj} ${dan.ime}`} className="flex h-14 items-center gap-1 px-2 text-base text-green-900">
+            <Plus size={22} /> {B.plan.dodaj}
           </Link>
         )}
-      </h2>
-      <SortableContext id={dan.datum} items={ids} strategy={verticalListSortingStrategy}>
-        <ul ref={setNodeRef} className="flex min-h-14 flex-col gap-2">
-          {ids.map((id) => {
-            const n = naloge.get(id)!;
-            return <PremakljivaKartica key={id} n={n} admin={admin} onemogoceno={!admin || dan.preteklo || !premakljiva(n)} />;
-          })}
-          {ids.length === 0 && <li className="px-1 text-base text-gray-500">{B.plan.prazno}</li>}
-        </ul>
-      </SortableContext>
+      </div>
+      {vsebina}
     </section>
   );
 }
 
-/** Teden v 7 stolpcih (računalnik/tablica) ali dan pod dnevom (telefon). */
-export function TedenPlan({ dnevi, admin }: { dnevi: Dan[]; admin: boolean }) {
+/** Teden, dan pod dnevom. Admin naloge premika z vlečenjem. */
+export function TedenPlan({ dnevi, nujne, admin, zapriPretekle }: { dnevi: Dan[]; nujne: NalogaVTednu[]; admin: boolean; zapriPretekle: boolean }) {
   const B = useB();
   const router = useRouter();
   const naloge = new Map(dnevi.flatMap((d) => d.naloge.map((n) => [n.id, n] as const)));
   const zacetno = Object.fromEntries(dnevi.map((d) => [d.datum, d.naloge.map((n) => n.id)]));
   const [stolpci, setStolpci] = useState<Record<string, string[]>>(zacetno);
+  // po osvežitvi s strežnika prevzemi nov vrstni red, odprte vrstice pa ostanejo odprte
+  const podpis = JSON.stringify(zacetno);
+  const [prej, setPrej] = useState(podpis);
+  if (prej !== podpis) {
+    setPrej(podpis);
+    setStolpci(zacetno);
+  }
   const [aktivna, setAktivna] = useState<string | null>(null);
   const [napaka, setNapaka] = useState<string | null>(null);
   const [shranjujem, zacni] = useTransition();
@@ -205,8 +215,20 @@ export function TedenPlan({ dnevi, admin }: { dnevi: Dan[]; admin: boolean }) {
 
   return (
     <div className="flex flex-col gap-3">
-      {admin && <p className="text-lg text-gray-600">{shranjujem ? B.plan.shranjujem : B.plan.premakniNamig}</p>}
+      {shranjujem && <p className="text-lg text-gray-600">{B.plan.shranjujem}</p>}
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
+      {nujne.length > 0 && (
+        <section className="rounded-xl border-2 border-red-600 bg-red-50 px-3 py-1">
+          <h2 className="flex min-h-14 items-center text-xl font-bold text-red-700">{B.plan.nujnoNaslov}</h2>
+          <ul>
+            {nujne.map((n) => (
+              <li key={n.id}>
+                <Vrstica n={n} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <DndContext
         id="tedenski-plan"
         sensors={senzorji}
@@ -219,12 +241,14 @@ export function TedenPlan({ dnevi, admin }: { dnevi: Dan[]; admin: boolean }) {
           setStolpci(zacetno);
         }}
       >
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7">
+        <div className="flex flex-col gap-3">
           {dnevi.map((d) => (
-            <Stolpec key={d.datum} dan={d} ids={stolpci[d.datum]} naloge={naloge} admin={admin} />
+            <Razdelek key={d.datum} dan={d} ids={stolpci[d.datum] ?? []} naloge={naloge} admin={admin} zapri={zapriPretekle} />
           ))}
         </div>
-        <DragOverlay>{aktivna ? <Kartica n={naloge.get(aktivna)!} /> : null}</DragOverlay>
+        <DragOverlay>
+          {aktivna && naloge.get(aktivna) ? <div className="rounded-xl border-2 border-green-800 bg-white p-3 text-lg">{naloge.get(aktivna)!.ime}</div> : null}
+        </DragOverlay>
       </DndContext>
     </div>
   );

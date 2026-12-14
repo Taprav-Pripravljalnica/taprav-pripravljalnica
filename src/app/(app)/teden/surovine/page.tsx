@@ -15,7 +15,7 @@ export default async function SeznamTedna({ searchParams }: PageProps<"/teden/su
   const dan = danes();
   const pon = zacetekTedna(veljavenDatum(od) ? od : dan);
   const d = await pripraviTeden(u, pon);
-  if (!d) redirect("/teden");
+  if (!d) redirect("/");
 
   const fmt = (x: string) => new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", timeZone: "UTC" }).format(new Date(`${x}T12:00:00Z`));
   const puscica = "flex h-14 w-14 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300";
@@ -28,7 +28,7 @@ export default async function SeznamTedna({ searchParams }: PageProps<"/teden/su
         <div className="flex flex-col items-center">
           <h1 className="text-center text-2xl font-bold">{B.seznam.naslov}</h1>
           <span className="text-lg">{B.plan.tedenNaslov(fmt(pon), fmt(dodajDni(pon, 6)))}</span>
-          <Link href={`/teden?od=${pon}`} className="text-lg text-green-900 underline">{B.seznam.nazajNaPlan}</Link>
+          <Link href={`/?od=${pon}`} className="text-lg text-green-900 underline">{B.seznam.nazajNaPlan}</Link>
         </div>
         <Link href={`/teden/surovine?od=${dodajDni(pon, 7)}`} aria-label={B.plan.naslednjiTeden} className={puscica}>
           <ChevronRight size={30} />

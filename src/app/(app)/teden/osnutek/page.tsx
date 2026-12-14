@@ -14,7 +14,7 @@ export default async function OsnutekStran({ searchParams }: PageProps<"/teden/o
   const { od } = await searchParams;
   const ta = zacetekTedna(danes());
   const pon = zacetekTedna(veljavenDatum(od) ? od : ta);
-  if (pon !== ta && pon !== dodajDni(ta, 7)) redirect("/teden");
+  if (pon !== ta && pon !== dodajDni(ta, 7)) redirect("/");
   const podatki = await pogledOsnutka(u, pon, vJeziku);
 
   const fmt = (x: string) => new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", timeZone: "UTC" }).format(new Date(`${x}T12:00:00Z`));
@@ -23,7 +23,7 @@ export default async function OsnutekStran({ searchParams }: PageProps<"/teden/o
     <section className="flex flex-col gap-4">
       <div className="flex flex-col items-center">
         <h1 className="text-2xl font-bold">{B.osnutek.naslov}</h1>
-        <Link href={`/teden?od=${pon}`} className="text-lg text-green-900 underline">{B.seznam.nazajNaPlan}</Link>
+        <Link href={`/?od=${pon}`} className="text-lg text-green-900 underline">{B.seznam.nazajNaPlan}</Link>
       </div>
       <div className="flex justify-center border-b border-gray-300 bg-transparent">
         {[ta, dodajDni(ta, 7)].map((t) => (
