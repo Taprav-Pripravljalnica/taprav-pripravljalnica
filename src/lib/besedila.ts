@@ -33,7 +33,6 @@ export const sl = {
 
   zavihki: {
     plan: "Plan dela",
-    mojeNaloge: "Moje naloge",
     recepti: "Recepti",
     odpisi: "Odpisi",
     izdaje: "Izdaja",
@@ -98,7 +97,7 @@ export const sl = {
     brezKolicine: "Količina ni vpisana",
     opomba: "Opomba (kupec, posebnosti …)",
     shrani: "Dodaj v plan",
-    mojeDanes: "Moje naloge v planu",
+    vTeku: "V teku",
     pogledDanes: "Danes",
     pogledTeden: "Teden",
     tedenNaslov: (od: string, do_: string) => `Teden ${od} – ${do_}`,
@@ -108,7 +107,6 @@ export const sl = {
     preteklo: "pretekli dan",
     fiksna: "fiksna",
     shranjujem: "Shranjujem …",
-    niMojih: "Nimaš prevzetih nalog. Prevzameš jih na Planu dela.",
   },
 
   recepti: {
@@ -184,14 +182,12 @@ export const sl = {
     preostalo: "Še",
     cakanjeKoncano: "Čas čakanja je potekel!",
     nadaljujZdaj: "Nadaljuj to nalogo",
-    drugaNaloga: "Na Moje naloge",
+    drugaNaloga: "Na plan",
     cakanjeSkupaj: "Čakanje",
     zeAktivna: (ime: string) => `Že delaš »${ime}«. Najprej jo daj na premor ali jo zaključi – naenkrat je aktivna samo ena naloga.`,
     opozoriloKonec: (ime: string, razlog: string) => `⏰ ${ime}: ${razlog || "čakanje"} končano`,
     odpri: "Odpri",
     utisaj: "Utišaj",
-    naCakanjuSeznam: "Na čakanju",
-    aktivnaNaloga: "Aktivna naloga",
     status: { priprava: "priprava", delo: "delo", zakljucek: "zaključek", na_cakanju: "na čakanju" },
     vPavzi: "Premor",
     nadaljuj: "Nadaljuj",
@@ -219,7 +215,6 @@ export const sl = {
     naPlan: "Na plan dela",
     nadaljujIzvedbo: "Nadaljuj",
     odprteIzvedbe: "Izvedbe v teku",
-    niOdprtih: "Nimaš izvedb v teku.",
   },
 
   odstopanja: {

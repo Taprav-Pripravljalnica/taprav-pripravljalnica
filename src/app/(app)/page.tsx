@@ -13,6 +13,7 @@ import { opozorilaRoka, posebneNaloge } from "@/lib/zaloga-streznik";
 import { imaPravico } from "@/lib/pravice";
 import { NalogaKartica, type NalogaPrikaz } from "./naloga-kartica";
 import { Osvezevalec } from "./osvezevalec";
+import { VTeku } from "./v-teku";
 import { TedenPlan, type NalogaVTednu } from "./teden/teden-plan";
 
 // Plan dela: en sam seznam po dnevih (pon–ned). Viden vsem, tudi brez prijave (samo ogled).
@@ -132,6 +133,8 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
           <ChevronRight size={30} />
         </Link>
       </div>
+
+      {u && <VTeku u={u} />}
 
       {u?.vloga === "admin" && (
         <Link href="/teden/naslednji" className="flex min-h-14 items-center justify-center rounded-xl bg-green-800 px-4 text-lg font-bold text-white">

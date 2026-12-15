@@ -6,7 +6,6 @@ import {
   BarChart3,
   BookOpen,
   CalendarDays,
-  ClipboardList,
   Lock,
   Menu,
   PackageCheck,
@@ -22,7 +21,6 @@ type Zavihek = { pot: string; ime: keyof ReturnType<typeof useB>["zavihki"]; iko
 
 const ZAVIHKI: Zavihek[] = [
   { pot: "/", ime: "plan", ikona: CalendarDays },
-  { pot: "/moje-naloge", ime: "mojeNaloge", ikona: ClipboardList },
   { pot: "/recepti", ime: "recepti", ikona: BookOpen },
   { pot: "/odpisi", ime: "odpisi", ikona: Trash2 },
   { pot: "/izdaje", ime: "izdaje", ikona: PackageCheck, pravica: "ureja_zalogo" },

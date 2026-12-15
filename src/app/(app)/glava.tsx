@@ -7,8 +7,7 @@ import { odjava } from "../prijava/akcije";
 import { useB } from "@/components/jezik";
 import { IzbiraJezika } from "@/components/izbira-jezika";
 
-const NASLOVI: { predpona: string; ime: "plan" | "mojeNaloge" | "recepti" | "odpisi" | "izdaje" | "rezultati" | "admin" }[] = [
-  { predpona: "/moje-naloge", ime: "mojeNaloge" },
+const NASLOVI: { predpona: string; ime: "plan" | "recepti" | "odpisi" | "izdaje" | "rezultati" | "admin" }[] = [
   { predpona: "/recepti", ime: "recepti" },
   { predpona: "/odpisi", ime: "odpisi" },
   { predpona: "/izdaje", ime: "izdaje" },

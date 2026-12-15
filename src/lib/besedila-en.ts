@@ -32,7 +32,6 @@ export const en: DelniPrevod = {
 
   zavihki: {
     plan: "Work plan",
-    mojeNaloge: "My tasks",
     recepti: "Recipes",
     odpisi: "Write-offs",
     izdaje: "Issue",
@@ -88,7 +87,7 @@ export const en: DelniPrevod = {
     brezKolicine: "No quantity entered",
     opomba: "Note (customer, details …)",
     shrani: "Add to plan",
-    mojeDanes: "My tasks in the plan",
+    vTeku: "In progress",
     pogledDanes: "Today",
     pogledTeden: "Week",
     tedenNaslov: (od: string, do_: string) => `Week ${od} – ${do_}`,
@@ -98,7 +97,6 @@ export const en: DelniPrevod = {
     preteklo: "past day",
     fiksna: "recurring",
     shranjujem: "Saving …",
-    niMojih: "You have no tasks. Take them on the Work plan.",
   },
 
   recepti: {
@@ -174,14 +172,12 @@ export const en: DelniPrevod = {
     preostalo: "",
     cakanjeKoncano: "Waiting time is up!",
     nadaljujZdaj: "Continue this task",
-    drugaNaloga: "To My tasks",
+    drugaNaloga: "To the plan",
     cakanjeSkupaj: "Waiting",
     zeAktivna: (ime: string) => `You are already working on “${ime}”. Put it on a break or finish it first – only one task can be active.`,
     opozoriloKonec: (ime: string, razlog: string) => `⏰ ${ime}: ${razlog || "waiting"} finished`,
     odpri: "Open",
     utisaj: "Mute",
-    naCakanjuSeznam: "Waiting",
-    aktivnaNaloga: "Active task",
     status: { priprava: "preparation", delo: "work", zakljucek: "finishing", na_cakanju: "waiting" },
     vPavzi: "Break",
     nadaljuj: "Continue",
@@ -209,7 +205,6 @@ export const en: DelniPrevod = {
     naPlan: "To the work plan",
     nadaljujIzvedbo: "Continue",
     odprteIzvedbe: "Productions in progress",
-    niOdprtih: "You have no productions in progress.",
   },
 
   odstopanja: {

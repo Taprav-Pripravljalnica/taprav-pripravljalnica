@@ -56,11 +56,10 @@ Ena aplikacija, ki v pripravljalnici nadomesti liste na papirju: knjigo receptur
 ### 3. Zavihki (MVP ima vse zavihke, nekateri so lahko še skoraj prazni)
 
 1. **Plan dela** (domači zaslon, vidijo ga vsi)
-2. **Moje naloge** (aktivna naloga, naloge na čakanju s timerji)
-3. **Recepti** (pregled vseh; admin ureja)
-4. **Odpisi** (odpis izven recepta + seznam)
-5. **Rezultati** (časi, izplen, odpis; samo admin in oseba s pravico »vidi cene« (spremenjeno 14. 12. 2026, glej »Poenostavitev«)) – v MVP dovolj preprosta tabela
-6. **Admin** (uporabniki in PIN-i, fiksne naloge, standardni časi) – samo za admine
+2. **Recepti** (pregled vseh; admin ureja)
+3. **Odpisi** (odpis izven recepta + seznam)
+4. **Rezultati** (časi, izplen, odpis; samo admin in oseba s pravico »vidi cene« (spremenjeno 14. 12. 2026, glej »Poenostavitev«)) – v MVP dovolj preprosta tabela
+5. **Admin** (uporabniki in PIN-i, fiksne naloge, standardni časi) – samo za admine
 
 Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stranski meni.
 
@@ -114,7 +113,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 ### 6. Več nalog hkrati (potrjeno, Jaka 12. 12. 2026)
 - Uporabnik ima **eno aktivno nalogo**, ki ji teče čas dela.
 - Druge naloge so lahko **na čakanju** s timerjem (hlajenje, vzhajanje). Čas čakanja se beleži posebej, ne kot delo.
-- Ko timer poteče: zvok, vibracija, naloga na vrh zaslona »Moje naloge«.
+- Ko timer poteče: zvok, vibracija, pasica z zvokom kjerkoli v aplikaciji; čakanje z odštevanjem je v okviru »V teku« na vrhu plana.
 - Pavza ustavi čas aktivne naloge; timerji nalog na čakanju tečejo naprej.
 - Čakajočo nalogo lahko nadaljuje šele, ko je druga aktivna na čakanju ali zaključena.
 
@@ -235,7 +234,7 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 
 - **Delovne vloge** (Slaščičar, Glavni pripravljalec, Pripravljalec, Pomoč; admin jih dodaja, preimenuje, arhivira) so ločene od pravic admin/uporabnik. Oseba ima lahko več vlog.
 - Recept ima lahko **vlogo lastnika**. Naloga jo dobi ob nastanku v planu; naloge, ki so že v planu, in proste naloge nimajo lastnika.
-- Na dan naloge (za zamujene: danes): **ena** prisotna oseba z vlogo → naloga je njena brez »Prevzemi«; **več** → piše ime vloge in jo vsi vidijo v »Moje naloge«; **nihče** → naloga je odprta.
+- Na dan naloge (za zamujene: danes): **ena** prisotna oseba z vlogo → naloga je njena brez »Prevzemi«; **več** → piše ime vloge in jo vsi vidijo v planu; **nihče** → naloga je odprta.
 - Kdor koli drug jo lahko prevzame. Naloga hrani vlogo, privzetega lastnika (osebo ob prvem prevzemu) in kdo jo je končal.
 - **Urnik** po vlogi ali osebi (dnevi in ure), vnesen enkrat. Urnik osebe ima prednost pred urnikom vloge; brez urnika velja oseba za prisotno. Ure so samo za prikaz.
 - **Izjeme** (dopust, bolniška, prost dan, od–do) vpiše admin; veljajo takoj, tudi za že narejen plan.
@@ -336,7 +335,7 @@ Aplikacija zbira podatke v ozadju; zaposleni pritisne samo, iz česar nastane po
 - **Preverjanja (KKT):** samo napisana (»Preveri: …«), brez kljukic in brez vpisa številk (meje so izpisane). »Naprej« je vedno odklenjen in je zavestna potrditev; zapiše preverjanja koraka. »Ni OK« z opisom ostane.
 - **Zaključek:** izplen, odpisi, komentar, »Končaj«. Čas proti standardu vidi samo admin.
 - **Rezultati:** samo admin in oseba s pravico »vidi cene«.
-- **Premor** (prej »pavza«): en gumb; čas se ne šteje. Na zaslonu premora sta »Nadaljuj« in »Na drugo nalogo«. Naloga na premoru ne šteje kot aktivna, zato se lahko začne druga; ob »Nadaljuj« aplikacija preveri, da druga ne teče. V »Moje naloge« piše pri njej »Premor«.
+- **Premor** (prej »pavza«): en gumb; čas se ne šteje. Na zaslonu premora sta »Nadaljuj« in »Na drugo nalogo«. Naloga na premoru ne šteje kot aktivna, zato se lahko začne druga; ob »Nadaljuj« aplikacija preveri, da druga ne teče. V okviru »V teku« na vrhu plana piše pri njej »Premor«; »Na drugo nalogo« vodi na plan.
 - **Pomočnik:** na zaključku »Je kdo pomagal?« (ime in 10/20/30/60 min ali ves čas; največ toliko, kot je trajala izvedba). Strošek dela = čas izvedbe + čas pomočnikov. Pri receptu za 2 osebi opozorilo, če ni izbran nihče. Starejše izvedbe (brez tega podatka) se računajo kot prej, po »najmanj oseb«.
 - **Pozabljen premor:** če je trajalo več kot 1,5-krat standard in vsaj 15 min dlje, zaključek vpraša »Si bil vmes odsoten?« (Ne/15/30/45/60 min). Izbrani čas se odšteje od najdaljšega koraka in šteje med premore.
 - **Plan za zaposlenega** (pogled »Danes«): razdelki »Moje«, »Prosto«, »Delajo drugi« (ena vrstica z imenom, dotik odpre kartico) in zaprto »Končano danes«; prazni so skriti. Pri prosti današnji nalogi z receptom je glavni gumb »Začni recept« (nalogo sam prevzame), »Prevzemi za pozneje« je spodaj. Admin in ogled brez prijave ostaneta po stanjih.
@@ -358,6 +357,6 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 
 - Ena stran: izbrani teden (puščice), dan pod dnevom, na vseh zaslonih enako.
 - Vrstica naloge: ime, količina, kdo oziroma stanje. Kartica z gumbi se odpre ob pritisku na vrstico.
-- Moje naloge so odebeljene. Današnji dan je obrobljen; zamujene naloge so rdeče na vrhu; pretekli dnevi tekočega tedna so zaprti.
+- Moje naloge so odebeljene. Na vrhu plana je okvir »V teku« (moji odprti recepti in čakanja z odštevanjem); brez odprtih izvedb ga ni. Posebne strani »Moje naloge« ni (ukinjeno 15. 12. 2026). Današnji dan je obrobljen; zamujene naloge so rdeče na vrhu; pretekli dnevi tekočega tedna so zaprti.
 - Admin premika naloge med dnevi z vlečenjem. Opozorila o roku so zložena v eno vrstico.
 - `/teden` preusmeri na `/`.

@@ -173,7 +173,7 @@ function CakanjePrekrivalo({ iz, izvedbaId, razlog }: { iz: ReturnType<typeof us
       </button>
       {!poteklo && (
         <Link
-          href="/moje-naloge"
+          href="/"
           className="flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-white text-2xl font-bold text-green-950"
         >
           <ListTodo size={30} /> {B.izvedba.drugaNaloga}

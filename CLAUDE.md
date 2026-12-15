@@ -133,3 +133,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 14. 12. 2026 | Sestava plana: en zaslon »Naslednji teden« (pot A). |
 | 14. 12. 2026 | Stalna opravila in oba cikla se vpišejo, kot so predlagani v `plan-vnos.csv`; popravki pozneje. |
 | 14. 12. 2026 | Plan dela je ena sama stran (brez zavihkov Danes in Teden): teden, dan pod dnevom, ena naloga = ena vrstica, gumbi se pokažejo ob pritisku. Zaposlenemu so njegove naloge odebeljene; razdelki Moje, Prosto, Delajo drugi odpadejo. |
+| 15. 12. 2026 | Zavihka »Moje naloge« ni več: njene podatke (odprti recepti, čakanja z odštevanjem) kaže okvir »V teku« na vrhu plana. Zamenja odločitvi o spodnji vrstici (13. 12.) in o nalogi na vrh »Moje naloge« (12. 12.). Spodaj: Plan, Recepti, Odpisi in »Več«. |
