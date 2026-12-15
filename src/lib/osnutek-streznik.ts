@@ -239,20 +239,42 @@ export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: R
   }
   const oseba = new Map(o.s.uporabniki.map((x) => [x.id, x.ime]));
   const noviKosi = nove.flatMap((n) => poDnevih(n, o.recepti, o.delovniDnevi));
-  const opravila = [
-    ...o.kosi.map(o.opravilo),
-    ...noviKosi.map((n) => {
-      const r = o.recepti.get(n.receptId);
-      const vloga = r?.lastnikVlogaId;
-      return {
-        datum: n.datum,
-        min: r ? minuteNaloge(r, n.narocilo, o.oprema) : 0,
-        osebe: n.osebaId ? [n.osebaId] : vloga ? kdoLahko(vloga, n.datum, o.s) : [],
-      };
-    }),
-  ];
-  const ure = obremenitev(opravila);
-  const stroji = zasedenost([...o.kosi, ...noviKosi], o.recepti, o.oprema);
+  // ure po osebah in zasedenost strojev za dani nabor novih nalog
+  const izracun = (kosi: typeof noviKosi) => ({
+    ure: obremenitev([
+      ...o.kosi.map(o.opravilo),
+      ...kosi.map((n) => {
+        const r = o.recepti.get(n.receptId);
+        const vloga = r?.lastnikVlogaId;
+        return {
+          datum: n.datum,
+          min: r ? minuteNaloge(r, n.narocilo, o.oprema) : 0,
+          osebe: n.osebaId ? [n.osebaId] : vloga ? kdoLahko(vloga, n.datum, o.s) : [],
+        };
+      }),
+    ]),
+    stroji: zasedenost([...o.kosi, ...kosi], o.recepti, o.oprema),
+  });
+  const { ure, stroji } = izracun(noviKosi);
+  const preseganj = (x: ReturnType<typeof izracun>) =>
+    [...x.ure].filter(([k, min]) => !k.endsWith("|") && min > o.maxMin).length + x.stroji.filter((z) => z.minute > z.naVoljoMin).length;
+  // predlog: premik nove naloge na dan, kjer je preseganj manj (ničesar ne premakne sam)
+  const zdajPreseganj = preseganj({ ure, stroji });
+  const predlogi = zdajPreseganj
+    ? nove.flatMap((n) => {
+        const boljse = dnevi
+          .filter((d) => d !== n.datum)
+          .map((datum) => {
+            const vloga = o.recepti.get(n.receptId)?.lastnikVlogaId;
+            const osebaId = n.osebaId && kdoLahko(vloga, datum, o.s).includes(n.osebaId) ? n.osebaId : null;
+            const x = izracun(nove.flatMap((m) => poDnevih(m === n ? { ...m, datum, osebaId } : m, o.recepti, o.delovniDnevi)));
+            return { datum, p: preseganj(x), skupaj: [...x.ure].reduce((s, [k, v]) => (k.startsWith(`${datum}|`) ? s + v : s), 0) };
+          })
+          .filter((m) => m.p < zdajPreseganj)
+          .sort((a, b) => a.p - b.p || a.skupaj - b.skupaj)[0];
+        return boljse ? [{ kljuc: n.kljuc, ime: imena.get(n.receptId) ?? "?", od: n.datum, na: boljse.datum }] : [];
+      })
+    : [];
   const zePlanirani = new Set(o.naloge.map((n) => n.receptId));
   const obhod = (await p.stetja()).at(-1)?.cas ?? null;
 
@@ -262,6 +284,7 @@ export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: R
     obhod,
     maxMin: o.maxMin,
     izbiraDni: dnevi,
+    predlogi: predlogi.slice(0, 5),
     recepti: povzetki.map((r) => ({ id: r.id, ime: imena.get(r.id) ?? r.ime })),
     dnevi: Array.from({ length: 7 }, (_, i) => dodajDni(pon, i)).map((datum) => ({
       datum,

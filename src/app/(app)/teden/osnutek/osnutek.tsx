@@ -43,6 +43,55 @@ function Kartica({ kljuc, ime, onemogoceno, children }: { kljuc: string; ime: st
   );
 }
 
+/** Teden na enem pogledu: ure po osebah in zasedenost strojev po dnevih; presežek je rdeč. */
+function Pregled({ d, imeDne }: { d: PogledOsnutka; imeDne: (x: string) => string }) {
+  const B = useB();
+  const dnevi = d.dnevi.filter((x) => x.ure.length > 0 || x.stroji.length > 0 || d.izbiraDni.includes(x.datum));
+  const osebe = [...new Set(dnevi.flatMap((x) => x.ure.map((o) => o.ime ?? "")))];
+  const stroji = [...new Map(dnevi.flatMap((x) => x.stroji).map((s) => [s.opremaId, s.ime])).entries()];
+  if (!osebe.length && !stroji.length) return null;
+  const celica = (kljuc: string, vsebina: string, rdece: boolean) => (
+    <td key={kljuc} className={`px-2 py-1 text-right tabular-nums ${rdece ? "bg-red-100 font-bold text-red-800" : ""}`}>{vsebina}</td>
+  );
+  return (
+    <div className="flex flex-col gap-1">
+      <h2 className="text-xl font-bold">{B.osnutek.pregled}</h2>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-base">
+          <thead>
+            <tr className="border-b border-gray-300 text-sm">
+              <th />
+              {dnevi.map((x) => (
+                <th key={x.datum} className="px-2 py-1 text-right font-semibold">{imeDne(x.datum)}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {osebe.map((ime) => (
+              <tr key={`o${ime}`} className="border-b border-gray-100">
+                <th className="px-2 py-1 text-left font-semibold">{ime || B.osnutek.brezOsebe}</th>
+                {dnevi.map((x) => {
+                  const o = x.ure.find((u) => (u.ime ?? "") === ime);
+                  return celica(x.datum, o ? ure(o.min) : "–", !!ime && !!o && o.min > d.maxMin);
+                })}
+              </tr>
+            ))}
+            {stroji.map(([id, ime]) => (
+              <tr key={`s${id}`} className="border-b border-gray-100">
+                <th className="px-2 py-1 text-left font-semibold">{ime}</th>
+                {dnevi.map((x) => {
+                  const s = x.stroji.find((z) => z.opremaId === id);
+                  return celica(x.datum, s ? `${Math.round((s.minute / s.naVoljoMin) * 100)} %` : "–", !!s && s.minute > s.naVoljoMin);
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 export function Osnutek({ podatki: d }: { podatki: PogledOsnutka }) {
   const B = useB();
   const t = B.osnutek;
@@ -86,6 +135,21 @@ export function Osnutek({ podatki: d }: { podatki: PogledOsnutka }) {
           </button>
         )}
       </div>
+
+      <Pregled d={d} imeDne={imeDne} />
+      {odprt && d.predlogi.length > 0 && (
+        <div className="flex flex-col gap-2 rounded-xl border-2 border-amber-500 bg-amber-50 p-3">
+          <h2 className="text-lg font-bold">{t.predlogi}</h2>
+          {d.predlogi.map((p) => (
+            <div key={p.kljuc} className="flex flex-wrap items-center justify-between gap-2">
+              <span>{t.predlog(p.ime, imeDne(p.od), imeDne(p.na))}</span>
+              <button type="button" disabled={poteka} onClick={() => poslji(() => urediAkcija(d.teden, { vrsta: "premakni", kljuc: p.kljuc, datum: p.na }))} className="min-h-14 rounded-xl bg-gray-200 px-4 font-bold disabled:opacity-40">
+                {t.premakni}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       <DndContext
         id="osnutek"

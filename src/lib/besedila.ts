@@ -477,6 +477,10 @@ export const sl = {
     zaloga: (embalaza: string, stanje: number, cilj: number) => `${embalaza} ${stanje}, cilj ${cilj}`,
     razlogCikel: (d: string) => `zaloga ne zdrži do naslednjega termina (zmanjka ${d})`,
     razlogRocno: "dodano ročno",
+    pregled: "Pregled tedna",
+    predlogi: "Predlogi za razbremenitev",
+    predlog: (ime: string, od: string, na: string) => `${ime}: ${od} → ${na} (manj presežkov)`,
+    premakni: "Premakni",
   },
   nastavitve: {
     urna: "Urna postavka (€ na uro, ena za vse)",

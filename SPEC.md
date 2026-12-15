@@ -279,6 +279,8 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 
 - **Teden → Osnutek plana** (samo admin, za preostanek tekočega ali za naslednji teden; dnevi od jutri). Zaposleni novih nalog ne vidijo, dokler ni potrjen.
 - **Vsebina:** naloge, ki so že v planu (fiksne, ciklične, izdaje, ročne), ostanejo, kjer so, in štejejo v ure. Novo: šarže iz manjka do ciljne zaloge (recepti, ki ta teden še niso v planu) in dodatni termini cikla. Manjša šarža in izpust ostaneta pri obhodu.
+- **Izravnan teden:** nujne naloge (in tiste z vnaprej določenim dnevom) gredo na prvi primeren dan, ostale na najmanj zaseden dan, da se delo ne nabira proti koncu tedna. Stroji so trda omejitev (prezaseden dan se preskoči, če je kje prost).
+- **Pregled tedna** (na vrhu osnutka): tabela dnevi × osebe (ure, rdeče nad mejo) in dnevi × stroji (% kapacitete). Če so presežki, pod njim »Predlogi za razbremenitev« z gumbom »Premakni« (samo za nove naloge osnutka; ničesar ne premakne sam).
 - **Razporeditev:** nujne in tiste s prejšnjim rokom najprej; največ 6 ur dela na osebo na dan po standardnih časih (Admin → Nastavitve); vloge, urnik, odsotnosti, stroji in »najzgodneje na dan«. Ob več prisotnih z vlogo najmanj zasedena oseba. Recept brez vloge: kdorkoli prisoten z delovno vlogo. Kar ne gre noter, gre na najmanj zasedenega in je rdeče.
 - **Urejanje:** nalogo potegneš na drug dan (ali dan in osebo izbereš z izbirnikom), odstraniš, dodaš recept (1 šarža).
 - **Delovni dnevi** (Admin → Nastavitve, privzeto pon–pet): osnutek in predlogi po obhodu dajejo nove naloge samo na te dni; ročno jih admin lahko prestavi na kateri koli prihodnji dan.

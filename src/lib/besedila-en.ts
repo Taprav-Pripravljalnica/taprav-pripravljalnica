@@ -466,6 +466,10 @@ export const en: DelniPrevod = {
     zaloga: (embalaza: string, stanje: number, cilj: number) => `${embalaza} ${stanje}, target ${cilj}`,
     razlogCikel: (d: string) => `stock will not last until the next cycle date (runs out ${d})`,
     razlogRocno: "added by hand",
+    pregled: "Week overview",
+    predlogi: "Suggestions to ease the load",
+    predlog: (ime: string, od: string, na: string) => `${ime}: ${od} → ${na} (fewer overloads)`,
+    premakni: "Move",
   },
   nastavitve: {
     urna: "Hourly rate (€ per hour, same for everyone)",

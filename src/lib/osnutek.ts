@@ -164,9 +164,11 @@ export function razporedi<T extends ZaRazporeditev>(novi: readonly T[], o: Okolj
         }))
         .sort((a, b) => a.ze - b.ze);
     });
-    const izbira =
-      moznosti.find((m) => m.prosti && m.gre) ??
-      [...moznosti].sort((a, b) => Number(b.prosti) - Number(a.prosti) || a.ze - b.ze)[0];
+    // nujne in vnaprej določene gredo na prvi primeren dan, ostale na najmanj zaseden dan (enakomeren teden)
+    const dan = (datum: string) => [...zdaj].reduce((s, [k, v]) => (k.startsWith(`${datum}|`) ? s + v : s), 0);
+    const ugodne = moznosti.filter((m) => m.prosti && m.gre);
+    if (!n.nujno && !n.datum) ugodne.sort((a, b) => dan(a.datum) - dan(b.datum)); // stabilno: izenačeni ostanejo po vrsti dni
+    const izbira = ugodne[0] ?? [...moznosti].sort((a, b) => Number(b.prosti) - Number(a.prosti) || a.ze - b.ze)[0];
     const datum = izbira?.datum ?? dnevi[0];
     const osebaId = izbira?.id ?? null;
     for (const k of kosi(datum)) {

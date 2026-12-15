@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { zasedenost } from "./oprema";
+import { SMETANOVA_OMAKA } from "./podatki/testni-podatki";
 import { razporedi, obremenitev, deliRecept, minuteNaloge, naslednjiDelovniDan, naDrugiDan, type Okolje } from "./osnutek";
-import type { ReceptVsebina } from "./podatki/tipi";
+import type { Oprema, ReceptVsebina } from "./podatki/tipi";
 
 const recept = (najzgodnejeDan: number | null = null) =>
   ({
@@ -30,12 +32,18 @@ describe("razporeditev osnutka", () => {
   it("nujne najprej; najmanj zasedena oseba; meja ur; najzgodneje na dan", () => {
     const r = razporedi([n("a"), n("a"), n("a", true), n("b")], okolje);
     expect(r.map((x) => [x.receptId, x.nujno, x.datum, x.osebaId])).toEqual([
-      ["a", true, "2031-03-03", "bor"],
-      // v ponedeljek nima nihče več 4 h prostih (Ana 3 h, Bor 4 h)
+      ["a", true, "2031-03-03", "bor"], // nujna: prvi primeren dan
+      // ostale na najmanj zaseden dan: torek (0 h), nato sreda (0 h)
       ["a", false, "2031-03-04", "ana"],
-      ["a", false, "2031-03-04", "bor"],
-      ["b", false, "2031-03-05", "ana"],
+      ["a", false, "2031-03-05", "ana"],
+      ["b", false, "2031-03-05", "bor"],
     ]);
+  });
+
+  it("teden se izravna: nenujne naloge ne napolnijo prvih dni", () => {
+    const o = { ...okolje, obstojece: [], dnevi: ["2031-03-03", "2031-03-04", "2031-03-05", "2031-03-06", "2031-03-07"], kandidati: () => ["ana"] };
+    const dnevi = razporedi([n("a"), n("a"), n("a"), n("a"), n("a")], o).map((x) => x.datum);
+    expect(new Set(dnevi).size).toBe(5); // vsaka na svoj dan, ne dve v ponedeljek
   });
 
   it("brez prostora gre k najmanj zasedenemu; brez ljudi ostane brez osebe", () => {
@@ -87,5 +95,44 @@ describe("dvodnevni recept", () => {
     const r = razporedi([n("p"), n("p"), n("p")], o);
     // pon 240; tor 100 + 240 = 340; tretja ne gre nikamor, sredo (brez drugega dne v tednu) pustimo
     expect(r.map((x) => x.datum)).toEqual(["2031-03-03", "2031-03-04", "2031-03-03"]);
+  });
+});
+
+describe("testni tedni", () => {
+  const tedenDni = ["2031-03-03", "2031-03-04", "2031-03-05", "2031-03-06", "2031-03-07"];
+  const ljudje = ["ana", "bor"];
+
+  it("poln petek ostane prost: nove naloge gredo na prazne dni, nihče ne preseže 6 h", () => {
+    const o: Okolje = {
+      ...okolje,
+      dnevi: tedenDni,
+      obstojece: ljudje.map((osebe) => ({ datum: "2031-03-07", min: 300, osebe: [osebe] })),
+      kandidati: () => ljudje,
+    };
+    const r = razporedi(Array.from({ length: 6 }, () => n("a")), o); // 6 × 4 h
+    const ure = obremenitev([...o.obstojece, ...r.map((x) => ({ datum: x.datum, min: 240, osebe: x.osebaId ? [x.osebaId] : [] }))]);
+    expect(r.filter((x) => x.datum === "2031-03-07")).toHaveLength(0);
+    expect(Math.max(...ure.values())).toBeLessThanOrEqual(360);
+    // 6 nalog po 4 h: nobena oseba nima dveh v istem dnevu
+    expect(new Set(r.map((x) => `${x.datum}|${x.osebaId}`)).size).toBe(6);
+  });
+
+  it("stroj z omejeno kapaciteto: nobenega dne ni več kot 3 h na šokerju", () => {
+    const soker: Oprema = { id: "s", ime: "Šoker", ureNaDan: 3, nadomestekId: null, aktivna: true };
+    const rec = { ...SMETANOVA_OMAKA, sarzaMaxKg: 20, koraki: SMETANOVA_OMAKA.koraki.map((k, i) => ({ ...k, ...(i === 0 ? { opremaId: "s", opremaMin: 90 } : {}) })) } as ReceptVsebina;
+    const narocilo = { nacin: "kg" as const, kg: 10, kosi: {} };
+    const o: Okolje = { ...okolje, dnevi: tedenDni, recepti: new Map([["r", rec]]), oprema: [soker], obstojece: [], kandidati: () => ljudje };
+    const r = razporedi(Array.from({ length: 6 }, () => ({ receptId: "r", narocilo, nujno: false, rok: null })), o);
+    const z = zasedenost(r.map((x) => ({ datum: x.datum, receptId: "r", narocilo })), o.recepti, [soker]);
+    expect(z.length).toBeGreaterThan(0); // stroj se res uporablja
+    expect(z.every((x) => x.minute <= x.naVoljoMin)).toBe(true);
+    expect(new Set(r.map((x) => x.datum)).size).toBeGreaterThanOrEqual(3); // 6 × 90 min ≥ 3 dni po 2
+  });
+
+  it("nujna naloga gre takoj, tudi če je dan že poln; ostale se izravnajo", () => {
+    const o: Okolje = { ...okolje, dnevi: tedenDni, obstojece: [{ datum: "2031-03-03", min: 120, osebe: ["ana"] }], kandidati: () => ["ana"] };
+    const r = razporedi([n("a"), n("a", true), n("a")], o);
+    expect(r[0]).toMatchObject({ nujno: true, datum: "2031-03-03" });
+    expect(r.slice(1).map((x) => x.datum)).toEqual(["2031-03-04", "2031-03-05"]);
   });
 });
