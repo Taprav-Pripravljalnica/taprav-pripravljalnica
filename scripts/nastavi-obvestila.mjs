@@ -7,7 +7,7 @@ import { createInterface } from "node:readline/promises";
 const vOdlozisce = (s) => execSync(process.platform === "darwin" ? "pbcopy" : "clip", { input: s });
 const rl = createInterface({ input: process.stdin, output: process.stdout });
 
-const vnos = await rl.question("Naslov spletne aplikacije (npr. moja-aplikacija.vercel.app): ");
+const vnos = (await rl.question("Naslov spletne aplikacije (Enter = pripravljalnica-ecru.vercel.app): ")) || "pripravljalnica-ecru.vercel.app";
 const domena = vnos.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
 if (!/^[a-z0-9.-]+\.[a-z]+$/i.test(domena)) {
   console.log("To ni videti kot naslov. Zaženi znova.");
@@ -40,5 +40,5 @@ $$);
 console.log("\n2. Supabase > SQL Editor > nova poizvedba: Ctrl+V, nato Run.");
 await rl.question("   Ko uspe, pritisni Enter. ");
 vOdlozisce(" ");
-console.log("\nKončano (odložišče je počiščeno). Claude zdaj naredi Redeploy na Vercelu.");
+console.log("\nKončano (odložišče je počiščeno). Na Vercelu še Deployments > zadnja objava > Redeploy.");
 rl.close();
