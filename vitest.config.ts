@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 
 export default defineConfig({
@@ -9,5 +9,7 @@ export default defineConfig({
     environment: "node",
     // Postgres testi (PGlite) vsakič zaženejo svojo bazo – to traja nekaj sekund.
     testTimeout: 60_000,
+    // .claude/worktrees so stare kopije projekta, njihovi testi ne štejejo.
+    exclude: [...configDefaults.exclude, ".claude/**"],
   },
 });
