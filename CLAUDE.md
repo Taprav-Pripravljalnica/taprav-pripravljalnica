@@ -51,13 +51,14 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 
 - Do baze samo prek `src/lib/podatki/` in samo na strežniku (pravice se preverijo na enem mestu). Vsaka sprememba gre v obe izvedbi: `lokalno/` (SQLite) in `postgres/`, s skupnim testom v `pogodba.ts` (lokalno in na spletu mora delati enako).
 - Sprememba baze = **nova** datoteka v `supabase/migrations/` in ista sprememba v `lokalno/shema.ts`. Obstoječih migracij ne spreminjaj (na Supabase so že zagnane).
+- Nevarne spremembe baze (brisanje, preimenovanje ali spreminjanje obstoječih podatkov) samo po Jakovem izrecnem OK in po varnostni kopiji.
 - Besedila vmesnika v `src/lib/besedila.ts` (sl) in `src/lib/besedila-en.ts` (en), ne neposredno v zaslone.
 - Imena v kodi in komentarji so slovenski.
 - Zasloni morajo delovati na telefonu, tablici in računalniku.
 
 ## Preverjanje pred »narejeno«
 
-- `npm test`, `npm run lint`, `npx tsc --noEmit`
+- `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`
 - Pri spremembi zaslona tudi ogled v brskalniku, na širini telefona in računalnika. Testni PIN-i: `src/lib/podatki/testni-podatki.ts`.
 
 ## Znane napake agenta
@@ -142,3 +143,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 16. 12. 2026 | Pozabljen »Končaj«: meja je 2-krat standard in vsaj 30 min čez (brez standarda 4 ure). Zaposleni ob zaključku izbere »res je trajalo« ali »pozabil sem« (čas ne šteje). Recept se nikoli ne konča sam. Zamenja vprašanje o pozabljenem premoru (14. 12.). |
 | 16. 12. 2026 | Plan: pri vsaki nalogi sta v desnem kotu vedno vidna samo znaka ▶ in ✓ (ne v spustnem delu), vsak pritisk se potrdi; enako pri vseh vrstah nalog. |
 | 16. 12. 2026 | Med čakanjem lahko dela naslednji korak istega recepta, odštevanje teče naprej. Potisna obvestila (opozorilo tudi izven aplikacije) naj se omogočijo. |
+| 16. 12. 2026 | Nevarne spremembe baze samo z izrecnim OK in po varnostni kopiji; pred objavo se preveri tudi `npm run build`. |
