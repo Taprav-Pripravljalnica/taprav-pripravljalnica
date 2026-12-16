@@ -83,11 +83,13 @@ export default async function Odpisi({ searchParams }: PageProps<"/odpisi">) {
         <p className="text-xl text-gray-600">{B.odpis.ni}</p>
       ) : (
         <>
-          <p className="text-xl font-semibold">
-            {B.odpis.skupaj}: {[skupajG ? `${fmt(skupajG, 1)} g` : "", skupajKos ? `${fmt(skupajKos, 1)} kos` : ""]
-              .filter(Boolean)
-              .join(" + ")}
-          </p>
+          {admin && (
+            <p className="text-xl font-semibold">
+              {B.odpis.skupaj}: {[skupajG ? `${fmt(skupajG, 1)} g` : "", skupajKos ? `${fmt(skupajKos, 1)} kos` : ""]
+                .filter(Boolean)
+                .join(" + ")}
+            </p>
+          )}
           <ul className="flex flex-col divide-y divide-gray-200 rounded-xl border border-gray-300">
             {prikazani.map((o) => (
               <li key={o.id} className="flex flex-col gap-1 p-4">

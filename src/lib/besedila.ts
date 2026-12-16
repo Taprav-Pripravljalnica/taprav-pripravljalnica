@@ -853,7 +853,6 @@ export const sl = {
   },
 
   splosno: { preklici: "Prekliči", manj: "manj", vec: "več", sarza: "batch", pogledPlana: "Pogled plana", stoparica: "Štoparica", premakni: "Premakni", nalepk: "nalepk" },
-  kmalu: "Ta zavihek bo kmalu na voljo.",
   nalaganje: "Nalaganje …",
   niVnosov: "Tukaj še ni ničesar.",
   sesutje: { naslov: "Nekaj je šlo narobe.", namig: "Preveri povezavo in poskusi znova.", znova: "Poskusi znova" },

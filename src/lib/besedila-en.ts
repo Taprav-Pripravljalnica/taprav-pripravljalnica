@@ -810,7 +810,6 @@ export const en: DelniPrevod = {
   },
 
   splosno: { preklici: "Cancel", manj: "less", vec: "more", sarza: "batch", pogledPlana: "Plan view", stoparica: "Stopwatch", premakni: "Move", nalepk: "labels" },
-  kmalu: "This tab will be available soon.",
   nalaganje: "Loading …",
   niVnosov: "Nothing here yet.",
   sesutje: { naslov: "Something went wrong.", namig: "Check your connection and try again.", znova: "Try again" },

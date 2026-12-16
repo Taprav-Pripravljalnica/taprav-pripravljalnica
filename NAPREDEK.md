@@ -12,7 +12,6 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Odprto
 
-- [ ] Poenostavitev (skupina 3): vsota »Skupaj« v Odpisih samo za admina, zbrisati neuporabljeni `kmalu.tsx`.
 - [ ] Opomnik za pozabljen »Končaj« (izvedba, ki ostane odprta).
 - [ ] Jaka: vpiši ciljne zaloge (Admin → Ciljna zaloga) – brez njih plan ne predlaga ničesar po zalogi.
 - [ ] Jaka: preveri količine stalnih in cikličnih nalog – brez podatka je vpisan 1 batch, pri nekaterih receptih je to 40–76 kg (npr. tiramisu, cheesecake, polpet).

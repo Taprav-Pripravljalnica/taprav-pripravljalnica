@@ -209,3 +209,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 14. 12. 2026: Plan dela je ena sama stran po dnevih (prej Danes in Teden). Brez spremembe baze.
 - [x] 16. 12. 2026 – Poenostavitev med receptom: manj gumbov v spodnji vrstici, »Na čakanje« samo v koraku, »Prejšnji korak«, brez prejšnjih korakov in praznega seznama odpisov.
 - [x] 16. 12. 2026 – Poenostavitev plana in prvega zaslona recepta: količina iz plana brez izbire, brez seznama sestavin, kratka kartica, samo »Začni recept«, en gumb za sestavo plana.
+- [x] 16. 12. 2026 – Poenostavitev: vsota »Skupaj« v Odpisih samo za admina; zbrisan neuporabljeni `kmalu.tsx`.
