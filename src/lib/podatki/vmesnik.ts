@@ -22,6 +22,7 @@ import type {
   IzvedbaPodatki,
   NarociloKolicine,
   Odpis,
+  PushNarocnina,
   OdpisPrikaz,
   Odstopanje,
   OdstopanjePrikaz,
@@ -252,6 +253,13 @@ export interface Podatki {
   // --- Odpisi ---------------------------------------------------------------
   dodajOdpis(v: Omit<Odpis, "id" | "datum">): Promise<Odpis>;
   odpisiIzvedbe(izvedbaId: string): Promise<Odpis[]>;
+  /** Ista naprava (endpoint) se prepiše na zadnjega prijavljenega in spet aktivira. */
+  shraniPushNarocnino(n: PushNarocnina): Promise<void>;
+  izklopiPushNarocnino(endpoint: string): Promise<void>;
+  /** Samo aktivne naprave. */
+  pushNarocnine(): Promise<PushNarocnina[]>;
+  /** true, če tega obvestila še ni bilo (in ga zabeleži). */
+  oznaciPushPoslano(kljuc: string): Promise<boolean>;
   /** Razveljavljen odpis ostane v bazi, a ga nobeno branje ne vrne. null, če ga ni ali je že razveljavljen. */
   razveljaviOdpis(id: string, uporabnikId: string): Promise<{ izvedbaId: string | null } | null>;
   /** Odpisi med dvema časoma (ISO, [od, do)), po želji samo ene osebe; najnovejši prvi. */

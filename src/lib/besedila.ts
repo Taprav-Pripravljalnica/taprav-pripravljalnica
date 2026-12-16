@@ -143,6 +143,11 @@ export const sl = {
     kupec: "Kupec",
   },
 
+  obvestila: {
+    vklopi: "Vklopi obvestila na tej napravi",
+    zavrnjeno: "Obvestila so v tej napravi blokirana (vklopi jih v nastavitvah telefona).",
+    napaka: "Ni uspelo – poskusi znova",
+  },
   izvedba: {
     preveri: "Preveri",
     niOk: "Ni OK",

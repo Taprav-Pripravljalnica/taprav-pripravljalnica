@@ -6,6 +6,7 @@ import { LogIn, LogOut, UserRound } from "lucide-react";
 import { odjava } from "../prijava/akcije";
 import { useB } from "@/components/jezik";
 import { IzbiraJezika } from "@/components/izbira-jezika";
+import { PotisnaObvestila } from "@/components/potisna-obvestila";
 
 const NASLOVI: { predpona: string; ime: "plan" | "recepti" | "odpisi" | "izdaje" | "rezultati" | "admin" }[] = [
   { predpona: "/recepti", ime: "recepti" },
@@ -46,6 +47,7 @@ export function Glava({ prijavljen, ime }: { prijavljen: boolean; ime?: string }
                 <span aria-hidden>{B.jezik.izbira}</span>
                 <IzbiraJezika temno={false} />
               </div>
+              <PotisnaObvestila className="flex min-h-14 w-full items-center gap-2 rounded-xl px-2 text-left text-lg active:bg-gray-100" />
               <form action={odjava}>
                 <button type="submit" className="flex min-h-14 w-full items-center gap-2 rounded-xl px-2 text-lg active:bg-gray-100">
                   <LogOut size={22} aria-hidden /> {B.prijava.odjava}

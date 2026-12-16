@@ -746,6 +746,21 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect((await p.receptVerzija(r.id, r.trenutnaVerzija + 1))!.koraki[0]).toMatchObject({ opremaId: id, opremaMin: 45 });
     });
 
+    it("potisna obvestila: naprava se prepiše, izklopljene ni, obvestilo samo enkrat", async () => {
+      const p = await nova();
+      const [a, b] = await p.seznamUporabnikov();
+      const n = { endpoint: "https://push.example/1", uporabnikId: a.id, p256dh: "k", auth: "s" };
+      await p.shraniPushNarocnino(n);
+      await p.shraniPushNarocnino({ ...n, uporabnikId: b.id });
+      expect(await p.pushNarocnine()).toEqual([{ ...n, uporabnikId: b.id }]);
+      await p.izklopiPushNarocnino(n.endpoint);
+      expect(await p.pushNarocnine()).toEqual([]);
+      await p.shraniPushNarocnino(n);
+      expect(await p.pushNarocnine()).toEqual([n]);
+      expect(await p.oznaciPushPoslano("x:1")).toBe(true);
+      expect(await p.oznaciPushPoslano("x:1")).toBe(false);
+    });
+
     it("uvoz: povezava z receptom, skupina sestavine in uvožene meritve", async () => {
       const p = await nova();
       const u = (await p.seznamUporabnikov())[0];

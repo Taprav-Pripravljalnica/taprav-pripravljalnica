@@ -201,6 +201,12 @@ create table if not exists pavze (
   opomba text, zacetek text not null, konec text
 );
 
+create table if not exists push_narocnine (
+  endpoint text primary key, uporabnik_id text not null references uporabniki(id),
+  p256dh text not null, auth text not null, aktivna integer not null default 1
+);
+create table if not exists push_poslano (kljuc text primary key, cas text not null);
+
 create table if not exists odpisi (
   id text primary key, datum text not null, uporabnik_id text not null references uporabniki(id),
   izvedba_id text references izvedbe(id), izdelek_ali_surovina text not null,

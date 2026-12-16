@@ -116,6 +116,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 - Uporabnik ima **eno aktivno nalogo**, ki ji teče čas dela.
 - Druge naloge so lahko **na čakanju** s timerjem (hlajenje, vzhajanje). Čas čakanja se beleži posebej, ne kot delo.
 - Ko timer poteče: zvok, vibracija, pasica z zvokom kjerkoli v aplikaciji; čakanje z odštevanjem je v okviru »V teku« na vrhu plana.
+- **Potisna obvestila** (16. 12. 2026): ko čakanje poteče, dobi obvestilo tudi naprava z zaprto aplikacijo (enkrat, do približno 1 minute po poteku). Vsaka naprava jih vklopi sama (meni pod ikono osebe ali zaslon čakanja); na iPhonu šele, ko je aplikacija na domačem zaslonu. Obvestilo dobi oseba, ki je zadnja uporabljala napravo.
 - Pavza ustavi čas aktivne naloge; timerji nalog na čakanju tečejo naprej.
 - Čakajočo nalogo lahko nadaljuje šele, ko je druga aktivna na čakanju ali zaključena.
 

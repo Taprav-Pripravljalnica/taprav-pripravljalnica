@@ -133,6 +133,11 @@ export const en: DelniPrevod = {
     kupec: "Customer",
   },
 
+  obvestila: {
+    vklopi: "Turn on notifications on this device",
+    zavrnjeno: "Notifications are blocked on this device (allow them in phone settings).",
+    napaka: "Failed – try again",
+  },
   izvedba: {
     preveri: "Check",
     niOk: "Not OK",

@@ -12,7 +12,7 @@ import {
   type NovaIzvedba,
   type Podatki,
 } from "../vmesnik";
-import type {
+import type { PushNarocnina,
   Embalaza,
   Jezik,
   FilterRezultatov,
@@ -1365,6 +1365,32 @@ export class PostgresPodatki implements Podatki {
       [v.uporabnikId, v.izvedbaId, v.izdelekAliSurovina, v.kolicina, v.enota, v.razlog, v.opomba, v.vrsta, v.surovinaId],
     );
     return vOdpis(r);
+  }
+
+  async shraniPushNarocnino(n: PushNarocnina) {
+    await this.db.q(
+      `insert into push_narocnine (endpoint, uporabnik_id, p256dh, auth) values ($1,$2,$3,$4)
+       on conflict (endpoint) do update set uporabnik_id = excluded.uporabnik_id, p256dh = excluded.p256dh, auth = excluded.auth, aktivna = true`,
+      [n.endpoint, n.uporabnikId, n.p256dh, n.auth],
+    );
+  }
+
+  async izklopiPushNarocnino(endpoint: string) {
+    await this.db.q("update push_narocnine set aktivna = false where endpoint = $1", [endpoint]);
+  }
+
+  async pushNarocnine() {
+    return (await this.db.q("select * from push_narocnine where aktivna")).map((r) => ({
+      endpoint: r.endpoint as string,
+      uporabnikId: r.uporabnik_id as string,
+      p256dh: r.p256dh as string,
+      auth: r.auth as string,
+    }));
+  }
+
+  async oznaciPushPoslano(kljuc: string) {
+    const r = await this.db.q("insert into push_poslano (kljuc) values ($1) on conflict do nothing returning kljuc", [kljuc]);
+    return r.length > 0;
   }
 
   async razveljaviOdpis(id: string, uporabnikId: string) {

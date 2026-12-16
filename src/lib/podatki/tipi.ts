@@ -13,6 +13,14 @@ export const JEZIKI: Jezik[] = ["sl", "en"];
 export const PRAVICE = ["vidi_cene", "ureja_zalogo", "potrdi_plan", "obhod"] as const;
 export type Pravica = (typeof PRAVICE)[number];
 
+/** Naprava, ki prejema potisna obvestila (podatki iz brskalnika). */
+export interface PushNarocnina {
+  endpoint: string;
+  uporabnikId: string;
+  p256dh: string;
+  auth: string;
+}
+
 export interface Uporabnik {
   id: string;
   ime: string;

@@ -7,6 +7,7 @@ import { useB } from "@/components/jezik";
 import { formatCas, type DogodekVsebina } from "@/lib/izvedba";
 import type { Faza } from "@/lib/podatki/tipi";
 import { alarm } from "@/lib/alarm";
+import { PotisnaObvestila } from "@/components/potisna-obvestila";
 import type { useIzvedba } from "./use-izvedba";
 import { drugaAktivnaIzvedba } from "../akcije";
 
@@ -136,6 +137,9 @@ function CakanjePrekrivalo({ iz, izvedbaId, razlog, naslednji }: Parameters<type
         >
           <ListTodo size={30} /> {B.izvedba.drugaNaloga}
         </Link>
+      )}
+      {!poteklo && (
+        <PotisnaObvestila className="flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-2xl text-xl font-semibold underline" />
       )}
     </div>
   );

@@ -32,7 +32,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 ## Na kaj paziti
 
 - Če admin doda ali premakne korake recepta, preveri prevode (vezani so na vrstni red korakov).
-- Zvočno opozorilo po čakanju deluje, samo ko je aplikacija odprta.
+- Potisna obvestila: koda je objavljena, za delovanje je treba še zagnati migracijo 026, vpisati ključe v Vercel in urnik v Supabase (`PREDAJA.md`, razdelek 8); potem preizkus na pravem telefonu.
 - 13. 12. 2026: spletni plan je obvisel na »Nalagam …«. Izklopljeno cevljenje poizvedb (`postgres/povezava.ts`), vzrok še ni potrjen. Če se ponovi: dnevniki na Vercelu in Supabase.
 - Predaja programerju: `PREDAJA.md`.
 

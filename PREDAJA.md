@@ -55,6 +55,7 @@ Pomembna načela iz speca (prosim upoštevaj):
    23. `20261212000023_uvoz.sql` (uvoz receptov iz MERITVE)
    24. `20261213000024_odpis_surovina.sql` (odpis iz seznama: vrsta vpisa in povezava na surovino)
    25. `20261213000025_razveljavi_odpis.sql` (razveljavitev odpisa: kdo in kdaj)
+   26. `20261216000026_potisna_obvestila.sql` (naročene naprave za potisna obvestila)
 3. RLS je vklopljen na vseh tabelah **brez politik** → dostop ima samo povezava z vlogo `postgres` (strežnik). Ne dodajaj politik za `anon`/`authenticated`, razen če se kasneje odločimo za Realtime v brskalniku.
 4. Povezava: **Project Settings → Database → Connection string → Transaction pooler (vrata 6543)**. To gre v `DATABASE_URL`. (Gonilnik uporablja `prepare: false`, kar transaction pooler zahteva.)
 5. Varnostne kopije: preveri, kaj ima izbrani paket (dnevne kopije / PITR). Podatki so HACCP evidenca – priporočam vsaj dnevne kopije.
@@ -119,7 +120,6 @@ Nove spremembe sheme: dodaj novo datoteko v `supabase/migrations/` (ne spreminja
 
 - **Samodejni prevod receptov** ob shranjevanju (Dopolnilo 2) – rabi prevajalsko storitev (npr. Claude API ali DeepL) in ključ v Vercelu. Do takrat admin prevode vpiše ročno (Recepti → recept → »Prevodi«). Mesto za priklop: `shraniRecept` v `src/lib/recepti-streznik.ts`.
 - **Realtime**: zdaj se plan osveži vsakih 10 s (`osvezevalec.tsx`). Supabase Realtime bi zahteval politike RLS za branje – premisliti.
-- **Potisna obvestila** (ko poteče čakanje, aplikacija pa je zaprta) – zdaj opozorilo deluje le pri odprti aplikaciji.
 - Sporočila o napakah s strežnika so samo v slovenščini; izvozi CSV so v slovenščini.
 - Cene surovin: tabela `surovine_cene` obstaja, uporabniškega vmesnika še ni.
 - Omejitev poskusov prijave je po IP – v kuhinji ima lahko več telefonov isti javni IP (isti Wi-Fi), zato bi 5 napačnih poskusov na enem telefonu zaklenilo vse za 1 minuto. Če bo težava: ključ po napravi (piškotek) + IP.
@@ -131,3 +131,34 @@ Nove spremembe sheme: dodaj novo datoteko v `supabase/migrations/` (ne spreminja
 
 Repozitorij je **javen** (vanj nikoli ne gredo gesla, ključi ali podatki iz baze): `github.com/Taprav-Pripravljalnica/taprav-pripravljalnica`. Jaka te doda kot sodelavca (Settings → Collaborators → Add people).
 Commit sporočila so v slovenščini; po vsaki večji spremembi `push` na `main`.
+
+---
+
+## 8. Potisna obvestila (konec čakanja pri zaprti aplikaciji)
+
+Brez teh nastavitev aplikacija deluje kot prej, gumb za vklop je skrit.
+
+1. Supabase → SQL Editor: zaženi migracijo `20261216000026_potisna_obvestila.sql`.
+2. Na računalniku v mapi projekta naredi par ključev: `npx web-push generate-vapid-keys`.
+3. Vercel → Environment Variables (ključev ne zapisuj v kodo):
+   - `NEXT_PUBLIC_VAPID_JAVNI` = Public Key
+   - `VAPID_ZASEBNI` = Private Key
+   - `PUSH_SKRIVNOST` = naključnih vsaj 32 znakov (npr. iz upravitelja gesel)
+4. Vercel → Redeploy (javni ključ se vgradi ob gradnji).
+5. Supabase → SQL Editor: urnik, ki vsako minuto vpraša aplikacijo (zamenjaj domeno in skrivnost):
+
+```sql
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+select cron.schedule('obvestila', '* * * * *', $$
+  select net.http_post(
+    url := 'https://DOMENA/api/obvestila',
+    headers := jsonb_build_object('Authorization', 'Bearer SKRIVNOST'),
+    timeout_milliseconds := 30000
+  );
+$$);
+```
+
+6. Na vsakem telefonu: prijava → ikona osebe → »Vklopi obvestila na tej napravi« → Dovoli.
+   iPhone: najprej Safari → Deli → »Dodaj na začetni zaslon« in odpri aplikacijo s te ikone.
+7. Preizkus: začni recept s čakanjem, pritisni »Na čakanje«, zakleni telefon.

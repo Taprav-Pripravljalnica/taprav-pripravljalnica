@@ -16,7 +16,7 @@ import {
   type NovaIzvedba,
   type Podatki,
 } from "../vmesnik";
-import type {
+import type { PushNarocnina,
   Jezik,
   FilterRezultatov,
   IzvedbaZaRezultate,
@@ -1397,6 +1397,32 @@ export class LokalniPodatki implements Podatki {
       )
       .run(o.id, o.datum, o.uporabnikId, o.izvedbaId, o.izdelekAliSurovina, o.kolicina, o.enota, o.razlog, o.opomba, o.vrsta, o.surovinaId);
     return o;
+  }
+
+  async shraniPushNarocnino(n: PushNarocnina) {
+    this.db
+      .prepare(
+        `insert into push_narocnine (endpoint, uporabnik_id, p256dh, auth) values (?,?,?,?)
+         on conflict (endpoint) do update set uporabnik_id = excluded.uporabnik_id, p256dh = excluded.p256dh, auth = excluded.auth, aktivna = 1`,
+      )
+      .run(n.endpoint, n.uporabnikId, n.p256dh, n.auth);
+  }
+
+  async izklopiPushNarocnino(endpoint: string) {
+    this.db.prepare("update push_narocnine set aktivna = 0 where endpoint = ?").run(endpoint);
+  }
+
+  async pushNarocnine() {
+    return (this.db.prepare("select * from push_narocnine where aktivna = 1").all() as Vrstica[]).map((r) => ({
+      endpoint: r.endpoint as string,
+      uporabnikId: r.uporabnik_id as string,
+      p256dh: r.p256dh as string,
+      auth: r.auth as string,
+    }));
+  }
+
+  async oznaciPushPoslano(kljuc: string) {
+    return this.db.prepare("insert or ignore into push_poslano (kljuc, cas) values (?,?)").run(kljuc, new Date().toISOString()).changes > 0;
   }
 
   async razveljaviOdpis(id: string, uporabnikId: string) {
