@@ -214,3 +214,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 16. 12. 2026 – »Narejeno« brez aplikacije na nalogi z receptom: v zalogo po planu, strošek po standardnem času, brez meritve. Brez nove migracije.
 - [x] 16. 12. 2026 – Pozabljen »Končaj«: opozorilo v »V teku«, zvok med delom, vprašanje ob zaključku (čas šteje ali ne). Brez migracije; zamenja vprašanje o pozabljenem premoru.
 - [x] 16. 12. 2026 – »Delaj naslednji korak« med čakanjem (odštevanje v pasu na vrhu) in zanesljivejše, glasnejše piskanje (zvok se pripravi ob dotiku zaslona). Brez migracije.
+- [x] 16. 12. 2026 – Plan: ▶ in ✓ v desnem kotu vsake naloge s potrditvijo. Brez migracije.

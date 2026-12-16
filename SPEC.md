@@ -332,7 +332,7 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 
 ## Narejeno brez aplikacije (Jaka, 16. 12. 2026)
 
-- Na nalogi z receptom je gumb »Narejeno« (z drugim pritiskom potrdiš): za delo, ki je bilo opravljeno brez aplikacije. Svojo ali prosto nalogo potrdi vsak prijavljen, admin vse.
+- Na nalogi z receptom je gumb **✓** »Narejeno« (s potrditvijo): za delo, ki je bilo opravljeno brez aplikacije. Svojo ali prosto nalogo potrdi vsak prijavljen, admin vse.
 - Količina iz plana (brez nje 1 batch) gre v zalogo izdelkov, surovine se odštejejo. Strošek dela in marža po standardnem času.
 - Čas se ne meri: ni v meritvah in ne v Rezultatih. Zamujena naloga se šteje na dan iz plana. »Razveljavi« (admin) velja kot pri ostalih.
 
@@ -366,7 +366,7 @@ Cilj: plan nastane skoraj avtomatsko, človek samo prešteje zalogo in potrdi. Z
 Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / Delajo drugi / Končano«.
 
 - Ena stran: izbrani teden (puščice), dan pod dnevom, na vseh zaslonih enako.
-- Vrstica naloge: ime, količina, kdo oziroma stanje. Ob pritisku na vrstico se pokažejo samo opomba in gumbi; pri prostem receptu samo »Začni recept«. Vrstica brez tega se ne odpre (16. 12. 2026).
+- Vrstica naloge: ime, količina, kdo oziroma stanje. V desnem kotu sta vedno vidna **▶** (začni recept, pri nalogi brez recepta prevzemi, pri obhodu odpri) in **✓** (narejeno oziroma končano, pri izdaji izdan preostanek); vsak pritisk se potrdi z »Da / Ne« (16. 12. 2026). Ob pritisku na vrstico se pokažejo opomba in ostali gumbi; vrstica brez njih se ne odpre. »Končano« lahko potrdi tudi na odprti nalogi brez prevzema vsak prijavljen.
 - Admin ima na planu samo gumb »Naslednji teden« (tam so tudi povezave na osnutek in seznam surovin tekočega tedna); kdor ima samo pravico za surovine, ima na planu »Seznam surovin«.
 - Moje naloge so odebeljene. Na vrhu plana je okvir »V teku« (moji odprti recepti in čakanja z odštevanjem); brez odprtih izvedb ga ni. Posebne strani »Moje naloge« ni (ukinjeno 15. 12. 2026). Današnji dan je obrobljen; zamujene naloge so rdeče na vrhu; pretekli dnevi tekočega tedna so zaprti.
 - Admin premika naloge med dnevi z vlečenjem. Opozorila o roku so zložena v eno vrstico.
