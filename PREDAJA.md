@@ -137,6 +137,7 @@ Commit sporočila so v slovenščini; po vsaki večji spremembi `push` na `main`
 ## 8. Potisna obvestila (konec čakanja pri zaprti aplikaciji)
 
 Brez teh nastavitev aplikacija deluje kot prej, gumb za vklop je skrit.
+Korake 2–5 (razen Redeploy) poenostavi `node scripts/nastavi-obvestila.mjs`: ključe da v odložišče, da jih samo prilepiš.
 
 1. Supabase → SQL Editor: zaženi migracijo `20261216000026_potisna_obvestila.sql`.
 2. Na računalniku v mapi projekta naredi par ključev: `npx web-push generate-vapid-keys`.
