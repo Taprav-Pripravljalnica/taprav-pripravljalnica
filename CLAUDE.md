@@ -18,7 +18,7 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 1. Pred nalogo preberi `CLAUDE.md` in `NAPREDEK.md`, po potrebi ustrezni del `SPEC.md`.
 2. Pred spremembo kode povej v 3–5 alinejah, kaj boš spremenil (**tudi v bazi**), in počakaj na Jakov »OK«.
 3. En korak naenkrat. Nič obstoječega ne podiraj.
-4. Jaka ni programer: piši slovensko, kratko, brez žargona. Kar lahko narediš sam, naredi sam. To velja tudi za Supabase in Vercel (migracije, urniki, ponovna objava): naredi v brskalniku (Claude in Chrome, tam je Jaka prijavljen), ne daj mu navodil. Nevarne spremembe baze še vedno samo z OK in kopijo. Gesel, ključev in skrivnosti Claude ne vpisuje: za to pripravi skripto, ki jih da v odložišče, da Jaka samo prilepi.
+4. Jaka ni programer: piši slovensko, kratko, brez žargona. Kar lahko narediš sam, naredi sam. To velja tudi za Supabase in Vercel (migracije, urniki, ponovna objava): naredi v brskalniku (Claude in Chrome, tam je Jaka prijavljen), ne daj mu navodil. Nevarne spremembe baze še vedno samo z OK in kopijo. Gesel, ključev in skrivnosti Claude ne vpisuje: za to pripravi skripto, ki jih da v odložišče, da Jaka samo prilepi. Preden napišeš, da dostopa ni, preveri (ekipe v Vercelu, vabila v Gmailu). Če je potreben programer, sporočilo sam pripravi kot osnutek v Gmailu in ga pošlji po Jakovem OK; ne daj mu besedila, da ga posreduje.
 5. Po preizkusih (glej »Preverjanje pred 'narejeno'«) sam objavi: commit in push na `main` (Vercel objavi sam), brez dodatnega vprašanja. Če kakšen preizkus ne uspe, ne objavi. Če je v spremembi nova migracija, mora biti **pred** objavo zagnana na Supabase – sicer se spletna verzija pokvari. Dokler je spletna verzija samo testna, objavi vseeno in povej, katero migracijo je treba še zagnati; ko gre v pravo uporabo, počakaj na potrditev.
 6. Na koncu povej, kako Jaka spremembo preizkusi, in kaj ni bilo preverjeno.
 7. Če navodilo v teh datotekah nasprotuje nalogi, se ustavi in vprašaj (ne izbiraj sam).
@@ -145,3 +145,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 16. 12. 2026 | Med čakanjem lahko dela naslednji korak istega recepta, odštevanje teče naprej. Potisna obvestila (opozorilo tudi izven aplikacije) naj se omogočijo. |
 | 16. 12. 2026 | Nevarne spremembe baze samo z izrecnim OK in po varnostni kopiji; pred objavo se preveri tudi `npm run build`. |
 | 16. 12. 2026 | Nastavitve v Supabase in Vercel (migracije, urniki, objava) naredi Claude sam v brskalniku; Jaka samo tisto, česar Claude ne sme (gesla, ključi). |
+| 16. 12. 2026 | Sporočila programerju pripravi Claude sam (osnutek v Gmailu, pošlje po OK); Jaka jih ne posreduje ročno. |
