@@ -102,6 +102,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 - Korak ima lahko **timer** (npr. hlajenje 30 min) in **video ali sliko** postopka (povezava, neobvezno).
 - Ob vsakem »Naprej« se zabeleži **čas koraka** (začetek, konec).
 - Gumbi (spremenjeno 16. 12. 2026): **Odpis** vedno (hiter vnos med receptom); **Premor** in **Sestavine** samo med delom. **Premor** ustavi čas osebe, med njim gre lahko na drugo nalogo. **Na čakanje** je samo v koraku s čakanjem in časom iz recepta (en pritisk, brez vpisovanja); uporabnik lahko začne drugo nalogo.
+- **Delaj naslednji korak** (16. 12. 2026): gumb na zaslonu čakanja. Čas naslednjega koraka se šteje kot delo, odštevanje ostane v pasu na vrhu (zvok, ko poteče); dotik pasu vrne na korak, ki čaka. Pas opozarja samo, dokler je odprt recept.
 - Faza POSPRAVLJANJE: zadnji korak(i) recepta so označeni kot pospravljanje, njihov čas se beleži posebej.
 
 #### Zaslon 4: Zaključek

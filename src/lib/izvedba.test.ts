@@ -3,6 +3,7 @@ import {
   casDogodkaNaStrezniku,
   casiPoFazah,
   casKoraka,
+  cakanjeVOzadju,
   formatCas,
   naCakanju,
   stanjeIzDnevnika,
@@ -106,6 +107,30 @@ describe("na čakanju", () => {
     c = casiPoFazah(y, 50 * MIN);
     expect(c.delo).toBe(13 * MIN); // 5–10 in 42–50
     expect(c.cakanje).toBe(32 * MIN);
+  });
+});
+
+describe("naslednji korak med čakanjem", () => {
+  const zacetek = [
+    d(1, { vrsta: "zacni_delo" }),
+    d(1, { vrsta: "zacni_korak", korakSt: 0, faza: "delo" }),
+    d(2, { vrsta: "na_cakanje", minut: 15, razlog: "peka" }),
+  ];
+  const naprej = [...zacetek, d(3, { vrsta: "nadaljuj" }), d(3, { vrsta: "zacni_korak", korakSt: 1, faza: "delo" })];
+  const nazaj = [...naprej, d(10, { vrsta: "zacni_korak", korakSt: 0, faza: "delo" })];
+
+  it("odšteva naprej, čas drugega koraka je delo", () => {
+    const s = stanjeIzDnevnika(0, naprej);
+    expect(cakanjeVOzadju(s, 5 * MIN)).toEqual({ korakSt: 0, do: 17 * MIN });
+    expect(cakanjeVOzadju(s, 30 * MIN)).not.toBeNull(); // poteklo, a še ni nazaj
+    expect(casiPoFazah(s, 8 * MIN)).toMatchObject({ delo: 6 * MIN, cakanje: MIN });
+  });
+
+  it("izgine po vrnitvi na čakajoči korak po koncu; navadno nadaljevanje ga ne ustvari", () => {
+    const s = stanjeIzDnevnika(0, nazaj);
+    expect(cakanjeVOzadju(s, 12 * MIN)).not.toBeNull();
+    expect(cakanjeVOzadju(s, 17 * MIN)).toBeNull();
+    expect(cakanjeVOzadju(stanjeIzDnevnika(0, [...zacetek, d(3, { vrsta: "nadaljuj" })]), 5 * MIN)).toBeNull();
   });
 });
 

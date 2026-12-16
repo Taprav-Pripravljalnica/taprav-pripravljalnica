@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Hand, Pencil, Play, Trash2, Undo2 } from "lucide-react";
+import { Check, Pencil, Play, Trash2, Undo2 } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { NalogaZLastnikom } from "@/lib/urnik";
 import type { PosebnaNaloga } from "@/lib/zaloga-streznik";
@@ -12,9 +12,9 @@ import {
   izdanoAkcija,
   koncajNalogo,
   narejenoNalogo,
+  prevzemiNalogo,
   odstraniNalogo,
   razveljaviNalogo,
-  prevzemiNalogo,
   sprostiNalogo,
   type RezultatPlana,
 } from "./plan-akcije";
@@ -37,7 +37,6 @@ export function NalogaKartica({
   const [napaka, setNapaka] = useState<string | null>(null);
   const [poteka, zacni] = useTransition();
   const [brisem, setBrisem] = useState(false);
-  const [potrjujem, setPotrjujem] = useState(false);
   const [izdano, setIzdano] = useState<string | null>(null);
 
   const izvedi = (fn: () => Promise<RezultatPlana>) =>
@@ -56,9 +55,9 @@ export function NalogaKartica({
 
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
 
-      {n.posebna?.smeObhod && (
-        <Link href={`/obhod/${n.id}`} className={`${gumb} ${n.status === "koncano" ? "bg-gray-200" : "bg-green-800 text-white"}`}>
-          <Play size={24} /> {n.status === "koncano" ? B.zaloga.poglej : B.zaloga.zacni}
+      {n.posebna?.smeObhod && n.status === "koncano" && (
+        <Link href={`/obhod/${n.id}`} className={`${gumb} bg-gray-200`}>
+          <Play size={24} /> {B.zaloga.poglej}
         </Link>
       )}
 
@@ -88,47 +87,6 @@ export function NalogaKartica({
 
       {jaz && n.status !== "koncano" && (
         <div className="flex flex-wrap gap-2">
-          {/* Pri odprtem receptu je samo »Začni recept« (nalogo sam prevzame). */}
-          {((n.status === "odprto" && !n.receptId) || (n.status !== "odprto" && n.samodejni && !moja)) && (
-            <button
-              type="button"
-              disabled={poteka}
-              onClick={() => izvedi(() => prevzemiNalogo(n.id))}
-              className={`${gumb} flex-1 bg-green-800 text-white active:bg-green-900 disabled:opacity-40`}
-            >
-              <Hand size={24} /> {B.plan.prevzemi}
-            </button>
-          )}
-
-          {n.receptId && (n.status === "odprto" || (moja && n.status === "prevzeto")) && (
-            <Link
-              href={`/izvedba/nova/${n.receptId}?naloga=${n.id}`}
-              className={`${gumb} flex-1 bg-green-800 text-white`}
-            >
-              <Play size={24} /> {B.plan.zacniRecept}
-            </Link>
-          )}
-          {n.receptId && !n.vrsta && (n.status === "odprto" || ((moja || admin) && n.status === "prevzeto")) && (
-            <button
-              type="button"
-              disabled={poteka}
-              onClick={() => (potrjujem ? izvedi(() => narejenoNalogo(n.id)) : setPotrjujem(true))}
-              className={`${gumb} ${potrjujem ? "bg-green-800 text-white" : "bg-gray-200"} disabled:opacity-40`}
-            >
-              <Check size={22} /> {potrjujem ? B.plan.narejenoVprasanje : B.plan.narejeno}
-            </button>
-          )}
-          {(moja || admin) && !n.receptId && !n.vrsta && n.status !== "odprto" && (
-            <button
-              type="button"
-              disabled={poteka}
-              onClick={() => izvedi(() => koncajNalogo(n.id))}
-              className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}
-            >
-              <Check size={24} /> {B.plan.koncano}
-            </button>
-          )}
-
           {(moja || admin) && n.status === "prevzeto" && !n.samodejni && (
             <button
               type="button"
@@ -190,5 +148,96 @@ export function NalogaKartica({
           </button>
         )}
     </div>
+  );
+}
+
+const znak = "flex h-14 w-14 shrink-0 items-center justify-center rounded-xl disabled:opacity-40";
+
+/** ▶ in ✓ ob vsaki odprti nalogi; vsak pritisk se še potrdi. */
+export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id: string; vloga: "admin" | "uporabnik" } }) {
+  const B = useB();
+  const router = useRouter();
+  const [vprasanje, setVprasanje] = useState<"play" | "kljukica" | null>(null);
+  const [napaka, setNapaka] = useState<string | null>(null);
+  const [poteka, zacni] = useTransition();
+  if (n.status === "koncano") return null;
+
+  const svoja = n.prevzelId === jaz.id || jaz.vloga === "admin";
+  const odprta = n.status === "odprto";
+
+  // ▶: recept se začne, obhod se odpre, navadna naloga se prevzame
+  const recept = n.receptId && (odprta || (n.prevzelId === jaz.id && n.status === "prevzeto")) ? `/izvedba/nova/${n.receptId}?naloga=${n.id}` : null;
+  const obhod = n.posebna?.smeObhod ? `/obhod/${n.id}` : null;
+  const prevzem = !n.receptId && !n.vrsta && (odprta || (!!n.samodejni && n.prevzelId !== jaz.id));
+  const play = recept ?? obhod;
+
+  // ✓: recept = »Narejeno« brez aplikacije, izdaja = izdan preostanek, ostalo = »Končano«
+  let kljukica: { vprasanje: string; izvedi: () => Promise<RezultatPlana> } | null = null;
+  if (n.posebna?.smeIzdati) {
+    const kolicina = n.posebna.preostanek;
+    kljukica = { vprasanje: B.plan.izdanoVprasanje(kolicina), izvedi: () => izdanoAkcija(n.id, String(kolicina)) };
+  } else if (!n.vrsta && n.receptId) {
+    if (odprta || (svoja && n.status === "prevzeto")) kljukica = { vprasanje: B.plan.narejenoVprasanje, izvedi: () => narejenoNalogo(n.id) };
+  } else if (!n.vrsta && (odprta || svoja)) {
+    kljukica = { vprasanje: B.plan.koncanoVprasanje, izvedi: () => koncajNalogo(n.id) };
+  }
+
+  const izvedi = (fn: () => Promise<RezultatPlana>) =>
+    zacni(async () => {
+      setNapaka(null);
+      const r = await fn();
+      if (!r.ok) setNapaka(r.napaka);
+      setVprasanje(null);
+      router.refresh();
+    });
+
+  const imePlay = recept ? B.plan.zacniRecept : obhod ? B.zaloga.zacni : B.plan.prevzemi;
+  const imeKljukice = n.posebna?.smeIzdati ? B.zaloga.izdano : n.receptId ? B.plan.narejeno : B.plan.koncano;
+
+  return (
+    <>
+      <div className="flex shrink-0 gap-2 py-1">
+        {(play || prevzem) && (
+          <button type="button" aria-label={imePlay} title={imePlay} disabled={poteka} onClick={() => setVprasanje("play")} className={`${znak} bg-green-800 text-white`}>
+            <Play size={24} />
+          </button>
+        )}
+        {/* prazno mesto, da so kljukice poravnane */}
+        {kljukica ? (
+          <button type="button" aria-label={imeKljukice} title={imeKljukice} disabled={poteka} onClick={() => setVprasanje("kljukica")} className={`${znak} bg-gray-200`}>
+            <Check size={24} />
+          </button>
+        ) : (
+          (play || prevzem) && <span className="w-14 shrink-0" />
+        )}
+      </div>
+
+      {vprasanje && (
+        <div role="alert" className="order-last flex w-full flex-wrap items-center gap-2 pb-3">
+          <p className="min-w-0 flex-1 basis-full text-lg font-semibold sm:basis-0">
+            {vprasanje === "kljukica" ? kljukica?.vprasanje : recept ? B.plan.zacniVprasanje : obhod ? `${B.zaloga.zacni}?` : B.plan.prevzemiVprasanje}
+          </p>
+          {vprasanje === "play" && play ? (
+            <Link href={play} className={`${gumb} flex-1 bg-green-800 text-white`}>
+              {B.plan.da}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled={poteka}
+              onClick={() => izvedi(vprasanje === "play" ? () => prevzemiNalogo(n.id) : kljukica!.izvedi)}
+              className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}
+            >
+              {B.plan.da}
+            </button>
+          )}
+          <button type="button" onClick={() => setVprasanje(null)} className={`${gumb} flex-1 bg-gray-200`}>
+            {B.plan.ne}
+          </button>
+        </div>
+      )}
+
+      {napaka && <p className="order-last w-full rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
+    </>
   );
 }

@@ -250,6 +250,21 @@ export function naCakanju(s: StanjeIzvedbe): PavzaIzvedbe | null {
   return s.vPavzi?.vrsta === "cakanje" ? s.vPavzi : null;
 }
 
+/**
+ * Čakanje, med katerim se je šlo delat naslednji korak (»Delaj naslednji korak«): odšteva naprej,
+ * dokler se po koncu ne vrne na korak, ki čaka.
+ */
+export function cakanjeVOzadju(s: StanjeIzvedbe, zdaj: number): { korakSt: number; do: number } | null {
+  if (s.status !== "delo" && s.status !== "zakljucek") return null;
+  const p = s.pavze.findLast((x) => x.vrsta === "cakanje");
+  if (!p || p.konec === null) return null;
+  const korakSt = s.koraki.findLast((k) => k.zacetek <= p.zacetek)?.korakSt;
+  // Oba dogodka imata isti čas: konec čakanja in začetek drugega koraka.
+  if (korakSt == null || !s.koraki.some((k) => k.zacetek === p.konec && k.korakSt !== korakSt)) return null;
+  const vrnjen = s.koraki.some((k) => k.korakSt === korakSt && k.zacetek > p.konec!);
+  return vrnjen && p.do! <= zdaj ? null : { korakSt, do: p.do! };
+}
+
 /** Čas posameznega koraka v ms (brez pavz). */
 export function casKoraka(s: StanjeIzvedbe, korakSt: number, zdaj: number): number {
   return s.koraki

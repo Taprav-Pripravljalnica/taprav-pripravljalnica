@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, Hourglass, PlayCircle, Timer } from "lucide-react";
 import { useB } from "@/components/jezik";
-import { formatCas } from "@/lib/izvedba";
+import { cakanjeVOzadju, formatCas } from "@/lib/izvedba";
 import { besediloKoraka, vrsticeKoraka } from "@/lib/preracun";
 import { lahkoZacne } from "@/lib/meritve";
 import { alarm } from "@/lib/alarm";
@@ -36,7 +36,10 @@ export function ZaslonDelo(s: Skupno) {
 
   // Čakanje, med katerim se lahko dela drug izdelek (ali v tem receptu ni kaj drugega): en klik postavi nalogo na čakanje.
   const zacetekKoraka = iz.stanje.koraki.findLast((x) => x.korakSt === k.korakSt)?.zacetek ?? 0;
-  const zeCakal = iz.stanje.pavze.some((x) => x.vrsta === "cakanje" && x.zacetek >= zacetekKoraka);
+  // Tudi čakanje v ozadju (po vrnitvi na ta korak): ne ponujaj ga znova.
+  const zeCakal =
+    iz.stanje.pavze.some((x) => x.vrsta === "cakanje" && x.zacetek >= zacetekKoraka) ||
+    cakanjeVOzadju(iz.stanje, 0)?.korakSt === k.korakSt; // 0 = tudi že poteklo
   const vzporedni = lahkoZacne(koraki, i);
   // Strežnik sprejme največ 24 ur; daljši zapis bi ustavil shranjevanje.
   const cakanje = k.tip === "cakanje" && k.timerMin && (k.vzporedno?.includes("drugi") || !vzporedni.length) ? Math.min(k.timerMin, 24 * 60) : null;
@@ -88,7 +91,7 @@ export function ZaslonDelo(s: Skupno) {
           {cakanje && !zeCakal ? (
             <button
               type="button"
-              onClick={() => iz.dodaj({ vrsta: "na_cakanje", minut: Math.max(1, Math.round(cakanje)), razlog: besediloKoraka(k.besedilo, recept, preracun).map((d) => d.vsebina).join("").slice(0, 40) })}
+              onClick={() => iz.dodaj({ vrsta: "na_cakanje", minut: Math.max(1, Math.round(cakanje)), razlog: besediloKoraka(k.besedilo, recept, preracun).map((d) => d.vsebina).join("").slice(0, 100) })}
               className="flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-green-700 text-2xl font-bold text-white active:bg-green-800"
             >
               <Hourglass size={30} /> {B.izvedba.postaviNaCakanje} ({cakanje} min)

@@ -41,11 +41,11 @@ export async function sprosti(u: Uporabnik, id: string) {
   await p.posodobiNalogo(id, { status: "odprto", prevzelId: null });
 }
 
-/** Ročno »Končano« – za proste naloge (npr. čiščenje); admin za vse. */
+/** Ročno »Končano« – za proste naloge (npr. čiščenje): svojo ali odprto; admin vse. */
 export async function koncaj(u: Uporabnik, id: string) {
   const { p, n } = await naloga(id);
   if (u.vloga !== "admin") {
-    if (n.prevzelId !== u.id) throw new NapakaPlana("To ni tvoja naloga.");
+    if (n.status !== "odprto" && n.prevzelId !== u.id) throw new NapakaPlana("To ni tvoja naloga.");
     if (n.receptId) throw new NapakaPlana("Naloga z receptom se konča ob koncu izvedbe recepta.");
   }
   if (n.status === "koncano") return;

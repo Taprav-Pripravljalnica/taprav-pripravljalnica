@@ -11,7 +11,7 @@ import { zagotoviFiksne } from "@/lib/plan-streznik";
 import { zLastniki } from "@/lib/vloge-streznik";
 import { opozorilaRoka, posebneNaloge } from "@/lib/zaloga-streznik";
 import { imaPravico } from "@/lib/pravice";
-import { NalogaKartica, type NalogaPrikaz } from "./naloga-kartica";
+import { HitriGumbi, NalogaKartica, type NalogaPrikaz } from "./naloga-kartica";
 import { Osvezevalec } from "./osvezevalec";
 import { VTeku } from "./v-teku";
 import { TedenPlan, type NalogaVTednu } from "./teden/teden-plan";
@@ -77,7 +77,11 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
     const imaKaj =
       !!n.opomba ||
       !!prikaz.posebna?.smeObhod ||
-      (!!u && (u.vloga === "admin" || (n.status !== "koncano" && (n.status === "odprto" || n.prevzelId === u.id || !!prikaz.samodejni || !!prikaz.posebna?.smeIzdati))));
+      (!!u &&
+        (u.vloga === "admin" ||
+          (n.status !== "koncano" &&
+            (!!prikaz.posebna?.smeIzdati ||
+              (n.prevzelId === u.id && (n.status === "prevzeto" ? !prikaz.samodejni : n.status !== "odprto" && !n.vrsta))))));
     return {
       id: n.id,
       ime: n.drugiDan ? B.osnutek.drugiDan(ime) : ime,
@@ -87,6 +91,7 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
       oseba: n.status === "koncano" ? prikaz.koncalIme : (prikaz.prevzelIme ?? prikaz.zaVlogo ?? null),
       moja: !!u && n.status !== "koncano" && (n.prevzelId === u.id || !!prikaz.kandidati?.includes(u.id)),
       drugiDan: !!n.drugiDan,
+      gumbi: u && <HitriGumbi naloga={prikaz} jaz={{ id: u.id, vloga: u.vloga }} />,
       podrobnosti: imaKaj && (
         <NalogaKartica
           naloga={prikaz}

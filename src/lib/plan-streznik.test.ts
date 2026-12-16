@@ -79,6 +79,12 @@ describe("plan dela – pravila", () => {
     expect(await (await podatki()).planNalogaPoId(id)).toMatchObject({ status: "koncano", koncalIme: "Marko" });
   });
 
+  it("»Končano« na odprti nalogi brez prevzema", async () => {
+    const id = await nova({ besedilo: "Pomivanje" });
+    await plan.koncaj(ana, id);
+    expect(await (await podatki()).planNalogaPoId(id)).toMatchObject({ status: "koncano", koncalIme: "Ana", prevzelId: ana.id });
+  });
+
   it("admin dodeli in prekliče prevzem", async () => {
     const id = await nova({ besedilo: "Inventura" });
     await expect(plan.dodeli(ana, id, marko.id)).rejects.toThrow(/admin/);

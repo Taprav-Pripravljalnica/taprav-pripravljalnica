@@ -34,7 +34,9 @@ export interface NalogaVTednu {
   /** Naloga prijavljenega: ime je odebeljeno. */
   moja: boolean;
   drugiDan: boolean;
-  /** Kartica z gumbi; pokaže se ob pritisku na vrstico. */
+  /** ▶ in ✓ v desnem kotu vrstice. */
+  gumbi: React.ReactNode;
+  /** Ostali gumbi in opomba; pokažejo se ob pritisku na vrstico. */
   podrobnosti: React.ReactNode;
 }
 
@@ -51,6 +53,7 @@ const premakljiva = (n: NalogaVTednu) => !n.drugiDan && (n.status === "odprto" |
 function Vrstica({ n, rocaj }: { n: NalogaVTednu; rocaj?: React.ReactNode }) {
   const B = useB();
   const koncano = n.status === "koncano";
+  const [odprta, setOdprta] = useState(false);
   const stanje = n.status === "odprto" ? (n.oseba ?? B.plan.prosto) : koncano ? (n.oseba ?? B.plan.status.koncano) : [n.oseba, B.plan.status[n.status]].filter(Boolean).join(" · ");
   const glava = `flex min-h-14 items-center gap-2 py-2 ${koncano ? "text-gray-500" : ""}`;
   const besedilo = (
@@ -66,19 +69,18 @@ function Vrstica({ n, rocaj }: { n: NalogaVTednu; rocaj?: React.ReactNode }) {
       </span>
   );
   return (
-    <div className="flex items-start border-t border-gray-200">
+    <div className="flex flex-wrap items-start border-t border-gray-200">
       {rocaj}
       {n.podrobnosti ? (
-        <details className="group min-w-0 flex-1">
-          <summary className={`${glava} cursor-pointer list-none`}>
-            <ChevronRight size={20} className="shrink-0 text-gray-500 group-open:rotate-90" />
-            {besedilo}
-          </summary>
-          <div className="pb-3">{n.podrobnosti}</div>
-        </details>
+        <button type="button" aria-expanded={odprta} onClick={() => setOdprta(!odprta)} className={`${glava} min-w-0 flex-1 cursor-pointer text-left`}>
+          <ChevronRight size={20} className={`shrink-0 text-gray-500 ${odprta ? "rotate-90" : ""}`} />
+          {besedilo}
+        </button>
       ) : (
         <div className={`${glava} min-w-0 flex-1 pl-7`}>{besedilo}</div>
       )}
+      {n.gumbi}
+      {n.podrobnosti && odprta && <div className="order-last w-full pb-3">{n.podrobnosti}</div>}
     </div>
   );
 }

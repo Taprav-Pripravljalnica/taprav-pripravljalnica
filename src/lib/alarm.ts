@@ -1,22 +1,32 @@
 "use client";
 
-/** Kratek zvočni signal + vibracija (timer, konec čakanja). */
-export function alarm() {
-  navigator.vibrate?.([400, 200, 400, 200, 400]);
+let ctx: AudioContext | null = null;
+
+/** Telefon dovoli zvok šele po dotiku zaslona: ob vsakem dotiku ga pripravimo za poznejši alarm. */
+function pripraviZvok() {
   try {
-    const ctx = new AudioContext();
-    [0, 0.35, 0.7].forEach((zamik) => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.frequency.value = 880;
-      o.connect(g);
-      g.connect(ctx.destination);
-      g.gain.setValueAtTime(0.4, ctx.currentTime + zamik);
-      o.start(ctx.currentTime + zamik);
-      o.stop(ctx.currentTime + zamik + 0.25);
-    });
-    setTimeout(() => ctx.close(), 1500);
+    ctx ??= new AudioContext();
+    if (ctx.state !== "running") void ctx.resume();
   } catch {
     /* brez zvoka */
+  }
+}
+if (typeof window !== "undefined") window.addEventListener("pointerdown", pripraviZvok, true);
+
+/** Zvočni signal + vibracija (timer, konec čakanja). */
+export function alarm() {
+  navigator.vibrate?.([400, 200, 400, 200, 400]);
+  pripraviZvok();
+  if (!ctx) return;
+  for (const zamik of [0, 0.35, 0.7, 1.4, 1.75, 2.1]) {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "square"; // glasnejši in bolj slišen v kuhinji kot sinus
+    o.frequency.value = 880;
+    o.connect(g);
+    g.connect(ctx.destination);
+    g.gain.value = 0.6;
+    o.start(ctx.currentTime + zamik);
+    o.stop(ctx.currentTime + zamik + 0.25);
   }
 }

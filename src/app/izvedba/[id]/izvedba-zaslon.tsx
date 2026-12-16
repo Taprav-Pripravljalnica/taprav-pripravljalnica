@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { CheckCircle2, WifiOff } from "lucide-react";
 import { useB } from "@/components/jezik";
-import { casiPoFazah, type Dogodek } from "@/lib/izvedba";
+import { cakanjeVOzadju, casiPoFazah, type Dogodek } from "@/lib/izvedba";
 import { predolgCas, standardIzvedbe } from "@/lib/standard";
 import { alarm } from "@/lib/alarm";
 import type { IzvedbaPodatki, MoznostiOdpisa, Odpis, ReceptVsebina, Oprema } from "@/lib/podatki/tipi";
@@ -13,7 +13,7 @@ import { useIzvedba } from "./use-izvedba";
 import { ZaslonPripravi } from "./zaslon-pripravi";
 import { ZaslonDelo } from "./zaslon-delo";
 import { ZaslonZakljucek, type VnosZakljucka } from "./zaslon-zakljucek";
-import { PavzaPrekrivalo } from "./pavza";
+import { CakanjeVOzadju, PavzaPrekrivalo } from "./pavza";
 
 const naStrani = () => true;
 const naStrezniku = () => false;
@@ -54,6 +54,8 @@ function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, oprema, mozn
   const skupno = { izvedba, recept, odpisi, oprema, moznostiOdpisa, admin, sodelavci, preracun, koraki, iz, dodanOdpis: (o: Odpis) => setOdpisi((x) => [...x, o]) };
 
   const { status } = iz.stanje;
+  const vOzadju = cakanjeVOzadju(iz.stanje, iz.zdaj);
+  const cakajoci = koraki.find((k) => k.korakSt === vOzadju?.korakSt);
   // En zvok, ko čas dela uide daleč čez običajnega (verjetno pozabljen »Končaj«).
   const std = useMemo(() => standardIzvedbe(recept, izvedba.narocilo, oprema).skupaj, [recept, izvedba.narocilo, oprema]);
   const predolgo = status === "delo" && predolgCas(casiPoFazah(iz.stanje, iz.zdaj, recept.koraki).skupaj, std);
@@ -68,6 +70,15 @@ function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, oprema, mozn
           <WifiOff size={22} /> {B.izvedba.brezPovezave(iz.neposlanih)}
         </p>
       ) : null}
+
+      {vOzadju && cakajoci && !iz.stanje.vPavzi && (
+        <CakanjeVOzadju
+          iz={iz}
+          cakanje={vOzadju}
+          faza={cakajoci.faza}
+          razlog={razlogCakanja(iz.stanje.pavze.findLast((x) => x.vrsta === "cakanje")?.razlog ?? "", recept, preracun)}
+        />
+      )}
 
       {status === "priprava" && <ZaslonPripravi {...skupno} />}
       {status === "delo" && <ZaslonDelo {...skupno} />}
@@ -92,6 +103,7 @@ function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, oprema, mozn
           iz={iz}
           izvedbaId={izvedba.id}
           razlog={razlogCakanja(iz.stanje.vPavzi.razlog ?? "", recept, preracun)}
+          naslednji={koraki[koraki.findIndex((k) => k.korakSt === iz.stanje.trenutniKorakSt) + 1]}
         />
       )}
     </>
