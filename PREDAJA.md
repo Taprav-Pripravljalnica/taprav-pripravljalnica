@@ -130,7 +130,7 @@ Nove spremembe sheme: dodaj novo datoteko v `supabase/migrations/` (ne spreminja
 ## 7. Dostop do kode
 
 Repozitorij je **javen** (vanj nikoli ne gredo gesla, ključi ali podatki iz baze): `github.com/Taprav-Pripravljalnica/taprav-pripravljalnica`. Jaka te doda kot sodelavca (Settings → Collaborators → Add people).
-Commit sporočila so v slovenščini; po vsaki večji spremembi `push` na `main`.
+Commit sporočila so v slovenščini; spremembe gredo v svojo vejo, na `main` šele po Jakovem »OK«.
 
 ---
 

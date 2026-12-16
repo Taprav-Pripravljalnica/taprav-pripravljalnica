@@ -19,7 +19,7 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 2. Pred spremembo kode povej v 3–5 alinejah, kaj boš spremenil (**tudi v bazi**), in počakaj na Jakov »OK«.
 3. En korak naenkrat. Nič obstoječega ne podiraj.
 4. Jaka ni programer: piši slovensko, kratko, brez žargona. Kar lahko narediš sam, naredi sam. To velja tudi za Supabase in Vercel (migracije, urniki, ponovna objava): naredi v brskalniku (Claude in Chrome, tam je Jaka prijavljen), ne daj mu navodil. Nevarne spremembe baze še vedno samo z OK in kopijo. Gesel, ključev in skrivnosti Claude ne vpisuje: za to pripravi skripto, ki jih da v odložišče, da Jaka samo prilepi. Preden napišeš, da dostopa ni, preveri (ekipe v Vercelu, vabila v Gmailu). Če je potreben programer, sporočilo sam pripravi in ga po Jakovem OK pošlji iz Outlooka; ne daj mu besedila, da ga posreduje.
-5. Po preizkusih (glej »Preverjanje pred 'narejeno'«) sam objavi: commit in push na `main` (Vercel objavi sam), brez dodatnega vprašanja. Če kakšen preizkus ne uspe, ne objavi. Če je v spremembi nova migracija, mora biti **pred** objavo zagnana na Supabase – sicer se spletna verzija pokvari. Dokler je spletna verzija samo testna, objavi vseeno in povej, katero migracijo je treba še zagnati; ko gre v pravo uporabo, počakaj na potrditev.
+5. Vsaka naloga dobi svojo vejo in ločeno delovno kopijo (nikoli ne delaj naravnost na `main`). Po preizkusih (glej »Preverjanje pred 'narejeno'«) vejo sam pošlji na GitHub in Jaku daj povezavo do predogleda; če predogled ni dostopen, spremembo pokaži lokalno. Na `main` (Vercel objavi v živo) gre šele po Jakovem »OK«. Če kakšen preizkus ne uspe, ne objavi. Predogled uporablja isto bazo kot prava aplikacija. Če je v spremembi nova migracija, mora biti zagnana na Supabase **pred** preizkusom in objavo; dokler je spletna verzija samo testna, povej, katero je treba zagnati, ko gre v pravo uporabo, pa počakaj na potrditev.
 6. Na koncu povej, kako Jaka spremembo preizkusi, in kaj ni bilo preverjeno.
 7. Če navodilo v teh datotekah nasprotuje nalogi, se ustavi in vprašaj (ne izbiraj sam).
 8. Brez nove knjižnice brez vprašanja (vsaka je nekaj, kar je treba vzdrževati).
@@ -89,7 +89,7 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 12. 12. 2026 | Navodila za Dopolnilo 3 (deli A–H) so na Google Drive; seznam dokumentov je v `NAPREDEK.md`. |
 | 12. 12. 2026 | KKT se nikoli ne potrdi samodejno. Po »Ni OK« (obvezen opis) se delo lahko nadaljuje brez potrditve admina. Številčne KKT so samo v korakih. (zamenjano, 14. 12. 2026) |
 | 12. 12. 2026 | Delovne vloge: kdor nima urnika, velja za prisotnega; ure urnika so samo za prikaz; naloge, ki so že v planu, ne dobijo lastnika za nazaj. Več prisotnih z isto vlogo → naloga ostane na vlogi. |
-| 12. 12. 2026 | Objava se vedno naredi po Claudovih preizkusih, brez dodatnega vprašanja. |
+| 12. 12. 2026 | Objava se vedno naredi po Claudovih preizkusih, brez dodatnega vprašanja. (zamenjano, 16. 12. 2026) |
 | 12. 12. 2026 | Spletna verzija je zaenkrat samo testna: objavi se lahko tudi pred zagonom migracije na Supabase. |
 | 12. 12. 2026 | Del D: obhod je naloga v planu dela (brez svoje tabele), iz nje se pripravi plan. Zaloga izdelkov = zadnje štetje + narejeno (samodejno iz izvedb) − izdaje; obhod preveri in popravi, kar je vmes odšlo. Izdelki izven obhoda se štejejo ob mesečni inventuri. |
 | 12. 12. 2026 | Modeli: Sonnet medium za vse; za bazo in kadar se zatakne, pomočnik Opus medium. (zamenjano, 12. 12. 2026) |
@@ -146,3 +146,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 16. 12. 2026 | Nevarne spremembe baze samo z izrecnim OK in po varnostni kopiji; pred objavo se preveri tudi `npm run build`. |
 | 16. 12. 2026 | Nastavitve v Supabase in Vercel (migracije, urniki, objava) naredi Claude sam v brskalniku; Jaka samo tisto, česar Claude ne sme (gesla, ključi). |
 | 16. 12. 2026 | Sporočila programerju pripravi Claude sam (po OK ga pošlje iz Outlooka); Jaka jih ne posreduje ročno. |
+| 16. 12. 2026 | Vsaka sprememba se naredi v svoji veji; na `main` gre šele po Jakovem preizkusu in »OK«. |
