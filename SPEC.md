@@ -367,7 +367,7 @@ Cilj: plan nastane skoraj avtomatsko, človek samo prešteje zalogo in potrdi. Z
 Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / Delajo drugi / Končano«.
 
 - Ena stran: izbrani teden (puščice), dan pod dnevom, na vseh zaslonih enako.
-- Vrstica naloge: ime, količina, kdo oziroma stanje. V desnem kotu sta vedno vidna **▶** (začni recept, pri nalogi brez recepta prevzemi, pri obhodu odpri) in **✓** (narejeno oziroma končano, pri izdaji izdan preostanek); vsak pritisk se potrdi z »Da / Ne« (16. 12. 2026). Ob pritisku na vrstico se pokažejo opomba in ostali gumbi; vrstica brez njih se ne odpre. »Končano« lahko potrdi tudi na odprti nalogi brez prevzema vsak prijavljen.
+- Vrstica naloge: ime, količina, kdo oziroma stanje. V desnem kotu sta vedno vidna **▶** (začni recept, pri nalogi brez recepta prevzemi, pri obhodu odpri) in **✓** (narejeno oziroma končano, pri izdaji izdan preostanek); vsak pritisk se potrdi z »Da / Ne« v oknu čez zaslon (16. 12. 2026). Ob pritisku na vrstico se pokažejo opomba in ostali gumbi; vrstica brez njih se ne odpre. »Končano« lahko potrdi tudi na odprti nalogi brez prevzema vsak prijavljen.
 - Admin ima na planu samo gumb »Naslednji teden« (tam so tudi povezave na osnutek in seznam surovin tekočega tedna); kdor ima samo pravico za surovine, ima na planu »Seznam surovin«.
 - Moje naloge so odebeljene. Na vrhu plana je okvir »V teku« (moji odprti recepti in čakanja z odštevanjem); brez odprtih izvedb ga ni. Posebne strani »Moje naloge« ni (ukinjeno 15. 12. 2026). Današnji dan je obrobljen; zamujene naloge so rdeče na vrhu; pretekli dnevi tekočega tedna so zaprti.
 - Admin premika naloge med dnevi z vlečenjem. Opozorila o roku so zložena v eno vrstico.

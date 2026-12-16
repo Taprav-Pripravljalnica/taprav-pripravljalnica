@@ -145,5 +145,6 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 16. 12. 2026 | Med čakanjem lahko dela naslednji korak istega recepta, odštevanje teče naprej. Potisna obvestila (opozorilo tudi izven aplikacije) naj se omogočijo. |
 | 16. 12. 2026 | Nevarne spremembe baze samo z izrecnim OK in po varnostni kopiji; pred objavo se preveri tudi `npm run build`. |
 | 16. 12. 2026 | Nastavitve v Supabase in Vercel (migracije, urniki, objava) naredi Claude sam v brskalniku; Jaka samo tisto, česar Claude ne sme (gesla, ključi). |
+| 16. 12. 2026 | Potrditev za ▶ in ✓ v planu je okno čez zaslon (pop up), ne vrstica pod nalogo. |
 | 16. 12. 2026 | Sporočila programerju pripravi Claude sam (po OK ga pošlje iz Outlooka); Jaka jih ne posreduje ročno. |
 | 16. 12. 2026 | Vsaka sprememba se naredi v svoji veji; na `main` gre šele po Jakovem preizkusu in »OK«. |

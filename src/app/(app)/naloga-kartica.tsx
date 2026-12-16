@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Pencil, Play, Trash2, Undo2 } from "lucide-react";
 import { useB } from "@/components/jezik";
+import { Dialog } from "@/app/izvedba/[id]/deli";
 import type { NalogaZLastnikom } from "@/lib/urnik";
 import type { PosebnaNaloga } from "@/lib/zaloga-streznik";
 import {
@@ -213,10 +214,11 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
       </div>
 
       {vprasanje && (
-        <div role="alert" className="order-last flex w-full flex-wrap items-center gap-2 pb-3">
-          <p className="min-w-0 flex-1 basis-full text-lg font-semibold sm:basis-0">
+        <Dialog naslov={n.vrsta === "obhod" ? B.zaloga.obhod : (n.receptIme ?? n.besedilo ?? "")} zapri={() => setVprasanje(null)}>
+          <p className="text-xl font-semibold">
             {vprasanje === "kljukica" ? kljukica?.vprasanje : recept ? B.plan.zacniVprasanje : obhod ? `${B.zaloga.zacni}?` : B.plan.prevzemiVprasanje}
           </p>
+          <div className="flex gap-2">
           {vprasanje === "play" && play ? (
             <Link href={play} className={`${gumb} flex-1 bg-green-800 text-white`}>
               {B.plan.da}
@@ -234,7 +236,8 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
           <button type="button" onClick={() => setVprasanje(null)} className={`${gumb} flex-1 bg-gray-200`}>
             {B.plan.ne}
           </button>
-        </div>
+          </div>
+        </Dialog>
       )}
 
       {napaka && <p className="order-last w-full rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
