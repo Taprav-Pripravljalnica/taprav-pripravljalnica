@@ -11,6 +11,7 @@ import {
   dodeliNalogo,
   izdanoAkcija,
   koncajNalogo,
+  narejenoNalogo,
   odstraniNalogo,
   razveljaviNalogo,
   prevzemiNalogo,
@@ -36,6 +37,7 @@ export function NalogaKartica({
   const [napaka, setNapaka] = useState<string | null>(null);
   const [poteka, zacni] = useTransition();
   const [brisem, setBrisem] = useState(false);
+  const [potrjujem, setPotrjujem] = useState(false);
   const [izdano, setIzdano] = useState<string | null>(null);
 
   const izvedi = (fn: () => Promise<RezultatPlana>) =>
@@ -105,6 +107,16 @@ export function NalogaKartica({
             >
               <Play size={24} /> {B.plan.zacniRecept}
             </Link>
+          )}
+          {n.receptId && !n.vrsta && (n.status === "odprto" || ((moja || admin) && n.status === "prevzeto")) && (
+            <button
+              type="button"
+              disabled={poteka}
+              onClick={() => (potrjujem ? izvedi(() => narejenoNalogo(n.id)) : setPotrjujem(true))}
+              className={`${gumb} ${potrjujem ? "bg-green-800 text-white" : "bg-gray-200"} disabled:opacity-40`}
+            >
+              <Check size={22} /> {potrjujem ? B.plan.narejenoVprasanje : B.plan.narejeno}
+            </button>
           )}
           {(moja || admin) && !n.receptId && !n.vrsta && n.status !== "odprto" && (
             <button

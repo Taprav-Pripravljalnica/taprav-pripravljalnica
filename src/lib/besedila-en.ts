@@ -65,6 +65,8 @@ export const en: DelniPrevod = {
     sprosti: "Release",
     koncano: "Done",
     zacniRecept: "Start recipe",
+    narejeno: "Done",
+    narejenoVprasanje: "Done without the app? Time is not measured.",
     odstrani: "Remove",
     odstraniVprasanje: "Remove? (kept in archive)",
     razveljavi: "Undo",

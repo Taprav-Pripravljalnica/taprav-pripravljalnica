@@ -211,3 +211,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 16. 12. 2026 – Poenostavitev plana in prvega zaslona recepta: količina iz plana brez izbire, brez seznama sestavin, kratka kartica, samo »Začni recept«, en gumb za sestavo plana.
 - [x] 16. 12. 2026 – Poenostavitev: vsota »Skupaj« v Odpisih samo za admina; zbrisan neuporabljeni `kmalu.tsx`.
 - [x] 16. 12. 2026 – Popravki po pregledu (količina 0 iz plana, vpisano na zaključku preživi vrnitev, čakanje največ 24 ur, dvojni dotik na »Prejšnji korak«) in podvojeni pripomočki (skriti pri prikazu; recepti so nespremenjeni).
+- [x] 16. 12. 2026 – »Narejeno« brez aplikacije na nalogi z receptom: v zalogo po planu, strošek po standardnem času, brez meritve. Brez nove migracije.

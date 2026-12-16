@@ -6,6 +6,7 @@ process.env.LOKALNA_BAZA = ":memory:";
 
 const { podatki } = await import("@/lib/podatki");
 const s = await import("./izvedbe-streznik");
+const { rezultati, preberiFilter } = await import("./rezultati-streznik");
 
 const MIN = 60_000;
 let zap = 0;
@@ -148,6 +149,27 @@ describe("izvedba na strežniku (lokalna baza)", () => {
     const odprte = await p.odprteIzvedbeUporabnika(ana!.id);
     expect(odprte.every((i) => i.status !== "koncano")).toBe(true);
     expect(odprte.length).toBeGreaterThan(0);
+  });
+
+  it("»Narejeno« brez aplikacije: v zalogo na dan iz plana, strošek dela po standardu, ni v Rezultatih", async () => {
+    const p = await podatki();
+    const nalogaId = await p.dodajPlanNalogo({
+      vrsta: null, datum: "2026-01-05", receptId, besedilo: null, opomba: null,
+      narocilo: { nacin: "sarze", sarze: 1, kosi: { vrecka_kt: 5 } },
+    });
+    await p.shraniNastavitve({ ...(await p.nastavitve()), urnaPostavkaEur: 12 }, ana!.id);
+    const id = await s.narejenoBrezAplikacije(ana!, nalogaId);
+
+    const i = (await p.izvedbaPoId(id))!;
+    expect(i).toMatchObject({ status: "koncano", izplenG: 17200 });
+    expect(new Date(i.konec!).toISOString().slice(0, 10)).toBe("2026-01-05");
+    expect((await p.planNalogaPoId(nalogaId))!.status).toBe("koncano");
+    const posnetek = (await p.posnetkiStroskov([id]))[id].strosek as { planiran: { delo: number }; dejanski: { delo: number } };
+    expect(posnetek.dejanski.delo).toBeGreaterThan(0);
+    expect(posnetek.dejanski.delo).toBe(posnetek.planiran.delo);
+    const r = await rezultati(ana!, preberiFilter({ od: "2026-01-01", do: "2026-01-31" }));
+    expect(r.vrstice.map((v) => v.id)).not.toContain(id);
+    await expect(s.narejenoBrezAplikacije(marko!, nalogaId)).rejects.toThrow("končana");
   });
 });
 

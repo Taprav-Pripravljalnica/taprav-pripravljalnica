@@ -34,7 +34,7 @@ export async function posnemiStrosekIzvedbe(izvedbaId: string, izracunalId: stri
   const pomocniki = stanje.zakljucek?.pomocniki;
   const casi = casiPoFazah(stanje, konec, recept.koraki, !pomocniki);
   const trajanjeMin = casi.skupaj / 60_000;
-  const delovniMin = (pomocniki ?? []).reduce((v, x) => v + Math.min(x.min ?? trajanjeMin, trajanjeMin), trajanjeMin);
+  const merjenoMin = (pomocniki ?? []).reduce((v, x) => v + Math.min(x.min ?? trajanjeMin, trajanjeMin), trajanjeMin);
 
   // Cene, ki so veljale na dan zaključka (najnovejša z datumom do tega dne)
   const dan = danes(new Date(konec));
@@ -51,6 +51,9 @@ export async function posnemiStrosekIzvedbe(izvedbaId: string, izracunalId: stri
 
   const std = standardIzvedbe(recept, izvedba.narocilo, await p.seznamOpreme());
   const planiran = izracunajStrosek({ recept, preracun: pr, cene, nastavitve, imenaSurovin, delovniMin: std.osebaMin, brezCasa: std.brezCasa });
+  // Brez aplikacije ni izmerjenega časa: tudi dejanski strošek dela je po standardu.
+  const brezAplikacije = !!stanje.zakljucek?.brezAplikacije;
+  const delovniMin = brezAplikacije ? std.osebaMin : merjenoMin;
   const dejanski = izracunajDejanskiStrosek({
     recept,
     preracun: pr,
@@ -68,6 +71,10 @@ export async function posnemiStrosekIzvedbe(izvedbaId: string, izracunalId: stri
     nastavitve,
     imenaSurovin,
   });
+  if (brezAplikacije && std.brezCasa) {
+    dejanski.manjka.push("standardni čas");
+    dejanski.nepopoln = true;
+  }
   await p.shraniPosnetekStroska(izvedbaId, { planiran, dejanski, postavke }, izracunalId);
   return { planiran, dejanski };
 }

@@ -1,4 +1,6 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
+import { danes, polnocLjubljana } from "@/lib/datum";
 import { podatki } from "@/lib/podatki";
 import type { IzvedbaPodatki, Uporabnik, VrstaOdpisa } from "@/lib/podatki/tipi";
 import {
@@ -170,6 +172,61 @@ export async function zacniIzvedbo(
     planiranoG: izracun.skupajG,
     zacetek: Date.now(),
   });
+}
+
+/**
+ * Narejeno brez aplikacije: končana izvedba brez korakov in časov. Gre v zalogo in porabo surovin,
+ * v meritve in Rezultate ne. Zamujena naloga se šteje na dan iz plana (sicer bi jo po obhodu šteli dvakrat).
+ */
+export async function narejenoBrezAplikacije(u: Uporabnik, planNalogaId: string) {
+  const p = await podatki();
+  const n = await p.planNalogaPoId(planNalogaId);
+  if (!n || n.arhivirano || !n.receptId || n.vrsta) throw new NapakaIzvedbe("Naloga v planu ne obstaja.");
+  if (n.status !== "odprto" && n.status !== "prevzeto") throw new NapakaIzvedbe("Naloga je že v delu ali končana.");
+  if (n.status === "prevzeto" && n.prevzelId !== u.id && u.vloga !== "admin") throw new NapakaIzvedbe("To ni tvoja naloga.");
+  const recept = await p.receptPoId(n.receptId);
+  if (!recept?.aktiven) throw new NapakaIzvedbe("Recept ne obstaja.");
+
+  const narocilo: Narocilo =
+    n.narocilo && preracunaj(recept, n.narocilo).skupajG > 0 ? n.narocilo : { nacin: "sarze", sarze: 1, kosi: {} };
+  const izracun = preracunaj(recept, narocilo);
+  const izplenKosi = recept.embalaza.length ? Object.fromEntries(izracun.embalaza.map((e) => [e.kljuc, e.kosi])) : null;
+  const izplenG = izplenKosi
+    ? recept.embalaza.reduce((v, e) => v + (izplenKosi[e.kljuc] ?? 0) * e.vsebinaG, 0)
+    : izracun.skupajG;
+  const cas = n.datum < danes() ? Date.parse(polnocLjubljana(n.datum)) + 12 * 3_600_000 : Date.now();
+  const komu = n.prevzelId ?? u.id;
+
+  if (n.status === "odprto" && !(await p.prevzemiNalogo(n.id, komu))) throw new NapakaIzvedbe("Nalogo je medtem prevzel nekdo drug.");
+  await zabeleziPrivzetega(p, n);
+  await p.posodobiNalogo(n.id, { status: "koncano", koncalId: u.id });
+  const id = await p.ustvariIzvedbo({
+    uporabnikId: komu,
+    receptId: recept.id,
+    receptVerzija: recept.trenutnaVerzija,
+    planNalogaId: n.id,
+    faktor: izracun.faktor,
+    narocilo,
+    planiranoG: izracun.skupajG,
+    zacetek: cas,
+  });
+  await p.dodajDogodke(id, [
+    { id: randomUUID(), zapSt: 1, vrsta: "koncaj", podatki: { izplenKosi, izplenG, komentar: "", brezAplikacije: true }, cas },
+  ]);
+  await p.shraniIzracunIzvedbe(id, {
+    uporabnikId: komu,
+    status: "koncano",
+    konec: cas,
+    izplenKosi,
+    izplenG,
+    izplenPct: Math.round((izplenG / izracun.skupajG) * 1000) / 10,
+    komentar: null,
+    koraki: [], // brez korakov = brez časa; po tem jo Rezultati izločijo
+    pavze: [],
+    odstopanja: [],
+  });
+  await posnemiStrosekVarno(id, u.id);
+  return id;
 }
 
 async function mojaIzvedba(u: Uporabnik, izvedbaId: string) {

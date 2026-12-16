@@ -69,6 +69,8 @@ export const sl = {
     sprosti: "Sprosti",
     koncano: "Končano",
     zacniRecept: "Začni recept",
+    narejeno: "Narejeno",
+    narejenoVprasanje: "Res narejeno brez aplikacije? Čas se ne meri.",
     odstrani: "Odstrani",
     odstraniVprasanje: "Res odstranim? (ostane v arhivu)",
     razveljavi: "Razveljavi",

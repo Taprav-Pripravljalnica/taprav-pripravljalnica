@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { trenutniUporabnik } from "@/lib/seja";
 import * as plan from "@/lib/plan-streznik";
 import { koncajIzdajo, NapakaIzdaj } from "@/lib/izdaje-streznik";
+import { narejenoBrezAplikacije, NapakaIzvedbe } from "@/lib/izvedbe-streznik";
 
 export type RezultatPlana = { ok: true } | { ok: false; napaka: string };
 
@@ -15,7 +16,7 @@ async function izvedi(fn: (u: NonNullable<Awaited<ReturnType<typeof trenutniUpor
     await fn(u);
     return { ok: true } as RezultatPlana;
   } catch (e) {
-    if (e instanceof plan.NapakaPlana || e instanceof NapakaIzdaj) return { ok: false, napaka: e.message } as RezultatPlana;
+    if (e instanceof plan.NapakaPlana || e instanceof NapakaIzdaj || e instanceof NapakaIzvedbe) return { ok: false, napaka: e.message } as RezultatPlana;
     throw e;
   }
 }
@@ -28,6 +29,9 @@ export async function sprostiNalogo(id: string) {
 }
 export async function koncajNalogo(id: string) {
   return izvedi((u) => plan.koncaj(u, id));
+}
+export async function narejenoNalogo(id: string) {
+  return izvedi((u) => narejenoBrezAplikacije(u, id));
 }
 export async function dodeliNalogo(id: string, komu: string) {
   return izvedi((u) => plan.dodeli(u, id, komu));

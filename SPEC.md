@@ -329,6 +329,12 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 - Obhoda in izdaje se tako ne razveljavlja: štetje popravi nov obhod ali inventura, izdajo storno.
 - Če so bile surovine res porabljene, se ne razveljavlja, ampak vpiše odpis.
 
+## Narejeno brez aplikacije (Jaka, 16. 12. 2026)
+
+- Na nalogi z receptom je gumb »Narejeno« (z drugim pritiskom potrdiš): za delo, ki je bilo opravljeno brez aplikacije. Svojo ali prosto nalogo potrdi vsak prijavljen, admin vse.
+- Količina iz plana (brez nje 1 batch) gre v zalogo izdelkov, surovine se odštejejo. Strošek dela in marža po standardnem času.
+- Čas se ne meri: ni v meritvah in ne v Rezultatih. Zamujena naloga se šteje na dan iz plana. »Razveljavi« (admin) velja kot pri ostalih.
+
 ## Poenostavitev (Jaka, 14. 12. 2026) – izvedba recepta
 
 Aplikacija zbira podatke v ozadju; zaposleni pritisne samo, iz česar nastane podatek. To poglavje ima prednost pred starejšimi opisi.

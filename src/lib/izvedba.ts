@@ -34,6 +34,8 @@ export type DogodekVsebina =
       pomocniki?: Pomocnik[];
       /** Pozabljen premor: minute in korak, od katerega se odštejejo (null = priprava). */
       odsoten?: { min: number; korakSt: number | null };
+      /** »Narejeno« brez aplikacije: časa ni, strošek dela po standardu. Zapiše samo strežnik. */
+      brezAplikacije?: boolean;
     }
   | { vrsta: "preklici" }
   | { vrsta: "razveljavi" }; // zapiše samo strežnik, velja tudi po koncu
@@ -169,7 +171,7 @@ export function stanjeIzDnevnika(zacetek: number, dnevnik: Dogodek[]): StanjeIzv
         s.konec = d.cas;
         s.status = d.vrsta === "koncaj" ? "koncano" : "preklicano";
         if (d.vrsta === "koncaj") {
-          s.zakljucek = { vrsta: "koncaj", izplenKosi: d.izplenKosi, izplenG: d.izplenG, komentar: d.komentar, pomocniki: d.pomocniki };
+          s.zakljucek = { vrsta: "koncaj", izplenKosi: d.izplenKosi, izplenG: d.izplenG, komentar: d.komentar, pomocniki: d.pomocniki, brezAplikacije: d.brezAplikacije };
           if (d.odsoten) odstejOdsotnost(s, d.odsoten.korakSt, d.odsoten.min * 60_000);
         }
         break;

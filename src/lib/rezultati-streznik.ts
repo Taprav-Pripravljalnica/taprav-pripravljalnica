@@ -29,12 +29,14 @@ export function preberiFilter(v: FilterVnos) {
 export async function rezultati(u: Uporabnik, f: ReturnType<typeof preberiFilter>) {
   const p = await podatki();
   const uporabnikId = u.vloga === "admin" ? f.oseba : u.id;
-  const surovi = await p.koncaneIzvedbe({
+  const vse = await p.koncaneIzvedbe({
     od: polnocLjubljana(f.od),
     do_: polnocLjubljana(dodajDni(f.do, 1)),
     uporabnikId,
     receptId: f.recept,
   });
+  // brez korakov = »Narejeno« brez aplikacije: ni časa za primerjavo
+  const surovi = vse.filter((r) => r.koraki.length > 0);
 
   // Standard iz verzije recepta, po kateri je bila izvedba narejena, za količino te izvedbe
   const verzije = new Map<string, ReceptVsebina | null>();
