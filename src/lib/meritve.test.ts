@@ -44,6 +44,18 @@ describe("meritve korakov", () => {
     expect(p).toMatchObject({ n: 3, mediana: 15, sprememba: { cas: "2031-01-02T00:00:00Z", prej: 10, odstopanjePct: 50 } });
   });
 
+  it("korak, na katerega se oseba vrne (»Prejšnji korak«), je ena meritev s skupnim časom", () => {
+    const vrnitev = {
+      ...izvedba(3, 0),
+      koraki: [
+        { korakSt: 0, faza: "delo", zacetek: 0, konec: 4 * M },
+        { korakSt: 0, faza: "delo", zacetek: 10 * M, konec: 16 * M },
+      ],
+      pavze: [],
+    } as unknown as IzvedbaZaRezultate;
+    expect(povzetekKoraka(korak, [verzije[0]], [vrnitev], [])).toMatchObject({ n: 1, mediana: 10 });
+  });
+
   it("brez spremembe in brez meritev", () => {
     expect(povzetekKoraka(korak, [verzije[0]], [], [])).toEqual({ n: 0, mediana: null, sprememba: null });
   });

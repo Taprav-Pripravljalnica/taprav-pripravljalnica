@@ -72,6 +72,7 @@ Ne predlagaj znova, razen če se razlog spremeni. Vrstica, ki ne drži več, se 
 
 - Skill OpenDesigner za `DESIGN.md`: pravila so napisana ročno, dodatno orodje ni potrebno.
 - `CLAUDE.md` po podmapah: projekt je dovolj majhen za eno datoteko.
+- Samodejno preračunavanje še neprevzetih nalog ob novih nalogah (15. 12. 2026): zaenkrat ne; zaposleni si delo razporejajo po planu, tiho premikanje bi jih zmedlo.
 
 ## Dnevnik odločitev
 
@@ -133,4 +134,6 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 14. 12. 2026 | Sestava plana: en zaslon »Naslednji teden« (pot A). |
 | 14. 12. 2026 | Stalna opravila in oba cikla se vpišejo, kot so predlagani v `plan-vnos.csv`; popravki pozneje. |
 | 14. 12. 2026 | Plan dela je ena sama stran (brez zavihkov Danes in Teden): teden, dan pod dnevom, ena naloga = ena vrstica, gumbi se pokažejo ob pritisku. Zaposlenemu so njegove naloge odebeljene; razdelki Moje, Prosto, Delajo drugi odpadejo. |
+| 15. 12. 2026 | V pečici je naenkrat samo en recept (ni skupne polnitve; zmanjkalo bi pladnjev), zato se časi v istem stroju seštevajo – tako je prav. Pečici sta dve (konvektomat za majhne GN in pečica 60×40); vsak recept se peče v svoji. |
 | 15. 12. 2026 | Zavihka »Moje naloge« ni več: njene podatke (odprti recepti, čakanja z odštevanjem) kaže okvir »V teku« na vrhu plana. Zamenja odločitvi o spodnji vrstici (13. 12.) in o nalogi na vrh »Moje naloge« (12. 12.). Spodaj: Plan, Recepti, Odpisi in »Več«. |
+| 16. 12. 2026 | Med receptom: »Na čakanje« je samo gumb v koraku s čakanjem (ne v spodnji vrstici); »Premor« samo med delom. Prejšnji koraki se ne kažejo, je pa gumb za korak nazaj. |

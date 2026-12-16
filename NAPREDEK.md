@@ -12,6 +12,9 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Odprto
 
+- [ ] Poenostavitev, skupina 1, točka 1: »Količina« in »Priprava« v en zaslon – Jaka odloči, ker se potem čas priprave ne meri več.
+- [ ] Poenostavitev plana (skupina 2): pri receptu samo »Začni recept«, kartica ne ponavlja statusa in imena, samo gumb »Naslednji teden«, brez »Nadaljuj« v vrstici.
+- [ ] Poenostavitev (skupina 3): vsota »Skupaj« v Odpisih samo za admina, zbrisati neuporabljeni `kmalu.tsx`.
 - [ ] Opomnik za pozabljen »Končaj« (izvedba, ki ostane odprta).
 - [ ] Jaka: vpiši ciljne zaloge (Admin → Ciljna zaloga) – brez njih plan ne predlaga ničesar po zalogi.
 - [ ] Jaka: preveri količine stalnih in cikličnih nalog – brez podatka je vpisan 1 batch, pri nekaterih receptih je to 40–76 kg (npr. tiramisu, cheesecake, polpet).
@@ -30,7 +33,6 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 - [ ] Uvoz cen surovin iz tabele RVC (CSV/XLSX): pozneje, ko bo tabela urejena.
 - [ ] Samodejni prevod receptov ob shranjevanju (programer nastavi ključ prevajalske storitve).
 - [ ] Sporočila o napakah s strežnika in izvozi CSV so samo v slovenščini.
-- [ ] Planer: več različnih nalog hkrati v istem stroju (skupna polnitev pečice) – zdaj se časi seštejejo.
 
 ## Na kaj paziti
 

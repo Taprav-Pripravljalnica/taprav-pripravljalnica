@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Coffee, Hourglass, List, Trash2, X } from "lucide-react";
+import { Coffee, List, Trash2, X } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
 import { fmt } from "@/lib/preracun";
 import type { Skupno } from "./izvedba-zaslon";
-import { NaCakanjeDialog } from "./pavza";
 import { OdpisDialog } from "./odpis-dialog";
 
 /** Sestavine z gramaturami in pripomočki, samo za branje. */
@@ -59,36 +58,31 @@ export function Glava({ s, faza, desno }: { s: Skupno; faza: string; desno?: Rea
   );
 }
 
-/** Gumbi, ki so vedno vidni: Pavza, Na čakanje, Odpis (+ glavni gumb; na telefonu v svoji vrstici). */
-export function SpodnjaVrstica({ s, sestavine = false, children }: { s: Skupno; sestavine?: boolean; children: React.ReactNode }) {
+/** Odpis + glavni gumb (na telefonu v svoji vrstici); med delom še Sestavine in Premor. »Na čakanje« je samo v koraku. */
+export function SpodnjaVrstica({ s, vDelu = false, children }: { s: Skupno; vDelu?: boolean; children: React.ReactNode }) {
   const B = useB();
-  const [dialog, setDialog] = useState<"sestavine" | "cakanje" | "odpis" | null>(null);
+  const [dialog, setDialog] = useState<"sestavine" | "odpis" | null>(null);
   return (
     <>
       <footer className="flex flex-wrap gap-2 border-t border-gray-300 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        {sestavine && (
+        {vDelu && (
+          <>
+            <button
+              type="button"
+              onClick={() => setDialog("sestavine")}
+              className="flex min-h-14 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
+            >
+              <List size={28} /> {B.recepti.sestavine}
+            </button>
           <button
             type="button"
-            onClick={() => setDialog("sestavine")}
+            onClick={() => s.iz.dodaj({ vrsta: "pavza", tip: "pavza" })}
             className="flex min-h-14 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
           >
-            <List size={28} /> {B.recepti.sestavine}
+            <Coffee size={28} /> {B.izvedba.pavza}
           </button>
+          </>
         )}
-        <button
-          type="button"
-          onClick={() => s.iz.dodaj({ vrsta: "pavza", tip: "pavza" })}
-          className="flex min-h-14 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
-        >
-          <Coffee size={28} /> {B.izvedba.pavza}
-        </button>
-        <button
-          type="button"
-          onClick={() => setDialog("cakanje")}
-          className="flex min-h-14 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
-        >
-          <Hourglass size={28} /> {B.izvedba.naCakanje}
-        </button>
         <button
           type="button"
           onClick={() => setDialog("odpis")}
@@ -103,7 +97,6 @@ export function SpodnjaVrstica({ s, sestavine = false, children }: { s: Skupno; 
           <SeznamSestavin preracun={s.preracun} pripomocki={s.recept.pripomocki} brezNaslova />
         </Dialog>
       )}
-      {dialog === "cakanje" && <NaCakanjeDialog s={s} zapri={() => setDialog(null)} />}
       {dialog === "odpis" && <OdpisDialog s={s} zapri={() => setDialog(null)} />}
     </>
   );

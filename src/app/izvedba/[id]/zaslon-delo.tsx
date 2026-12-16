@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Check, ChevronRight, Hourglass, PlayCircle, Timer } from "lucide-react";
+import { ChevronLeft, ChevronRight, Hourglass, PlayCircle, Timer } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { formatCas } from "@/lib/izvedba";
 import { besediloKoraka, vrsticeKoraka } from "@/lib/preracun";
@@ -12,8 +12,8 @@ import { GlavniGumb, Glava, SpodnjaVrstica } from "./deli";
 import { KktVrstica, stanjeKkt, type Kkt } from "./kkt";
 import { useBudenZaslon } from "./use-izvedba";
 
-// Zaslon 3: delovni način. Trenutni korak čez večino zaslona, prejšnji zgoraj
-// zatemnjeni, naslednja dva spodaj bleda. Zaslon ne ugasne.
+// Zaslon 3: delovni način. Trenutni korak čez večino zaslona, naslednja dva
+// spodaj bleda. Zaslon ne ugasne.
 export function ZaslonDelo(s: Skupno) {
   const B = useB();
   useBudenZaslon(true);
@@ -34,11 +34,11 @@ export function ZaslonDelo(s: Skupno) {
 
   if (!k) return null;
 
-  // Čakanje, med katerim se lahko dela drug izdelek: en klik postavi nalogo na čakanje.
+  // Čakanje, med katerim se lahko dela drug izdelek (ali v tem receptu ni kaj drugega): en klik postavi nalogo na čakanje.
   const zacetekKoraka = iz.stanje.koraki.findLast((x) => x.korakSt === k.korakSt)?.zacetek ?? 0;
   const zeCakal = iz.stanje.pavze.some((x) => x.vrsta === "cakanje" && x.zacetek >= zacetekKoraka);
-  const cakanje = k.tip === "cakanje" && k.vzporedno?.includes("drugi") && k.timerMin ? k.timerMin : null;
   const vzporedni = lahkoZacne(koraki, i);
+  const cakanje = k.tip === "cakanje" && k.timerMin && (k.vzporedno?.includes("drugi") || !vzporedni.length) ? k.timerMin : null;
 
   const besedilo = (t: string) =>
     besediloKoraka(t, recept, preracun).map((d, j) =>
@@ -74,13 +74,7 @@ export function ZaslonDelo(s: Skupno) {
       <Glava s={s} faza={B.recepti.faze[k.faza]} desno={` · ${B.izvedba.korak(i + 1, koraki.length)}`} />
 
       <main ref={vsebina} className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
-        {/* Prejšnji koraki: zatemnjeni in odkljukani */}
-        {koraki.slice(Math.max(0, i - 2), i).map((p) => (
-          <p key={p.korakSt} className="flex items-start gap-2 text-lg text-gray-400 line-clamp-2">
-            <Check size={22} className="mt-1 shrink-0 text-green-600" />
-            <span>{besedilo(p.besedilo)}</span>
-          </p>
-        ))}
+        {i > 0 && <Nazaj s={s} korak={koraki[i - 1]} />}
 
         {/* Trenutni korak */}
         <section className="flex flex-col gap-4 rounded-2xl border-4 border-green-800 p-4">
@@ -137,12 +131,26 @@ export function ZaslonDelo(s: Skupno) {
         ))}
       </main>
 
-      <SpodnjaVrstica s={s} sestavine>
+      <SpodnjaVrstica s={s} vDelu>
         <GlavniGumb onClick={naprej}>
           {naslednji ? B.izvedba.naprej : B.izvedba.zakljuci} <ChevronRight size={32} />
         </GlavniGumb>
       </SpodnjaVrstica>
     </div>
+  );
+}
+
+/** Vrnitev na prejšnji korak (po nesreči preskočen): v dnevnik se zapiše nov začetek, nič se ne briše. */
+export function Nazaj({ s, korak }: { s: Skupno; korak: Skupno["koraki"][number] }) {
+  const B = useB();
+  return (
+    <button
+      type="button"
+      onClick={() => s.iz.dodaj({ vrsta: "zacni_korak", korakSt: korak.korakSt, faza: korak.faza })}
+      className="flex min-h-14 shrink-0 items-center gap-1 self-start rounded-xl bg-gray-200 px-4 text-lg font-semibold active:bg-gray-300"
+    >
+      <ChevronLeft size={24} /> {B.izvedba.korakNazaj}
+    </button>
   );
 }
 

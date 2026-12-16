@@ -10,6 +10,7 @@ import { Stevec } from "@/components/stevec";
 import type { Pomocnik } from "@/lib/izvedba";
 import type { Skupno } from "./izvedba-zaslon";
 import { GlavniGumb, Glava, SpodnjaVrstica } from "./deli";
+import { Nazaj } from "./zaslon-delo";
 
 // Zaslon 4: zaključek. Izplen, odpis, komentar in čas proti standardu.
 export function ZaslonZakljucek(s: Skupno) {
@@ -62,6 +63,7 @@ export function ZaslonZakljucek(s: Skupno) {
     <div className="flex min-h-0 flex-1 flex-col">
       <Glava s={s} faza={B.izvedba.zakljucek} />
       <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
+        {s.koraki.length > 0 && <Nazaj s={s} korak={s.koraki[s.koraki.length - 1]} />}
         <section className="flex flex-col gap-3 rounded-xl border-2 border-green-900 p-4">
           <h2 className="text-2xl font-bold">{B.izvedba.izplen}</h2>
           {imaEmbalazo ? (
@@ -151,11 +153,9 @@ export function ZaslonZakljucek(s: Skupno) {
           </section>
         )}
 
-        <section className="rounded-xl border border-gray-300 p-4">
-          <h2 className="mb-2 text-2xl font-bold">{B.izvedba.odpisiVIzvedbi}</h2>
-          {odpisi.length === 0 ? (
-            <p className="text-lg text-gray-600">{B.izvedba.niOdpisov}</p>
-          ) : (
+        {odpisi.length > 0 && (
+          <section className="rounded-xl border border-gray-300 p-4">
+            <h2 className="mb-2 text-2xl font-bold">{B.izvedba.odpisiVIzvedbi}</h2>
             <ul className="divide-y divide-gray-200 text-xl">
               {odpisi.map((o) => (
                 <li key={o.id} className="flex justify-between gap-3 py-2">
@@ -169,8 +169,8 @@ export function ZaslonZakljucek(s: Skupno) {
                 </li>
               ))}
             </ul>
-          )}
-        </section>
+          </section>
+        )}
 
         <section className="flex flex-col gap-2">
           <label htmlFor="komentar" className="text-2xl font-bold">

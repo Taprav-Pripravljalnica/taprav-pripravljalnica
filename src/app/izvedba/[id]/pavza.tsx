@@ -5,67 +5,9 @@ import Link from "next/link";
 import { BellRing, Coffee, Hourglass, ListTodo, Play } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { formatCas } from "@/lib/izvedba";
-import { Stevec } from "@/components/stevec";
 import { alarm } from "@/lib/alarm";
 import type { useIzvedba } from "./use-izvedba";
-import type { Skupno } from "./izvedba-zaslon";
-import { Dialog } from "./deli";
 import { drugaAktivnaIzvedba } from "../akcije";
-
-const HITRE_MINUTE = [10, 15, 30, 60];
-
-/** »Na čakanje«: izdelek čaka (npr. hlajenje) s timerjem; oseba lahko dela drugo nalogo. */
-export function NaCakanjeDialog({ s, zapri }: { s: Skupno; zapri: () => void }) {
-  const B = useB();
-  const korak = s.koraki.find((k) => k.korakSt === s.iz.stanje.trenutniKorakSt);
-  const [minut, setMinut] = useState(korak?.timerMin ?? 30);
-  const [razlog, setRazlog] = useState("");
-
-  return (
-    <Dialog
-      naslov={B.izvedba.naCakanjeNaslov}
-      zapri={zapri}
-      gumb={
-        <button
-          type="button"
-          disabled={!(minut >= 1)}
-          onClick={() => {
-            s.iz.dodaj({ vrsta: "na_cakanje", minut: Math.round(minut), razlog: razlog.trim() });
-            zapri();
-          }}
-          className="flex min-h-14 flex-1 items-center justify-center gap-2 rounded-xl bg-green-700 px-6 text-xl font-bold text-white active:bg-green-800 disabled:opacity-40 md:flex-none"
-        >
-          <Hourglass size={24} /> {B.izvedba.postaviNaCakanje}
-        </button>
-      }
-    >
-      <p className="text-lg text-gray-700">{B.izvedba.naCakanjePojasnilo}</p>
-      <div className="flex flex-wrap gap-2">
-        {HITRE_MINUTE.map((m) => (
-          <button
-            key={m}
-            type="button"
-            onClick={() => setMinut(m)}
-            className={`min-h-14 min-w-12 rounded-xl px-3 text-xl font-bold ${minut === m ? "bg-green-700 text-white" : "bg-gray-200"}`}
-          >
-            {m}
-          </button>
-        ))}
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xl font-semibold">{B.izvedba.minut}</span>
-        <Stevec oznaka={B.izvedba.minut} korak={5} min={1} vrednost={minut} onChange={setMinut} />
-      </div>
-      <input
-        value={razlog}
-        onChange={(e) => setRazlog(e.target.value)}
-        placeholder={B.izvedba.razlogCakanja}
-        aria-label={B.izvedba.razlogCakanja}
-        className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
-      />
-    </Dialog>
-  );
-}
 
 /** Med pavzo: čez cel zaslon, en velik gumb za nadaljevanje. */
 export function PavzaPrekrivalo({ iz, izvedbaId, razlog }: { iz: ReturnType<typeof useIzvedba>; izvedbaId: string; razlog: string }) {

@@ -91,7 +91,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 #### Zaslon 3: Delovni način
 - Potrjevanje KKT spodaj ne velja več (spremenjeno 14. 12. 2026, glej »Poenostavitev«).
 - Lasten celozaslonski način, ki **ves čas ostane odprt med delom**. Zaslon ne ugasne (Screen Wake Lock API).
-- **Trenutni korak čez večino zaslona, velika pisava**, z natančnimi količinami za to šaržo. Prejšnji koraki zgoraj zatemnjeni in odkljukani, naslednji 1–2 koraka spodaj manjša in bleda, da se lahko pripravi naprej. Brez scrollanja in iskanja.
+- **Trenutni korak čez večino zaslona, velika pisava**, z natančnimi količinami za to šaržo. Prejšnji koraki se ne kažejo; gumb »Prejšnji korak« (tudi na zaključku) vrne nazaj, v dnevnik se zapiše nov začetek koraka in časi se seštejejo (spremenjeno 16. 12. 2026). Naslednji 1–2 koraka spodaj manjša in bleda, da se lahko pripravi naprej. Brez scrollanja in iskanja.
 - **Čim manj korakov** – en korak = ena logična enota dela (npr. »Natehtaj in zmešaj …«), ne vsaka sestavina posebej.
 - Korak ima lahko **KKT preverjanja** (v koraku, ne ločeni koraki). KKT je vedno zavestna potrditev, nikoli samodejna:
   - brez KKT: velik gumb »Naprej«; ena KKT: gumb z njenim besedilom (»✓ Homogeno, brez grudic → naprej«); več KKT: vsaka se potrdi posebej, nato se odklene »Naprej«;
@@ -100,7 +100,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 - **Pogojni koraki**: korak se prikaže samo, če velja pogoj (npr. »vrečke za KT« samo, če je količina za KT > 0). Pakiranje po logiki naročila: **najprej količina za kupca z naročilom (vrečke KT), ostanek v omačnice**.
 - Korak ima lahko **timer** (npr. hlajenje 30 min) in **video ali sliko** postopka (povezava, neobvezno).
 - Ob vsakem »Naprej« se zabeleži **čas koraka** (začetek, konec).
-- Gumbi vedno vidni: **Pavza** (en gumb brez razloga: »Pavza« ustavi čas, »Nadaljuj« ga nadaljuje; zabeleži se začetek in konec), **Na čakanje** (ločeno od pavze: čaka izdelek, ne oseba; naloga gre na čakanje s timerjem, uporabnik lahko začne drugo nalogo), **Odpis** (hiter vnos odpisa med receptom).
+- Gumbi (spremenjeno 16. 12. 2026): **Odpis** vedno (hiter vnos med receptom); **Premor** in **Sestavine** samo med delom. **Premor** ustavi čas osebe, med njim gre lahko na drugo nalogo. **Na čakanje** je samo v koraku s čakanjem in časom iz recepta (en pritisk, brez vpisovanja); uporabnik lahko začne drugo nalogo.
 - Faza POSPRAVLJANJE: zadnji korak(i) recepta so označeni kot pospravljanje, njihov čas se beleži posebej.
 
 #### Zaslon 4: Zaključek

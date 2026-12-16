@@ -44,14 +44,20 @@ export function meritveKoraka(
     const p = preracunaj(r, izvedba.narocilo);
     const sarz = steviloSarz(r, izvedba.narocilo, p.skupajG);
     const faktor = r.osnovnaSarzaG ? p.skupajG / r.osnovnaSarzaG : 1;
+    // Korak, na katerega se oseba vrne, je ena meritev: vsi njegovi intervali skupaj.
+    const vsote = new Map<number, number>();
     for (const m of koraki) {
       const k = m.korakSt === null || m.korakSt === undefined ? undefined : r.koraki[m.korakSt];
       if (!k || m.konec === null || !isti(k, korak) || !pogojVelja(k.pogoj, p)) continue;
       const odmor = pavze
         .filter((x) => !(k.tip === "cakanje" && x.vrsta === "cakanje"))
         .reduce((a, x) => a + Math.max(0, Math.min(m.konec!, x.konec ?? m.konec!) - Math.max(m.zacetek, x.zacetek)), 0);
+      vsote.set(m.korakSt!, (vsote.get(m.korakSt!) ?? 0) + m.konec - m.zacetek - odmor);
+    }
+    for (const [korakSt, ms] of vsote) {
+      const k = r.koraki[korakSt];
       const krat = ponovitve(k, sarz, faktor, oprema.find((o) => o.id === k.opremaId)?.kapaciteta);
-      const min = (m.konec - m.zacetek - odmor) / 60_000 / krat;
+      const min = ms / 60_000 / krat;
       if (min > 0) rezultat.push({ verzija: izvedba.receptVerzija, min });
     }
   }
