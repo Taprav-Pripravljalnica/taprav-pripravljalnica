@@ -45,9 +45,6 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
       ),
     ),
   );
-  // Moje izvedbe v teku -> gumb »Nadaljuj recept«
-  const mojeIzvedbe = u ? await p.odprteIzvedbeUporabnika(u.id) : [];
-  const izvedbaNaloge = new Map(mojeIzvedbe.filter((i) => i.planNalogaId).map((i) => [i.planNalogaId!, i.id]));
   const uporabniki = u?.vloga === "admin" ? (await p.seznamUporabnikov()).filter((x) => x.aktiven) : [];
 
   const posebne = await posebneNaloge(u, [...naloge, ...zamujene]);
@@ -66,16 +63,21 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
   const drugje = new Set(zamujene.map((n) => n.id));
   const vPlanu = [...naloge.filter((n) => !drugje.has(n.id)), ...drugiDnevi];
 
-  const vrstica = (n: PlanNaloga & { drugiDan?: boolean }, nujno = false): NalogaVTednu => {
+  const vrstica = (n: PlanNaloga & { drugiDan?: boolean }): NalogaVTednu => {
     const r = n.receptId ? recepti.get(n.receptId) : null;
     const prikaz: NalogaPrikaz = {
       ...n,
       receptIme: r?.ime ?? n.receptIme,
       kolicina: r && n.narocilo ? povzetekKolicine(r, n.narocilo) : null,
-      izvedbaId: izvedbaNaloge.get(n.id) ?? null,
       posebna: posebne.get(n.id),
     };
     const ime = n.vrsta === "obhod" ? B.zaloga.obhod : (prikaz.receptIme ?? n.besedilo ?? "");
+
+    // Brez opombe in gumbov (tuja ali končana naloga) se vrstica ne odpre.
+    const imaKaj =
+      !!n.opomba ||
+      !!prikaz.posebna?.smeObhod ||
+      (!!u && (u.vloga === "admin" || (n.status !== "koncano" && (n.status === "odprto" || n.prevzelId === u.id || !!prikaz.samodejni || !!prikaz.posebna?.smeIzdati))));
     return {
       id: n.id,
       ime: n.drugiDan ? B.osnutek.drugiDan(ime) : ime,
@@ -85,13 +87,11 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
       oseba: n.status === "koncano" ? prikaz.koncalIme : (prikaz.prevzelIme ?? prikaz.zaVlogo ?? null),
       moja: !!u && n.status !== "koncano" && (n.prevzelId === u.id || !!prikaz.kandidati?.includes(u.id)),
       drugiDan: !!n.drugiDan,
-      podrobnosti: (
+      podrobnosti: imaKaj && (
         <NalogaKartica
-          nujno={nujno}
           naloga={prikaz}
           jaz={u ? { id: u.id, vloga: u.vloga } : null}
           uporabniki={uporabniki.map((x) => ({ id: x.id, ime: x.ime }))}
-          zacniPrvi={!!u && u.vloga !== "admin" && n.datum <= dan}
         />
       ),
     };
@@ -141,18 +141,12 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
           {B.naslednji.naslov}
         </Link>
       )}
-      {(u?.vloga === "admin" || imaPravico(u, "potrdi_plan") || imaPravico(u, "ureja_zalogo")) && (
+      {/* Admin ima vse pod »Naslednji teden«; kdor ima samo pravico, potrebuje seznam tu. */}
+      {u?.vloga !== "admin" && (imaPravico(u, "potrdi_plan") || imaPravico(u, "ureja_zalogo")) && (
         <div className="flex flex-wrap justify-center gap-x-6">
-          {u?.vloga === "admin" && jeTaTeden && (
-            <Link href={`/teden/osnutek?od=${pon}`} className={povezava}>
-              {B.osnutek.naslov}
-            </Link>
-          )}
-          {(imaPravico(u, "potrdi_plan") || imaPravico(u, "ureja_zalogo")) && (
-            <Link href={`/teden/surovine?od=${pon}`} className={povezava}>
-              {B.seznam.gumbSeznam}
-            </Link>
-          )}
+          <Link href={`/teden/surovine?od=${pon}`} className={povezava}>
+            {B.seznam.gumbSeznam}
+          </Link>
         </div>
       )}
 
@@ -175,7 +169,7 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
         </details>
       )}
 
-      <TedenPlan dnevi={dnevi} nujne={nujne.map((n) => vrstica(n, true))} admin={u?.vloga === "admin"} zapriPretekle={jeTaTeden} />
+      <TedenPlan dnevi={dnevi} nujne={nujne.map((n) => vrstica(n))} admin={u?.vloga === "admin"} zapriPretekle={jeTaTeden} />
     </section>
   );
 }

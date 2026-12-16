@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { besedila } from "@/lib/jezik";
-import { dodajDni } from "@/lib/datum";
+import { danes, dodajDni, zacetekTedna } from "@/lib/datum";
 import { zahtevajAdmina } from "@/lib/seja";
 import { naslednjiTeden } from "@/lib/osnutek-streznik";
 import { pripraviTeden } from "@/lib/seznam-streznik";
@@ -12,6 +12,7 @@ import { Kopiraj } from "./kopiraj";
 
 const glavni = "flex min-h-14 w-full items-center justify-center rounded-xl bg-green-800 px-4 text-lg font-bold text-white";
 const drugi = "flex min-h-14 w-full items-center justify-center rounded-xl bg-gray-200 px-4 text-lg font-bold";
+const povezava = "flex min-h-14 items-center text-lg text-green-900 underline";
 
 function Korak({ st, naslov, narejen, children }: { st: number; naslov: string; narejen: boolean; children: ReactNode }) {
   return (
@@ -34,6 +35,7 @@ export default async function NaslednjiTeden() {
   const u = await zahtevajAdmina();
   const d = await naslednjiTeden(u);
   const potrjen = d.stanje === "potrjen";
+  const taTeden = zacetekTedna(danes());
   const seznam = potrjen ? await pripraviTeden(u, d.teden) : null;
   const zaNarociti = seznam?.vrstice.filter((v) => v.naroci > 0) ?? [];
 
@@ -86,9 +88,14 @@ export default async function NaslednjiTeden() {
               <Kopiraj besedilo={besediloNarocila(seznam.vrstice, `${B.seznam.naslovNarocila} (${d.teden})`)} />
             </>
           )}
-          {seznam && <Link href={`/teden/surovine?od=${d.teden}`} className={drugi}>{t.celSeznam}</Link>}
+          <Link href={`/teden/surovine?od=${d.teden}`} className={drugi}>{t.celSeznam}</Link>
         </Korak>
       </ol>
+      <div className="flex flex-wrap justify-center gap-x-6">
+        <span className="flex min-h-14 items-center text-lg text-gray-700">{B.plan.taTedenGumb}:</span>
+        <Link href={`/teden/osnutek?od=${taTeden}`} className={povezava}>{B.osnutek.naslov}</Link>
+        <Link href={`/teden/surovine?od=${taTeden}`} className={povezava}>{B.seznam.gumbSeznam}</Link>
+      </div>
     </section>
   );
 }

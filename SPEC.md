@@ -77,6 +77,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 #### Zaslon 1: Količina
 - **Predlagana šarža = zadnja narejena šarža** tega recepta (faktor in razdelitev). Če je količina vpisana v planu, uporabi to.
 - Možnost vpisa, koliko potrebuješ, v enotah, ki imajo smisel za recept: skupna teža (kg) ali po embalaži in kupcu (npr. »KT: 5 vrečk po 1 kg, Taprav: ostalo v omačnice« ali »Taprav: 200 omačnic«).
+- Količina, vpisana v planu, se ob začetku recepta samo pokaže in je ni mogoče spreminjati (velja tudi na strežniku; 16. 12. 2026). Izbira je le pri receptu, začetem brez plana, ali pri nalogi brez količine. Seznama sestavin na tem zaslonu ni (je na zaslonu Priprava).
 - Količina se pri nalogi z receptom v planu izbere vedno. Privzeto je izbrano »Po embalaži« (prvi gumb) s kosi, preračunanimi iz 1 batcha; recept brez embalaže ima privzeto 1 batch. V vmesniku se šarža imenuje »batch«. Kartica naloge pokaže, kaj nastane (kosi, embalaža, kupec), brez skupne teže; teža se pokaže le, če ne nastane noben cel kos.
 - Vse količine sestavin, embalaže in nalepk se preračunajo samodejno (zaokroženo na cel gram). Recept ima polje »izgube %« (privzeto 0, admin nastavi), ki se prišteje pri preračunu iz embalaže v težo.
 
@@ -358,7 +359,8 @@ Cilj: plan nastane skoraj avtomatsko, človek samo prešteje zalogo in potrdi. Z
 Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / Delajo drugi / Končano«.
 
 - Ena stran: izbrani teden (puščice), dan pod dnevom, na vseh zaslonih enako.
-- Vrstica naloge: ime, količina, kdo oziroma stanje. Kartica z gumbi se odpre ob pritisku na vrstico.
+- Vrstica naloge: ime, količina, kdo oziroma stanje. Ob pritisku na vrstico se pokažejo samo opomba in gumbi; pri prostem receptu samo »Začni recept«. Vrstica brez tega se ne odpre (16. 12. 2026).
+- Admin ima na planu samo gumb »Naslednji teden« (tam so tudi povezave na osnutek in seznam surovin tekočega tedna); kdor ima samo pravico za surovine, ima na planu »Seznam surovin«.
 - Moje naloge so odebeljene. Na vrhu plana je okvir »V teku« (moji odprti recepti in čakanja z odštevanjem); brez odprtih izvedb ga ni. Posebne strani »Moje naloge« ni (ukinjeno 15. 12. 2026). Današnji dan je obrobljen; zamujene naloge so rdeče na vrhu; pretekli dnevi tekočega tedna so zaprti.
 - Admin premika naloge med dnevi z vlečenjem. Opozorila o roku so zložena v eno vrstico.
 - `/teden` preusmeri na `/`.

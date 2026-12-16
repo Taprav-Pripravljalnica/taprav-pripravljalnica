@@ -12,8 +12,6 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Odprto
 
-- [ ] Poenostavitev, skupina 1, točka 1: »Količina« in »Priprava« v en zaslon – Jaka odloči, ker se potem čas priprave ne meri več.
-- [ ] Poenostavitev plana (skupina 2): pri receptu samo »Začni recept«, kartica ne ponavlja statusa in imena, samo gumb »Naslednji teden«, brez »Nadaljuj« v vrstici.
 - [ ] Poenostavitev (skupina 3): vsota »Skupaj« v Odpisih samo za admina, zbrisati neuporabljeni `kmalu.tsx`.
 - [ ] Opomnik za pozabljen »Končaj« (izvedba, ki ostane odprta).
 - [ ] Jaka: vpiši ciljne zaloge (Admin → Ciljna zaloga) – brez njih plan ne predlaga ničesar po zalogi.

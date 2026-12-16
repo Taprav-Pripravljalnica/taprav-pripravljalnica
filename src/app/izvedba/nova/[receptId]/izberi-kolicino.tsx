@@ -4,8 +4,9 @@ import { useMemo, useState, useTransition } from "react";
 import { Play } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { NarociloKolicine, Recept } from "@/lib/podatki/tipi";
-import { fmt, preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
+import { preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
+import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { SeSpodaj } from "@/components/se-spodaj";
 import { zacniPripravo } from "../../akcije";
 
@@ -36,19 +37,11 @@ export function IzberiKolicino({
         </p>
       )}
       {opomba && <p className="rounded-xl bg-amber-100 p-3 text-lg font-semibold text-amber-950">{opomba}</p>}
-      <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={p} />
-
-      <section className="rounded-xl border border-gray-300 px-3 py-2 text-lg">
-        <h2 className="text-xl font-bold">{B.recepti.sestavine}</h2>
-        <ul className="divide-y divide-gray-200">
-          {p.sestavine.map((s) => (
-            <li key={s.kljuc} className="flex justify-between gap-3 py-1">
-              <span>{s.ime}</span>
-              <b className="tabular-nums">{fmt(s.g)} g</b>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {izvorPredloga === "plan" ? (
+        <p className="rounded-xl border-2 border-green-900 p-4 text-2xl font-bold">{povzetekKolicine(recept, narocilo)}</p>
+      ) : (
+        <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={p} />
+      )}
 
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
       <SeSpodaj odmik={84} />

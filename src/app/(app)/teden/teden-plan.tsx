@@ -52,25 +52,33 @@ function Vrstica({ n, rocaj }: { n: NalogaVTednu; rocaj?: React.ReactNode }) {
   const B = useB();
   const koncano = n.status === "koncano";
   const stanje = n.status === "odprto" ? (n.oseba ?? B.plan.prosto) : koncano ? (n.oseba ?? B.plan.status.koncano) : [n.oseba, B.plan.status[n.status]].filter(Boolean).join(" · ");
+  const glava = `flex min-h-14 items-center gap-2 py-2 ${koncano ? "text-gray-500" : ""}`;
+  const besedilo = (
+      <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        <span className={`flex items-center gap-1 text-lg leading-tight ${n.moja ? "font-bold" : ""}`}>
+          {n.recept && <BookOpen size={18} className="shrink-0 text-green-900" />}
+          <span className="min-w-0 break-words">{n.ime}</span>
+        </span>
+        <span className="text-base text-gray-600 sm:shrink-0 sm:text-right">
+          {koncano && "✓ "}
+          {[n.kolicina, stanje].filter(Boolean).join(" · ")}
+        </span>
+      </span>
+  );
   return (
     <div className="flex items-start border-t border-gray-200">
       {rocaj}
-      <details className="group min-w-0 flex-1">
-        <summary className={`flex min-h-14 cursor-pointer list-none items-center gap-2 py-2 ${koncano ? "text-gray-500" : ""}`}>
-          <ChevronRight size={20} className="shrink-0 text-gray-500 group-open:rotate-90" />
-          <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-            <span className={`flex items-center gap-1 text-lg leading-tight ${n.moja ? "font-bold" : ""}`}>
-              {n.recept && <BookOpen size={18} className="shrink-0 text-green-900" />}
-              <span className="min-w-0 break-words">{n.ime}</span>
-            </span>
-            <span className="text-base text-gray-600 sm:shrink-0 sm:text-right">
-              {koncano && "✓ "}
-              {[n.kolicina, stanje].filter(Boolean).join(" · ")}
-            </span>
-          </span>
-        </summary>
-        <div className="pb-3">{n.podrobnosti}</div>
-      </details>
+      {n.podrobnosti ? (
+        <details className="group min-w-0 flex-1">
+          <summary className={`${glava} cursor-pointer list-none`}>
+            <ChevronRight size={20} className="shrink-0 text-gray-500 group-open:rotate-90" />
+            {besedilo}
+          </summary>
+          <div className="pb-3">{n.podrobnosti}</div>
+        </details>
+      ) : (
+        <div className={`${glava} min-w-0 flex-1 pl-7`}>{besedilo}</div>
+      )}
     </div>
   );
 }

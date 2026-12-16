@@ -6,7 +6,7 @@ import { zahtevajPrijavo } from "@/lib/seja";
 import { vJeziku } from "@/lib/prevod-streznik";
 import { IzberiKolicino } from "./izberi-kolicino";
 
-// Zaslon 1: količina. Če je količina vpisana v planu, velja ta;
+// Zaslon 1: količina. Če je količina vpisana v planu, velja ta in se ne spreminja;
 // sicer predlog = zadnja narejena šarža tega recepta.
 export default async function NovaIzvedba({ params, searchParams }: PageProps<"/izvedba/nova/[receptId]">) {
   const { receptId } = await params;

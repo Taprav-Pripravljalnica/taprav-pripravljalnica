@@ -138,15 +138,18 @@ export async function zacniIzvedbo(
   const p = await podatki();
   const recept = await p.receptPoId(receptId);
   if (!recept || !recept.aktiven) throw new NapakaIzvedbe("Recept ne obstaja.");
-  const izracun = preracunaj(recept, narocilo);
-  if (izracun.skupajG <= 0) throw new NapakaIzvedbe("Količina mora biti večja od 0.");
 
   const aktivna = await aktivnaIzvedba(u);
   if (aktivna) throw new NapakaIzvedbe(B.izvedba.zeAktivna(aktivna.recept?.ime ?? "recept"));
 
+  // Količina, vpisana v planu, velja (naprava je ne more spremeniti).
+  const n = planNalogaId ? await p.planNalogaPoId(planNalogaId) : null;
+  narocilo = n?.receptId === receptId && n.narocilo ? n.narocilo : narocilo;
+  const izracun = preracunaj(recept, narocilo);
+  if (izracun.skupajG <= 0) throw new NapakaIzvedbe("Količina mora biti večja od 0.");
+
   // Izvedba iz plana dela: naloga mora biti odprta ali prevzeta od tebe.
   if (planNalogaId) {
-    const n = await p.planNalogaPoId(planNalogaId);
     if (!n || n.receptId !== receptId) throw new NapakaIzvedbe("Naloga v planu ne obstaja.");
     if (n.status === "odprto") {
       if (!(await p.prevzemiNalogo(planNalogaId, u.id))) throw new NapakaIzvedbe("Nalogo je medtem prevzel nekdo drug.");

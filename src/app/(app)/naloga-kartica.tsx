@@ -3,9 +3,8 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, BookOpen, Check, Hand, Pencil, Play, Trash2, Undo2, UserCheck } from "lucide-react";
+import { Check, Hand, Pencil, Play, Trash2, Undo2 } from "lucide-react";
 import { useB } from "@/components/jezik";
-import type { PlanNaloga } from "@/lib/podatki/tipi";
 import type { NalogaZLastnikom } from "@/lib/urnik";
 import type { PosebnaNaloga } from "@/lib/zaloga-streznik";
 import {
@@ -19,15 +18,7 @@ import {
   type RezultatPlana,
 } from "./plan-akcije";
 
-export type NalogaPrikaz = NalogaZLastnikom & { kolicina: string | null; izvedbaId: string | null; posebna?: PosebnaNaloga; drugiDan?: boolean };
-
-const BARVE: Record<PlanNaloga["status"], string> = {
-  odprto: "border-gray-300 bg-white",
-  prevzeto: "border-green-400 bg-green-50",
-  v_delu: "border-green-700 bg-green-50",
-  na_cakanju: "border-amber-500 bg-amber-50",
-  koncano: "border-gray-200 bg-gray-50 opacity-70",
-};
+export type NalogaPrikaz = NalogaZLastnikom & { kolicina: string | null; posebna?: PosebnaNaloga; drugiDan?: boolean };
 
 const gumb = "flex min-h-14 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold";
 
@@ -35,12 +26,7 @@ export function NalogaKartica({
   naloga: n,
   jaz,
   uporabniki,
-  nujno = false,
-  zacniPrvi = false,
 }: {
-  nujno?: boolean;
-  /** Zaposleni, današnja prosta naloga z receptom: glavni gumb je »Začni recept«. */
-  zacniPrvi?: boolean;
   naloga: NalogaPrikaz;
   jaz: { id: string; vloga: "admin" | "uporabnik" } | null;
   uporabniki: { id: string; ime: string }[];
@@ -62,46 +48,9 @@ export function NalogaKartica({
 
   const moja = jaz && n.prevzelId === jaz.id;
   const admin = jaz?.vloga === "admin";
-  const prviZacni = zacniPrvi && n.status === "odprto" && !!n.receptId;
-  const ime = n.vrsta === "obhod" ? B.zaloga.obhod : (n.receptIme ?? n.besedilo ?? "");
-
   return (
-    <article
-      className={`flex flex-col gap-3 rounded-xl border-2 p-4 ${BARVE[n.status]} ${
-        nujno ? "!border-4 !border-red-600 !bg-red-50" : ""
-      }`}
-    >
-      {nujno && (
-        <span className="flex items-center gap-2 self-start rounded-full bg-red-600 px-3 py-1 text-sm font-semibold text-white">
-          <AlertTriangle size={18} /> {B.plan.nujno}
-        </span>
-      )}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col">
-          <span className="flex items-center gap-2 text-xl font-bold">
-            {n.receptId && <BookOpen size={22} className="shrink-0 text-green-900" />}
-            {n.drugiDan ? B.osnutek.drugiDan(ime) : ime}
-          </span>
-          <span className="text-lg text-gray-700">{n.kolicina ?? (n.receptId ? B.plan.brezKolicine : "")}</span>
-          {n.opomba && <span className="text-lg italic text-gray-700">{n.opomba}</span>}
-        </div>
-        <span className="shrink-0 rounded-full bg-white/70 px-3 py-1 text-sm font-semibold">
-          {B.plan.status[n.status]}
-        </span>
-      </div>
-
-      {n.prevzelIme && n.status !== "koncano" && (
-        <p className="flex items-center gap-2 text-lg font-semibold text-green-900">
-          <UserCheck size={22} /> {n.samodejni ? `${n.prevzelIme} · ${n.vlogaIme}` : B.plan.prevzel(n.prevzelIme)}
-        </p>
-      )}
-      {n.zaVlogo && <p className="text-lg font-semibold text-green-900">{B.plan.zaVlogo(n.zaVlogo)}</p>}
-      {n.vlogaIme && !n.samodejni && !n.zaVlogo && (
-        <p className="text-lg text-gray-700">
-          {B.plan.privzeto(n.privzetiLastnikIme ? `${n.vlogaIme} (${n.privzetiLastnikIme})` : n.vlogaIme)}
-        </p>
-      )}
-      {n.status === "koncano" && n.koncalIme && <p className="text-lg text-gray-700">{B.plan.koncal(n.koncalIme)}</p>}
+    <div className="flex flex-col gap-3">
+      {n.opomba && <p className="text-lg italic text-gray-700">{n.opomba}</p>}
 
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
 
@@ -137,33 +86,26 @@ export function NalogaKartica({
 
       {jaz && n.status !== "koncano" && (
         <div className="flex flex-wrap gap-2">
-          {(n.status === "odprto" || (n.samodejni && !moja)) && (
+          {/* Pri odprtem receptu je samo »Začni recept« (nalogo sam prevzame). */}
+          {((n.status === "odprto" && !n.receptId) || (n.status !== "odprto" && n.samodejni && !moja)) && (
             <button
               type="button"
               disabled={poteka}
               onClick={() => izvedi(() => prevzemiNalogo(n.id))}
-              className={`${gumb} disabled:opacity-40 ${
-                prviZacni ? "order-last w-full text-green-900 underline" : "flex-1 bg-green-800 text-white active:bg-green-900"
-              }`}
+              className={`${gumb} flex-1 bg-green-800 text-white active:bg-green-900 disabled:opacity-40`}
             >
-              <Hand size={24} /> {prviZacni ? B.plan.prevzemiPozneje : B.plan.prevzemi}
+              <Hand size={24} /> {B.plan.prevzemi}
             </button>
           )}
 
           {n.receptId && (n.status === "odprto" || (moja && n.status === "prevzeto")) && (
             <Link
               href={`/izvedba/nova/${n.receptId}?naloga=${n.id}`}
-              className={`${gumb} flex-1 ${n.status === "odprto" && !prviZacni ? "bg-gray-200" : "bg-green-800 text-white"}`}
+              className={`${gumb} flex-1 bg-green-800 text-white`}
             >
               <Play size={24} /> {B.plan.zacniRecept}
             </Link>
           )}
-          {moja && n.izvedbaId && (
-            <Link href={`/izvedba/${n.izvedbaId}`} className={`${gumb} flex-1 bg-green-800 text-white`}>
-              <Play size={24} /> {B.plan.nadaljuj}
-            </Link>
-          )}
-
           {(moja || admin) && !n.receptId && !n.vrsta && n.status !== "odprto" && (
             <button
               type="button"
@@ -235,6 +177,6 @@ export function NalogaKartica({
             <Undo2 size={22} /> {brisem ? B.plan.razveljaviVprasanje : B.plan.razveljavi}
           </button>
         )}
-    </article>
+    </div>
   );
 }

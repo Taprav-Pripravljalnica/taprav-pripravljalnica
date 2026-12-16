@@ -117,6 +117,20 @@ describe("izvedba na strežniku (lokalna baza)", () => {
     expect(await s.aktivnaIzvedba(marko!, a)).toBeNull();
   });
 
+  it("količina iz plana velja, tudi če naprava pošlje drugo", async () => {
+    const p = await podatki();
+    const sara = (await p.seznamUporabnikov()).find((x) => x.ime === "Sara")!;
+    const nalogaId = await p.dodajPlanNalogo({
+      datum: "2031-03-03",
+      receptId,
+      besedilo: null,
+      narocilo: { nacin: "sarze", sarze: 2, kosi: {} },
+      opomba: null,
+    });
+    const id = await s.zacniIzvedbo(sara, receptId, { nacin: "sarze", sarze: 1, kosi: {} }, nalogaId);
+    expect((await p.izvedbaPoId(id))!.planiranoG).toBe(2 * 17220);
+  });
+
   it("odprte izvedbe uporabnika", async () => {
     const p = await podatki();
     const odprte = await p.odprteIzvedbeUporabnika(ana!.id);
