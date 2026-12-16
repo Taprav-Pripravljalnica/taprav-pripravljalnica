@@ -92,6 +92,7 @@ export const sl = {
     opomba: "Opomba (kupec, posebnosti …)",
     shrani: "Dodaj v plan",
     vTeku: "V teku",
+    seDelas: "Še delaš? Ne pozabi na »Končaj«.",
     pogledDanes: "Danes",
     pogledTeden: "Teden",
     tedenNaslov: (od: string, do_: string) => `Teden ${od} – ${do_}`,
@@ -157,8 +158,9 @@ export const sl = {
     kolikoCasa: (ime: string) => `Koliko časa je pomagal(a) ${ime}?`,
     vesCas: "Ves čas",
     receptZaDva: "Recept je za 2 osebi. Če ti ni nihče pomagal, kar zaključi.",
-    siBilOdsoten: "Si bil(a) vmes odsoten/na?",
-    trajaloJe: (m: number) => `Trajalo je ${m} min, kar je precej več kot običajno. Če si pozabil(a) na premor, izberi, koliko ga je bilo.`,
+    dolgCas: (t: string) => `Čas dela je zelo dolg: ${t}`,
+    resTrajalo: "Res je toliko trajalo",
+    pozabilPritisniti: "Pozabil(a) sem pritisniti",
     odpis: "Odpis",
     preklici: "Prekliči izvedbo",
     preklicVprasanje: "Res prekličeš to izvedbo? Čas se ne bo štel.",
@@ -810,6 +812,8 @@ export const sl = {
   },
 
   rezultati: {
+    predolg: "predolgo",
+    casNeSteje: "Čas ni štet (pozabljen »Končaj«)",
     moji: "Moje izvedbe",
     vse: "Vse izvedbe",
     od: "Od",

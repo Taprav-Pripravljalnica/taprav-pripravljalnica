@@ -139,3 +139,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 16. 12. 2026 | Med receptom: »Na čakanje« je samo gumb v koraku s čakanjem (ne v spodnji vrstici); »Premor« samo med delom. Prejšnji koraki se ne kažejo, je pa gumb za korak nazaj. |
 | 16. 12. 2026 | Količina iz plana dela se ob začetku recepta ne izbira. Plan: brez ponavljanja v kartici, pri prostem receptu samo »Začni recept«, admin ima samo gumb »Naslednji teden«. Čas priprave se še meri (dva zaslona ostaneta). |
 | 16. 12. 2026 | Delo, narejeno brez aplikacije, se na nalogi samo potrdi (»Narejeno«): gre v zalogo, čas se ne meri, za marže velja standardni čas, v meritve ne gre. |
+| 16. 12. 2026 | Pozabljen »Končaj«: meja je 2-krat standard in vsaj 30 min čez (brez standarda 4 ure). Zaposleni ob zaključku izbere »res je trajalo« ali »pozabil sem« (čas ne šteje). Recept se nikoli ne konča sam. Zamenja vprašanje o pozabljenem premoru (14. 12.). |

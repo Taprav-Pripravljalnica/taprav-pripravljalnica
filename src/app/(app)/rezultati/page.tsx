@@ -16,7 +16,7 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
   const u = await zahtevajPravico("vidi_cene", "/rezultati");
   const admin = u.vloga === "admin";
   const f = preberiFilter(await searchParams);
-  const { vrstice, povprecja, stroski } = await rezultati(u, f);
+  const { vrstice, povprecja, stroski, casNeSteje } = await rezultati(u, f);
   const smeCene = imaPravico(u, "vidi_cene");
   const evro = (n: number) =>
     new Intl.NumberFormat(B.locale, { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
@@ -136,6 +136,21 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
 
       {vrstice.length === 0 && <p className="text-xl text-gray-600">{B.rezultati.ni}</p>}
 
+      {casNeSteje.length > 0 && (
+        <details className="rounded-xl border border-gray-300 px-4">
+          <summary className="flex min-h-10 cursor-pointer items-center text-lg font-semibold">
+            {B.rezultati.casNeSteje} ({casNeSteje.length})
+          </summary>
+          <ul className="flex flex-col gap-1 pb-3">
+            {casNeSteje.map((x) => (
+              <li key={x.id}>
+                {datum.format(x.konec)} · {x.oseba} · {x.recept} · <span className="font-mono">{min(x.tekelMs)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
       {povprecja.length > 0 && (
         <div className="flex flex-col gap-2">
           <h2 className="text-2xl font-bold">{B.rezultati.povprecja}</h2>
@@ -217,7 +232,10 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
                     <td className="p-2 text-right font-mono tabular-nums whitespace-nowrap">
                       {min(v.casi.priprava)} / {min(v.casi.delo)} / {min(v.casi.pospravljanje)}
                     </td>
-                    <td className="p-2 text-right font-mono font-bold tabular-nums">{min(v.casi.skupaj)}</td>
+                    <td className="p-2 text-right font-mono font-bold tabular-nums">
+                      {min(v.casi.skupaj)}
+                      {v.predolg && <span className="block font-sans text-sm text-red-700">{B.rezultati.predolg}</span>}
+                    </td>
                     <td className="p-2 text-right font-mono tabular-nums">
                       {v.stdMs ? `${v.ocena.length ? "≈ " : ""}${min(v.stdMs)}` : "–"}
                       {v.ocena.length > 0 && <span className="block font-sans text-sm text-amber-900">{B.standard.ocena(v.ocena)}</span>}
@@ -252,6 +270,7 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
                 {admin && <span className="text-lg">{v.oseba}</span>}
                 <span className="text-lg">
                   {B.rezultati.cas}: <b className="font-mono">{min(v.casi.skupaj)}</b>
+                  {v.predolg && <span className="text-base font-semibold text-red-700"> ({B.rezultati.predolg})</span>}
                   {v.stdMs ? ` / ${v.ocena.length ? "≈ " : ""}${min(v.stdMs)} · ` : " "}
                   {v.ocena.length ? <span className="text-base text-amber-900">{B.standard.ocena(v.ocena)}</span> : odstopanje(v.odstopanjePct)}
                 </span>

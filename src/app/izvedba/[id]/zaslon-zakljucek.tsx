@@ -5,7 +5,7 @@ import { CheckCircle2 } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
 import { fmt } from "@/lib/preracun";
-import { standardIzvedbe } from "@/lib/standard";
+import { predolgCas, standardIzvedbe } from "@/lib/standard";
 import { Stevec } from "@/components/stevec";
 import type { Pomocnik } from "@/lib/izvedba";
 import type { Skupno } from "./izvedba-zaslon";
@@ -18,7 +18,8 @@ export interface VnosZakljucka {
   teza?: number;
   komentar?: string;
   pomocniki?: Pomocnik[];
-  odsoten?: number;
+  /** Odgovor pri predolgem času: ali izmerjeni čas šteje. */
+  casSteje?: boolean;
 }
 
 export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<SetStateAction<VnosZakljucka>>] }) {
@@ -35,7 +36,6 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
   const [teza, setTeza] = polje("teza", preracun.skupajG);
   const [komentar, setKomentar] = polje("komentar", "");
   const [pomocniki, setPomocniki] = polje("pomocniki", []);
-  const [odsoten, setOdsoten] = polje("odsoten", 0);
 
   const izplenG = imaEmbalazo ? preracun.embalaza.reduce((v, e) => v + (kosi[e.kljuc] ?? 0) * e.vsebinaG, 0) : teza;
   const pct = s.izvedba.planiranoG > 0 ? (izplenG / s.izvedba.planiranoG) * 100 : 0;
@@ -43,22 +43,10 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
   const casi = casiPoFazah(iz.stanje, iz.zdaj, recept.koraki);
   const std = standardIzvedbe(recept, s.izvedba.narocilo, s.oprema);
 
-  // Precej dlje od standarda: verjetno pozabljen premor.
-  const skupajMin = casi.skupaj / 60_000;
-  const predolgo = !!std.skupaj && skupajMin > std.skupaj * 1.5 && skupajMin - std.skupaj >= 15;
+  const predolgo = predolgCas(casi.skupaj, std.skupaj);
   const zaDva = recept.koraki.some((k) => (k.minOseb ?? 1) > 1);
   const gumb = (izbran: boolean) =>
     `min-h-14 rounded-xl border-2 px-4 text-xl font-semibold ${izbran ? "border-green-700 bg-green-700 text-white" : "border-gray-300 bg-white"}`;
-
-  // Odsotnost se odšteje od najdaljšega koraka (tam je bil premor najverjetneje pozabljen).
-  function najdaljsiKorak() {
-    const koraki = [...new Set(iz.stanje.koraki.map((k) => k.korakSt))].filter(
-      (st) => st === null || recept.koraki[st]?.tip !== "cakanje",
-    );
-    const trajanje = (st: number | null) =>
-      iz.stanje.koraki.filter((k) => k.korakSt === st).reduce((v, k) => v + (k.konec ?? iz.zdaj) - k.zacetek, 0);
-    return koraki.sort((a, b) => trajanje(b) - trajanje(a))[0] ?? null;
-  }
 
   function koncaj() {
     iz.dodaj({
@@ -67,7 +55,7 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
       izplenG: imaEmbalazo ? null : teza,
       komentar,
       pomocniki,
-      ...(predolgo && odsoten ? { odsoten: { min: odsoten, korakSt: najdaljsiKorak() } } : {}),
+      ...(predolgo && vnos.casSteje === false ? { casNeStej: true } : {}),
     });
   }
 
@@ -151,16 +139,19 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
 
         {predolgo && (
           <section className="flex flex-col gap-3 rounded-xl border-2 border-amber-600 bg-amber-50 p-4">
-            <h2 className="text-2xl font-bold">{B.izvedba.siBilOdsoten}</h2>
-            <p className="text-lg">{B.izvedba.trajaloJe(Math.round(skupajMin))}</p>
+            <h2 className="text-2xl font-bold">{B.izvedba.dolgCas(formatCas(casi.skupaj))}</h2>
             <div className="flex flex-wrap gap-2">
-              {[0, 15, 30, 45, 60]
-                .filter((m) => m < skupajMin)
-                .map((m) => (
-                  <button key={m} type="button" aria-pressed={odsoten === m} onClick={() => setOdsoten(m)} className={gumb(odsoten === m)}>
-                    {m === 0 ? B.izvedba.ne : `${m} min`}
-                  </button>
-                ))}
+              {([true, false] as const).map((v) => (
+                <button
+                  key={String(v)}
+                  type="button"
+                  aria-pressed={vnos.casSteje === v}
+                  onClick={() => setVnos((x) => ({ ...x, casSteje: v }))}
+                  className={gumb(vnos.casSteje === v)}
+                >
+                  {v ? B.izvedba.resTrajalo : B.izvedba.pozabilPritisniti}
+                </button>
+              ))}
             </div>
           </section>
         )}
@@ -231,7 +222,7 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
       </main>
 
       <SpodnjaVrstica s={s}>
-        <GlavniGumb onClick={koncaj}>
+        <GlavniGumb onClick={koncaj} disabled={predolgo && vnos.casSteje === undefined}>
           <CheckCircle2 size={30} /> {B.izvedba.koncaj}
         </GlavniGumb>
       </SpodnjaVrstica>

@@ -1,10 +1,12 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { CheckCircle2, WifiOff } from "lucide-react";
 import { useB } from "@/components/jezik";
-import type { Dogodek } from "@/lib/izvedba";
+import { casiPoFazah, type Dogodek } from "@/lib/izvedba";
+import { predolgCas, standardIzvedbe } from "@/lib/standard";
+import { alarm } from "@/lib/alarm";
 import type { IzvedbaPodatki, MoznostiOdpisa, Odpis, ReceptVsebina, Oprema } from "@/lib/podatki/tipi";
 import { pogojVelja, preracunaj, razlogCakanja } from "@/lib/preracun";
 import { useIzvedba } from "./use-izvedba";
@@ -52,6 +54,12 @@ function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, oprema, mozn
   const skupno = { izvedba, recept, odpisi, oprema, moznostiOdpisa, admin, sodelavci, preracun, koraki, iz, dodanOdpis: (o: Odpis) => setOdpisi((x) => [...x, o]) };
 
   const { status } = iz.stanje;
+  // En zvok, ko čas dela uide daleč čez običajnega (verjetno pozabljen »Končaj«).
+  const std = useMemo(() => standardIzvedbe(recept, izvedba.narocilo, oprema).skupaj, [recept, izvedba.narocilo, oprema]);
+  const predolgo = status === "delo" && predolgCas(casiPoFazah(iz.stanje, iz.zdaj, recept.koraki).skupaj, std);
+  useEffect(() => {
+    if (predolgo) alarm();
+  }, [predolgo]);
 
   return (
     <>

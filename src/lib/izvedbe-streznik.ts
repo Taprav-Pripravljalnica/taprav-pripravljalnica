@@ -112,6 +112,7 @@ export function preveriDogodek(x: unknown): Dogodek | null {
         komentar: typeof d.komentar === "string" ? d.komentar.slice(0, 2000) : "",
         ...(Array.isArray(d.pomocniki) ? { pomocniki: d.pomocniki.slice(0, 10).flatMap(preveriPomocnika) } : {}),
         ...preveriOdsotnost(d.odsoten),
+        ...(d.casNeStej === true ? { casNeStej: true } : {}),
       };
       break;
     }
@@ -322,7 +323,8 @@ export async function zapisiDogodke(u: Uporabnik, izvedbaId: string, prejeti: un
     izplenG,
     izplenPct: izplenG !== null && izvedba.planiranoG > 0 ? Math.round((izplenG / izvedba.planiranoG) * 1000) / 10 : null,
     komentar: s.zakljucek?.komentar || null,
-    koraki: s.koraki,
+    // Čas, ki ne šteje, se ne shrani (kot »Narejeno«); v dnevniku dogodkov ostane.
+    koraki: s.zakljucek?.casNeStej ? [] : s.koraki,
     pavze: s.pavze,
     // Besedilo in meje KKT iz verzije recepta, po kateri se dela (evidenca je v slovenščini)
     odstopanja: s.odstopanja.map((o) => {

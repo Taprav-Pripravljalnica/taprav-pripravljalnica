@@ -51,8 +51,8 @@ export async function posnemiStrosekIzvedbe(izvedbaId: string, izracunalId: stri
 
   const std = standardIzvedbe(recept, izvedba.narocilo, await p.seznamOpreme());
   const planiran = izracunajStrosek({ recept, preracun: pr, cene, nastavitve, imenaSurovin, delovniMin: std.osebaMin, brezCasa: std.brezCasa });
-  // Brez aplikacije ni izmerjenega časa: tudi dejanski strošek dela je po standardu.
-  const brezAplikacije = !!stanje.zakljucek?.brezAplikacije;
+  // Brez aplikacije ali po pozabljenem »Končaj« ni uporabnega časa: tudi dejanski strošek dela je po standardu.
+  const brezAplikacije = !!(stanje.zakljucek?.brezAplikacije || stanje.zakljucek?.casNeStej);
   const delovniMin = brezAplikacije ? std.osebaMin : merjenoMin;
   const dejanski = izracunajDejanskiStrosek({
     recept,

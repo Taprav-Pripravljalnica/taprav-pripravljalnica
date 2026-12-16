@@ -2,7 +2,7 @@
 // po receptu in osebi. Čista logika (testirana posebej).
 
 import { casiPoFazah, type CasiPoFazah, type StanjeIzvedbe } from "./izvedba";
-import { standardIzvedbe, type ManjkaZaStandard } from "./standard";
+import { predolgCas, standardIzvedbe, type ManjkaZaStandard } from "./standard";
 import type { IzvedbaZaRezultate, Oprema, ReceptVsebina } from "./podatki/tipi";
 
 export interface VrsticaRezultata {
@@ -16,6 +16,8 @@ export interface VrsticaRezultata {
   planiranoKg: number;
   casi: CasiPoFazah; // ms
   stdMs: number | null; // standard za to količino (skupaj)
+  /** Čas čisto izven običajnega (oseba je potrdila, da je res toliko trajalo). */
+  predolg: boolean;
   /** Zakaj je standard samo ocena; prazno = ni ocena. */
   ocena: ManjkaZaStandard[];
   odstopanjePct: number | null; // + = počasneje od standarda
@@ -54,6 +56,7 @@ export function vrsticaRezultata(
     planiranoKg: i.planiranoG / 1000,
     casi,
     stdMs,
+    predolg: predolgCas(casi.skupaj, stdMs && stdMs / 60_000),
     ocena,
     odstopanjePct: stdMs && !ocena.length ? Math.round(((casi.skupaj - stdMs) / stdMs) * 1000) / 10 : null,
     izplenG: i.izplenG,

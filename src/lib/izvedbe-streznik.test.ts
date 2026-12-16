@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { predolgCas } from "./standard";
 
 vi.mock("server-only", () => ({}));
 process.env.LOKALNA_BAZA = ":memory:";
@@ -142,6 +143,31 @@ describe("izvedba na strežniku (lokalna baza)", () => {
     await s.zapisiDogodke(sara, id, [dog(Date.now(), { vrsta: "pavza", tip: "pavza" })]);
     const druga = await s.zacniIzvedbo(sara, receptId, { nacin: "sarze", sarze: 1, kosi: {} }, nic);
     expect((await p.izvedbaPoId(druga))!.planiranoG).toBe(17220);
+  });
+
+  it("pozabljen »Končaj«: čas ne šteje – brez korakov, dnevnik in izplen ostaneta", async () => {
+    const p = await podatki();
+    const vodja = (await p.seznamUporabnikov()).find((x) => x.ime === "Vodja izmene")!;
+    const id = await s.zacniIzvedbo(vodja, receptId, { nacin: "sarze", sarze: 1, kosi: {} });
+    await s.zapisiDogodke(vodja, id, [
+      dog(Date.now(), { vrsta: "zacni_korak", korakSt: 0, faza: "delo" }),
+      dog(Date.now(), { vrsta: "zakljucek" }),
+      dog(Date.now(), { vrsta: "koncaj", izplenKosi: { omacnica: 10 }, izplenG: null, komentar: "", casNeStej: true }),
+    ]);
+    const v = (await p.koncaneIzvedbe({ od: "2000-01-01T00:00:00Z", do_: "2100-01-01T00:00:00Z", uporabnikId: vodja.id, receptId: null }))[0];
+    expect(v.koraki).toEqual([]);
+    expect(v.izvedba.izplenG).toBeGreaterThan(0);
+    expect(await p.dogodkiIzvedbe(id)).toHaveLength(3);
+  });
+
+  it("meja za predolg čas: 2× standard in vsaj 30 min čez, brez standarda 4 ure", () => {
+    const M = 60_000;
+    expect(predolgCas(50 * M, 20)).toBe(false); // 2× da, 30 min čez še ne
+    expect(predolgCas(51 * M, 20)).toBe(true);
+    expect(predolgCas(120 * M, 60)).toBe(false);
+    expect(predolgCas(121 * M, 60)).toBe(true);
+    expect(predolgCas(240 * M, null)).toBe(false);
+    expect(predolgCas(241 * M, null)).toBe(true);
   });
 
   it("odprte izvedbe uporabnika", async () => {

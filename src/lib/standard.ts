@@ -66,3 +66,9 @@ export function standardIzvedbe(r: ReceptVsebina, narocilo: NarociloKolicine | n
   if (skupaj === null && osebaMin === 0) brezCasa = true;
   return { faze, skupaj, osebaMin, ocena, manjka: [...manjka], brezCasa };
 }
+
+/** Čas dela čisto izven običajnega (verjetno pozabljen »Končaj«): več kot 2× standard in vsaj 30 min čez; brez standarda 4 ure. */
+export function predolgCas(aktivnoMs: number, stdMin: number | null): boolean {
+  const min = aktivnoMs / 60_000;
+  return stdMin ? min > Math.max(2 * stdMin, stdMin + 30) : min > 240;
+}

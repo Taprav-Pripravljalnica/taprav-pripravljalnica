@@ -36,6 +36,8 @@ export type DogodekVsebina =
       odsoten?: { min: number; korakSt: number | null };
       /** »Narejeno« brez aplikacije: časa ni, strošek dela po standardu. Zapiše samo strežnik. */
       brezAplikacije?: boolean;
+      /** »Pozabil sem pritisniti«: izmerjeni čas ne šteje (brez korakov v Rezultatih in meritvah, strošek po standardu). */
+      casNeStej?: boolean;
     }
   | { vrsta: "preklici" }
   | { vrsta: "razveljavi" }; // zapiše samo strežnik, velja tudi po koncu
@@ -171,7 +173,7 @@ export function stanjeIzDnevnika(zacetek: number, dnevnik: Dogodek[]): StanjeIzv
         s.konec = d.cas;
         s.status = d.vrsta === "koncaj" ? "koncano" : "preklicano";
         if (d.vrsta === "koncaj") {
-          s.zakljucek = { vrsta: "koncaj", izplenKosi: d.izplenKosi, izplenG: d.izplenG, komentar: d.komentar, pomocniki: d.pomocniki, brezAplikacije: d.brezAplikacije };
+          s.zakljucek = { vrsta: "koncaj", izplenKosi: d.izplenKosi, izplenG: d.izplenG, komentar: d.komentar, pomocniki: d.pomocniki, brezAplikacije: d.brezAplikacije, casNeStej: d.casNeStej };
           if (d.odsoten) odstejOdsotnost(s, d.odsoten.korakSt, d.odsoten.min * 60_000);
         }
         break;

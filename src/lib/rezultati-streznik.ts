@@ -35,7 +35,7 @@ export async function rezultati(u: Uporabnik, f: ReturnType<typeof preberiFilter
     uporabnikId,
     receptId: f.recept,
   });
-  // brez korakov = »Narejeno« brez aplikacije: ni časa za primerjavo
+  // brez korakov = »Narejeno« brez aplikacije ali čas ne šteje: ni časa za primerjavo
   const surovi = vse.filter((r) => r.koraki.length > 0);
 
   // Standard iz verzije recepta, po kateri je bila izvedba narejena, za količino te izvedbe
@@ -48,5 +48,15 @@ export async function rezultati(u: Uporabnik, f: ReturnType<typeof preberiFilter
   const vrstice = surovi.map((r) => vrsticaRezultata(r, verzije.get(`${r.izvedba.receptId}:${r.izvedba.receptVerzija}`) ?? null, oprema));
   // Strošek (planiran in dejanski) samo za tiste, ki smejo videti cene
   const stroski = await posnetkiStroskov(u, vrstice.map((v) => v.id));
-  return { vrstice, povprecja: povprecja(vrstice), uporabnikId, stroski };
+  // Pozabljen »Končaj«: koliko je recept v resnici tekel (»Narejeno« ima začetek = konec).
+  const casNeSteje = vse
+    .filter((r) => !r.koraki.length && (r.izvedba.konec ?? r.izvedba.zacetek) > r.izvedba.zacetek)
+    .map((r) => ({
+      id: r.izvedba.id,
+      oseba: r.uporabnikIme,
+      recept: r.receptIme,
+      konec: r.izvedba.konec!,
+      tekelMs: r.izvedba.konec! - r.izvedba.zacetek,
+    }));
+  return { vrstice, povprecja: povprecja(vrstice), uporabnikId, stroski, casNeSteje };
 }

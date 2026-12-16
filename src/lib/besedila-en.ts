@@ -82,6 +82,7 @@ export const en: DelniPrevod = {
     opomba: "Note (customer, details …)",
     shrani: "Add to plan",
     vTeku: "In progress",
+    seDelas: "Still working? Remember to press Finish.",
     pogledDanes: "Today",
     pogledTeden: "Week",
     tedenNaslov: (od: string, do_: string) => `Week ${od} – ${do_}`,
@@ -147,8 +148,9 @@ export const en: DelniPrevod = {
     kolikoCasa: (ime: string) => `How long did ${ime} help?`,
     vesCas: "The whole time",
     receptZaDva: "This recipe is for 2 people. If nobody helped you, just finish.",
-    siBilOdsoten: "Were you away in between?",
-    trajaloJe: (m: number) => `It took ${m} min, much longer than usual. If you forgot to start a break, choose how long it was.`,
+    dolgCas: (t: string) => `Work time is very long: ${t}`,
+    resTrajalo: "It really took this long",
+    pozabilPritisniti: "I forgot to press the button",
     odpis: "Write-off",
     preklici: "Cancel production",
     preklicVprasanje: "Really cancel this production? The time will not count.",
@@ -777,6 +779,8 @@ export const en: DelniPrevod = {
   },
 
   rezultati: {
+    predolg: "too long",
+    casNeSteje: "Time not counted (forgotten Finish)",
     strosekPlan: "Cost (planned)",
     strosekDejanski: "Cost (actual)",
     naKg: "per kg",
