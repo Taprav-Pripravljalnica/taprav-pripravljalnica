@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
@@ -13,17 +13,29 @@ import { GlavniGumb, Glava, SpodnjaVrstica } from "./deli";
 import { Nazaj } from "./zaslon-delo";
 
 // Zaslon 4: zaključek. Izplen, odpis, komentar in čas proti standardu.
-export function ZaslonZakljucek(s: Skupno) {
+export interface VnosZakljucka {
+  kosi?: Record<string, number>;
+  teza?: number;
+  komentar?: string;
+  pomocniki?: Pomocnik[];
+  odsoten?: number;
+}
+
+export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<SetStateAction<VnosZakljucka>>] }) {
   const B = useB();
   const { recept, preracun, iz, odpisi } = s;
   const imaEmbalazo = recept.embalaza.length > 0;
-  const [kosi, setKosi] = useState<Record<string, number>>(() =>
-    Object.fromEntries(preracun.embalaza.map((e) => [e.kljuc, e.kosi])),
-  );
-  const [teza, setTeza] = useState(preracun.skupajG);
-  const [komentar, setKomentar] = useState("");
-  const [pomocniki, setPomocniki] = useState<Pomocnik[]>([]);
-  const [odsoten, setOdsoten] = useState(0);
+  const [vnos, setVnos] = s.vnos;
+  function polje<K extends keyof VnosZakljucka>(k: K, privzeto: NonNullable<VnosZakljucka[K]>) {
+    const nastavi = (v: SetStateAction<NonNullable<VnosZakljucka[K]>>) =>
+      setVnos((x) => ({ ...x, [k]: typeof v === "function" ? v(x[k] ?? privzeto) : v }));
+    return [vnos[k] ?? privzeto, nastavi] as const;
+  }
+  const [kosi, setKosi] = polje("kosi", Object.fromEntries(preracun.embalaza.map((e) => [e.kljuc, e.kosi])));
+  const [teza, setTeza] = polje("teza", preracun.skupajG);
+  const [komentar, setKomentar] = polje("komentar", "");
+  const [pomocniki, setPomocniki] = polje("pomocniki", []);
+  const [odsoten, setOdsoten] = polje("odsoten", 0);
 
   const izplenG = imaEmbalazo ? preracun.embalaza.reduce((v, e) => v + (kosi[e.kljuc] ?? 0) * e.vsebinaG, 0) : teza;
   const pct = s.izvedba.planiranoG > 0 ? (izplenG / s.izvedba.planiranoG) * 100 : 0;

@@ -144,7 +144,7 @@ export async function zacniIzvedbo(
 
   // Količina, vpisana v planu, velja (naprava je ne more spremeniti).
   const n = planNalogaId ? await p.planNalogaPoId(planNalogaId) : null;
-  narocilo = n?.receptId === receptId && n.narocilo ? n.narocilo : narocilo;
+  narocilo = n?.receptId === receptId && n.narocilo && preracunaj(recept, n.narocilo).skupajG > 0 ? n.narocilo : narocilo;
   const izracun = preracunaj(recept, narocilo);
   if (izracun.skupajG <= 0) throw new NapakaIzvedbe("Količina mora biti večja od 0.");
 

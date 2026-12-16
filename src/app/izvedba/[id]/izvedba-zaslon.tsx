@@ -10,7 +10,7 @@ import { pogojVelja, preracunaj, razlogCakanja } from "@/lib/preracun";
 import { useIzvedba } from "./use-izvedba";
 import { ZaslonPripravi } from "./zaslon-pripravi";
 import { ZaslonDelo } from "./zaslon-delo";
-import { ZaslonZakljucek } from "./zaslon-zakljucek";
+import { ZaslonZakljucek, type VnosZakljucka } from "./zaslon-zakljucek";
 import { PavzaPrekrivalo } from "./pavza";
 
 const naStrani = () => true;
@@ -41,6 +41,8 @@ function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, oprema, mozn
   const B = useB();
   const iz = useIzvedba(izvedba.id, izvedba.zacetek, dnevnik, casStreznika);
   const [odpisi, setOdpisi] = useState(zacetniOdpisi);
+  // Vpisano na zaključku je tu, da preživi »Prejšnji korak« in vrnitev.
+  const vnosZakljucka = useState<VnosZakljucka>({});
   const preracun = useMemo(() => preracunaj(recept, izvedba.narocilo), [recept, izvedba.narocilo]);
   // Koraki, ki pri tej količini veljajo (pogojni koraki so izpuščeni)
   const koraki = useMemo(
@@ -61,7 +63,7 @@ function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, oprema, mozn
 
       {status === "priprava" && <ZaslonPripravi {...skupno} />}
       {status === "delo" && <ZaslonDelo {...skupno} />}
-      {status === "zakljucek" && <ZaslonZakljucek {...skupno} />}
+      {status === "zakljucek" && <ZaslonZakljucek {...skupno} vnos={vnosZakljucka} />}
       {(status === "koncano" || status === "preklicano") && (
         <main className="flex flex-1 flex-col items-center justify-center gap-4 p-4 text-center">
           {status === "koncano" && <CheckCircle2 size={96} className="text-green-700" />}

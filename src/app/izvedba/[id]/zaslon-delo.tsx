@@ -38,7 +38,8 @@ export function ZaslonDelo(s: Skupno) {
   const zacetekKoraka = iz.stanje.koraki.findLast((x) => x.korakSt === k.korakSt)?.zacetek ?? 0;
   const zeCakal = iz.stanje.pavze.some((x) => x.vrsta === "cakanje" && x.zacetek >= zacetekKoraka);
   const vzporedni = lahkoZacne(koraki, i);
-  const cakanje = k.tip === "cakanje" && k.timerMin && (k.vzporedno?.includes("drugi") || !vzporedni.length) ? k.timerMin : null;
+  // Strežnik sprejme največ 24 ur; daljši zapis bi ustavil shranjevanje.
+  const cakanje = k.tip === "cakanje" && k.timerMin && (k.vzporedno?.includes("drugi") || !vzporedni.length) ? Math.min(k.timerMin, 24 * 60) : null;
 
   const besedilo = (t: string) =>
     besediloKoraka(t, recept, preracun).map((d, j) =>
@@ -143,10 +144,15 @@ export function ZaslonDelo(s: Skupno) {
 /** Vrnitev na prejšnji korak (po nesreči preskočen): v dnevnik se zapiše nov začetek, nič se ne briše. */
 export function Nazaj({ s, korak }: { s: Skupno; korak: Skupno["koraki"][number] }) {
   const B = useB();
+  // Dvojni dotik ne sme iti dva koraka nazaj (gumb ostane na istem mestu)
+  const prikazan = useRef(0);
+  useEffect(() => {
+    prikazan.current = performance.now();
+  }, [korak.korakSt]);
   return (
     <button
       type="button"
-      onClick={() => s.iz.dodaj({ vrsta: "zacni_korak", korakSt: korak.korakSt, faza: korak.faza })}
+      onClick={(e) => e.timeStamp - prikazan.current >= 700 && s.iz.dodaj({ vrsta: "zacni_korak", korakSt: korak.korakSt, faza: korak.faza })}
       className="flex min-h-14 shrink-0 items-center gap-1 self-start rounded-xl bg-gray-200 px-4 text-lg font-semibold active:bg-gray-300"
     >
       <ChevronLeft size={24} /> {B.izvedba.korakNazaj}

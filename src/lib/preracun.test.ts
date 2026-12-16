@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SMETANOVA_OMAKA as R } from "./podatki/testni-podatki";
-import { besediloKoraka, fmt, pogojVelja, preracunaj, privzetoNarocilo, razlogCakanja, vrsticeKoraka } from "./preracun";
+import { besediloKoraka, fmt, pogojVelja, preracunaj, privzetoNarocilo, razlogCakanja, vrsticeKoraka, brezDvojnikov } from "./preracun";
 
 const besedilo = (i: number, p: ReturnType<typeof preracunaj>) =>
   besediloKoraka(R.koraki[i].besedilo, R, p).map((d) => d.vsebina).join("");
@@ -127,5 +127,11 @@ describe("vrsticeKoraka", () => {
   it("brez naslova; dvopičje sredi stavka ni naslov", () => {
     expect(vrsticeKoraka("Zmešaj z metlico.")).toEqual({ naslov: null, vrstice: ["Zmešaj z metlico."] });
     expect(vrsticeKoraka("V posodo natehtaj vse te sestavine po vrsti: sol.").naslov).toBeNull();
+  });
+});
+
+describe("pripomočki", () => {
+  it("dvojnike zaradi velike začetnice ali pike pokaže enkrat", () => {
+    expect(brezDvojnikov(["velika posoda", "metlica", "Velika posoda.", "Polnilka"])).toEqual(["velika posoda", "metlica", "Polnilka"]);
   });
 });

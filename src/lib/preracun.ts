@@ -218,3 +218,9 @@ export function pogojVelja(pogoj: string | null, p: Preracun): boolean {
 export function aktivniKoraki(r: ReceptVsebina, p: Preracun): (Korak & { velja: boolean })[] {
   return r.koraki.map((k) => ({ ...k, velja: pogojVelja(k.pogoj, p) }));
 }
+
+/** Seznam brez dvojnikov, ki se razlikujejo samo v velikih začetnicah ali piki (iz uvoza receptov). */
+export function brezDvojnikov(seznam: readonly string[]): string[] {
+  const kljuc = (x: string) => x.toLowerCase().replace(/[\s.]+$/, "").trim();
+  return seznam.filter((x, i) => seznam.findIndex((y) => kljuc(y) === kljuc(x)) === i);
+}

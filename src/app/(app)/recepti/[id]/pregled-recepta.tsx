@@ -8,7 +8,7 @@ import type { PodatkiStroska } from "@/lib/stroski-streznik";
 import { izracunajStrosek } from "@/lib/strosek";
 import { standardIzvedbe } from "@/lib/standard";
 import { opisMeje } from "@/lib/kkt";
-import { aktivniKoraki, besediloKoraka, fmt, preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
+import { brezDvojnikov, aktivniKoraki, besediloKoraka, fmt, preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
 
 export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek: PodatkiStroska | null }) {
@@ -163,9 +163,9 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
         </Razdelek>
       )}
 
-      {r.pripomocki.length > 0 && (
+      {brezDvojnikov(r.pripomocki).length > 0 && (
         <Razdelek naslov={B.recepti.pripomocki}>
-          <p className="text-xl">{r.pripomocki.join(", ")}</p>
+          <p className="text-xl">{brezDvojnikov(r.pripomocki).join(", ")}</p>
         </Razdelek>
       )}
 

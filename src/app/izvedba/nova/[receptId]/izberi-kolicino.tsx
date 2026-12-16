@@ -24,20 +24,23 @@ export function IzberiKolicino({
   opomba: string | null;
 }) {
   const B = useB();
-  const [narocilo, setNarocilo] = useState<Narocilo>(() => predlog ?? privzetoNarocilo(recept));
+  // Količina, ki da 0 (npr. v receptu je zamenjana embalaža), ne velja: takrat se izbere na novo.
+  const uporaben = predlog && preracunaj(recept, predlog).skupajG > 0 ? predlog : null;
+  const izPlana = izvorPredloga === "plan" && !!uporaben;
+  const [narocilo, setNarocilo] = useState<Narocilo>(() => uporaben ?? privzetoNarocilo(recept));
   const p = useMemo(() => preracunaj(recept, narocilo), [recept, narocilo]);
   const [napaka, setNapaka] = useState<string | null>(null);
   const [poteka, zacni] = useTransition();
 
   return (
     <>
-      {izvorPredloga && (
+      {uporaben && izvorPredloga && (
         <p className="text-sm text-gray-600">
           {izvorPredloga === "plan" ? B.izvedba.predlogPlan : B.izvedba.predlogZadnja}
         </p>
       )}
       {opomba && <p className="rounded-xl bg-amber-100 p-3 text-lg font-semibold text-amber-950">{opomba}</p>}
-      {izvorPredloga === "plan" ? (
+      {izPlana ? (
         <p className="rounded-xl border-2 border-green-900 p-4 text-2xl font-bold">{povzetekKolicine(recept, narocilo)}</p>
       ) : (
         <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={p} />

@@ -4,13 +4,14 @@ import { useState } from "react";
 import { Coffee, List, Trash2, X } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
-import { fmt } from "@/lib/preracun";
+import { brezDvojnikov, fmt } from "@/lib/preracun";
 import type { Skupno } from "./izvedba-zaslon";
 import { OdpisDialog } from "./odpis-dialog";
 
 /** Sestavine z gramaturami in pripomočki, samo za branje. */
 export function SeznamSestavin({ preracun, pripomocki, brezNaslova = false }: { preracun: Skupno["preracun"]; pripomocki: string[]; brezNaslova?: boolean }) {
   const B = useB();
+  const orodje = brezDvojnikov(pripomocki);
   return (
     <>
       <h2 className="text-xl font-bold">
@@ -24,11 +25,11 @@ export function SeznamSestavin({ preracun, pripomocki, brezNaslova = false }: { 
           </li>
         ))}
       </ul>
-      {pripomocki.length > 0 && (
+      {orodje.length > 0 && (
         <>
           <h2 className="text-xl font-bold">{B.recepti.pripomocki}</h2>
           <ul className="list-inside list-disc text-lg">
-            {pripomocki.map((x, i) => (
+            {orodje.map((x, i) => (
               <li key={i}>{x}</li>
             ))}
           </ul>

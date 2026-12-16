@@ -129,6 +129,18 @@ describe("izvedba na strežniku (lokalna baza)", () => {
     });
     const id = await s.zacniIzvedbo(sara, receptId, { nacin: "sarze", sarze: 1, kosi: {} }, nalogaId);
     expect((await p.izvedbaPoId(id))!.planiranoG).toBe(2 * 17220);
+
+    // količina v planu, ki da 0 (embalaža, ki je v receptu ni več): velja izbrana
+    const nic = await p.dodajPlanNalogo({
+      datum: "2031-03-04",
+      receptId,
+      besedilo: null,
+      narocilo: { nacin: "embalaza", kosi: { stara: 10 } },
+      opomba: null,
+    });
+    await s.zapisiDogodke(sara, id, [dog(Date.now(), { vrsta: "pavza", tip: "pavza" })]);
+    const druga = await s.zacniIzvedbo(sara, receptId, { nacin: "sarze", sarze: 1, kosi: {} }, nic);
+    expect((await p.izvedbaPoId(druga))!.planiranoG).toBe(17220);
   });
 
   it("odprte izvedbe uporabnika", async () => {
