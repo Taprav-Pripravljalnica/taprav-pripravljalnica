@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Play } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { SeSpodaj } from "@/components/se-spodaj";
-import { fmt, sestavineKoraka } from "@/lib/preracun";
+import { embalazaKoraka, fmt, sestavineKoraka } from "@/lib/preracun";
 import type { Skupno } from "./izvedba-zaslon";
 import { Dialog, GlavniGumb, Glava, SeznamSestavin, SpodnjaVrstica } from "./deli";
 import { KktVrstica, stanjeKkt, type Kkt } from "./kkt";
@@ -20,7 +20,9 @@ export function ZaslonPripravi(s: Skupno) {
   // Pri pripravi samo sestavine »pred začetkom«; ostale se vzamejo pri svojem koraku.
   const zacetneSestavine = sestavineKoraka(recept, preracun, null);
   const zacetne = { ...preracun, sestavine: zacetneSestavine, skupajG: zacetneSestavine.reduce((a, x) => a + x.g, 0) };
-  const embalaza = preracun.embalaza.filter((e) => e.kosi > 0);
+  const embalaza = embalazaKoraka(recept, preracun, null).filter((e) => e.kosi > 0);
+  // Sledljivost: v zapis gre vsa embalaža, na zaslonu priprave pa samo tista brez koraka.
+  const vsaEmbalaza = preracun.embalaza.filter((e) => e.kosi > 0);
   const embalazaBesedilo = [
     ...embalaza.map((e) => `${fmt(e.kosi)} × ${e.ime}`),
     `${fmt(preracun.nalepke)} ${B.splosno.nalepk}`,
@@ -36,7 +38,9 @@ export function ZaslonPripravi(s: Skupno) {
         ...preracun.sestavine.map((x) => `${x.ime} ${fmt(x.g)} g`),
         ...(recept.pripomocki.length ? [`${B.recepti.pripomocki}: ${recept.pripomocki.join(", ")}`] : []),
         ...kktPred.map((k) => `KKT: ${stanjeKkt(iz, k).zapis}`),
-        ...(embalaza.length ? [`${B.recepti.embalaza}: ${embalazaBesedilo}`] : []),
+        ...(vsaEmbalaza.length
+          ? [`${B.recepti.embalaza}: ${[...vsaEmbalaza.map((e) => `${fmt(e.kosi)} × ${e.ime}`), `${fmt(preracun.nalepke)} ${B.splosno.nalepk}`].join(", ")}`]
+          : []),
       ],
     };
     if (prvi) iz.dodaj(zacni, { vrsta: "zacni_korak", korakSt: prvi.korakSt, faza: prvi.faza });

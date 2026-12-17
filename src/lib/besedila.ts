@@ -827,6 +827,7 @@ export const sl = {
     predZacetkom: "Pred začetkom",
     predZacetkomOpis: "Sestavine, ki jih zaposleni pripravi pred začetkom. Ostale dodaj pri koraku, kjer jih vzame.",
     sestavineKoraka: "Sestavine tega koraka",
+    embalazaKoraka: "Embalaža tega koraka",
     novaSurovina: "Surovine ni na seznamu? Dodaj jo:",
     pripomocki: "Pripomočki",
     kktPred: "KKT pred začetkom",

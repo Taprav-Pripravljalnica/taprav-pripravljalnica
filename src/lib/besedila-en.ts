@@ -795,6 +795,7 @@ export const en: DelniPrevod = {
     predZacetkom: "Before starting",
     predZacetkomOpis: "Ingredients prepared before starting. Add the others to the step where they are taken.",
     sestavineKoraka: "Ingredients of this step",
+    embalazaKoraka: "Packaging of this step",
     novaSurovina: "Raw material not on the list? Add it:",
     pripomocki: "Equipment",
     kktPred: "CCP before start",

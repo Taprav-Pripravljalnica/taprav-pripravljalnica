@@ -98,7 +98,7 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
       if (!(kolicina > 0)) napake.push(`${oznaka}: količina mora biti večja od 0.`);
       return { surovinaId: su?.id ?? "", kolicina };
     });
-    return { kljuc, ime: imeE, vsebinaG, kupec, prioriteta: i + 1, nalepka: e.nalepka !== false, material };
+    return { kljuc, ime: imeE, vsebinaG, kupec, prioriteta: i + 1, nalepka: e.nalepka !== false, material, korakKljuc: besedilo(e.korakKljuc, 60) };
   });
 
   const seznam = (x: unknown, max = 300) =>
@@ -201,7 +201,11 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
     ...s,
     ...(korakKljuc && kljuciKorakov.includes(korakKljuc) ? { korakKljuc } : {}),
   }));
-  return { ...osnova, sestavine: sestavineVKorakih, koraki };
+  const embalazaVKorakih = osnova.embalaza.map(({ korakKljuc, ...e }) => ({
+    ...e,
+    ...(korakKljuc && kljuciKorakov.includes(korakKljuc) ? { korakKljuc } : {}),
+  }));
+  return { ...osnova, sestavine: sestavineVKorakih, embalaza: embalazaVKorakih, koraki };
 }
 
 /** Stroj pri koraku: brez stroja ni minut, s strojem so obvezne. */

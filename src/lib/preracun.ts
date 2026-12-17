@@ -148,6 +148,13 @@ export function sestavineKoraka(r: ReceptVsebina, p: Preracun, korakKljuc: strin
   return p.sestavine.filter((x) => (korak.get(x.kljuc) ?? null) === korakKljuc);
 }
 
+/** Embalaža (s kosi po preračunu), ki jo zaposleni vzame pri koraku; null = pri pripravi (tudi neznan korak). */
+export function embalazaKoraka(r: ReceptVsebina, p: Preracun, korakKljuc: string | null): Preracun["embalaza"] {
+  const kljuci = new Set(r.koraki.map((k) => k.kljuc));
+  const korak = new Map(r.embalaza.map((e) => [e.kljuc, e.korakKljuc && kljuci.has(e.korakKljuc) ? e.korakKljuc : null]));
+  return p.embalaza.filter((x) => (korak.get(x.kljuc) ?? null) === korakKljuc);
+}
+
 /** Seznam spremenljivk, ki jih lahko uporabi besedilo koraka (za urejevalnik). */
 export function razpolozljiveSpremenljivke(r: ReceptVsebina): string[] {
   return [

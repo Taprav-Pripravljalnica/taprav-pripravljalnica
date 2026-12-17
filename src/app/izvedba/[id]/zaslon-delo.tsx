@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, Hourglass, PlayCircle, Timer } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { cakanjeVOzadju, formatCas } from "@/lib/izvedba";
-import { besediloKoraka, fmt, sestavineKoraka, vrsticeKoraka } from "@/lib/preracun";
+import { besediloKoraka, embalazaKoraka, fmt, sestavineKoraka, vrsticeKoraka } from "@/lib/preracun";
 import { lahkoZacne } from "@/lib/meritve";
 import { alarm } from "@/lib/alarm";
 import type { Skupno } from "./izvedba-zaslon";
@@ -62,6 +62,7 @@ export function ZaslonDelo(s: Skupno) {
   };
   const trenutni = vrsticeKoraka(k.besedilo);
   const zaVzeti = k.kljuc ? sestavineKoraka(recept, preracun, k.kljuc) : [];
+  const embalazaVzeti = k.kljuc ? embalazaKoraka(recept, preracun, k.kljuc).filter((e) => e.kosi > 0) : [];
 
   function naprej(e: React.MouseEvent) {
     // Dvojni dotik ne sme potrditi KKT naslednjega koraka (gumb je na istem mestu)
@@ -89,7 +90,7 @@ export function ZaslonDelo(s: Skupno) {
               <p key={j}>{besedilo(v)}</p>
             ))}
           </div>
-          {zaVzeti.length > 0 && (
+          {(zaVzeti.length > 0 || embalazaVzeti.length > 0) && (
             <div className="rounded-2xl bg-green-100 p-4 text-xl text-green-950">
               <p className="font-bold">{B.izvedba.vzemi}</p>
               <ul className="divide-y divide-green-200">
@@ -97,6 +98,12 @@ export function ZaslonDelo(s: Skupno) {
                   <li key={x.kljuc} className="flex justify-between gap-3 py-1">
                     <span>{x.ime}</span>
                     <b className="tabular-nums">{fmt(x.g)} g</b>
+                  </li>
+                ))}
+                {embalazaVzeti.map((x) => (
+                  <li key={x.kljuc} className="flex justify-between gap-3 py-1">
+                    <span>{x.ime}</span>
+                    <b className="tabular-nums">{fmt(x.kosi)} ×</b>
                   </li>
                 ))}
               </ul>

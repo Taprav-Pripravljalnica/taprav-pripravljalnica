@@ -109,6 +109,7 @@ export interface Embalaza {
   kupec: string; // npr. Taprav, KT
   prioriteta: number; // vrstni red polnjenja: manjše = prej
   nalepka: boolean;
+  korakKljuc?: string | null; // korak, pri katerem se embalaža vzame; brez = pri pripravi
   /** Material na 1 enoto te embalaže (npr. omačnica + nalepka), povezan s šifrantom surovin. */
   material?: MaterialEmbalaze[];
 }

@@ -18,7 +18,7 @@ type MejaU = { enota: string; min: string; max: string };
 type Vrsta = { uid: string; t: string; meja?: MejaU | null };
 type SestavinaU = { uid: string; kljuc: string; kljucAuto: boolean; surovinaId: string; kolicinaG: string; korakKljuc: string; skupina?: string | null };
 type MaterialU = { uid: string; surovinaId: string; kolicina: string };
-type EmbalazaU = { uid: string; kljuc: string; kljucAuto: boolean; ime: string; vsebinaG: string; kupec: string; nalepka: boolean; material: MaterialU[] };
+type EmbalazaU = { uid: string; kljuc: string; kljucAuto: boolean; ime: string; vsebinaG: string; kupec: string; nalepka: boolean; korakKljuc: string; material: MaterialU[] };
 type KorakU = {
   uid: string;
   faza: Faza;
@@ -104,6 +104,7 @@ function zacetnoStanje(r: Recept | null): Stanje {
       vsebinaG: s2(e.vsebinaG),
       kupec: e.kupec,
       nalepka: e.nalepka,
+      korakKljuc: e.korakKljuc ?? "",
       material: (e.material ?? []).map((m) => ({ uid: uid(), surovinaId: m.surovinaId, kolicina: s2(m.kolicina) })),
     })),
     koraki: (r?.koraki ?? []).map((k) => ({
@@ -171,6 +172,7 @@ function vVsebino(s: Stanje, surovine: Surovina[]) {
       vsebinaG: st(e.vsebinaG) ?? 0,
       kupec: e.kupec,
       nalepka: e.nalepka,
+      korakKljuc: e.korakKljuc || null,
       material: e.material.map((m) => ({ surovinaId: m.surovinaId, kolicina: st(m.kolicina) ?? 0 })),
     })),
     koraki: s.koraki.map((k) => ({
@@ -404,7 +406,7 @@ export function Urejevalnik({
   const imeKoraka = (y: KorakU, j: number) => `${j + 1}. ${y.besedilo.slice(0, 40)}`;
   const kljuciKorakov = s.koraki.map((k) => k.kljuc);
   // Sestavina brez veljavnega koraka (tudi po izbrisu koraka) je »pred začetkom«.
-  const vKoraku = (x: SestavinaU) => (kljuciKorakov.includes(x.korakKljuc) ? x.korakKljuc : "");
+  const vKoraku = (x: { korakKljuc: string }) => (kljuciKorakov.includes(x.korakKljuc) ? x.korakKljuc : "");
   const dodajSestavino = (korakKljuc: string) =>
     nastavi("sestavine", [...s.sestavine, { uid: uid(), kljuc: "", kljucAuto: true, surovinaId: "", kolicinaG: "", korakKljuc }]);
 
@@ -459,6 +461,110 @@ export function Urejevalnik({
       </div>
     );
   };
+
+  const vrsticaEmbalaze = (e: EmbalazaU) => {
+    const i = s.embalaza.indexOf(e);
+          const spremeni = (v: Partial<EmbalazaU>) =>
+            nastavi("embalaza", s.embalaza.map((y) => (y.uid === e.uid ? { ...y, ...v } : y)));
+          return (
+            <div key={e.uid} className="flex flex-col gap-2 rounded-xl bg-gray-50 p-3 md:flex-row md:flex-wrap md:items-end">
+              <Polje oznaka={B.urejevalnik.embIme}>
+                <input
+                  value={e.ime}
+                  onChange={(ev) =>
+                    spremeni({
+                      ime: ev.target.value,
+                      ...(e.kljucAuto
+                        ? { kljuc: kljucIzImena(ev.target.value, [...s.embalaza.filter((y) => y.uid !== e.uid).map((y) => y.kljuc), ...s.sestavine.map((y) => y.kljuc)]) }
+                        : {}),
+                    })
+                  }
+                  className={`${polje} md:w-72`}
+                />
+              </Polje>
+              <Polje oznaka={B.urejevalnik.embVsebina}>
+                <input inputMode="decimal" value={e.vsebinaG} onChange={(ev) => spremeni({ vsebinaG: ev.target.value })} className={`${polje} md:w-28`} />
+              </Polje>
+              <Polje oznaka={B.urejevalnik.embKupec}>
+                <input value={e.kupec} onChange={(ev) => spremeni({ kupec: ev.target.value })} className={`${polje} md:w-32`} />
+              </Polje>
+              <Polje oznaka={B.urejevalnik.spremenljivka}>
+                <input value={e.kljuc} onChange={(ev) => spremeni({ kljuc: ev.target.value, kljucAuto: false })} className={`${polje} font-mono md:w-40`} />
+              </Polje>
+              <label className="flex min-h-10 items-center gap-2 text-lg">
+                <input type="checkbox" checked={e.nalepka} onChange={(ev) => spremeni({ nalepka: ev.target.checked })} className="h-7 w-7" />
+                {B.urejevalnik.embNalepka}
+              </label>
+              <Polje oznaka={B.urejevalnik.korakSestavine}>
+                <select value={vKoraku(e)} onChange={(ev) => spremeni({ korakKljuc: ev.target.value })} className={`${polje} md:w-56`}>
+                  <option value="">{B.urejevalnik.predZacetkom}</option>
+                  {s.koraki.map((y, j) => (
+                    <option key={y.kljuc} value={y.kljuc}>
+                      {imeKoraka(y, j)}
+                    </option>
+                  ))}
+                </select>
+              </Polje>
+              <div className="flex w-full flex-col gap-2 rounded-lg border border-gray-300 bg-white p-3">
+                <span className="text-lg font-semibold">{B.urejevalnik.embMaterial}</span>
+                {e.material.map((m) => {
+                  const spremeniM = (v: Partial<MaterialU>) =>
+                    spremeni({ material: e.material.map((y) => (y.uid === m.uid ? { ...y, ...v } : y)) });
+                  return (
+                    <div key={m.uid} className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={m.surovinaId}
+                        onChange={(ev) => spremeniM({ surovinaId: ev.target.value })}
+                        aria-label={B.urejevalnik.izberiSurovino}
+                        className={`${polje} min-w-0 flex-1 md:max-w-md`}
+                      >
+                        <option value="">{B.urejevalnik.izberiSurovino}</option>
+                        {[...aktivne]
+                          .sort((a, b) => Number(a.vrsta === "surovina") - Number(b.vrsta === "surovina") || a.ime.localeCompare(b.ime, "sl"))
+                          .map((x) => (
+                            <option key={x.id} value={x.id}>
+                              {x.ime} ({B.surovine.vrste[x.vrsta]})
+                            </option>
+                          ))}
+                      </select>
+                      <input
+                        inputMode="decimal"
+                        value={m.kolicina}
+                        onChange={(ev) => spremeniM({ kolicina: ev.target.value })}
+                        aria-label={B.urejevalnik.matKolicina}
+                        placeholder={B.urejevalnik.matKolicina}
+                        className={`${polje} w-28`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => spremeni({ material: e.material.filter((y) => y.uid !== m.uid) })}
+                        aria-label={B.urejevalnik.odstrani}
+                        className="flex min-h-10 min-w-11 items-center justify-center rounded-xl bg-gray-200"
+                      >
+                        <Trash2 size={22} />
+                      </button>
+                    </div>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => spremeni({ material: [...e.material, { uid: uid(), surovinaId: "", kolicina: "1" }] })}
+                  className={dodajGumb}
+                >
+                  <Plus size={22} /> {B.urejevalnik.dodajMaterial}
+                </button>
+              </div>
+              <Premikanje
+                i={i}
+                n={s.embalaza.length}
+                premakni={(d) => nastavi("embalaza", premakni(s.embalaza, i, d))}
+                odstrani={() => nastavi("embalaza", s.embalaza.filter((y) => y.uid !== e.uid))}
+              />
+            </div>
+          );
+  };
+  const dodajEmbalazo = (korakKljuc: string) =>
+    nastavi("embalaza", [...s.embalaza, { uid: uid(), kljuc: "", kljucAuto: true, ime: "", vsebinaG: "", kupec: "Taprav", nalepka: true, korakKljuc, material: [] }]);
 
   const prikazNapak = napake.length ? napake : poskus ? sprotneNapake : [];
 
@@ -571,101 +677,10 @@ export function Urejevalnik({
       </Razdelek>
 
       <Razdelek naslov={B.urejevalnik.embalaza}>
-        {s.embalaza.map((e, i) => {
-          const spremeni = (v: Partial<EmbalazaU>) =>
-            nastavi("embalaza", s.embalaza.map((y) => (y.uid === e.uid ? { ...y, ...v } : y)));
-          return (
-            <div key={e.uid} className="flex flex-col gap-2 rounded-xl bg-gray-50 p-3 md:flex-row md:flex-wrap md:items-end">
-              <Polje oznaka={B.urejevalnik.embIme}>
-                <input
-                  value={e.ime}
-                  onChange={(ev) =>
-                    spremeni({
-                      ime: ev.target.value,
-                      ...(e.kljucAuto
-                        ? { kljuc: kljucIzImena(ev.target.value, [...s.embalaza.filter((y) => y.uid !== e.uid).map((y) => y.kljuc), ...s.sestavine.map((y) => y.kljuc)]) }
-                        : {}),
-                    })
-                  }
-                  className={`${polje} md:w-72`}
-                />
-              </Polje>
-              <Polje oznaka={B.urejevalnik.embVsebina}>
-                <input inputMode="decimal" value={e.vsebinaG} onChange={(ev) => spremeni({ vsebinaG: ev.target.value })} className={`${polje} md:w-28`} />
-              </Polje>
-              <Polje oznaka={B.urejevalnik.embKupec}>
-                <input value={e.kupec} onChange={(ev) => spremeni({ kupec: ev.target.value })} className={`${polje} md:w-32`} />
-              </Polje>
-              <Polje oznaka={B.urejevalnik.spremenljivka}>
-                <input value={e.kljuc} onChange={(ev) => spremeni({ kljuc: ev.target.value, kljucAuto: false })} className={`${polje} font-mono md:w-40`} />
-              </Polje>
-              <label className="flex min-h-10 items-center gap-2 text-lg">
-                <input type="checkbox" checked={e.nalepka} onChange={(ev) => spremeni({ nalepka: ev.target.checked })} className="h-7 w-7" />
-                {B.urejevalnik.embNalepka}
-              </label>
-              <div className="flex w-full flex-col gap-2 rounded-lg border border-gray-300 bg-white p-3">
-                <span className="text-lg font-semibold">{B.urejevalnik.embMaterial}</span>
-                {e.material.map((m) => {
-                  const spremeniM = (v: Partial<MaterialU>) =>
-                    spremeni({ material: e.material.map((y) => (y.uid === m.uid ? { ...y, ...v } : y)) });
-                  return (
-                    <div key={m.uid} className="flex flex-wrap items-center gap-2">
-                      <select
-                        value={m.surovinaId}
-                        onChange={(ev) => spremeniM({ surovinaId: ev.target.value })}
-                        aria-label={B.urejevalnik.izberiSurovino}
-                        className={`${polje} min-w-0 flex-1 md:max-w-md`}
-                      >
-                        <option value="">{B.urejevalnik.izberiSurovino}</option>
-                        {[...aktivne]
-                          .sort((a, b) => Number(a.vrsta === "surovina") - Number(b.vrsta === "surovina") || a.ime.localeCompare(b.ime, "sl"))
-                          .map((x) => (
-                            <option key={x.id} value={x.id}>
-                              {x.ime} ({B.surovine.vrste[x.vrsta]})
-                            </option>
-                          ))}
-                      </select>
-                      <input
-                        inputMode="decimal"
-                        value={m.kolicina}
-                        onChange={(ev) => spremeniM({ kolicina: ev.target.value })}
-                        aria-label={B.urejevalnik.matKolicina}
-                        placeholder={B.urejevalnik.matKolicina}
-                        className={`${polje} w-28`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => spremeni({ material: e.material.filter((y) => y.uid !== m.uid) })}
-                        aria-label={B.urejevalnik.odstrani}
-                        className="flex min-h-10 min-w-11 items-center justify-center rounded-xl bg-gray-200"
-                      >
-                        <Trash2 size={22} />
-                      </button>
-                    </div>
-                  );
-                })}
-                <button
-                  type="button"
-                  onClick={() => spremeni({ material: [...e.material, { uid: uid(), surovinaId: "", kolicina: "1" }] })}
-                  className={dodajGumb}
-                >
-                  <Plus size={22} /> {B.urejevalnik.dodajMaterial}
-                </button>
-              </div>
-              <Premikanje
-                i={i}
-                n={s.embalaza.length}
-                premakni={(d) => nastavi("embalaza", premakni(s.embalaza, i, d))}
-                odstrani={() => nastavi("embalaza", s.embalaza.filter((y) => y.uid !== e.uid))}
-              />
-            </div>
-          );
-        })}
+        {s.embalaza.filter((e) => !vKoraku(e)).map(vrsticaEmbalaze)}
         <button
           type="button"
-          onClick={() =>
-            nastavi("embalaza", [...s.embalaza, { uid: uid(), kljuc: "", kljucAuto: true, ime: "", vsebinaG: "", kupec: "Taprav", nalepka: true, material: [] }])
-          }
+          onClick={() => dodajEmbalazo("")}
           className={dodajGumb}
         >
           <Plus size={22} /> {B.urejevalnik.dodajEmbalazo}
@@ -722,6 +737,11 @@ export function Urejevalnik({
               {s.sestavine.filter((x) => vKoraku(x) === k.kljuc).map(vrsticaSestavine)}
               <button type="button" onClick={() => dodajSestavino(k.kljuc)} className={dodajGumb}>
                 <Plus size={22} /> {B.urejevalnik.dodajSestavino}
+              </button>
+              <span className="text-base font-semibold text-gray-700">{B.urejevalnik.embalazaKoraka}</span>
+              {s.embalaza.filter((x) => vKoraku(x) === k.kljuc).map(vrsticaEmbalaze)}
+              <button type="button" onClick={() => dodajEmbalazo(k.kljuc)} className={dodajGumb}>
+                <Plus size={22} /> {B.urejevalnik.dodajEmbalazo}
               </button>
               <details>
                 <summary className="min-h-10 cursor-pointer text-base text-gray-700">{B.urejevalnik.vstavi}</summary>

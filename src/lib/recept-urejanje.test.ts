@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SMETANOVA_OMAKA, TESTNE_SUROVINE } from "./podatki/testni-podatki";
 import type { Surovina } from "./podatki/tipi";
-import { preracunaj, privzetoNarocilo, sestavineKoraka } from "./preracun";
+import { embalazaKoraka, preracunaj, privzetoNarocilo, sestavineKoraka } from "./preracun";
 import { NapakaRecepta, kljucIzImena, preveriRecept, razlikeVerzij } from "./recept-urejanje";
 
 const surovine: Surovina[] = TESTNE_SUROVINE.map((s, i) => ({ ...s, id: `s${i}`, aktivna: true, vrsta: "surovina" as const, pakiranje: null }));
@@ -64,6 +64,22 @@ describe("sestavina po korakih", () => {
   it("veljaven korak se obdrži, neznan tiho izpade (pred začetkom)", () => {
     expect(preveriRecept(sKorakom("k1"), surovine).sestavine[0].korakKljuc).toBe("k1");
     expect(preveriRecept(sKorakom("ni_koraka"), surovine).sestavine[0]).not.toHaveProperty("korakKljuc");
+  });
+});
+
+describe("embalaža po korakih", () => {
+  const sKorakom = (korakKljuc: string) => ({
+    ...recept,
+    koraki: recept.koraki.map((k, i) => ({ ...k, kljuc: `k${i}` })),
+    embalaza: recept.embalaza.map((e, i) => (i === 0 ? { ...e, korakKljuc } : e)),
+  });
+  it("veljaven korak se obdrži, neznan tiho izpade; embalaža koraka se loči od priprave", () => {
+    const r = preveriRecept(sKorakom("k1"), surovine);
+    expect(r.embalaza[0].korakKljuc).toBe("k1");
+    expect(preveriRecept(sKorakom("ni_koraka"), surovine).embalaza[0]).not.toHaveProperty("korakKljuc");
+    const p = preracunaj(r, privzetoNarocilo(r));
+    expect(embalazaKoraka(r, p, "k1").map((e) => e.kljuc)).toEqual([r.embalaza[0].kljuc]);
+    expect(embalazaKoraka(r, p, null).map((e) => e.kljuc)).toEqual(r.embalaza.slice(1).map((e) => e.kljuc));
   });
 });
 

@@ -314,6 +314,7 @@ export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: st
   ["koraki", "cakanje_dlje", "integer not null default 0"],
   ["sestavine", "skupina", "text"],
   ["sestavine", "korak_kljuc", "text"],
+  ["embalaza", "korak_kljuc", "text"],
 ];
 
 /** Indeksi, ki se ustvarijo po dopolnitvah. */

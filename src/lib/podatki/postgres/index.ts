@@ -550,6 +550,7 @@ export class PostgresPodatki implements Podatki {
         kupec: e.kupec as string,
         prioriteta: Number(e.prioriteta),
         nalepka: e.nalepka === true,
+        ...(e.korak_kljuc ? { korakKljuc: e.korak_kljuc as string } : {}),
         material: (e.material as Embalaza["material"]) ?? [],
       })),
       koraki: koraki.map((k) => {
@@ -633,8 +634,8 @@ export class PostgresPodatki implements Podatki {
         await t.q("insert into kkt_pred_zacetkom (recept_id, besedilo, vrstni_red) values ($1,$2,$3)", [rid, k, i]);
       for (const e of v.embalaza)
         await t.q(
-          "insert into embalaza (recept_id, kljuc, ime, vsebina_g, kupec, prioriteta, nalepka, material) values ($1,$2,$3,$4,$5,$6,$7,$8::jsonb)",
-          [rid, e.kljuc, e.ime, e.vsebinaG, e.kupec, e.prioriteta, e.nalepka, js(e.material ?? [])],
+          "insert into embalaza (recept_id, kljuc, ime, vsebina_g, kupec, prioriteta, nalepka, material, korak_kljuc) values ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9)",
+          [rid, e.kljuc, e.ime, e.vsebinaG, e.kupec, e.prioriteta, e.nalepka, js(e.material ?? []), e.korakKljuc ?? null],
         );
       for (const [i, k] of v.koraki.entries()) {
         const [kr] = await t.q(

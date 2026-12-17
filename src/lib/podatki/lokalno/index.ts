@@ -503,6 +503,7 @@ export class LokalniPodatki implements Podatki {
         kupec: e.kupec as string,
         prioriteta: e.prioriteta as number,
         nalepka: e.nalepka === 1,
+        ...(e.korak_kljuc ? { korakKljuc: e.korak_kljuc as string } : {}),
         material: JSON.parse((e.material as string) || "[]"),
       })),
       koraki: vse("koraki").map((k) => {
@@ -608,9 +609,9 @@ export class LokalniPodatki implements Podatki {
       v.embalaza.forEach((e) =>
         this.db
           .prepare(
-            "insert into embalaza (id, recept_id, kljuc, ime, vsebina_g, kupec, prioriteta, nalepka, material) values (?,?,?,?,?,?,?,?,?)",
+            "insert into embalaza (id, recept_id, kljuc, ime, vsebina_g, kupec, prioriteta, nalepka, material, korak_kljuc) values (?,?,?,?,?,?,?,?,?,?)",
           )
-          .run(randomUUID(), r, e.kljuc, e.ime, e.vsebinaG, e.kupec, e.prioriteta, e.nalepka ? 1 : 0, JSON.stringify(e.material ?? [])),
+          .run(randomUUID(), r, e.kljuc, e.ime, e.vsebinaG, e.kupec, e.prioriteta, e.nalepka ? 1 : 0, JSON.stringify(e.material ?? []), e.korakKljuc ?? null),
       );
       v.koraki.forEach((k, i) => {
         const kid = randomUUID();
