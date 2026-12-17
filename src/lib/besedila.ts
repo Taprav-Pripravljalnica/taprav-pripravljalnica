@@ -95,6 +95,7 @@ export const sl = {
     recept: "Recept",
     prostaNaloga: "Prosta naloga",
     besedilo: "Naloga (npr. čiščenje hladilnice)",
+    isciRecept: "Išči recept",
     opomba: "Opomba (kupec, posebnosti …)",
     shrani: "Dodaj v plan",
     vTeku: "V teku",

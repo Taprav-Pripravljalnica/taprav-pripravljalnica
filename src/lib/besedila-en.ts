@@ -85,6 +85,7 @@ export const en: DelniPrevod = {
     recept: "Recipe",
     prostaNaloga: "Other task",
     besedilo: "Task (e.g. clean the cold room)",
+    isciRecept: "Search recipe",
     opomba: "Note (customer, details …)",
     shrani: "Add to plan",
     vTeku: "In progress",

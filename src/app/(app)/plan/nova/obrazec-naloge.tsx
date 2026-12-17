@@ -9,6 +9,9 @@ import { preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
 import { dodajNalogo } from "../../plan-akcije";
 
+// Iskanje brez razlike med velikimi/malimi črkami in šumniki.
+const brezSumnikov = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
 const izbira = (aktivna: boolean) =>
   `min-h-14 rounded-xl px-4 text-lg font-semibold text-left ${aktivna ? "bg-green-800 text-white" : "bg-gray-200"}`;
 
@@ -29,6 +32,7 @@ export function ObrazecNaloge({
   const [vrsta, setVrsta] = useState<"recept" | "prosta" | "obhod">(recepti.length ? "recept" : "prosta");
   const [receptId, setReceptId] = useState(recepti.find((r) => r.id === zacetniRecept)?.id ?? recepti[0]?.id ?? "");
   const [besedilo, setBesedilo] = useState("");
+  const [iskanje, setIskanje] = useState("");
   const [narocilo, setNarocilo] = useState<Narocilo>(() => privzetoNarocilo(recepti.find((r) => r.id === receptId)));
   const [opomba, setOpomba] = useState("");
   const [napaka, setNapaka] = useState<string | null>(null);
@@ -82,8 +86,18 @@ export function ObrazecNaloge({
 
       {vrsta === "recept" ? (
         <>
+          <input
+            type="search"
+            value={iskanje}
+            onChange={(e) => setIskanje(e.target.value)}
+            placeholder={B.plan.isciRecept}
+            aria-label={B.plan.isciRecept}
+            className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
+          />
           <div className="flex flex-col gap-2">
-            {recepti.map((r) => (
+            {recepti
+              .filter((r) => brezSumnikov(`${r.stevilka ?? ""} ${r.ime}`).includes(brezSumnikov(iskanje.trim())))
+              .map((r) => (
               <button
                 key={r.id}
                 type="button"
@@ -126,7 +140,7 @@ export function ObrazecNaloge({
         type="button"
         onClick={shrani}
         disabled={shranjujem}
-        className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
+        className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.75rem)] z-10 flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-green-800 text-2xl lg:bottom-4 font-bold text-white active:bg-green-900 disabled:opacity-40"
       >
         <Plus size={28} /> {B.plan.shrani}
       </button>

@@ -216,3 +216,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 16. 12. 2026 – »Delaj naslednji korak« med čakanjem (odštevanje v pasu na vrhu) in zanesljivejše, glasnejše piskanje (zvok se pripravi ob dotiku zaslona). Brez migracije.
 - [x] 16. 12. 2026 – Plan: ▶ in ✓ v desnem kotu vsake naloge s potrditvijo. Brez migracije.
 - [x] 16. 12. 2026 – Plan: potrditev za ▶ in ✓ se odpre kot okno čez zaslon.
+- [x] 17. 12. 2026 – Nova naloga: iskanje receptov (brez razlike v šumnikih) in gumb »Dodaj v plan« vedno viden na dnu zaslona.
