@@ -919,6 +919,27 @@ export const en: DelniPrevod = {
     recept: "recipe in the app",
   },
 
+  poraba: {
+    naslov: "Consumption from sales",
+    opis: "Product and ingredient consumption from sales (view only)",
+    navodilo:
+      "Calculated from Mikrogram sales (Monthly sales) and confirmed dish norms (RVC import): dish → prep-kitchen product → ingredients. Nothing is saved; you enter the numbers yourself (e.g. consumption in Target stock). Maximum stock is consumption within the shelf life (target = maximum stock).",
+    brezProdaje: "Import sales first (Admin → Monthly sales).",
+    pokritje: (odstotek: number, mesecev: number) => `Norm known for ${odstotek}% of sales value (${mesecev} months). Consumption is incomplete for the rest; what is missing is listed below.`,
+    isci: "Search product or ingredient",
+    izdelki: "Prep-kitchen products",
+    izdelkiOpis: "Average consumption per week, in kg and in units of each package of the recipe.",
+    surovine: "Ingredients",
+    teden: "week",
+    kos: "pcs",
+    najvec: "maximum stock",
+    nepokriteJedi: "Dishes without a confirmed norm",
+    nepokriteOpis: "Largest sales without a confirmed norm (Admin → RVC import).",
+    nepoznane: "Unknown ingredients",
+    nepoznaneOpis: "In a norm, but no ingredient or recipe with the same name in the app (or a recipe line without an ingredient link).",
+    dalje: (n: number) => `${n} more rows; narrow the search.`,
+  },
+
   uvoz: {
     naslov: "Import recipes",
     opis: "From the measurements spreadsheet (XLSX)",

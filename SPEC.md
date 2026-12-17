@@ -390,3 +390,11 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 - **Vse je samo predlog** (tabela `rvc_predlog`, stanje čaka/potrjeno/zavrnjeno). Ponovni uvoz spremenjene vrednosti vrne predlog na »čaka«, enaki ostanejo.
 - **Cene:** za vsak artikel aplikacija predlaga surovino (isto ime, sicer iskanje) in pokaže trenutno ceno. »Potrdi« doda nov vnos cene surovine (stare ostanejo); če enota ne ustreza (kg ↔ g, kos), potrditev ni mogoča.
 - **Normativi:** jedi in izdelki s sestavinami (količina na enoto). Potrditev velja za izdelek (vse sestavine skupaj) in postane povezava jed → sestavine za mesečno porabo (3. korak). Recepti v aplikaciji se ne spremenijo; ob izdelku je izpisan recept z istim imenom, razlike popraviš ročno v receptu.
+
+## Dopolnilo 4, del Q (Jaka, 17. 12. 2026) – poraba iz prodaje
+
+- **Admin → Poraba iz prodaje** (samo admin; samo prikaz, nič se ne zapiše, CSV izvoz): povprečna poraba izdelkov iz Pripravljalnice (kg na teden, enote vsake embalaže na teden in največja zaloga) ter surovin (na teden). Jaka številke sam vpiše (npr. porabo v Ciljni zalogi); predlogov za vpis aplikacija ne daje.
+- **Veriga:** prodaja jedi (Mikrogram, brez izločenih artiklov) × potrjeni normativ jedi (Uvoz RVC) → sestavina: surovina z istim imenom, sicer recept v aplikaciji z istim imenom (samo v kg; razvije se v surovine po deležu osnovne šarže), sicer drug normativ (do 4 ravni). Normativ je na 1 prodano enoto; enote prodaje se ne preverjajo.
+- **Največja zaloga** (= cilj, odločitev Jake): poraba v roku uporabe (poraba na teden × rok / 7), samo za recepte z rokom uporabe.
+- **Nepopolno:** prikazan je delež vrednosti prodaje, za katerega je normativ znan, in seznam največjih jedi brez potrjenega normativa ter sestavin brez istoimenske surovine ali recepta. Poraba je tolikšna, kolikor je verige.
+- **Ni narejeno:** dopolnjevanje praznih količin v receptih iz RVC (odločeno: samo prazne; Jaka je 4. korak zožil na porabe).

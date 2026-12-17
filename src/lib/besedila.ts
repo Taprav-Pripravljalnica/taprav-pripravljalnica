@@ -557,6 +557,27 @@ export const sl = {
     dalje: (n: number) => `Še ${n} predlogov; zoži iskanje.`,
   },
 
+  poraba: {
+    naslov: "Poraba iz prodaje",
+    opis: "Poraba izdelkov in surovin po prodaji (samo prikaz)",
+    navodilo:
+      "Izračunano iz prodaje Mikrograma (Prodaja po mesecih) in potrjenih normativov jedi (Uvoz RVC): jed → izdelek iz Pripravljalnice → surovine. Nič se ne zapiše; številke vpišeš sam (npr. porabo v Ciljni zalogi). Največja zaloga je poraba v roku uporabe (cilj = največja zaloga).",
+    brezProdaje: "Najprej uvozi prodajo (Admin → Prodaja po mesecih).",
+    pokritje: (odstotek: number, mesecev: number) => `Normativ je znan za ${odstotek} % vrednosti prodaje (${mesecev} mesecev). Poraba je nepopolna za ostalo; spodaj je, česa manjka.`,
+    isci: "Išči izdelek ali surovino",
+    izdelki: "Izdelki iz Pripravljalnice",
+    izdelkiOpis: "Povprečna poraba na teden, v kg in v enotah vsake embalaže recepta.",
+    surovine: "Surovine",
+    teden: "teden",
+    kos: "kos",
+    najvec: "največja zaloga",
+    nepokriteJedi: "Jedi brez potrjenega normativa",
+    nepokriteOpis: "Največja prodaja, za katero normativ ni potrjen (Admin → Uvoz RVC).",
+    nepoznane: "Sestavine, ki jih ne poznam",
+    nepoznaneOpis: "V normativu, a brez istoimenske surovine ali recepta v aplikaciji (ali v receptu brez povezave na surovino).",
+    dalje: (n: number) => `Še ${n} vrstic; zoži iskanje.`,
+  },
+
   uvoz: {
     naslov: "Uvoz receptov",
     opis: "Iz tabele MERITVE (datoteka XLSX)",
