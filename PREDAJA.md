@@ -59,7 +59,7 @@ Pomembna načela iz speca (prosim upoštevaj):
    27. `20261217000027_zaprtja.sql` (koledar zaprtij in posebnih dni; samo nova tabela, obstoječih podatkov ne spreminja)
    28. `20261217000028_prodaja.sql` (prodaja iz Mikrograma po mesecih in povezave artiklov z recepti; samo nove tabele, obstoječih podatkov ne spreminja)
    29. `20261217000029_rvc.sql` (predlogi iz tabele RVC: normativi in cene; samo nova tabela, obstoječih podatkov ne spreminja)
-   30. `20261217000030_rvc_preslikava.sql` (preslikava imen sestavin RVC na surovino ali recept; samo nova tabela; še ni zagnana na Supabase)
+   30. `20261217000030_rvc_preslikava.sql` (preslikava imen sestavin RVC na surovino ali recept; samo nova tabela; zagnana na Supabase 17. 12. 2026)
 3. RLS je vklopljen na vseh tabelah **brez politik** → dostop ima samo povezava z vlogo `postgres` (strežnik). Ne dodajaj politik za `anon`/`authenticated`, razen če se kasneje odločimo za Realtime v brskalniku.
 4. Povezava: **Project Settings → Database → Connection string → Transaction pooler (vrata 6543)**. To gre v `DATABASE_URL`. (Gonilnik uporablja `prepare: false`, kar transaction pooler zahteva.)
 5. Varnostne kopije: preveri, kaj ima izbrani paket (dnevne kopije / PITR). Podatki so HACCP evidenca – priporočam vsaj dnevne kopije.
