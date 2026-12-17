@@ -479,8 +479,8 @@ export const sl = {
     maxUr: "Največ ur dela na osebo na dan (osnutek plana)",
     delovniDnevi: "Delovni dnevi (za nove naloge v osnutku in predlogih)",
     razlogObhod: (zaloga: string, i: number, n: number) => `obhod: ${zaloga} → ${n > 1 ? `batch ${i}/${n}` : "1 batch"}`,
-    zaloga: (embalaza: string, stanje: number, cilj: number, zaprtje?: number) =>
-      `${embalaza} ${stanje}, cilj ${cilj}${zaprtje ? ` (+${zaprtje} zaradi zaprtja)` : ""}`,
+    zaloga: (embalaza: string, stanje: number, cilj: number, zaprtje?: number, sezona?: number, okvirno?: boolean) =>
+      `${embalaza} ${stanje}, cilj ${cilj}${zaprtje ? ` (+${zaprtje} zaradi zaprtja)` : ""}${sezona ? ` (${sezona > 0 ? "+" : ""}${sezona} zaradi sezone${okvirno ? ", okvirno" : ""})` : ""}`,
     razlogCikel: (d: string) => `zaloga ne zdrži do naslednjega termina (zmanjka ${d})`,
     razlogRocno: "dodano ročno",
     pregled: "Pregled tedna",
@@ -754,6 +754,8 @@ export const sl = {
     nujno: "nujno",
     manjka: (n: number) => `manjka ${n} do cilja`,
     povprecje: (n: number) => `izdaje ${n.toLocaleString("sl-SI")} / teden (4 tedni)`,
+    sezona: (razmerje: number, sprememba: number, okvirno: boolean) =>
+      `Sezona: poraba v mesecu, ko bo zaloga porabljena, je ×${razmerje.toFixed(2).replace(".", ",")} (cilj ${sprememba > 0 ? "+" : ""}${sprememba} v osnutku plana${okvirno ? ", okvirno: manj kot 2 leti prodaje" : ""}).`,
     prevec: (dni: number, najvec: number) => `Preveč za rok uporabe: v ${dni} dneh porabimo največ ${najvec}.`,
     predlog: (poraba: number, cilj: number, minimum: number) =>
       `Izdaje so se spremenile. Predlog: poraba ${poraba.toLocaleString("sl-SI")} / teden, cilj ${cilj}, minimum ${minimum}.`,

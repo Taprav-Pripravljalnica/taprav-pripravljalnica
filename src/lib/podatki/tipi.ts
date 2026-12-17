@@ -129,7 +129,7 @@ export interface Nastavitve {
 
 /** Zakaj je osnutek nalogo predlagal (besedilo sestavi vmesnik). */
 export type RazlogOsnutka =
-  | { vrsta: "obhod"; zaporedna: number; sarz: number; zaloga: { embalaza: string; stanje: number; cilj: number; zaprtje?: number }[] }
+  | { vrsta: "obhod"; zaporedna: number; sarz: number; zaloga: { embalaza: string; stanje: number; cilj: number; zaprtje?: number; sezona?: number; okvirno?: boolean }[] }
   | { vrsta: "cikel"; zmanjka: string }
   | { vrsta: "rocno" };
 

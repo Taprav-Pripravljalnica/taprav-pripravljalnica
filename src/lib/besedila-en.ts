@@ -468,8 +468,8 @@ export const en: DelniPrevod = {
     maxUr: "Max. working hours per person per day (draft plan)",
     delovniDnevi: "Working days (for new tasks in the draft and suggestions)",
     razlogObhod: (zaloga: string, i: number, n: number) => `stock round: ${zaloga} → ${n > 1 ? `batch ${i}/${n}` : "1 batch"}`,
-    zaloga: (embalaza: string, stanje: number, cilj: number, zaprtje?: number) =>
-      `${embalaza} ${stanje}, target ${cilj}${zaprtje ? ` (+${zaprtje} because of closure)` : ""}`,
+    zaloga: (embalaza: string, stanje: number, cilj: number, zaprtje?: number, sezona?: number, okvirno?: boolean) =>
+      `${embalaza} ${stanje}, target ${cilj}${zaprtje ? ` (+${zaprtje} because of closure)` : ""}${sezona ? ` (${sezona > 0 ? "+" : ""}${sezona} because of season${okvirno ? ", approximate" : ""})` : ""}`,
     razlogCikel: (d: string) => `stock will not last until the next cycle date (runs out ${d})`,
     razlogRocno: "added by hand",
     pregled: "Week overview",
@@ -663,6 +663,8 @@ export const en: DelniPrevod = {
     nujno: "urgent",
     manjka: (n: number) => `${n} short of target`,
     povprecje: (n: number) => `issued ${n} / week (4 weeks)`,
+    sezona: (razmerje: number, sprememba: number, okvirno: boolean) =>
+      `Season: consumption in the month the stock will be used is ×${razmerje.toFixed(2)} (target ${sprememba > 0 ? "+" : ""}${sprememba} in the plan draft${okvirno ? ", approximate: less than 2 years of sales" : ""}).`,
     prevec: (dni: number, najvec: number) => `Too much for the shelf life: we use at most ${najvec} in ${dni} days.`,
     predlog: (poraba: number, cilj: number, minimum: number) =>
       `Issues have changed. Suggestion: use ${poraba} / week, target ${cilj}, minimum ${minimum}.`,

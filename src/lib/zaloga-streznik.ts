@@ -7,6 +7,7 @@ import { preberiCikel, zagotoviFiksne } from "@/lib/plan-streznik";
 import { imaPravico } from "@/lib/pravice";
 import { porabaRecepta } from "@/lib/seznam-surovin";
 import { delovniDniZaprtja, dodatnaZaloga } from "@/lib/zaprtja";
+import { izracunajFaktorje, razmerjeSezone, spremembaZaSezono } from "@/lib/sezona";
 import { zaprtiNaOknu } from "@/lib/zaprtja-streznik";
 import { kljucIzdelka, najvecjiCilj, povprecjeIzdaj, predlogCilja, serije, zaOpozorilo, zalogaIzdelkov, zalogaSurovin, type DogodekSurovine, type Serija } from "@/lib/zaloga";
 
@@ -87,12 +88,20 @@ export interface IzdelekSCiljem extends IzdelekZaloge {
   najvec: number | null; // poraba v roku uporabe; null, če je ni mogoče izračunati
   /** Dodatni kosi do cilja zaradi zaprtja v naslednjem tednu (0 = brez zaprtja). */
   zaradiZaprtja: number;
+  /** Sprememba cilja zaradi sezone (lahko negativna; 0 = brez), iz mesečne prodaje Mikrograma. */
+  zaradiSezone: number;
+  /** Razmerje porabe v mesecu, ko bo zaloga porabljena, proti tem mesecu; null brez podatkov. */
+  sezona: number | null;
+  /** Faktorji temeljijo na manj kot 24 mesecih prodaje. */
+  sezonaOkvirno: boolean;
 }
 
 /** Zaloga izdelkov s cilji, manjkom in predlogi (Dopolnilo 3 E). */
 export async function cilji(prevedi?: (r: Recept) => Promise<Recept>): Promise<IzdelekSCiljem[]> {
   const p = await podatki();
-  const [izdelki, vnosi, izdaje] = await Promise.all([zalogaZdaj(prevedi), p.cilji(), p.seznamIzdaj()]);
+  const [izdelki, vnosi, izdaje, prodaja, povezave] = await Promise.all([zalogaZdaj(prevedi), p.cilji(), p.seznamIzdaj(), p.seznamProdaje(), p.seznamPovezavProdaje()]);
+  const faktorji = izracunajFaktorje(prodaja, povezave);
+  const mesecZdaj = Number(danes().slice(5, 7));
   const poKljucu = new Map(vnosi.map((c) => [kljucIzdelka(c.receptId, c.embalazaKljuc), c]));
   const povprecja = povprecjeIzdaj(izdaje, danes());
   const { delovniDnevi = [1, 2, 3, 4, 5] } = await p.nastavitve();
@@ -104,15 +113,22 @@ export async function cilji(prevedi?: (r: Recept) => Promise<Recept>): Promise<I
     const najvec = najvecjiCilj(poraba, i.rokDni);
     // pred zaprtjem večja zaloga: dnevna poraba × zaprti delovni dnevi, a ne čez rok uporabe
     const zaradiZaprtja = cilj ? dodatnaZaloga(poraba, dniZaprtja, cilj.cilj, najvec) : 0;
+    // sezona: mesec, ko bo zaloga porabljena (največ 14 dni naprej ali rok uporabe)
+    const mesecPorabe = Number(dodajDni(danes(), Math.min(i.rokDni ?? 14, 14)).slice(5, 7));
+    const sezona = razmerjeSezone(faktorji, i.receptId, mesecZdaj, mesecPorabe);
+    const zaradiSezone = cilj ? spremembaZaSezono(cilj.cilj, cilj.minimum, sezona, najvec) : 0;
     return {
       ...i,
       cilj,
       povprecje,
-      manjka: cilj ? Math.max(0, cilj.cilj + zaradiZaprtja - i.stanje) : 0,
+      manjka: cilj ? Math.max(0, cilj.cilj + zaradiZaprtja + zaradiSezone - i.stanje) : 0,
       nujno: !!cilj && i.stanje < cilj.minimum,
       predlog: cilj && predlogCilja(cilj, povprecje ?? undefined),
       najvec,
       zaradiZaprtja,
+      zaradiSezone,
+      sezona,
+      sezonaOkvirno: faktorji.okvirno,
     };
   });
 }
