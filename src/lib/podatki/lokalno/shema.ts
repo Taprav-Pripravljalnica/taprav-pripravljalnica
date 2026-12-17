@@ -247,6 +247,32 @@ create table if not exists zaprtja (
   preklicano integer not null default 0, vnesel_id text references uporabniki(id), vneseno text not null, check (do_dne >= od)
 );
 
+create table if not exists prodaja_mesec (
+  id text primary key, mesec text not null, artikel text not null, kljuc text not null,
+  kanal text not null check (kanal in ('direktno','b2b')), stranka text, enota text not null default '',
+  kolicina real not null, vrednost real not null, preklicano integer not null default 0,
+  vnesel_id text references uporabniki(id), vneseno text not null
+);
+create index if not exists prodaja_mesec_mesec_idx on prodaja_mesec (mesec);
+create table if not exists prodaja_povezava (
+  kljuc text primary key, ime text not null, recept_id text references recepti(id),
+  izloci integer not null default 0, vnesel_id text references uporabniki(id), vneseno text not null
+);
+
+create table if not exists rvc_predlog (
+  kljuc text primary key, vrsta text not null check (vrsta in ('cena','normativ')), vir text not null, ime text not null, sestavina text,
+  vrednost real not null, enota text not null default '', dobavitelj text,
+  stanje text not null default 'caka' check (stanje in ('caka','potrjeno','zavrnjeno')),
+  uvozeno text not null, odlocil_id text references uporabniki(id), odlocitev text
+);
+
+create table if not exists rvc_preslikava (
+  kljuc text primary key, ime text not null,
+  surovina_id text references surovine(id), recept_id text references recepti(id),
+  vnesel_id text references uporabniki(id), vneseno text not null,
+  check ((surovina_id is null) <> (recept_id is null))
+);
+
 create table if not exists uvoz_recepti (
   izdelek_id text primary key,
   recept_id text not null references recepti(id)

@@ -207,3 +207,33 @@ describe("zaloga surovin: odpis s seznama in pod »drugo«", () => {
     expect(await stanje()).toBe(9500);
   });
 });
+
+describe("sezona v ciljni zalogi", () => {
+  it("manjko upošteva sezono meseca porabe; brez prodaje ostane cilj", async () => {
+    const p = await podatki();
+    const jaka = (await p.seznamUporabnikov()).find((x) => x.vloga === "admin")!;
+    const recept = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
+    const emb = recept.embalaza[1].kljuc;
+    const kljuc = `${recept.id}|${emb}`;
+    await p.shraniCilj({ receptId: recept.id, embalazaKljuc: emb, cilj: 100, minimum: 10, poraba: null, zavrnjenoPovprecje: null }, jaka.id);
+    const vrstica = async () => (await zs.cilji()).find((i) => i.kljuc === kljuc)!;
+    const brez = await vrstica();
+    expect(brez.zaradiSezone).toBe(0);
+
+    const mesecPorabe = Number(dodajDni(danes(), Math.min(brez.rokDni ?? 14, 14)).slice(5, 7));
+    const vrstice = Array.from({ length: 12 }, (_, i) => {
+      const mesec = `${i === 0 ? 2025 : 2026}-${String(i === 0 ? 12 : i).padStart(2, "0")}`;
+      const v = Number(mesec.slice(5)) === mesecPorabe ? 400 : 100;
+      return { mesec, artikel: "X", kljuc: "x", kanal: "direktno" as const, stranka: null, enota: "x", kolicina: v, vrednost: v };
+    });
+    await p.zamenjajProdajo(vrstice, jaka.id);
+    const z = await vrstica();
+    if (mesecPorabe === Number(danes().slice(5, 7))) expect(z.zaradiSezone).toBe(0); // isti mesec: razmerje 1
+    else {
+      expect(z.sezona).toBe(1.5);
+      expect(z.zaradiSezone).toBeGreaterThan(0);
+      expect(z.sezonaOkvirno).toBe(true);
+      expect(z.manjka).toBe(Math.max(0, 100 + z.zaradiZaprtja + z.zaradiSezone - z.stanje));
+    }
+  });
+});

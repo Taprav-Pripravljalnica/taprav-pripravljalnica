@@ -262,6 +262,7 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 - **Manjko:** na tej strani in pri »Pripravi plan dela« po obhodu piše, koliko manjka do cilja; pod minimumom »nujno«. Nalog ne dodaja sama.
 - **Predlog:** ko se povprečje izdaj zadnjih 4 tednov od vpisane porabe razlikuje za več kot 15 %, predlaga novo porabo in sorazmeren cilj. Admin potrdi ali zavrne; zavrnjen predlog se vrne šele, ko se povprečje spet opazno spremeni. Samo za izdelke, ki se izdajajo vsaj 4 tedne.
 - **Rok uporabe:** če je cilj večji od porabe v roku uporabe, je na kartici opozorilo (shraniti vseeno dovoli).
+- **Sezona (17. 12. 2026):** iz mesečne prodaje Mikrograma (Admin → Prodaja po mesecih) se izračunajo faktorji po mesecih (prodaja meseca / povprečje; po receptu iz potrjenih povezav, vsaj 6 mesecev, sicer skupni faktor celotne prodaje). Razmerje = faktor meseca, ko bo zaloga porabljena (danes + rok uporabe, največ 14 dni), proti faktorju tega meseca, omejeno na 0,6–1,5. Če se od 1 razlikuje za več kot 15 %, se **manjko do cilja v osnutku plana in predlogih po obhodu** izračuna s ciljem, spremenjenim za to razmerje (ne pod minimum; povečanje ne čez porabo v roku uporabe). Shranjeni cilj se ne spremeni; osnutek je predlog, admin ga potrdi s »Potrdi plan«. V osnutku piše »(±N zaradi sezone, okvirno)«, na kartici ciljne zaloge pa vrstica »Sezona«. Dokler je podatkov manj kot 24 mesecev, so faktorji **okvirni**. Trend »zadnji 4 tedni proti istim lani« se doda, ko bo v podatkih isti mesec lani (od dec 2027); do takrat velja samo sezonski faktor.
 
 ## Dopolnilo 3, del F (Jaka, 12. 12. 2026) – vrste nalog (1. del)
 
@@ -374,3 +375,28 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 - Moje naloge so odebeljene. Na vrhu plana je okvir »V teku« (moji odprti recepti in čakanja z odštevanjem); brez odprtih izvedb ga ni. Posebne strani »Moje naloge« ni (ukinjeno 15. 12. 2026). Današnji dan je obrobljen; zamujene naloge so rdeče na vrhu; pretekli dnevi tekočega tedna so zaprti.
 - Admin premika naloge med dnevi z vlečenjem. Opozorila o roku so zložena v eno vrstico.
 - `/teden` preusmeri na `/`.
+
+## Dopolnilo 4, del P (Jaka, 17. 12. 2026) – prodaja iz Mikrograma
+
+- **Zakaj:** aplikacija izdaj ne beleži, zato je Mikrogram edina zgodovina porabe. Iz nje bodo (v naslednjih korakih) mesečni faktorji za ciljno zalogo in predloge plana ter predlogi manjkajočih podatkov.
+- **Admin → Prodaja po mesecih** (samo admin; vsebuje promet): uvoz CSV `mesec;artikel;enota;kolicina;vrednost_brez_ddv` (pretvorba PDF/XLS: `scripts/prodaja-v-csv.py`, glej `PREDAJA.md`). Najprej povzetek po mesecih (vrednost brez DDV, direktno, B2B, število artiklov), zapiše se šele ob »Uvozi«. Ponovni uvoz meseca ga nadomesti (stare vrstice se samo označijo kot preklicane).
+- **Kanal:** predpona `PR` = B2B stranka KT, `MP` in `CT` = drugi dve stranki B2B, brez predpone = direktna prodaja v lokalih. Stranke se ne vežejo na kupce iz Ceniki (na strani sta ob sebi izpisana); povezava je še odprta za Jakovo potrditev.
+- **Čiščenje:** vrstice istega artikla v mesecu (lokal/zunaj) se seštejejo, storno (negativne količine) se odšteje, artikli, ki se izteko na 0 € (Malica, vrč vode), se ne štejejo kot prodaja. `Hrana skupaj (EUR)` je prost vnos v evrih in je v skupni prodaji; uvozi se, v povezavah je privzeto izločena iz porabe.
+- **Povezave:** različice `- DODATEK`, `- DOD`, `- MENJAVA`, `- ostalo`, `meni`, `menjava …` in predpona stranke se združijo pod en ključ (ime brez šumnikov, malimi črkami). Za vsak ključ aplikacija predlaga recept (iskanje po imenu), admin potrdi, popravi ali izloči. Nič se ne uporabi, dokler ni potrjeno.
+- **Podatki:** tabeli `prodaja_mesec` (migracija 028) in `prodaja_povezava`.
+
+## Dopolnilo 4, del R (Jaka, 17. 12. 2026) – uvoz tabele RVC
+
+- **Admin → Uvoz RVC** (samo admin; vsebuje nabavne cene): uvoz dveh CSV (normativi, cene; pretvorba `scripts/rvc-v-csv.py`, glej `PREDAJA.md`). Najprej povzetek (novi, spremenjeni, enaki), zapiše se šele ob »Uvozi«. Čas dela se ne uvaža.
+- **Vse je samo predlog** (tabela `rvc_predlog`, stanje čaka/potrjeno/zavrnjeno). Ponovni uvoz spremenjene vrednosti vrne predlog na »čaka«, enaki ostanejo.
+- **Cene:** za vsak artikel aplikacija predlaga surovino (isto ime, sicer iskanje) in pokaže trenutno ceno. »Potrdi« doda nov vnos cene surovine (stare ostanejo); če enota ne ustreza (kg ↔ g, kos), potrditev ni mogoča.
+- **Normativi:** jedi in izdelki s sestavinami (količina na enoto). Potrditev velja za izdelek (vse sestavine skupaj) in postane povezava jed → sestavine za mesečno porabo (3. korak). Recepti v aplikaciji se ne spremenijo; ob izdelku je izpisan recept z istim imenom, razlike popraviš ročno v receptu.
+
+## Dopolnilo 4, del Q (Jaka, 17. 12. 2026) – poraba iz prodaje
+
+- **Admin → Poraba iz prodaje** (samo admin; samo prikaz, nič se ne zapiše, CSV izvoz): povprečna poraba izdelkov iz Pripravljalnice (kg na teden, enote vsake embalaže na teden in največja zaloga) ter surovin (na teden). Jaka številke sam vpiše (npr. porabo v Ciljni zalogi); predlogov za vpis aplikacija ne daje.
+- **Veriga:** prodaja jedi (Mikrogram, brez izločenih artiklov) × potrjeni normativ jedi (Uvoz RVC) → sestavina: surovina z istim imenom, sicer recept v aplikaciji z istim imenom (samo v kg; razvije se v surovine po deležu osnovne šarže), sicer drug normativ (do 4 ravni). Normativ je na 1 prodano enoto; enote prodaje se ne preverjajo.
+- **Največja zaloga** (= cilj, odločitev Jake): poraba v roku uporabe (poraba na teden × rok / 7), samo za recepte z rokom uporabe.
+- **Nepopolno:** prikazan je delež vrednosti prodaje, za katerega je normativ znan, in seznam največjih jedi brez potrjenega normativa ter sestavin brez istoimenske surovine ali recepta. Poraba je tolikšna, kolikor je verige.
+- **Ni narejeno:** dopolnjevanje praznih količin v receptih iz RVC (odločeno: samo prazne; Jaka je 4. korak zožil na porabe).
+- **Preslikava imen (migracija 030):** na zaslonu Poraba iz prodaje admin za vsako sestavino, ki je aplikacija ne pozna (npr. »Sol Morska«), izbere surovino ali recept; izbira velja za vse jedi in ima prednost pred istim imenom. Ko je sestavina preslikana, izgine s seznama nepoznanih (izbira se zamenja ali izbriše le prek baze; ni še zaslona za pregled).

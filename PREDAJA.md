@@ -57,7 +57,10 @@ Pomembna načela iz speca (prosim upoštevaj):
    25. `20261213000025_razveljavi_odpis.sql` (razveljavitev odpisa: kdo in kdaj)
    26. `20261216000026_potisna_obvestila.sql` (naročene naprave za potisna obvestila)
    27. `20261217000027_zaprtja.sql` (koledar zaprtij in posebnih dni; samo nova tabela, obstoječih podatkov ne spreminja)
-   28. `20261217000028_sestavine_korak.sql` (sestavina dobi neobvezen korak; samo nov prazen stolpec, obstoječih podatkov ne spreminja)
+   28a. `20261217000028_prodaja.sql` (prodaja iz Mikrograma po mesecih in povezave artiklov z recepti; samo nove tabele, obstoječih podatkov ne spreminja)
+   29. `20261217000029_rvc.sql` (predlogi iz tabele RVC: normativi in cene; samo nova tabela, obstoječih podatkov ne spreminja)
+   30. `20261217000030_rvc_preslikava.sql` (preslikava imen sestavin RVC na surovino ali recept; samo nova tabela; zagnana na Supabase 17. 12. 2026)
+   28b. `20261217000028_sestavine_korak.sql` (sestavina dobi neobvezen korak; samo nov prazen stolpec, obstoječih podatkov ne spreminja)
 3. RLS je vklopljen na vseh tabelah **brez politik** → dostop ima samo povezava z vlogo `postgres` (strežnik). Ne dodajaj politik za `anon`/`authenticated`, razen če se kasneje odločimo za Realtime v brskalniku.
 4. Povezava: **Project Settings → Database → Connection string → Transaction pooler (vrata 6543)**. To gre v `DATABASE_URL`. (Gonilnik uporablja `prepare: false`, kar transaction pooler zahteva.)
 5. Varnostne kopije: preveri, kaj ima izbrani paket (dnevne kopije / PITR). Podatki so HACCP evidenca – priporočam vsaj dnevne kopije.
@@ -165,3 +168,33 @@ $$);
 6. Na vsakem telefonu: prijava → ikona osebe → »Vklopi obvestila na tej napravi« → Dovoli.
    iPhone: najprej Safari → Deli → »Dodaj na začetni zaslon« in odpri aplikacijo s te ikone.
 7. Preizkus: začni recept s čakanjem, pritisni »Na čakanje«, zakleni telefon.
+
+---
+
+## Uvoz prodaje iz Mikrograma (Admin → Prodaja po mesecih)
+
+Aplikacija bere **samo CSV** (brez knjižnic za PDF/XLSX). Mikrogramov izvoz »Prodaja po artiklih« (en mesec na datoteko, 1. v mesecu 4:00 – 1. naslednjega 4:00) se pretvori s skripto:
+
+```powershell
+py -m pip install pypdf xlrd
+py scripts/prodaja-v-csv.py prodaja.csv 12.pdf 1.pdf 2.pdf ... 6.xls
+```
+
+- **Format CSV:** ločilo `;`, UTF-8, glava `mesec;artikel;enota;kolicina;vrednost_brez_ddv`, mesec `LLLL-MM`, decimalna vejica. Ena vrstica na vrstico poročila; ime artikla je tako, kot je v Mikrogramu (z `PR`/`MP`/`CT`, `- DODATEK`, `meni` …). Aplikacija sama loči kanal, združi različice in dvojnike ter odšteje storno.
+- Skripta mesec prebere iz glave poročila in vsoto vsake datoteke primerja z vrstico »Skupaj za skupino artiklov« (OK/NAPAKA).
+- Vrstica `Hrana skupaj (EUR)` ni seštevek: je prost vnos v evrih, ki je v skupni prodaji (brez nje vsota ne bi sovpadala z Mikrogramom). Zato se uvozi, v povezavah pa je privzeto »izloči« (ni poraba receptov).
+- Ponovni uvoz istega meseca nadomesti prejšnjega (stare vrstice ostanejo v bazi kot preklicane).
+
+## Uvoz tabele RVC (Admin → Uvoz RVC)
+
+Tudi tu aplikacija bere samo CSV. Tabelo RVC (xlsx) pretvori skripta v dve datoteki:
+
+```powershell
+py -m pip install openpyxl
+py scripts/rvc-v-csv.py "RVC.xlsx" rvc-normativi.csv rvc-cene.csv
+```
+
+- **Normativi:** `vir;izdelek;sestavina;kolicina;enota` (količina na enoto izdelka, kot v listu; vir je ime lista). Berejo se listi z jedmi in »Pripravljalnica«; testni listi (»TEST«), Gea, Omake, Dodatki, Sladice, Embalaža in Čistila se izpustijo. Vrstice z napako (#REF!, #N/A) ali brez številke se ne uvozijo.
+- **Cene:** `artikel;mera;dobavitelj;cena` iz lista »Cene osnovne hrane« (brez DDV na mero). kg, lit in l štejejo kot kg (1 ml = 1 g), g se preračuna v kg, kom in kos sta kos.
+- Čas dela (»60 min dela za 11,8 kg«) se ne uvaža (odločitev Jake, 17. 12. 2026).
+- Uvoz drugega CSV ne briše prvega. Ponovni uvoz spremenjene vrednosti vrne predlog na »čaka«.
