@@ -15,17 +15,21 @@ export function SeznamSestavin({ preracun, pripomocki, brezNaslova = false }: { 
   const orodje = brezDvojnikov(pripomocki);
   return (
     <>
-      <h2 className="text-xl font-bold">
-        {!brezNaslova && B.recepti.sestavine} <span className="text-lg font-normal text-gray-600">({fmt(preracun.skupajG / 1000, 2)} kg)</span>
-      </h2>
-      <ul className="shrink-0 divide-y divide-gray-200 rounded-xl border border-gray-300 bg-white px-3 text-lg">
-        {preracun.sestavine.map((x) => (
-          <li key={x.kljuc} className="flex justify-between gap-3 py-1">
-            <span>{x.ime}</span>
-            <b className="tabular-nums">{fmt(x.g)} g</b>
-          </li>
-        ))}
-      </ul>
+      {preracun.sestavine.length > 0 && (
+        <h2 className="text-xl font-bold">
+          {!brezNaslova && B.recepti.sestavine} <span className="text-lg font-normal text-gray-600">({fmt(preracun.skupajG / 1000, 2)} kg)</span>
+        </h2>
+      )}
+      {preracun.sestavine.length > 0 && (
+        <ul className="shrink-0 divide-y divide-gray-200 rounded-xl border border-gray-300 bg-white px-3 text-lg">
+          {preracun.sestavine.map((x) => (
+            <li key={x.kljuc} className="flex justify-between gap-3 py-1">
+              <span>{x.ime}</span>
+              <b className="tabular-nums">{fmt(x.g)} g</b>
+            </li>
+          ))}
+        </ul>
+      )}
       {orodje.length > 0 && (
         <>
           <h2 className="text-xl font-bold">{B.recepti.pripomocki}</h2>

@@ -484,6 +484,7 @@ export class LokalniPodatki implements Podatki {
       najzgodnejeDan: (r.najzgodneje_dan as number | null) ?? null,
       sestavine: vse("sestavine").map((s) => ({
         ...(s.skupina ? { skupina: s.skupina as string } : {}),
+        ...(s.korak_kljuc ? { korakKljuc: s.korak_kljuc as string } : {}),
         kljuc: s.kljuc as string,
         surovinaId: (s.surovina_id as string | null) ?? null,
         ime: s.ime as string,
@@ -590,9 +591,9 @@ export class LokalniPodatki implements Podatki {
       v.sestavine.forEach((s, i) =>
         this.db
           .prepare(
-            "insert into sestavine (id, recept_id, kljuc, surovina_id, ime, kolicina_g, vrstni_red, skupina) values (?,?,?,?,?,?,?,?)",
+            "insert into sestavine (id, recept_id, kljuc, surovina_id, ime, kolicina_g, vrstni_red, skupina, korak_kljuc) values (?,?,?,?,?,?,?,?,?)",
           )
-          .run(randomUUID(), r, s.kljuc, s.surovinaId ?? null, s.ime, s.kolicinaG, i, s.skupina ?? null),
+          .run(randomUUID(), r, s.kljuc, s.surovinaId ?? null, s.ime, s.kolicinaG, i, s.skupina ?? null, s.korakKljuc ?? null),
       );
       v.pripomocki.forEach((p, i) =>
         this.db

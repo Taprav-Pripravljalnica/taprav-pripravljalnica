@@ -344,6 +344,7 @@ Aplikacija zbira podatke v ozadju; zaposleni pritisne samo, iz česar nastane po
 
 - **Pred začetkom:** sestavine z gramaturami, pripomočki, preverjanja in embalaža so samo za branje, brez kljukic. En gumb »Začni delo«; ob njem se v izvedbo zapiše, kaj je bilo prikazano.
 - **Med delom:** besedilo trenutnega koraka je na telefonu 24 px (od 768 px 40 px). Vsak stavek koraka je v svoji vrstici, naslov pred dvopičjem (največ 3 besede) je poudarjen. Naslednja koraka pokažeta samo naslov ali prvi stavek. Gumb »Sestavine« odpre gramature in pripomočke.
+- **Sestavine po korakih (17. 12. 2026):** sestavina ima lahko korak (`sestavine.korak_kljuc`, stalni ključ koraka). Med delom je na vrhu koraka okvir »Vzemi:« z njegovimi sestavinami in gramaturami. Priprava pokaže samo sestavine brez koraka (»pred začetkom«); gumb »Sestavine« med delom pokaže vse. Sestavina brez veljavnega koraka je pred začetkom, zato se obstoječi recepti ne spremenijo. V urejevalniku ima vsaka sestavina izbiro koraka; sestavine koraka so prikazane in dodajane tudi neposredno pri koraku. Isto surovino lahko dodaš v več korakov. Ob »Začni delo« se zapišejo vse sestavine (sledljivost kot prej).
 - **Preverjanja (KKT):** samo napisana (»Preveri: …«), brez kljukic in brez vpisa številk (meje so izpisane). »Naprej« je vedno odklenjen in je zavestna potrditev; zapiše preverjanja koraka. »Ni OK« z opisom ostane.
 - **Zaključek:** izplen, odpisi, komentar, »Končaj«. Čas proti standardu vidi samo admin.
 - **Rezultati:** samo admin in oseba s pravico »vidi cene«.

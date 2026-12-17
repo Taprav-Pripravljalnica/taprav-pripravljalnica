@@ -99,6 +99,7 @@ export interface Sestavina {
   ime: string; // ime surovine ob shranjevanju recepta
   kolicinaG: number; // za osnovno šaržo
   skupina?: string | null; // npr. »Testo«, »Nadev« (stolpec Komponenta)
+  korakKljuc?: string | null; // korak, pri katerem se sestavina vzame; brez = pred začetkom
 }
 
 export interface Embalaza {
