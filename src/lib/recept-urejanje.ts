@@ -66,7 +66,8 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
     kljuci.add(kljuc);
     if (!(g > 0)) napake.push(`Sestavina ${su?.ime ?? i + 1}: količina mora biti večja od 0 g.`);
     const skupina = besedilo(s.skupina, 40) || null;
-    return { kljuc, surovinaId: su?.id ?? null, ime: su?.ime ?? "", kolicinaG: Math.round(g * 10) / 10, ...(skupina ? { skupina } : {}) };
+    const korakKljuc = besedilo(s.korakKljuc, 60);
+    return { kljuc, surovinaId: su?.id ?? null, ime: su?.ime ?? "", kolicinaG: Math.round(g * 10) / 10, ...(skupina ? { skupina } : {}), korakKljuc };
   });
   const osnovnaSarzaG = Math.round(sestavine.reduce((a, s) => a + (s.kolicinaG > 0 ? s.kolicinaG : 0), 0));
 
@@ -195,7 +196,12 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
   });
 
   if (napake.length) throw new NapakaRecepta([...new Set(napake)]);
-  return { ...osnova, koraki };
+  // Povezava na odstranjen ali neznan korak tiho izpade (sestavina je spet »pred začetkom«).
+  const sestavineVKorakih = osnova.sestavine.map(({ korakKljuc, ...s }) => ({
+    ...s,
+    ...(korakKljuc && kljuciKorakov.includes(korakKljuc) ? { korakKljuc } : {}),
+  }));
+  return { ...osnova, sestavine: sestavineVKorakih, koraki };
 }
 
 /** Stroj pri koraku: brez stroja ni minut, s strojem so obvezne. */

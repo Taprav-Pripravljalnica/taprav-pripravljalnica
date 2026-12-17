@@ -68,6 +68,22 @@ describe("urejanje receptov in surovin", () => {
     expect((await r.posodobiSurovino(jaka, sol.id, { ime: "Sol", enota: "g", prevodi: { en: "Salt", xx: "?" } })).prevodi).toEqual({ en: "Salt" });
   });
 
+  it("besedilo koraka med delom: samo s pravico »ureja recepte«, nova verzija", async () => {
+    const p = await podatki();
+    const [{ id }] = await p.seznamReceptov();
+    const stari = (await p.receptPoId(id))!;
+    await expect(r.shraniBesediloKoraka(ana, id, 0, stari.koraki[0].besedilo, "Novo")).rejects.toThrow(/pravice/);
+    const smeAna = await p.posodobiUporabnika(ana.id, { pravice: ["ureja_recepte"] });
+    await expect(r.shraniBesediloKoraka(smeAna, id, 0, stari.koraki[0].besedilo, "  ")).rejects.toThrow(/obvezno/);
+    await expect(r.shraniBesediloKoraka(smeAna, id, 0, "staro besedilo", "Novo")).rejects.toThrow(/medtem/);
+    await r.shraniBesediloKoraka(smeAna, id, 0, stari.koraki[0].besedilo, " Novo besedilo ");
+    const nov = (await p.receptPoId(id))!;
+    expect(nov.trenutnaVerzija).toBe(stari.trenutnaVerzija + 1);
+    expect(nov.koraki[0].besedilo).toBe("Novo besedilo");
+    expect((await p.receptVerzija(id, stari.trenutnaVerzija))!.koraki[0].besedilo).toBe(stari.koraki[0].besedilo);
+    await p.posodobiUporabnika(ana.id, { pravice: [] });
+  });
+
   it("nov recept", async () => {
     const p = await podatki();
     const sol = (await p.seznamSurovin()).find((s) => s.ime === "Sol")!;

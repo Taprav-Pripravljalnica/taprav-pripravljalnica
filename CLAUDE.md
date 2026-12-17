@@ -61,7 +61,7 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 ## Preverjanje pred »narejeno«
 
 - `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`
-- Pri spremembi zaslona tudi ogled v brskalniku, na širini telefona in računalnika. Testni PIN-i: `src/lib/podatki/testni-podatki.ts`.
+- Pri spremembi zaslona vedno ogled v brskalniku na **vseh** širinah (telefon 375 px, tablica 768 px, računalnik od 1024 px) **in v angleščini** (izbira jezika v meniju pod ikono osebe); preveri tudi, da nova besedila obstajajo v `besedila.ts` in `besedila-en.ts`. Če česa ni bilo mogoče preveriti, to povej. Testni PIN-i: `src/lib/podatki/testni-podatki.ts`.
 
 ## Znane napake agenta
 
@@ -154,5 +154,7 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 17. 12. 2026 | Gumb za shranjevanje v obrazcu je vedno viden (prilepljen na dnu zaslona), ne na koncu drsenja; velja povsod. |
 | 17. 12. 2026 | Fiksne naloge: pri vsakem dnevu svoj gumb »Dodaj«, urejanje in prestavljanje na drug dan; »✕« samo skrije nalogo (v ozadju arhiv), obnove ni. |
 | 17. 12. 2026 | Koledar zaprtij (Admin → Koledar): zaprto in praznik zaprta pripravljalnico (dnevi niso delovni v planu, osnutku, predlogih in fiksnih nalogah); dogodek in drugo sta samo opomba. Pred zaprtjem (začne se v naslednjih 7 dneh) se ciljna zaloga poveča za dnevno porabo × zaprti delovni dnevi, omejeno z rokom uporabe. |
+| 17. 12. 2026 | Pravilo: pri vsaki spremembi zaslona se vedno preveri tudi ostale širine (telefon, tablica, računalnik) in angleški jezik, ne samo tiste, na kateri je delo nastalo. |
 | 17. 12. 2026 | Vsa iskanja so enako dobra kot pri receptih (skupno polje in `isci`): brez razlike v šumnikih, več besed, odpusti tipkarsko napako, najboljši zadetki prvi. Pravilo velja za vsako novo iskanje. |
 | 17. 12. 2026 | Koledar zaprtij je del strani »Vloge in urnik« (Admin), brez svoje ploščice. Računalnik je za urejanje, telefon za delo: od 1024 px so zasloni nadzorne plošče (več stolpcev, ves prostor), na telefonu in tablici ostane kot prej. Plan: dnevi v stolpcih (7 od 1280 px). |
+| 17. 12. 2026 | Urejanje med delom: gumb »Uredi« ob Premor popravi besedilo trenutnega koraka (nova verzija recepta). Sme ga, kdor ima pravico »ureja recepte« (nova pravica; admin jo ima vedno). Med urejanjem teče premor, zato se čas ne šteje. Samo v slovenščini. |

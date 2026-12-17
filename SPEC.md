@@ -101,7 +101,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 - **Pogojni koraki**: korak se prikaže samo, če velja pogoj (npr. »vrečke za KT« samo, če je količina za KT > 0). Pakiranje po logiki naročila: **najprej količina za kupca z naročilom (vrečke KT), ostanek v omačnice**.
 - Korak ima lahko **timer** (npr. hlajenje 30 min) in **video ali sliko** postopka (povezava, neobvezno).
 - Ob vsakem »Naprej« se zabeleži **čas koraka** (začetek, konec).
-- Gumbi (spremenjeno 16. 12. 2026): **Odpis** vedno (hiter vnos med receptom); **Premor** in **Sestavine** samo med delom. **Premor** ustavi čas osebe, med njim gre lahko na drugo nalogo. **Na čakanje** je samo v koraku s čakanjem in časom iz recepta (en pritisk, brez vpisovanja); uporabnik lahko začne drugo nalogo.
+- Gumbi (spremenjeno 16. 12. 2026): **Odpis** vedno (hiter vnos med receptom); **Premor**, **Sestavine** in **Uredi** samo med delom. **Uredi** (17. 12. 2026) popravi besedilo trenutnega koraka kot novo verzijo recepta; vidi ga, kdor ima pravico »ureja recepte« (admin vedno); med urejanjem teče premor, čas se ne šteje; samo v slovenščini; teče izvedba ostane na svoji verziji, popravek velja do ponovnega nalaganja in za nove izvedbe. **Premor** ustavi čas osebe, med njim gre lahko na drugo nalogo. **Na čakanje** je samo v koraku s čakanjem in časom iz recepta (en pritisk, brez vpisovanja); uporabnik lahko začne drugo nalogo.
 - **Delaj naslednji korak** (16. 12. 2026): gumb na zaslonu čakanja. Čas naslednjega koraka se šteje kot delo, odštevanje ostane v pasu na vrhu (zvok, ko poteče); dotik pasu vrne na korak, ki čaka. Pas opozarja samo, dokler je odprt recept.
 - Faza POSPRAVLJANJE: zadnji korak(i) recepta so označeni kot pospravljanje, njihov čas se beleži posebej.
 
@@ -345,6 +345,7 @@ Aplikacija zbira podatke v ozadju; zaposleni pritisne samo, iz česar nastane po
 
 - **Pred začetkom:** sestavine z gramaturami, pripomočki, preverjanja in embalaža so samo za branje, brez kljukic. En gumb »Začni delo«; ob njem se v izvedbo zapiše, kaj je bilo prikazano.
 - **Med delom:** besedilo trenutnega koraka je na telefonu 24 px (od 768 px 40 px). Vsak stavek koraka je v svoji vrstici, naslov pred dvopičjem (največ 3 besede) je poudarjen. Naslednja koraka pokažeta samo naslov ali prvi stavek. Gumb »Sestavine« odpre gramature in pripomočke.
+- **Sestavine po korakih (17. 12. 2026):** sestavina ima lahko korak (`sestavine.korak_kljuc`, stalni ključ koraka). Med delom je na vrhu koraka okvir »Vzemi:« z njegovimi sestavinami in gramaturami. Priprava pokaže samo sestavine brez koraka (»pred začetkom«); gumb »Sestavine« med delom pokaže vse. Sestavina brez veljavnega koraka je pred začetkom, zato se obstoječi recepti ne spremenijo. V urejevalniku ima vsaka sestavina izbiro koraka; sestavine koraka so prikazane in dodajane tudi neposredno pri koraku. Isto surovino lahko dodaš v več korakov. Ob »Začni delo« se zapišejo vse sestavine (sledljivost kot prej).
 - **Preverjanja (KKT):** samo napisana (»Preveri: …«), brez kljukic in brez vpisa številk (meje so izpisane). »Naprej« je vedno odklenjen in je zavestna potrditev; zapiše preverjanja koraka. »Ni OK« z opisom ostane.
 - **Zaključek:** izplen, odpisi, komentar, »Končaj«. Čas proti standardu vidi samo admin.
 - **Rezultati:** samo admin in oseba s pravico »vidi cene«.

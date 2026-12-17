@@ -643,6 +643,7 @@ export class PostgresPodatki implements Podatki {
       najzgodnejeDan: st(r.najzgodneje_dan),
       sestavine: sestavine.map((s) => ({
         ...(s.skupina ? { skupina: s.skupina as string } : {}),
+        ...(s.korak_kljuc ? { korakKljuc: s.korak_kljuc as string } : {}),
         kljuc: s.kljuc as string,
         surovinaId: (s.surovina_id as string | null) ?? null,
         ime: s.ime as string,
@@ -731,8 +732,8 @@ export class PostgresPodatki implements Podatki {
       );
       for (const [i, s] of v.sestavine.entries())
         await t.q(
-          "insert into sestavine (recept_id, kljuc, surovina_id, ime, kolicina_g, vrstni_red, skupina) values ($1,$2,$3,$4,$5,$6,$7)",
-          [rid, s.kljuc, s.surovinaId ?? null, s.ime, s.kolicinaG, i, s.skupina ?? null],
+          "insert into sestavine (recept_id, kljuc, surovina_id, ime, kolicina_g, vrstni_red, skupina, korak_kljuc) values ($1,$2,$3,$4,$5,$6,$7,$8)",
+          [rid, s.kljuc, s.surovinaId ?? null, s.ime, s.kolicinaG, i, s.skupina ?? null, s.korakKljuc ?? null],
         );
       for (const [i, p] of v.pripomocki.entries())
         await t.q("insert into pripomocki (recept_id, ime, vrstni_red) values ($1,$2,$3)", [rid, p, i]);

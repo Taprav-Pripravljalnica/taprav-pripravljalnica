@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Play } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { SeSpodaj } from "@/components/se-spodaj";
-import { fmt } from "@/lib/preracun";
+import { fmt, sestavineKoraka } from "@/lib/preracun";
 import type { Skupno } from "./izvedba-zaslon";
 import { Dialog, GlavniGumb, Glava, SeznamSestavin, SpodnjaVrstica } from "./deli";
 import { KktVrstica, stanjeKkt, type Kkt } from "./kkt";
@@ -17,6 +17,9 @@ export function ZaslonPripravi(s: Skupno) {
   const { recept, preracun, iz } = s;
   const [preklic, setPreklic] = useState(false);
 
+  // Pri pripravi samo sestavine »pred začetkom«; ostale se vzamejo pri svojem koraku.
+  const zacetneSestavine = sestavineKoraka(recept, preracun, null);
+  const zacetne = { ...preracun, sestavine: zacetneSestavine, skupajG: zacetneSestavine.reduce((a, x) => a + x.g, 0) };
   const embalaza = preracun.embalaza.filter((e) => e.kosi > 0);
   const embalazaBesedilo = [
     ...embalaza.map((e) => `${fmt(e.kosi)} × ${e.ime}`),
@@ -44,7 +47,7 @@ export function ZaslonPripravi(s: Skupno) {
     <div className="flex min-h-0 flex-1 flex-col">
       <Glava s={s} faza={B.izvedba.priprava} />
       <main className="flex flex-1 flex-col gap-2 overflow-y-auto p-3">
-        <SeznamSestavin preracun={preracun} pripomocki={recept.pripomocki} />
+        <SeznamSestavin preracun={zacetne} pripomocki={recept.pripomocki} />
         {kktPred.map((k) => (
           <KktVrstica key={k.kktSt} iz={iz} kkt={k} />
         ))}

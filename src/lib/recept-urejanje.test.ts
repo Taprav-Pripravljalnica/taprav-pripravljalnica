@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SMETANOVA_OMAKA, TESTNE_SUROVINE } from "./podatki/testni-podatki";
 import type { Surovina } from "./podatki/tipi";
+import { preracunaj, privzetoNarocilo, sestavineKoraka } from "./preracun";
 import { NapakaRecepta, kljucIzImena, preveriRecept, razlikeVerzij } from "./recept-urejanje";
 
 const surovine: Surovina[] = TESTNE_SUROVINE.map((s, i) => ({ ...s, id: `s${i}`, aktivna: true, vrsta: "surovina" as const, pakiranje: null }));
@@ -38,6 +39,31 @@ describe("material pri embalaži", () => {
     expect(napake(sVrecko([{ surovinaId: "ni", kolicina: 1 }])).join(" ")).toMatch(/izberi surovino/);
     expect(napake(sVrecko([{ surovinaId: id, kolicina: 0 }])).join(" ")).toMatch(/večja od 0/);
     expect(napake(sVrecko([{ surovinaId: id, kolicina: 1 }, { surovinaId: id, kolicina: 1 }])).join(" ")).toMatch(/dvakrat/);
+  });
+});
+
+describe("sestavine koraka (izvedba)", () => {
+  it("razdeli po korakih; sestavina brez ali z neznanim korakom je pred začetkom", () => {
+    const r = {
+      ...recept,
+      koraki: recept.koraki.map((k, i) => ({ ...k, kljuc: `k${i}` })),
+      sestavine: recept.sestavine.map((s, i) => ({ ...s, korakKljuc: i === 0 ? "k1" : i === 1 ? "izbrisan" : undefined })),
+    };
+    const p = preracunaj(r, privzetoNarocilo(r));
+    expect(sestavineKoraka(r, p, "k1").map((x) => x.kljuc)).toEqual([r.sestavine[0].kljuc]);
+    expect(sestavineKoraka(r, p, null).map((x) => x.kljuc)).toEqual(r.sestavine.slice(1).map((s) => s.kljuc));
+  });
+});
+
+describe("sestavina po korakih", () => {
+  const sKorakom = (korakKljuc: string) => ({
+    ...recept,
+    koraki: recept.koraki.map((k, i) => ({ ...k, kljuc: `k${i}` })),
+    sestavine: recept.sestavine.map((s, i) => (i === 0 ? { ...s, korakKljuc } : s)),
+  });
+  it("veljaven korak se obdrži, neznan tiho izpade (pred začetkom)", () => {
+    expect(preveriRecept(sKorakom("k1"), surovine).sestavine[0].korakKljuc).toBe("k1");
+    expect(preveriRecept(sKorakom("ni_koraka"), surovine).sestavine[0]).not.toHaveProperty("korakKljuc");
   });
 });
 

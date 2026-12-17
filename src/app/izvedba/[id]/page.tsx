@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { NapakaIzvedbe, naloziIzvedbo } from "@/lib/izvedbe-streznik";
+import { imaPravico } from "@/lib/pravice";
 import { zahtevajPrijavo } from "@/lib/seja";
 import { podatki as baza } from "@/lib/podatki";
 import { moznostiOdpisa, vJeziku } from "@/lib/prevod-streznik";
@@ -31,6 +32,7 @@ export default async function Izvedba({ params }: PageProps<"/izvedba/[id]">) {
       moznostiOdpisa={await moznostiOdpisa()}
       casStreznika={casStreznika}
       admin={u.vloga === "admin"}
+      smeUrejati={imaPravico(u, "ureja_recepte")}
       sodelavci={sodelavci}
     />
   );

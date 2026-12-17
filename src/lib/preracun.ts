@@ -138,6 +138,16 @@ export function privzetoNarocilo(r?: ReceptVsebina): Narocilo {
   return { nacin: "embalaza", kosi: Object.fromEntries(p.embalaza.map((e) => [e.kljuc, e.kosi])) };
 }
 
+/**
+ * Sestavine (s količino po preračunu), ki jih zaposleni vzame pri koraku z danim ključem;
+ * null = »pred začetkom« (tudi sestavine, ki kažejo na odstranjen korak).
+ */
+export function sestavineKoraka(r: ReceptVsebina, p: Preracun, korakKljuc: string | null): Preracun["sestavine"] {
+  const kljuci = new Set(r.koraki.map((k) => k.kljuc));
+  const korak = new Map(r.sestavine.map((s) => [s.kljuc, s.korakKljuc && kljuci.has(s.korakKljuc) ? s.korakKljuc : null]));
+  return p.sestavine.filter((x) => (korak.get(x.kljuc) ?? null) === korakKljuc);
+}
+
 /** Seznam spremenljivk, ki jih lahko uporabi besedilo koraka (za urejevalnik). */
 export function razpolozljiveSpremenljivke(r: ReceptVsebina): string[] {
   return [

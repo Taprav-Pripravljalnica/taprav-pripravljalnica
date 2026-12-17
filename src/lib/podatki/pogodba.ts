@@ -823,6 +823,17 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect(await p.oznaciPushPoslano("x:1")).toBe(false);
     });
 
+    it("sestavina se veže na korak (po stalnem ključu), brez koraka je pred začetkom", async () => {
+      const p = await nova();
+      const u = (await p.seznamUporabnikov())[0];
+      const r = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
+      const kljucKoraka = r.koraki[1].kljuc!;
+      await p.shraniRecept({ ...r, sestavine: r.sestavine.map((x, i) => (i === 0 ? { ...x, korakKljuc: kljucKoraka } : x)) }, u.id, r.id);
+      const po = (await p.receptPoId(r.id))!;
+      expect(po.sestavine[0].korakKljuc).toBe(kljucKoraka);
+      expect(po.sestavine[1].korakKljuc).toBeUndefined();
+    });
+
     it("uvoz: povezava z receptom, skupina sestavine in uvožene meritve", async () => {
       const p = await nova();
       const u = (await p.seznamUporabnikov())[0];
