@@ -6,6 +6,8 @@ import { ciklicniPredlog, datumiTerminov, predlogSarz, type CiklicniPredlog, typ
 import { preberiCikel, zagotoviFiksne } from "@/lib/plan-streznik";
 import { imaPravico } from "@/lib/pravice";
 import { porabaRecepta } from "@/lib/seznam-surovin";
+import { delovniDniZaprtja, dodatnaZaloga } from "@/lib/zaprtja";
+import { zaprtiNaOknu } from "@/lib/zaprtja-streznik";
 import { kljucIzdelka, najvecjiCilj, povprecjeIzdaj, predlogCilja, serije, zaOpozorilo, zalogaIzdelkov, zalogaSurovin, type DogodekSurovine, type Serija } from "@/lib/zaloga";
 
 // Zaloga izdelkov in surovin, obhod skladišč, inventura in prejem (Dopolnilo 3 D).
@@ -83,6 +85,8 @@ export interface IzdelekSCiljem extends IzdelekZaloge {
   povprecje: number | null; // tedenske izdaje zadnjih 4 tednov
   predlog: ReturnType<typeof predlogCilja>;
   najvec: number | null; // poraba v roku uporabe; null, če je ni mogoče izračunati
+  /** Dodatni kosi do cilja zaradi zaprtja v naslednjem tednu (0 = brez zaprtja). */
+  zaradiZaprtja: number;
 }
 
 /** Zaloga izdelkov s cilji, manjkom in predlogi (Dopolnilo 3 E). */
@@ -91,17 +95,24 @@ export async function cilji(prevedi?: (r: Recept) => Promise<Recept>): Promise<I
   const [izdelki, vnosi, izdaje] = await Promise.all([zalogaZdaj(prevedi), p.cilji(), p.seznamIzdaj()]);
   const poKljucu = new Map(vnosi.map((c) => [kljucIzdelka(c.receptId, c.embalazaKljuc), c]));
   const povprecja = povprecjeIzdaj(izdaje, danes());
+  const { delovniDnevi = [1, 2, 3, 4, 5] } = await p.nastavitve();
+  const dniZaprtja = delovniDniZaprtja(await zaprtiNaOknu(p, danes(), dodajDni(danes(), 40)), danes(), delovniDnevi);
   return izdelki.map((i) => {
     const cilj = poKljucu.get(i.kljuc) ?? null;
     const povprecje = povprecja.get(i.kljuc) ?? null;
+    const poraba = cilj?.poraba ?? povprecje;
+    const najvec = najvecjiCilj(poraba, i.rokDni);
+    // pred zaprtjem večja zaloga: dnevna poraba × zaprti delovni dnevi, a ne čez rok uporabe
+    const zaradiZaprtja = cilj ? dodatnaZaloga(poraba, dniZaprtja, cilj.cilj, najvec) : 0;
     return {
       ...i,
       cilj,
       povprecje,
-      manjka: cilj ? Math.max(0, cilj.cilj - i.stanje) : 0,
+      manjka: cilj ? Math.max(0, cilj.cilj + zaradiZaprtja - i.stanje) : 0,
       nujno: !!cilj && i.stanje < cilj.minimum,
       predlog: cilj && predlogCilja(cilj, povprecje ?? undefined),
-      najvec: najvecjiCilj(cilj?.poraba ?? povprecje, i.rokDni),
+      najvec,
+      zaradiZaprtja,
     };
   });
 }
@@ -152,6 +163,7 @@ export async function predlogiPlana(): Promise<Map<string, PredlogNaloge>> {
   const [izdelki, naloge] = await Promise.all([cilji(), p.planNaloge(dodajDni(dan, -7), dodajDni(dan, 7))]);
   const rezultat = new Map<string, PredlogNaloge>();
   const { delovniDnevi } = await p.nastavitve();
+  const zaprti = await zaprtiNaOknu(p, dan, dodajDni(dan, 60));
   const ciklicni = new Set((await p.seznamFiksnih()).filter((f) => f.aktivna && f.tedenCikla).map((f) => f.receptId));
   // ciklični recepti imajo svoj predlog (predlogiCikla)
   for (const receptId of new Set(izdelki.filter((i) => i.manjka > 0 && !ciklicni.has(i.receptId)).map((i) => i.receptId))) {
@@ -159,7 +171,7 @@ export async function predlogiPlana(): Promise<Map<string, PredlogNaloge>> {
     if (!r) continue;
     const manjka = Object.fromEntries(izdelki.filter((i) => i.receptId === receptId).map((i) => [i.embalazaKljuc, i.manjka]));
     const vPlanu = naloge.find((n) => n.receptId === receptId && n.status !== "koncano" && !n.vrsta)?.datum ?? null;
-    rezultat.set(receptId, { serije: predlogSarz(r, manjka, dan, delovniDnevi), vPlanu });
+    rezultat.set(receptId, { serije: predlogSarz(r, manjka, dan, delovniDnevi, zaprti), vPlanu });
   }
   return rezultat;
 }

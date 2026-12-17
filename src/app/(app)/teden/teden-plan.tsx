@@ -19,7 +19,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { BookOpen, ChevronRight, GripVertical, Plus } from "lucide-react";
+import { BookOpen, CalendarOff, ChevronRight, GripVertical, Plus } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { StatusNaloge } from "@/lib/podatki/tipi";
 import { razporediNaloge } from "../plan-akcije";
@@ -46,6 +46,10 @@ interface Dan {
   preteklo: boolean;
   danes: boolean;
   naloge: NalogaVTednu[];
+  /** Zaprtja in posebni dnevi iz koledarja (vrsta: opis). */
+  zaprtje: string[];
+  /** Pripravljalnica je ta dan zaprta. */
+  zaprto: boolean;
 }
 
 const premakljiva = (n: NalogaVTednu) => !n.drugiDan && (n.status === "odprto" || n.status === "prevzeto");
@@ -133,12 +137,18 @@ function Razdelek({ dan, ids, naloge, admin, zapri }: { dan: Dan; ids: string[];
     </SortableContext>
   );
   const okvir = `rounded-xl border px-3 py-1 ${dan.danes ? "border-2 border-green-800 bg-white" : "border-gray-300 bg-white"} ${isOver ? "ring-4 ring-green-600" : ""}`;
+  const oznaka = dan.zaprtje.length > 0 && (
+    <p className={`mb-1 flex items-center gap-2 rounded-lg px-2 py-1 text-base font-semibold ${dan.zaprto ? "bg-red-100 text-red-900" : "bg-amber-100 text-amber-900"}`}>
+      <CalendarOff size={18} className="shrink-0" /> {dan.zaprtje.join("; ")}
+    </p>
+  );
   if (zapri && dan.preteklo)
     return (
       <details className={`${okvir} text-gray-500`}>
         <summary className="flex min-h-14 cursor-pointer items-center gap-2">
           {naslov} <span>({ids.length})</span>
         </summary>
+        {oznaka}
         {vsebina}
       </details>
     );
@@ -152,6 +162,7 @@ function Razdelek({ dan, ids, naloge, admin, zapri }: { dan: Dan; ids: string[];
           </Link>
         )}
       </div>
+      {oznaka}
       {vsebina}
     </section>
   );

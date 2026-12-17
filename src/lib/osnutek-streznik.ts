@@ -11,6 +11,7 @@ import { predlogSarz } from "@/lib/vrste-nalog";
 import { zasedenost } from "@/lib/oprema";
 import { minuteNaloge, obremenitev, poDnevih, razporedi, zDeli, type Opravilo, type ZaRazporeditev } from "@/lib/osnutek";
 import { potrdiTeden } from "@/lib/seznam-streznik";
+import { zaprtiNaOknu } from "@/lib/zaprtja-streznik";
 
 // Osnutek plana (Dopolnilo 3 H): sestavi, uredi in potrdi ga samo admin.
 // Naloge, ki so že v planu, ostanejo, kjer so; štejejo v ure.
@@ -58,8 +59,9 @@ async function okolje(od: string, ned: string, receptIds: Iterable<string> = [])
   };
   const { maxUrNaDan = 6, delovniDnevi = [1, 2, 3, 4, 5] } = await p.nastavitve();
   const deli = zDeli(recepti);
-  const kosi = vse.flatMap((n) => poDnevih(n, deli, delovniDnevi)).filter((n) => n.datum >= od && n.datum <= ned);
-  return { p, naloge, kosi, recepti: deli, delovniDnevi, s, opravilo, oprema, maxMin: maxUrNaDan * 60 };
+  const zaprti = await zaprtiNaOknu(p, dodajDni(od, -7), dodajDni(ned, 31));
+  const kosi = vse.flatMap((n) => poDnevih(n, deli, delovniDnevi, zaprti)).filter((n) => n.datum >= od && n.datum <= ned);
+  return { p, naloge, kosi, recepti: deli, delovniDnevi, zaprti, s, opravilo, oprema, maxMin: maxUrNaDan * 60 };
 }
 
 export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
@@ -67,7 +69,8 @@ export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
   const p = await podatki();
   const { delovniDnevi = [1, 2, 3, 4, 5] } = await p.nastavitve();
   // nove naloge samo na delovne dni; ročno jih admin lahko prestavi kamorkoli
-  const dnevi = prihodnji.filter((d) => delovniDnevi.includes(danVTednu(d)));
+  const zaprti = await zaprtiNaOknu(p, dan, dodajDni(ned, 31));
+  const dnevi = prihodnji.filter((d) => delovniDnevi.includes(danVTednu(d)) && !zaprti.has(d));
   if (!dnevi.length) throw new NapakaOsnutka("Ta teden nima več delovnih dni. Izberi naslednji teden.");
   await zagotoviFiksne(u, dan, ned, dan);
   const vPlanu = new Set(
@@ -84,8 +87,8 @@ export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
     const r = await p.receptPoId(receptId);
     if (!r?.aktiven) continue;
     const svoji = izdelki.filter((i) => i.receptId === receptId);
-    const serije = predlogSarz(r, Object.fromEntries(svoji.map((i) => [i.embalazaKljuc, i.manjka])), dan);
-    const zaloga = svoji.filter((i) => i.cilj && i.manjka > 0).map((i) => ({ embalaza: i.embalaza, stanje: i.stanje, cilj: i.cilj!.cilj }));
+    const serije = predlogSarz(r, Object.fromEntries(svoji.map((i) => [i.embalazaKljuc, i.manjka])), dan, delovniDnevi, zaprti);
+    const zaloga = svoji.filter((i) => i.cilj && i.manjka > 0).map((i) => ({ embalaza: i.embalaza, stanje: i.stanje, cilj: i.cilj!.cilj + i.zaradiZaprtja, zaprtje: i.zaradiZaprtja || undefined }));
     const rok = svoji.flatMap((i) => i.serije.map((s) => s.izteka)).filter((x): x is string => !!x).sort()[0] ?? null;
     serije.forEach((s, i) =>
       novi.push({
@@ -123,6 +126,7 @@ export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
     obstojeceNaloge: obstojece,
     maxMin: o.maxMin,
     delovniDnevi: o.delovniDnevi,
+    zaprti: o.zaprti,
     kandidati: (id, datum) => kdoLahko(o.recepti.get(id)?.lastnikVlogaId, datum, o.s),
   }).map((n) => ({
     kljuc: randomUUID(),
@@ -238,7 +242,7 @@ export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: R
     if (r) imena.set(id, (await prevedi(r)).ime);
   }
   const oseba = new Map(o.s.uporabniki.map((x) => [x.id, x.ime]));
-  const noviKosi = nove.flatMap((n) => poDnevih(n, o.recepti, o.delovniDnevi));
+  const noviKosi = nove.flatMap((n) => poDnevih(n, o.recepti, o.delovniDnevi, o.zaprti));
   // ure po osebah in zasedenost strojev za dani nabor novih nalog
   const izracun = (kosi: typeof noviKosi) => ({
     ure: obremenitev([
@@ -267,7 +271,7 @@ export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: R
           .map((datum) => {
             const vloga = o.recepti.get(n.receptId)?.lastnikVlogaId;
             const osebaId = n.osebaId && kdoLahko(vloga, datum, o.s).includes(n.osebaId) ? n.osebaId : null;
-            const x = izracun(nove.flatMap((m) => poDnevih(m === n ? { ...m, datum, osebaId } : m, o.recepti, o.delovniDnevi)));
+            const x = izracun(nove.flatMap((m) => poDnevih(m === n ? { ...m, datum, osebaId } : m, o.recepti, o.delovniDnevi, o.zaprti)));
             return { datum, p: preseganj(x), skupaj: [...x.ure].reduce((s, [k, v]) => (k.startsWith(`${datum}|`) ? s + v : s), 0) };
           })
           .filter((m) => m.p < zdajPreseganj)

@@ -5,6 +5,7 @@ import { besedila } from "@/lib/jezik";
 import { danes, dodajDni, imeDneva, veljavenDatum, zacetekTedna } from "@/lib/datum";
 import { podatki, type PlanNaloga } from "@/lib/podatki";
 import { naDrugiDan } from "@/lib/osnutek";
+import { zaprtiDnevi, zaprtjaNaDan } from "@/lib/zaprtja";
 import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { trenutniUporabnik } from "@/lib/seja";
 import { zagotoviFiksne } from "@/lib/plan-streznik";
@@ -52,10 +53,12 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
 
   // Dvodnevni recept na drugi dan ni »nujno«, ampak današnja (ali prihodnja) naloga z oznako »2. dan«.
   const { delovniDnevi = [1, 2, 3, 4, 5] } = await p.nastavitve();
+  const zaprtja = await p.seznamZaprtij(pon);
+  const zaprti = zaprtiDnevi(zaprtja, dodajDni(dan, -30), dodajDni(ned, 31));
   const nujne: typeof zamujene = [];
   const drugiDnevi: ((typeof naloge)[number] & { drugiDan?: boolean })[] = [];
   for (const n of zamujene) {
-    const drugi = naDrugiDan(n, n.receptId ? recepti.get(n.receptId) : null, delovniDnevi, dan);
+    const drugi = naDrugiDan(n, n.receptId ? recepti.get(n.receptId) : null, delovniDnevi, dan, zaprti);
     if (drugi) drugiDnevi.push(drugi);
     else nujne.push(n);
   }
@@ -108,6 +111,8 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
     preteklo: datum < dan,
     danes: datum === dan,
     naloge: vPlanu.filter((n) => n.datum === datum).map((n) => vrstica(n)),
+    zaprtje: zaprtjaNaDan(zaprtja, datum).map((z) => [B.koledar.vrste[z.vrsta], z.opis].filter(Boolean).join(": ")),
+    zaprto: zaprti.has(datum),
   }));
 
   const fmt = (d: string) => new Intl.DateTimeFormat(B.locale, { day: "numeric", month: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));

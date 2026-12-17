@@ -241,6 +241,12 @@ create table if not exists odsotnosti (
   vnesel_id text references uporabniki(id), vneseno text not null, check (do_dne >= od)
 );
 
+create table if not exists zaprtja (
+  id text primary key, od text not null, do_dne text not null,
+  vrsta text not null check (vrsta in ('zaprto','praznik','dogodek','drugo')), opis text not null default '',
+  preklicano integer not null default 0, vnesel_id text references uporabniki(id), vneseno text not null, check (do_dne >= od)
+);
+
 create table if not exists uvoz_recepti (
   izdelek_id text primary key,
   recept_id text not null references recepti(id)

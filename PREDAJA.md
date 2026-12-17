@@ -56,6 +56,7 @@ Pomembna načela iz speca (prosim upoštevaj):
    24. `20261213000024_odpis_surovina.sql` (odpis iz seznama: vrsta vpisa in povezava na surovino)
    25. `20261213000025_razveljavi_odpis.sql` (razveljavitev odpisa: kdo in kdaj)
    26. `20261216000026_potisna_obvestila.sql` (naročene naprave za potisna obvestila)
+   27. `20261217000027_zaprtja.sql` (koledar zaprtij in posebnih dni; samo nova tabela, obstoječih podatkov ne spreminja)
 3. RLS je vklopljen na vseh tabelah **brez politik** → dostop ima samo povezava z vlogo `postgres` (strežnik). Ne dodajaj politik za `anon`/`authenticated`, razen če se kasneje odločimo za Realtime v brskalniku.
 4. Povezava: **Project Settings → Database → Connection string → Transaction pooler (vrata 6543)**. To gre v `DATABASE_URL`. (Gonilnik uporablja `prepare: false`, kar transaction pooler zahteva.)
 5. Varnostne kopije: preveri, kaj ima izbrani paket (dnevne kopije / PITR). Podatki so HACCP evidenca – priporočam vsaj dnevne kopije.

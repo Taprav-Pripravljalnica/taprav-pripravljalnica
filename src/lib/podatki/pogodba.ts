@@ -350,6 +350,19 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
     });
   });
 
+  describe(`${ime}: koledar zaprtij`, () => {
+    it("zaprtja: dodaj, seznam od datuma naprej, prekliči", async () => {
+      const p = await nova();
+      const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
+      const a = await p.dodajZaprtje({ od: "2026-12-24", do_: "2026-12-26", vrsta: "zaprto", opis: "Božič", vneselId: jaka.id });
+      const b = await p.dodajZaprtje({ od: "2026-12-10", do_: "2026-12-10", vrsta: "dogodek", opis: "Večje naročilo", vneselId: jaka.id });
+      expect(await p.seznamZaprtij("2026-12-11")).toEqual([{ id: a, od: "2026-12-24", do_: "2026-12-26", vrsta: "zaprto", opis: "Božič" }]);
+      expect((await p.seznamZaprtij("2026-12-01")).map((z) => z.id)).toEqual([b, a]);
+      await p.prekliciZaprtje(a);
+      expect((await p.seznamZaprtij("2026-12-01")).map((z) => z.id)).toEqual([b]);
+    });
+  });
+
   describe(`${ime}: delovne vloge in urnik`, () => {
     it("vloge, urniki, odsotnosti; naloga dobi vlogo recepta ob nastanku", async () => {
       const p = await nova();

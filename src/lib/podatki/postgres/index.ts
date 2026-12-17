@@ -59,6 +59,8 @@ import type { PushNarocnina,
   Urnik,
   Odsotnost,
   VrstaOdsotnosti,
+  VrstaZaprtja,
+  Zaprtje,
 } from "../tipi";
 
 type Vrstica = Record<string, unknown>;
@@ -418,6 +420,34 @@ export class PostgresPodatki implements Podatki {
 
   async prekliciOdsotnost(id: string) {
     await this.db.q("update odsotnosti set preklicano = true where id = $1", [id]);
+  }
+
+  async seznamZaprtij(od: string): Promise<Zaprtje[]> {
+    return (
+      await this.db.q(
+        `select *, to_char(od, 'YYYY-MM-DD') as od_b, to_char(do_dne, 'YYYY-MM-DD') as do_b
+         from zaprtja where not preklicano and do_dne >= $1::date order by od, vneseno`,
+        [od],
+      )
+    ).map((v) => ({
+      id: v.id as string,
+      od: v.od_b as string,
+      do_: v.do_b as string,
+      vrsta: v.vrsta as VrstaZaprtja,
+      opis: v.opis as string,
+    }));
+  }
+
+  async dodajZaprtje(v: Omit<Zaprtje, "id"> & { vneselId: string }) {
+    const [r] = await this.db.q(
+      "insert into zaprtja (od, do_dne, vrsta, opis, vnesel_id) values ($1::date,$2::date,$3,$4,$5) returning id",
+      [v.od, v.do_, v.vrsta, v.opis, v.vneselId],
+    );
+    return r.id as string;
+  }
+
+  async prekliciZaprtje(id: string) {
+    await this.db.q("update zaprtja set preklicano = true where id = $1", [id]);
   }
 
   // --- Omejitev poskusov prijave -------------------------------------------

@@ -80,6 +80,8 @@ describe("dvodnevni recept", () => {
     expect(deliRecept(piskoti(false))!.map((d) => minuteNaloge(d, null))).toEqual([160, 80]);
     expect(deliRecept(recept())).toBeNull();
     expect(naslednjiDelovniDan("2031-03-07", [1, 2, 3, 4, 5])).toBe("2031-03-10"); // pet → pon
+    // zaprti dnevi iz koledarja niso delovni
+    expect(naslednjiDelovniDan("2031-03-07", [1, 2, 3, 4, 5], new Set(["2031-03-10", "2031-03-11"]))).toBe("2031-03-12");
   });
 
   it("drugi dan ni zamujena naloga, dan pozneje pa je", () => {

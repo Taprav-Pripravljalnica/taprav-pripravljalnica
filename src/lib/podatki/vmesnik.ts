@@ -42,6 +42,7 @@ import type {
   OsnutekNaloga,
   Urnik,
   Odsotnost,
+  Zaprtje,
   ZalogaVnos,
   CiljZaloge,
 } from "./tipi";
@@ -95,6 +96,10 @@ export interface Podatki {
   seznamOdsotnosti(od: string): Promise<Odsotnost[]>;
   dodajOdsotnost(v: Omit<Odsotnost, "id"> & { vneselId: string }): Promise<string>;
   prekliciOdsotnost(id: string): Promise<void>;
+  /** Nepreklicana zaprtja in posebni dnevi, ki se končajo na dan `od` ali pozneje; po začetku. */
+  seznamZaprtij(od: string): Promise<Zaprtje[]>;
+  dodajZaprtje(v: Omit<Zaprtje, "id"> & { vneselId: string }): Promise<string>;
+  prekliciZaprtje(id: string): Promise<void>;
 
   // --- Omejitev poskusov prijave -------------------------------------------
   /** Vrne čas (ISO), do kdaj je prijava zaklenjena, ali null. */

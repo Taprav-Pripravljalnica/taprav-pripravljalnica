@@ -153,4 +153,5 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 17. 12. 2026 | Vsaka nova naloga se zažene kot ločena seja z lastno vejo (vidna v stranski vrstici Clauda z ikono veje), ne v istem pogovoru. |
 | 17. 12. 2026 | Gumb za shranjevanje v obrazcu je vedno viden (prilepljen na dnu zaslona), ne na koncu drsenja; velja povsod. |
 | 17. 12. 2026 | Fiksne naloge: pri vsakem dnevu svoj gumb »Dodaj«, urejanje in prestavljanje na drug dan; »✕« samo skrije nalogo (v ozadju arhiv), obnove ni. |
+| 17. 12. 2026 | Koledar zaprtij (Admin → Koledar): zaprto in praznik zaprta pripravljalnico (dnevi niso delovni v planu, osnutku, predlogih in fiksnih nalogah); dogodek in drugo sta samo opomba. Pred zaprtjem (začne se v naslednjih 7 dneh) se ciljna zaloga poveča za dnevno porabo × zaprti delovni dnevi, omejeno z rokom uporabe. |
 | 17. 12. 2026 | Vsa iskanja so enako dobra kot pri receptih (skupno polje in `isci`): brez razlike v šumnikih, več besed, odpusti tipkarsko napako, najboljši zadetki prvi. Pravilo velja za vsako novo iskanje. |

@@ -62,6 +62,8 @@ import type { PushNarocnina,
   Urnik,
   Odsotnost,
   VrstaOdsotnosti,
+  VrstaZaprtja,
+  Zaprtje,
 } from "../tipi";
 
 const BCRYPT_KROGI = 10;
@@ -370,6 +372,28 @@ export class LokalniPodatki implements Podatki {
 
   async prekliciOdsotnost(id: string) {
     this.db.prepare("update odsotnosti set preklicano = 1 where id = ?").run(id);
+  }
+
+  async seznamZaprtij(od: string): Promise<Zaprtje[]> {
+    return (this.db.prepare("select * from zaprtja where preklicano = 0 and do_dne >= ? order by od, rowid").all(od) as Vrstica[]).map((v) => ({
+      id: v.id as string,
+      od: v.od as string,
+      do_: v.do_dne as string,
+      vrsta: v.vrsta as VrstaZaprtja,
+      opis: v.opis as string,
+    }));
+  }
+
+  async dodajZaprtje(v: Omit<Zaprtje, "id"> & { vneselId: string }) {
+    const id = randomUUID();
+    this.db
+      .prepare("insert into zaprtja (id, od, do_dne, vrsta, opis, vnesel_id, vneseno) values (?,?,?,?,?,?,?)")
+      .run(id, v.od, v.do_, v.vrsta, v.opis, v.vneselId, new Date().toISOString());
+    return id;
+  }
+
+  async prekliciZaprtje(id: string) {
+    this.db.prepare("update zaprtja set preklicano = 1 where id = ?").run(id);
   }
 
   // --- Omejitev poskusov prijave -------------------------------------------

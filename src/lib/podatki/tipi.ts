@@ -63,6 +63,19 @@ export interface Odsotnost {
   vrsta: VrstaOdsotnosti;
 }
 
+/** Zaprto in praznik zaprta pripravljalnico (dnevi niso delovni); dogodek in drugo sta opombi. */
+export const VRSTE_ZAPRTIJ = ["zaprto", "praznik", "dogodek", "drugo"] as const;
+export type VrstaZaprtja = (typeof VRSTE_ZAPRTIJ)[number];
+
+/** Zaprtje ali poseben dan v koledarju, od–do vključno. */
+export interface Zaprtje {
+  id: string;
+  od: string; // YYYY-MM-DD
+  do_: string;
+  vrsta: VrstaZaprtja;
+  opis: string;
+}
+
 /**
  * Prevod vsebine recepta v en jezik (Dopolnilo 2). Seznami so po vrstnem redu
  * kot v slovenskem receptu. Kar manjka, se prikaže v slovenščini.
@@ -116,7 +129,7 @@ export interface Nastavitve {
 
 /** Zakaj je osnutek nalogo predlagal (besedilo sestavi vmesnik). */
 export type RazlogOsnutka =
-  | { vrsta: "obhod"; zaporedna: number; sarz: number; zaloga: { embalaza: string; stanje: number; cilj: number }[] }
+  | { vrsta: "obhod"; zaporedna: number; sarz: number; zaloga: { embalaza: string; stanje: number; cilj: number; zaprtje?: number }[] }
   | { vrsta: "cikel"; zmanjka: string }
   | { vrsta: "rocno" };
 

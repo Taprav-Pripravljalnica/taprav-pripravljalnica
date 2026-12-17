@@ -9,6 +9,7 @@ import { stanjeUrnika } from "@/lib/vloge-streznik";
 import { lastnikiVloge } from "@/lib/urnik";
 import { zasedenost, type Zasedenost } from "@/lib/oprema";
 import { poDnevih, zDeli } from "@/lib/osnutek";
+import { zaprtiNaOknu } from "@/lib/zaprtja-streznik";
 import {
   kanonicniPlan,
   narociloSurovin,
@@ -113,7 +114,8 @@ async function sestavi(u: Uporabnik, teden: string) {
     .map((n) => ({ datum: n.datum, ime: n.receptIme ?? n.besedilo ?? "?", vloga: n.vlogaIme ?? "?" }));
   const { delovniDnevi = [1, 2, 3, 4, 5] } = await p.nastavitve();
   const deli = zDeli(recepti);
-  const kosi = naloge.flatMap((n) => poDnevih(n, deli, delovniDnevi));
+  const zaprti = await zaprtiNaOknu(p, dodajDni(danes(), -7), dodajDni(danes(), 120));
+  const kosi = naloge.flatMap((n) => poDnevih(n, deli, delovniDnevi, zaprti));
   const oprema = zasedenost(kosi, deli, await p.seznamOpreme());
   return { p, posnetek, podpis, steviloNalog: naloge.length, brezLastnika, oprema };
 }

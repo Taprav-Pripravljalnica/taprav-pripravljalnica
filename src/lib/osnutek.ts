@@ -46,9 +46,10 @@ export function deliRecept(r: ReceptVsebina): [ReceptVsebina, ReceptVsebina] | n
   return [del(prvi), del(drugi)];
 }
 
-export function naslednjiDelovniDan(datum: string, delovniDnevi: readonly number[]): string {
+/** Naslednji delovni dan; zaprti dnevi (koledar zaprtij) niso delovni. Brez delovnega dne v mesecu: dan po datumu. */
+export function naslednjiDelovniDan(datum: string, delovniDnevi: readonly number[], zaprti: ReadonlySet<string> = new Set()): string {
   let d = dodajDni(datum, 1);
-  for (let i = 0; i < 6 && !delovniDnevi.includes(danVTednu(d)); i++) d = dodajDni(d, 1);
+  for (let i = 0; i < 31 && (!delovniDnevi.includes(danVTednu(d)) || zaprti.has(d)); i++) d = dodajDni(d, 1);
   return d;
 }
 
@@ -67,11 +68,12 @@ export function poDnevih<T extends NalogaZaOpremo & { status?: string }>(
   n: T,
   recepti: ReadonlyMap<string, ReceptVsebina>,
   delovniDnevi: readonly number[],
+  zaprti?: ReadonlySet<string>,
 ): (T & { drugiDan?: boolean })[] {
   if (n.status === "koncano" || !recepti.has(`${n.receptId}#2`)) return [n];
   return [
     { ...n, receptId: `${n.receptId}#1` },
-    { ...n, receptId: `${n.receptId}#2`, datum: naslednjiDelovniDan(n.datum, delovniDnevi), drugiDan: true },
+    { ...n, receptId: `${n.receptId}#2`, datum: naslednjiDelovniDan(n.datum, delovniDnevi, zaprti), drugiDan: true },
   ];
 }
 
@@ -84,9 +86,10 @@ export function naDrugiDan<T extends { datum: string }>(
   r: ReceptVsebina | null | undefined,
   delovniDnevi: readonly number[],
   dan: string,
+  zaprti?: ReadonlySet<string>,
 ): (T & { drugiDan: true }) | null {
   if (!r || !deliRecept(r)) return null;
-  const datum = naslednjiDelovniDan(n.datum, delovniDnevi);
+  const datum = naslednjiDelovniDan(n.datum, delovniDnevi, zaprti);
   return datum < dan ? null : { ...n, datum, drugiDan: true };
 }
 
@@ -122,6 +125,7 @@ export interface Okolje {
   obstojeceNaloge: readonly NalogaZaOpremo[];
   maxMin: number;
   delovniDnevi?: readonly number[]; // brez = pon–pet
+  zaprti?: ReadonlySet<string>; // zaprti dnevi iz koledarja
   /** Kdo lahko ta dan dela nalogo tega recepta. */
   kandidati: (receptId: string, datum: string) => string[];
 }
@@ -141,7 +145,7 @@ export function razporedi<T extends ZaRazporeditev>(novi: readonly T[], o: Okolj
     const od = r.najzgodnejeDan ?? 1;
     const primerni = o.dnevi.filter((d) => danVTednu(d) >= od);
     let dnevi = n.datum ? [n.datum] : primerni.length ? primerni : o.dnevi;
-    const kosi = (datum: string) => poDnevih({ datum, receptId: n.receptId, narocilo: n.narocilo }, recepti, delovni);
+    const kosi = (datum: string) => poDnevih({ datum, receptId: n.receptId, narocilo: n.narocilo }, recepti, delovni, o.zaprti);
     // dvodnevni recept raje začne tako, da je še drugi dan v tem tednu
     const oba = dnevi.filter((d) => kosi(d).every((k) => o.dnevi.includes(k.datum)));
     if (!n.datum && oba.length) dnevi = oba;

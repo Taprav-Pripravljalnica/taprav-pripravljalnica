@@ -1,6 +1,7 @@
 import "server-only";
 import { podatki } from "@/lib/podatki";
 import type { Cikel, FiksnaNaloga, NarociloKolicine, Uporabnik } from "@/lib/podatki/tipi";
+import { zaprtiNaOknu } from "@/lib/zaprtja-streznik";
 import { danes, danVTednu, dodajDni, veljavenDatum, zacetekTedna } from "@/lib/datum";
 import { tedenCikla } from "@/lib/vrste-nalog";
 import { zabeleziPrivzetega } from "@/lib/vloge-streznik";
@@ -158,8 +159,10 @@ export async function zagotoviFiksne(u: Uporabnik | null, od: string, do_: strin
   if (!fiksne.length) return 0;
   const cikel = fiksne.some((f) => f.tedenCikla) ? (await p.nastavitve()).cikel : null;
   const veljaTeden = (f: FiksnaNaloga, d: string) => !f.tedenCikla || (!!cikel && tedenCikla(d, cikel) === f.tedenCikla);
+  const zaprti = await zaprtiNaOknu(p, od, zadnji); // na zaprte dneve se fiksne naloge ne dodajo
   let dodanih = 0;
   for (let d = od < danesDatum ? danesDatum : od; d <= zadnji; d = dodajDni(d, 1)) {
+    if (zaprti.has(d)) continue;
     const dan = danVTednu(d);
     for (const f of fiksne.filter((x) => x.danVTednu === dan && veljaTeden(x, d))) {
       if (await p.dodajIzFiksne(f, d)) dodanih++;

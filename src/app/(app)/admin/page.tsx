@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarRange, CookingPot, BarChart3, CalendarDays, FileUp, Repeat, Settings, Tag, Target, TriangleAlert, Users, Wheat, type LucideIcon } from "lucide-react";
+import { CalendarOff, CalendarRange, CookingPot, BarChart3, CalendarDays, FileUp, Repeat, Settings, Tag, Target, TriangleAlert, Users, Wheat, type LucideIcon } from "lucide-react";
 import { besedila } from "@/lib/jezik";
 import { zahtevajAdmina } from "@/lib/seja";
 
@@ -12,6 +12,7 @@ export default async function Admin() {
     { href: "/admin/cilji", ikona: Target, naslov: B.cilji.naslov, opis: B.cilji.opis },
     { href: "/admin/uporabniki", ikona: Users, naslov: B.admin.uporabniki, opis: B.admin.uporabnikiOpis },
     { href: "/admin/urnik", ikona: CalendarDays, naslov: B.admin.urnik, opis: B.admin.urnikOpis },
+    { href: "/admin/koledar", ikona: CalendarOff, naslov: B.admin.koledar, opis: B.admin.koledarOpis },
     { href: "/admin/surovine", ikona: Wheat, naslov: B.admin.surovine, opis: B.admin.surovineOpis },
     { href: "/admin/nastavitve", ikona: Settings, naslov: B.admin.nastavitve, opis: B.admin.nastavitveOpis },
     { href: "/admin/ceniki", ikona: Tag, naslov: B.admin.ceniki, opis: B.admin.cenikiOpis },
