@@ -10,7 +10,7 @@ export const JEZIKI: Jezik[] = ["sl", "en"];
  * Posamezne pravice, ki jih admin nastavi osebi (Dopolnilo 2).
  * Admin ima vse pravice vedno; uporabnik samo tiste, ki jih je dobil.
  */
-export const PRAVICE = ["vidi_cene", "ureja_zalogo", "potrdi_plan", "obhod"] as const;
+export const PRAVICE = ["vidi_cene", "ureja_zalogo", "potrdi_plan", "obhod", "ureja_recepte"] as const;
 export type Pravica = (typeof PRAVICE)[number];
 
 /** Naprava, ki prejema potisna obvestila (podatki iz brskalnika). */

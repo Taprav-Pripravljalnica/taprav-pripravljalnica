@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Coffee, List, Trash2, X } from "lucide-react";
-import { useB } from "@/components/jezik";
+import { Coffee, List, Pencil, Trash2, X } from "lucide-react";
+import { useB, useJezik } from "@/components/jezik";
+import { besediloKorakaAkcija } from "@/app/(app)/recepti/akcije";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
 import { brezDvojnikov, fmt } from "@/lib/preracun";
 import type { Skupno } from "./izvedba-zaslon";
@@ -62,7 +63,10 @@ export function Glava({ s, faza, desno }: { s: Skupno; faza: string; desno?: Rea
 /** Odpis + glavni gumb (na telefonu v svoji vrstici); med delom še Sestavine in Premor. »Na čakanje« je samo v koraku. */
 export function SpodnjaVrstica({ s, vDelu = false, children }: { s: Skupno; vDelu?: boolean; children: React.ReactNode }) {
   const B = useB();
-  const [dialog, setDialog] = useState<"sestavine" | "odpis" | null>(null);
+  const [dialog, setDialog] = useState<"sestavine" | "odpis" | "uredi" | null>(null);
+  const jezik = useJezik();
+  // Urejanje je samo v slovenščini: prikazano besedilo je sicer prevod, shranilo bi se čez izvirnik.
+  const urejanyKorak = vDelu && s.smeUrejati && jezik === "sl" ? s.koraki.find((k) => k.korakSt === s.iz.stanje.trenutniKorakSt) : undefined;
   return (
     <>
       <footer className="flex flex-wrap gap-2 border-t border-gray-300 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -82,6 +86,18 @@ export function SpodnjaVrstica({ s, vDelu = false, children }: { s: Skupno; vDel
           >
             <Coffee size={28} /> {B.izvedba.pavza}
           </button>
+          {urejanyKorak && (
+            <button
+              type="button"
+              onClick={() => {
+                s.iz.dodaj({ vrsta: "pavza", tip: "pavza" }); // med urejanjem se čas ne šteje
+                setDialog("uredi");
+              }}
+              className="flex min-h-14 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
+            >
+              <Pencil size={28} /> {B.izvedba.uredi}
+            </button>
+          )}
           </>
         )}
         <button
@@ -97,6 +113,16 @@ export function SpodnjaVrstica({ s, vDelu = false, children }: { s: Skupno; vDel
         <Dialog naslov={B.recepti.sestavine} zapri={() => setDialog(null)}>
           <SeznamSestavin preracun={s.preracun} pripomocki={s.recept.pripomocki} brezNaslova />
         </Dialog>
+      )}
+      {dialog === "uredi" && urejanyKorak && (
+        <UrediKorak
+          s={s}
+          korak={urejanyKorak}
+          zapri={() => {
+            setDialog(null);
+            s.iz.dodaj({ vrsta: "nadaljuj" });
+          }}
+        />
       )}
       {dialog === "odpis" && <OdpisDialog s={s} zapri={() => setDialog(null)} />}
     </>
@@ -128,7 +154,7 @@ export function GlavniGumb({
 export function Dialog({ naslov, zapri, gumb, children }: { naslov: string; zapri: () => void; gumb?: React.ReactNode; children: React.ReactNode }) {
   const B = useB();
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 md:items-center" onClick={zapri}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 md:items-center" onClick={zapri}>
       <div
         role="dialog"
         aria-label={naslov}
@@ -157,5 +183,48 @@ export function Dialog({ naslov, zapri, gumb, children }: { naslov: string; zapr
         )}
       </div>
     </div>
+  );
+}
+
+/** Popravek besedila trenutnega koraka med delom; premor teče, dokler je okno odprto. */
+function UrediKorak({ s, korak, zapri }: { s: Skupno; korak: Skupno["koraki"][number]; zapri: () => void }) {
+  const B = useB();
+  const [besedilo, setBesedilo] = useState(korak.besedilo);
+  const [napaka, setNapaka] = useState("");
+  const [shranjujem, setShranjujem] = useState(false);
+  async function shrani() {
+    setShranjujem(true);
+    setNapaka("");
+    const r = await besediloKorakaAkcija(s.izvedba.receptId, korak.korakSt, korak.besedilo, besedilo).catch(() => null);
+    setShranjujem(false);
+    if (!r) return setNapaka(B.izvedba.urediNapaka);
+    if (!r.ok) return setNapaka(r.napake.join(" "));
+    s.popraviBesedilo(korak.korakSt, besedilo.trim());
+    zapri();
+  }
+  return (
+    <Dialog
+      naslov={B.izvedba.urediKorak}
+      zapri={zapri}
+      gumb={
+        <button
+          type="button"
+          disabled={shranjujem}
+          onClick={shrani}
+          className="min-h-14 rounded-xl bg-green-800 px-6 text-xl font-bold text-white active:bg-green-900 disabled:bg-gray-300"
+        >
+          {B.izvedba.shraniKorak}
+        </button>
+      }
+    >
+      <p className="text-gray-600">{B.izvedba.urediPojasnilo}</p>
+      <textarea
+        value={besedilo}
+        onChange={(e) => setBesedilo(e.target.value)}
+        rows={6}
+        className="w-full rounded-xl border border-gray-300 p-3 text-xl"
+      />
+      {napaka && <p role="alert" className="font-semibold text-red-700">{napaka}</p>}
+    </Dialog>
   );
 }

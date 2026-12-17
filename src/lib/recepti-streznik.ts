@@ -1,6 +1,7 @@
 import "server-only";
 import { podatki } from "@/lib/podatki";
 import { VRSTE_SUROVINE, type Jezik, type PodatkiSurovine, type Uporabnik, type VrstaSurovine } from "@/lib/podatki/tipi";
+import { imaPravico } from "@/lib/pravice";
 import { NapakaRecepta, preveriRecept } from "@/lib/recept-urejanje";
 import { preveriPrevod } from "@/lib/prevod-recepta";
 
@@ -36,6 +37,22 @@ export async function shraniStdCasKoraka(u: Uporabnik, id: string, korakId: stri
   void _v;
   const koraki = r.koraki.map((k) => (k.id === korakId ? { ...k, stdCasMin: Math.round(min * 10) / 10 } : k));
   await p.shraniRecept({ ...vsebina, koraki }, u.id, id);
+}
+
+/** Popravek besedila koraka med delom (nova verzija); sme, kdor ima pravico »ureja recepte«. */
+// Koraki v izvedbi nimajo id-ja, zato se korak najde po mestu in besedilu, ki ga je oseba videla.
+export async function shraniBesediloKoraka(u: Uporabnik, id: string, korakSt: number, prejsnje: string, besedilo: unknown) {
+  if (!imaPravico(u, "ureja_recepte")) throw new NapakaRecepta(["Za to nimaš pravice (»ureja recepte«)."]);
+  const t = typeof besedilo === "string" ? besedilo.trim() : "";
+  if (!t || t.length > 2000) throw new NapakaRecepta(["Besedilo koraka je obvezno (največ 2000 znakov)."]);
+  const p = await podatki();
+  const r = await p.receptPoId(id);
+  if (!r) throw new NapakaRecepta(["Recept ne obstaja."]);
+  if (r.koraki[korakSt]?.besedilo !== prejsnje) throw new NapakaRecepta(["Recept je bil medtem spremenjen. Osveži stran."]);
+  const { id: _id, trenutnaVerzija: _v, ...vsebina } = r;
+  void _id;
+  void _v;
+  await p.shraniRecept({ ...vsebina, koraki: r.koraki.map((k, i) => (i === korakSt ? { ...k, besedilo: t } : k)) }, u.id, id);
 }
 
 /** Shrani prevod recepta v en jezik (nova verzija). */
