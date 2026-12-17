@@ -61,6 +61,8 @@ import type { PushNarocnina,
   VrstaOdsotnosti,
   VrstaZaprtja,
   Zaprtje,
+  ProdajaVrstica,
+  ProdajaPovezava,
 } from "../tipi";
 
 type Vrstica = Record<string, unknown>;
@@ -448,6 +450,48 @@ export class PostgresPodatki implements Podatki {
 
   async prekliciZaprtje(id: string) {
     await this.db.q("update zaprtja set preklicano = true where id = $1", [id]);
+  }
+
+  async zamenjajProdajo(vrstice: ProdajaVrstica[], uporabnikId: string) {
+    await this.db.transakcija(async (o) => {
+      for (const m of new Set(vrstice.map((v) => v.mesec))) await o.q("update prodaja_mesec set preklicano = true where mesec = $1 and not preklicano", [m]);
+      for (const v of vrstice) {
+        await o.q(
+          "insert into prodaja_mesec (mesec, artikel, kljuc, kanal, stranka, enota, kolicina, vrednost, vnesel_id) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+          [v.mesec, v.artikel, v.kljuc, v.kanal, v.stranka, v.enota, v.kolicina, v.vrednost, uporabnikId],
+        );
+      }
+    });
+  }
+
+  async seznamProdaje(): Promise<ProdajaVrstica[]> {
+    return (await this.db.q("select * from prodaja_mesec where not preklicano order by mesec, vrednost desc, vneseno")).map((v) => ({
+      mesec: v.mesec as string,
+      artikel: v.artikel as string,
+      kljuc: v.kljuc as string,
+      kanal: v.kanal as ProdajaVrstica["kanal"],
+      stranka: (v.stranka as string | null) ?? null,
+      enota: v.enota as string,
+      kolicina: Number(v.kolicina),
+      vrednost: Number(v.vrednost),
+    }));
+  }
+
+  async seznamPovezavProdaje(): Promise<ProdajaPovezava[]> {
+    return (await this.db.q("select * from prodaja_povezava order by ime")).map((v) => ({
+      kljuc: v.kljuc as string,
+      ime: v.ime as string,
+      receptId: (v.recept_id as string | null) ?? null,
+      izloci: v.izloci === true,
+    }));
+  }
+
+  async nastaviPovezavoProdaje(p: ProdajaPovezava, uporabnikId: string) {
+    await this.db.q(
+      `insert into prodaja_povezava (kljuc, ime, recept_id, izloci, vnesel_id) values ($1,$2,$3,$4,$5)
+       on conflict (kljuc) do update set ime = excluded.ime, recept_id = excluded.recept_id, izloci = excluded.izloci, vnesel_id = excluded.vnesel_id, vneseno = clock_timestamp()`,
+      [p.kljuc, p.ime, p.receptId, p.izloci, uporabnikId],
+    );
   }
 
   // --- Omejitev poskusov prijave -------------------------------------------

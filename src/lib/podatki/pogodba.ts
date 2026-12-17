@@ -363,6 +363,21 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
     });
   });
 
+  describe(`${ime}: prodaja iz Mikrograma`, () => {
+    it("zamenjava meseca označi stare vrstice, povezave se posodobijo", async () => {
+      const p = await nova();
+      const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
+      const v = (mesec: string, kolicina: number) => ({ mesec, artikel: "BBQ bacon", kljuc: "bbq bacon", kanal: "direktno" as const, stranka: null, enota: "x", kolicina, vrednost: kolicina * 9 });
+      await p.zamenjajProdajo([v("2026-06", 10), v("2026-07", 20)], jaka.id);
+      await p.zamenjajProdajo([v("2026-07", 30)], jaka.id);
+      expect((await p.seznamProdaje()).map((x) => [x.mesec, x.kolicina])).toEqual([["2026-06", 10], ["2026-07", 30]]);
+      const recept = (await p.seznamReceptov())[0];
+      await p.nastaviPovezavoProdaje({ kljuc: "bbq bacon", ime: "BBQ bacon", receptId: recept.id, izloci: false }, jaka.id);
+      await p.nastaviPovezavoProdaje({ kljuc: "bbq bacon", ime: "BBQ bacon", receptId: null, izloci: true }, jaka.id);
+      expect(await p.seznamPovezavProdaje()).toEqual([{ kljuc: "bbq bacon", ime: "BBQ bacon", receptId: null, izloci: true }]);
+    });
+  });
+
   describe(`${ime}: delovne vloge in urnik`, () => {
     it("vloge, urniki, odsotnosti; naloga dobi vlogo recepta ob nastanku", async () => {
       const p = await nova();

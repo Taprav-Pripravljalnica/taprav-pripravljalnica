@@ -373,3 +373,12 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 - Moje naloge so odebeljene. Na vrhu plana je okvir »V teku« (moji odprti recepti in čakanja z odštevanjem); brez odprtih izvedb ga ni. Posebne strani »Moje naloge« ni (ukinjeno 15. 12. 2026). Današnji dan je obrobljen; zamujene naloge so rdeče na vrhu; pretekli dnevi tekočega tedna so zaprti.
 - Admin premika naloge med dnevi z vlečenjem. Opozorila o roku so zložena v eno vrstico.
 - `/teden` preusmeri na `/`.
+
+## Dopolnilo 4, del P (Jaka, 17. 12. 2026) – prodaja iz Mikrograma
+
+- **Zakaj:** aplikacija izdaj ne beleži, zato je Mikrogram edina zgodovina porabe. Iz nje bodo (v naslednjih korakih) mesečni faktorji za ciljno zalogo in predloge plana ter predlogi manjkajočih podatkov.
+- **Admin → Prodaja po mesecih** (samo admin; vsebuje promet): uvoz CSV `mesec;artikel;enota;kolicina;vrednost_brez_ddv` (pretvorba PDF/XLS: `scripts/prodaja-v-csv.py`, glej `PREDAJA.md`). Najprej povzetek po mesecih (vrednost brez DDV, direktno, B2B, število artiklov), zapiše se šele ob »Uvozi«. Ponovni uvoz meseca ga nadomesti (stare vrstice se samo označijo kot preklicane).
+- **Kanal:** predpona `PR` = B2B stranka KT, `MP` in `CT` = drugi dve stranki B2B, brez predpone = direktna prodaja v lokalih. Stranke se ne vežejo na kupce iz Ceniki (na strani sta ob sebi izpisana); povezava je še odprta za Jakovo potrditev.
+- **Čiščenje:** vrstice istega artikla v mesecu (lokal/zunaj) se seštejejo, storno (negativne količine) se odšteje, artikli, ki se izteko na 0 € (Malica, vrč vode), se ne štejejo kot prodaja. `Hrana skupaj (EUR)` je prost vnos v evrih in je v skupni prodaji; uvozi se, v povezavah je privzeto izločena iz porabe.
+- **Povezave:** različice `- DODATEK`, `- DOD`, `- MENJAVA`, `- ostalo`, `meni`, `menjava …` in predpona stranke se združijo pod en ključ (ime brez šumnikov, malimi črkami). Za vsak ključ aplikacija predlaga recept (iskanje po imenu), admin potrdi, popravi ali izloči. Nič se ne uporabi, dokler ni potrjeno.
+- **Podatki:** tabeli `prodaja_mesec` (migracija 028) in `prodaja_povezava`.

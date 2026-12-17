@@ -590,3 +590,26 @@ export interface FilterRezultatov {
   uporabnikId: string | null;
   receptId: string | null;
 }
+
+/** Prodaja iz Mikrograma: direktno = lokali (brez predpone), b2b = predpona PR, MP ali CT. */
+export type KanalProdaje = "direktno" | "b2b";
+
+/** Mesečna prodaja enega artikla (vsota vrstic izvoza, ki se ujemajo po artiklu, kanalu in stranki). */
+export interface ProdajaVrstica {
+  mesec: string; // YYYY-MM
+  artikel: string; // ime brez predpone stranke
+  kljuc: string; // poenoteno ime brez šumnikov in dodatkov (»- DODATEK«, »meni«); po njem se povezuje z receptom
+  kanal: KanalProdaje;
+  stranka: string | null; // KT, MP, CT (samo pri b2b)
+  enota: string;
+  kolicina: number;
+  vrednost: number; // brez DDV, EUR
+}
+
+/** Potrjena povezava artikla iz Mikrograma (po ključu) z receptom; izloci = ne šteje kot poraba. */
+export interface ProdajaPovezava {
+  kljuc: string;
+  ime: string;
+  receptId: string | null;
+  izloci: boolean;
+}

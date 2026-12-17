@@ -43,6 +43,8 @@ import type {
   Urnik,
   Odsotnost,
   Zaprtje,
+  ProdajaVrstica,
+  ProdajaPovezava,
   ZalogaVnos,
   CiljZaloge,
 } from "./tipi";
@@ -100,6 +102,12 @@ export interface Podatki {
   seznamZaprtij(od: string): Promise<Zaprtje[]>;
   dodajZaprtje(v: Omit<Zaprtje, "id"> & { vneselId: string }): Promise<string>;
   prekliciZaprtje(id: string): Promise<void>;
+  /** Prodaja iz Mikrograma: vrstice navedenih mesecev nadomestijo prejšnje (te se označijo kot preklicane). */
+  zamenjajProdajo(vrstice: ProdajaVrstica[], uporabnikId: string): Promise<void>;
+  /** Veljavne (nepreklicane) vrstice, po mesecu in vrednosti. */
+  seznamProdaje(): Promise<ProdajaVrstica[]>;
+  seznamPovezavProdaje(): Promise<ProdajaPovezava[]>;
+  nastaviPovezavoProdaje(p: ProdajaPovezava, uporabnikId: string): Promise<void>;
 
   // --- Omejitev poskusov prijave -------------------------------------------
   /** Vrne čas (ISO), do kdaj je prijava zaklenjena, ali null. */

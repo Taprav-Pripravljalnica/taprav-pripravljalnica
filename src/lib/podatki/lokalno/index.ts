@@ -64,6 +64,8 @@ import type { PushNarocnina,
   VrstaOdsotnosti,
   VrstaZaprtja,
   Zaprtje,
+  ProdajaVrstica,
+  ProdajaPovezava,
 } from "../tipi";
 
 const BCRYPT_KROGI = 10;
@@ -394,6 +396,48 @@ export class LokalniPodatki implements Podatki {
 
   async prekliciZaprtje(id: string) {
     this.db.prepare("update zaprtja set preklicano = 1 where id = ?").run(id);
+  }
+
+  async zamenjajProdajo(vrstice: ProdajaVrstica[], uporabnikId: string) {
+    const zdaj = new Date().toISOString();
+    this.transakcija(() => {
+      for (const m of new Set(vrstice.map((v) => v.mesec))) this.db.prepare("update prodaja_mesec set preklicano = 1 where mesec = ? and preklicano = 0").run(m);
+      const vstavi = this.db.prepare(
+        "insert into prodaja_mesec (id, mesec, artikel, kljuc, kanal, stranka, enota, kolicina, vrednost, vnesel_id, vneseno) values (?,?,?,?,?,?,?,?,?,?,?)",
+      );
+      for (const v of vrstice) vstavi.run(randomUUID(), v.mesec, v.artikel, v.kljuc, v.kanal, v.stranka, v.enota, v.kolicina, v.vrednost, uporabnikId, zdaj);
+    });
+  }
+
+  async seznamProdaje(): Promise<ProdajaVrstica[]> {
+    return (this.db.prepare("select * from prodaja_mesec where preklicano = 0 order by mesec, vrednost desc, rowid").all() as Vrstica[]).map((v) => ({
+      mesec: v.mesec as string,
+      artikel: v.artikel as string,
+      kljuc: v.kljuc as string,
+      kanal: v.kanal as ProdajaVrstica["kanal"],
+      stranka: (v.stranka as string | null) ?? null,
+      enota: v.enota as string,
+      kolicina: v.kolicina as number,
+      vrednost: v.vrednost as number,
+    }));
+  }
+
+  async seznamPovezavProdaje(): Promise<ProdajaPovezava[]> {
+    return (this.db.prepare("select * from prodaja_povezava order by ime").all() as Vrstica[]).map((v) => ({
+      kljuc: v.kljuc as string,
+      ime: v.ime as string,
+      receptId: (v.recept_id as string | null) ?? null,
+      izloci: v.izloci === 1,
+    }));
+  }
+
+  async nastaviPovezavoProdaje(p: ProdajaPovezava, uporabnikId: string) {
+    this.db
+      .prepare(
+        `insert into prodaja_povezava (kljuc, ime, recept_id, izloci, vnesel_id, vneseno) values (?,?,?,?,?,?)
+         on conflict(kljuc) do update set ime = excluded.ime, recept_id = excluded.recept_id, izloci = excluded.izloci, vnesel_id = excluded.vnesel_id, vneseno = excluded.vneseno`,
+      )
+      .run(p.kljuc, p.ime, p.receptId, p.izloci ? 1 : 0, uporabnikId, new Date().toISOString());
   }
 
   // --- Omejitev poskusov prijave -------------------------------------------

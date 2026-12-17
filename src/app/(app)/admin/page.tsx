@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarRange, CookingPot, BarChart3, CalendarDays, FileUp, Repeat, Settings, Tag, Target, TriangleAlert, Users, Wheat, type LucideIcon } from "lucide-react";
+import { CalendarRange, CookingPot, BarChart3, ShoppingCart, CalendarDays, FileUp, Repeat, Settings, Tag, Target, TriangleAlert, Users, Wheat, type LucideIcon } from "lucide-react";
 import { besedila } from "@/lib/jezik";
 import { zahtevajAdmina } from "@/lib/seja";
 
@@ -21,6 +21,7 @@ export default async function Admin() {
     { href: "/admin/oprema", ikona: CookingPot, naslov: B.admin.oprema, opis: B.admin.opremaOpis },
     { href: "/admin/odstopanja", ikona: TriangleAlert, naslov: B.admin.odstopanja, opis: B.admin.odstopanjaOpis },
     { href: "/admin/uvoz", ikona: FileUp, naslov: B.uvoz.naslov, opis: B.uvoz.opis },
+    { href: "/admin/prodaja", ikona: ShoppingCart, naslov: B.prodaja.naslov, opis: B.prodaja.opis },
   ];
   return (
     <section className="flex flex-col gap-4">
