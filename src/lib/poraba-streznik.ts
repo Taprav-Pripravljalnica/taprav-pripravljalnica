@@ -2,6 +2,7 @@ import "server-only";
 import { podatki } from "@/lib/podatki";
 import type { Recept, Uporabnik } from "@/lib/podatki/tipi";
 import { izracunajPorabo, naTeden, type PoMesecih } from "@/lib/poraba";
+import { enostavno } from "@/lib/iskanje";
 import { PROST_VNOS } from "@/lib/prodaja";
 
 // Poraba izdelkov in surovin iz prodaje Mikrograma. Samo prikaz (nič se ne zapiše); vsebuje promet, zato samo admin.
@@ -30,7 +31,18 @@ export interface PodatkiPorabe {
   izdelki: IzdelekPorabe[];
   surovine: SurovinaPorabe[];
   nepokriteJedi: { ime: string; vrednost: number }[];
-  nepoznaneSestavine: { ime: string; vrednost: number }[];
+  nepoznaneSestavine: { ime: string; vrednost: number; cilj: string }[]; // cilj: "s:id" | "r:id" | ""
+  izbire: { vrednost: string; ime: string }[]; // surovine in recepti za preslikavo
+}
+
+export async function shraniPreslikavo(u: Uporabnik, ime: string, cilj: string) {
+  if (u.vloga !== "admin") throw new NaPorabe("To lahko samo admin.");
+  const kljuc = enostavno(ime);
+  if (!kljuc || ime.length > 200) throw new NaPorabe("Neveljavno ime.");
+  const [vrsta, id] = [cilj.slice(0, 2), cilj.slice(2)];
+  const izbira = cilj === "" ? null : vrsta === "s:" && id ? { surovinaId: id } : vrsta === "r:" && id ? { receptId: id } : undefined;
+  if (izbira === undefined) throw new NaPorabe("Neveljavna izbira.");
+  await (await podatki()).nastaviPreslikavoRvc(kljuc, ime, izbira, u.id);
 }
 
 const zaokrozi = (n: number) => Math.round(n * 100) / 100;
@@ -39,6 +51,7 @@ export async function podatkiPorabe(u: Uporabnik): Promise<PodatkiPorabe> {
   if (u.vloga !== "admin") throw new NaPorabe("To lahko vidi samo admin.");
   const p = await podatki();
   const [prodaja, povezave, rvc, povzetki, surovine] = await Promise.all([p.seznamProdaje(), p.seznamPovezavProdaje(), p.seznamRvc(), p.seznamReceptov(), p.seznamSurovin()]);
+  const preslikave = await p.seznamPreslikavRvc();
   const recepti = (await Promise.all(povzetki.map((r) => p.receptPoId(r.id)))).filter((r): r is Recept => !!r);
   const r = izracunajPorabo({
     prodaja,
@@ -47,6 +60,7 @@ export async function podatkiPorabe(u: Uporabnik): Promise<PodatkiPorabe> {
     normativi: rvc.filter((x) => x.vrsta === "normativ" && x.stanje === "potrjeno"),
     recepti,
     surovine,
+    preslikava: new Map(preslikave.map((x) => [x.kljuc, x])),
   });
   const n = r.meseci.length;
   const receptPoId = new Map(recepti.map((x) => [x.id, x]));
@@ -73,6 +87,13 @@ export async function podatkiPorabe(u: Uporabnik): Promise<PodatkiPorabe> {
       .sort((a, b) => b.kgNaTeden - a.kgNaTeden),
     surovine: r.surovine.map((x) => ({ surovinaId: x.surovinaId, ime: x.ime, enota: x.enota, naTeden: zaokrozi(naTeden(x.kolicina, n)), poMesecih: x.kolicina })).sort((a, b) => b.naTeden - a.naTeden),
     nepokriteJedi: r.nepokriteJedi,
-    nepoznaneSestavine: r.nepoznaneSestavine,
+    nepoznaneSestavine: r.nepoznaneSestavine.map((x) => {
+      const m = preslikave.find((q) => q.kljuc === enostavno(x.ime));
+      return { ...x, cilj: m?.surovinaId ? `s:${m.surovinaId}` : m?.receptId ? `r:${m.receptId}` : "" };
+    }),
+    izbire: [
+      ...surovine.filter((s) => s.aktivna).map((s) => ({ vrednost: `s:${s.id}`, ime: `${s.ime} (surovina)` })),
+      ...recepti.filter((x) => x.aktiven).map((x) => ({ vrednost: `r:${x.id}`, ime: `${x.ime} (recept)` })),
+    ].sort((a, b) => a.ime.localeCompare(b.ime, "sl")),
   };
 }

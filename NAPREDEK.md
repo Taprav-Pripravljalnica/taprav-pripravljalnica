@@ -44,3 +44,5 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 - `npm run dev` – zaženi aplikacijo za razvoj
 - `npm test` – zaženi teste
 - `npm run ponastavi` – izbriši lokalne testne podatke (ob naslednjem zagonu se vnesejo znova)
+
+- [ ] Migracija 030 (`rvc_preslikava`) je pripravljena, a **ni zagnana na Supabase**: zagnati po Jakovem OK, preden gre veja v pravo uporabo.

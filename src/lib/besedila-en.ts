@@ -936,7 +936,8 @@ export const en: DelniPrevod = {
     nepokriteJedi: "Dishes without a confirmed norm",
     nepokriteOpis: "Largest sales without a confirmed norm (Admin → RVC import).",
     nepoznane: "Unknown ingredients",
-    nepoznaneOpis: "In a norm, but no ingredient or recipe with the same name in the app (or a recipe line without an ingredient link).",
+    nepoznaneOpis: "In a norm, but no ingredient or recipe with the same name in the app. Choose what it matches; the choice applies to all dishes.",
+    neIzbrano: "— not chosen —",
     dalje: (n: number) => `${n} more rows; narrow the search.`,
   },
 

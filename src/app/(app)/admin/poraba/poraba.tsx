@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { preslikavaAkcija } from "./akcije";
 import { Download } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { IskalnoPolje } from "@/components/iskalno-polje";
@@ -97,7 +99,7 @@ export function Poraba({ podatki }: { podatki: PodatkiPorabe }) {
       {(podatki.nepokriteJedi.length > 0 || podatki.nepoznaneSestavine.length > 0) && (
         <div className="grid gap-4 lg:grid-cols-2">
           <Seznam naslov={B.poraba.nepokriteJedi} opis={B.poraba.nepokriteOpis} vrstice={podatki.nepokriteJedi} />
-          <Seznam naslov={B.poraba.nepoznane} opis={B.poraba.nepoznaneOpis} vrstice={podatki.nepoznaneSestavine} />
+          <Preslikava vrstice={podatki.nepoznaneSestavine} izbire={podatki.izbire} />
         </div>
       )}
     </div>
@@ -112,6 +114,44 @@ function Seznam({ naslov, opis, vrstice }: { naslov: string; opis: string; vrsti
       <ul className="text-lg">
         {vrstice.map((v) => (
           <li key={v.ime}>{v.ime} · {stevilo(v.vrednost)} €</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Preslikava({ vrstice, izbire }: { vrstice: PodatkiPorabe["nepoznaneSestavine"]; izbire: PodatkiPorabe["izbire"] }) {
+  const B = useB();
+  const router = useRouter();
+  const [caka, zacni] = useTransition();
+  const [napaka, setNapaka] = useState("");
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border border-gray-300 p-4">
+      <h2 className="text-2xl font-bold">{B.poraba.nepoznane}</h2>
+      <p className="text-lg text-gray-700">{B.poraba.nepoznaneOpis}</p>
+      {napaka && <p className="text-lg font-semibold text-red-700">{napaka}</p>}
+      <ul className="flex flex-col gap-3 text-lg">
+        {vrstice.map((v) => (
+          <li key={v.ime} className="flex flex-col gap-1">
+            <span>{v.ime} · {stevilo(v.vrednost)} €</span>
+            <select
+              className="min-h-11 rounded-lg border border-gray-300 bg-white px-2 text-base"
+              value={v.cilj}
+              disabled={caka}
+              onChange={(e) =>
+                zacni(async () => {
+                  const r = await preslikavaAkcija(v.ime, e.target.value);
+                  setNapaka(r.ok ? "" : (r.napaka ?? ""));
+                  if (r.ok) router.refresh();
+                })
+              }
+            >
+              <option value="">{B.poraba.neIzbrano}</option>
+              {izbire.map((i) => (
+                <option key={i.vrednost} value={i.vrednost}>{i.ime}</option>
+              ))}
+            </select>
+          </li>
         ))}
       </ul>
     </div>

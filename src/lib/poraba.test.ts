@@ -24,6 +24,16 @@ describe("poraba iz prodaje", () => {
     expect(r.nepokriteJedi).toEqual([{ ime: "juha", vrednost: 100 }]);
     expect(r.nepoznaneSestavine).toEqual([{ ime: "Neznano", vrednost: 300 }]);
   });
+  it("ročna preslikava imen: sestavina z drugačnim imenom pride do surovine", () => {
+    const r = izracunajPorabo({
+      ...vhod,
+      normativi: [norm("Burger", "Sol Morska", 0.01, "kg")],
+      preslikava: new Map([["sol morska", { surovinaId: "s1", receptId: null }]]),
+      prodaja: [prodaja("burger", "2026-01", 100)],
+    });
+    expect(r.surovine).toEqual([{ surovinaId: "s1", ime: "Sol", enota: "g", kolicina: { "2026-01": 1000 } }]);
+    expect(r.nepoznaneSestavine).toEqual([]);
+  });
   it("izločeni artikli ne štejejo; poraba na teden", () => {
     const r = izracunajPorabo({ ...vhod, izlociKljuci: new Set(["burger"]), prodaja: [prodaja("burger", "2026-01", 100)] });
     expect(r.izdelki).toEqual([]);

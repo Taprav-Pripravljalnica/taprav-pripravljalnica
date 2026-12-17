@@ -392,6 +392,21 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
     });
   });
 
+  describe(`${ime}: preslikava imen RVC`, () => {
+    it("nastavi, zamenja in izbriše; ena izmed surovine ali recepta", async () => {
+      const p = await nova();
+      const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
+      const sur = (await p.seznamSurovin())[0];
+      const rec = (await p.seznamReceptov())[0];
+      await p.nastaviPreslikavoRvc("sol morska", "Sol Morska", { surovinaId: sur.id }, jaka.id);
+      expect(await p.seznamPreslikavRvc()).toEqual([{ kljuc: "sol morska", ime: "Sol Morska", surovinaId: sur.id, receptId: null }]);
+      await p.nastaviPreslikavoRvc("sol morska", "Sol Morska", { receptId: rec.id }, jaka.id);
+      expect(await p.seznamPreslikavRvc()).toEqual([{ kljuc: "sol morska", ime: "Sol Morska", surovinaId: null, receptId: rec.id }]);
+      await p.nastaviPreslikavoRvc("sol morska", "Sol Morska", null, jaka.id);
+      expect(await p.seznamPreslikavRvc()).toEqual([]);
+    });
+  });
+
   describe(`${ime}: delovne vloge in urnik`, () => {
     it("vloge, urniki, odsotnosti; naloga dobi vlogo recepta ob nastanku", async () => {
       const p = await nova();

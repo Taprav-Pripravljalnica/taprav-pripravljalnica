@@ -67,6 +67,7 @@ import type { PushNarocnina,
   ProdajaVrstica,
   ProdajaPovezava,
   RvcPredlog,
+  PreslikavaRvc,
   StanjeRvc,
 } from "../tipi";
 
@@ -479,6 +480,26 @@ export class LokalniPodatki implements Podatki {
       dobavitelj: (v.dobavitelj as string | null) ?? null,
       stanje: v.stanje as StanjeRvc,
     }));
+  }
+
+  async seznamPreslikavRvc(): Promise<PreslikavaRvc[]> {
+    return (this.db.prepare("select kljuc, ime, surovina_id, recept_id from rvc_preslikava order by ime").all() as Vrstica[]).map((v) => ({
+      kljuc: v.kljuc as string,
+      ime: v.ime as string,
+      surovinaId: (v.surovina_id as string | null) ?? null,
+      receptId: (v.recept_id as string | null) ?? null,
+    }));
+  }
+
+  async nastaviPreslikavoRvc(kljuc: string, ime: string, cilj: { surovinaId: string } | { receptId: string } | null, uporabnikId: string) {
+    if (!cilj) return void this.db.prepare("delete from rvc_preslikava where kljuc = ?").run(kljuc);
+    this.db
+      .prepare(
+        `insert into rvc_preslikava (kljuc, ime, surovina_id, recept_id, vnesel_id, vneseno) values (?, ?, ?, ?, ?, ?)
+         on conflict (kljuc) do update set ime = excluded.ime, surovina_id = excluded.surovina_id, recept_id = excluded.recept_id,
+           vnesel_id = excluded.vnesel_id, vneseno = excluded.vneseno`,
+      )
+      .run(kljuc, ime, "surovinaId" in cilj ? cilj.surovinaId : null, "receptId" in cilj ? cilj.receptId : null, uporabnikId, new Date().toISOString());
   }
 
   async odlociRvc(kljuci: string[], stanje: Exclude<StanjeRvc, "caka">, uporabnikId: string) {

@@ -616,6 +616,13 @@ export interface ProdajaPovezava {
 
 /** Predlog iz tabele RVC: cena artikla ali normativ (količina sestavine na enoto izdelka). */
 export type VrstaRvc = "cena" | "normativ";
+/** Ime sestavine iz RVC (brez šumnikov, malo) → surovina ali recept v aplikaciji. */
+export interface PreslikavaRvc {
+  kljuc: string;
+  ime: string;
+  surovinaId: string | null;
+  receptId: string | null;
+}
 export type StanjeRvc = "caka" | "potrjeno" | "zavrnjeno";
 export interface RvcPredlog {
   kljuc: string;

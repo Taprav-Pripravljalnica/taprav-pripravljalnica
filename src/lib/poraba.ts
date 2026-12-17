@@ -10,6 +10,8 @@ export interface VhodPorabe {
   normativi: readonly RvcPredlog[]; // samo potrjeni normativi
   recepti: readonly Recept[];
   surovine: readonly Surovina[];
+  /** Ročna preslikava imen sestavin (ključ = enostavno ime) na surovino ali recept; prednost pred istim imenom. */
+  preslikava?: ReadonlyMap<string, { surovinaId: string | null; receptId: string | null }>;
 }
 
 export type PoMesecih = Record<string, number>;
@@ -37,6 +39,8 @@ export function izracunajPorabo(v: VhodPorabe): RezultatPorabe {
     if (!prej || prej.sestavine.length <= z.sestavine.length) norm.set(k, z);
   }
   const surovinaPoImenu = new Map(v.surovine.filter((s) => s.aktivna).map((s) => [enostavno(s.ime), s]));
+  const surovinaPoId = new Map(v.surovine.map((s) => [s.id, s]));
+  const receptPoId = new Map(v.recepti.map((r) => [r.id, r]));
   const receptPoImenu = new Map(v.recepti.filter((r) => r.aktiven).map((r) => [enostavno(r.ime), r]));
 
   const izdelki = new Map<string, { ime: string; kg: PoMesecih }>();
@@ -52,14 +56,15 @@ export function izracunajPorabo(v: VhodPorabe): RezultatPorabe {
   /** Razvije `kolicina` (v enotah izdelka) sestavine z imenom `ime` v izdelke in surovine; vrne false, če je ni mogoče. */
   function razvij(ime: string, enota: string, kolicina: number, mesec: string, vrednost: number, globina: number): boolean {
     const k = enostavno(ime);
-    const s = surovinaPoImenu.get(k);
+    const m = v.preslikava?.get(k);
+    const s = (m?.surovinaId ? surovinaPoId.get(m.surovinaId) : undefined) ?? surovinaPoImenu.get(k);
     if (s) {
       if ((s.enota === "g" && enota === "kg") || (s.enota === "kos" && enota === "kos")) {
         dodaj(surovine, s.id, s.ime, "kolicina", mesec, s.enota === "g" ? kolicina * 1000 : kolicina, { enota: s.enota });
         return true;
       }
     }
-    const r = receptPoImenu.get(k);
+    const r = (m?.receptId ? receptPoId.get(m.receptId) : undefined) ?? receptPoImenu.get(k);
     if (r && enota === "kg" && r.osnovnaSarzaG > 0) {
       dodaj(izdelki, r.id, r.ime, "kg", mesec, kolicina);
       const faktor = (kolicina * 1000) / r.osnovnaSarzaG;

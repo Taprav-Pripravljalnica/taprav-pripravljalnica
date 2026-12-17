@@ -574,7 +574,8 @@ export const sl = {
     nepokriteJedi: "Jedi brez potrjenega normativa",
     nepokriteOpis: "Največja prodaja, za katero normativ ni potrjen (Admin → Uvoz RVC).",
     nepoznane: "Sestavine, ki jih ne poznam",
-    nepoznaneOpis: "V normativu, a brez istoimenske surovine ali recepta v aplikaciji (ali v receptu brez povezave na surovino).",
+    nepoznaneOpis: "V normativu, a brez istoimenske surovine ali recepta v aplikaciji. Izberi, čemu ustreza; izbira velja za vse jedi.",
+    neIzbrano: "— ni izbrano —",
     dalje: (n: number) => `Še ${n} vrstic; zoži iskanje.`,
   },
 

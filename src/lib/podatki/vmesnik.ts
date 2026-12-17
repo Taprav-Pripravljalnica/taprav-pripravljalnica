@@ -46,6 +46,7 @@ import type {
   ProdajaVrstica,
   ProdajaPovezava,
   RvcPredlog,
+  PreslikavaRvc,
   StanjeRvc,
   ZalogaVnos,
   CiljZaloge,
@@ -113,6 +114,9 @@ export interface Podatki {
   /** Uvoz predlogov RVC: nov ključ doda predlog »čaka«; spremenjena vrednost vrne odločen predlog na »čaka«; enaki ostanejo. */
   uvoziRvc(v: Omit<RvcPredlog, "stanje">[], uporabnikId: string): Promise<{ novi: number; spremenjeni: number; enaki: number }>;
   seznamRvc(): Promise<RvcPredlog[]>;
+  seznamPreslikavRvc(): Promise<PreslikavaRvc[]>;
+  /** Cilj null izbriše preslikavo (surovinaId ali receptId, ne oboje). */
+  nastaviPreslikavoRvc(kljuc: string, ime: string, cilj: { surovinaId: string } | { receptId: string } | null, uporabnikId: string): Promise<void>;
   odlociRvc(kljuci: string[], stanje: Exclude<StanjeRvc, "caka">, uporabnikId: string): Promise<void>;
 
   // --- Omejitev poskusov prijave -------------------------------------------
