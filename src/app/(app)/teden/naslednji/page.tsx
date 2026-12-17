@@ -48,7 +48,7 @@ export default async function NaslednjiTeden() {
         <h1 className="text-2xl font-bold">{t.naslov}</h1>
         <span className="text-lg">{B.plan.tedenNaslov(fmt(d.teden), fmt(dodajDni(d.teden, 6)))}</span>
       </div>
-      <ol className="flex flex-col gap-3">
+      <ol className="flex flex-col gap-3 xl:grid xl:grid-cols-3 xl:items-start">
         <Korak st={1} naslov={t.stetje} narejen={!!d.presteto}>
           <p className="text-gray-700">{kdaj ? t.presteto(kdaj) : t.stetjePojasnilo}</p>
           {d.brezCilja > 0 && (

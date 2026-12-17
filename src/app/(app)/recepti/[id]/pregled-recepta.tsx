@@ -73,6 +73,7 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
 
       <IzbiraKolicine recept={r} narocilo={narocilo} onChange={setNarocilo} preracun={p} />
 
+      <div className="flex flex-col gap-4 xl:grid xl:grid-cols-2 xl:items-start"><div className="flex flex-col gap-4">
       <Razdelek naslov={B.recepti.sestavine}>
         <ul className="divide-y divide-gray-200">
           {p.sestavine.map((s, i) => (
@@ -181,6 +182,7 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
         </Razdelek>
       )}
 
+      </div>
       <Razdelek naslov={B.recepti.koraki}>
         <ol className="flex flex-col gap-4">
           {koraki.map((k, i) => (
@@ -219,6 +221,7 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
           ))}
         </ol>
       </Razdelek>
+      </div>
     </div>
   );
 }

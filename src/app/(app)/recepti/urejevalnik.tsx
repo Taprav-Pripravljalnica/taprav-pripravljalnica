@@ -403,6 +403,7 @@ export function Urejevalnik({
 
   return (
     <div className="flex flex-col gap-4 pb-28">
+      <div className="flex flex-col gap-4 xl:grid xl:grid-cols-2 xl:items-start"><div className="flex flex-col gap-4">
       <Razdelek naslov={B.urejevalnik.osnovno}>
         <div className="grid gap-3 md:grid-cols-2">
           <Polje oznaka={B.urejevalnik.ime} siroko>
@@ -655,6 +656,7 @@ export function Urejevalnik({
         </button>
       </Razdelek>
 
+      </div>
       <Razdelek naslov={B.urejevalnik.koraki}>
         {s.koraki.map((k, i) => {
           const spremeni = (v: Partial<KorakU>) => nastavi("koraki", s.koraki.map((y) => (y.uid === k.uid ? { ...y, ...v } : y)));
@@ -805,6 +807,7 @@ export function Urejevalnik({
           <Plus size={22} /> {B.urejevalnik.dodajKorak}
         </button>
       </Razdelek>
+      </div>
 
       {prikazNapak.length > 0 && (
         <div className="rounded-xl bg-red-100 p-4 text-lg text-red-900">

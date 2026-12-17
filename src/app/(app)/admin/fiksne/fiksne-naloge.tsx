@@ -96,13 +96,12 @@ export function FiksneNaloge({ fiksne: vse, recepti, tednov }: { tednov?: number
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
-      {fiksne.length === 0 && <p className="text-xl text-gray-600">{tednov ? B.cikel.ni : B.fiksne.ni}</p>}
+    <div className={`flex flex-col gap-6 ${tednov ? "" : "lg:grid lg:grid-cols-2 lg:items-start 2xl:grid-cols-3"}`}>
+      {napaka && <p className="lg:col-span-full rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
+      {fiksne.length === 0 && <p className="lg:col-span-full text-xl text-gray-600">{tednov ? B.cikel.ni : B.fiksne.ni}</p>}
       {tednov
         ? Array.from({ length: tednov }, (_, i) => (
-            <section key={i} className="flex flex-col gap-4 rounded-xl border border-gray-300 p-4">
-              <h2 className="text-2xl font-bold">{B.cikel.tedenSt(i + 1)}</h2>
+            <section key={i} className="flex flex-col gap-4 rounded-xl border border-gray-300 p-4 lg:grid lg:grid-cols-2 lg:items-start 2xl:grid-cols-3"><h2 className="text-2xl font-bold lg:col-span-full">{B.cikel.tedenSt(i + 1)}</h2>
               {[1, 2, 3, 4, 5, 6, 7].map((d) => dan(d, i + 1))}
             </section>
           ))
