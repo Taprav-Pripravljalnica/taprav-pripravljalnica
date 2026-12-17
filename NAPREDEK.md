@@ -12,7 +12,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Odprto
 
-- [ ] Prodaja iz Mikrograma (17. 12. 2026): 1. korak (uvoz prodaje, PR #1) in 2. korak (uvoz RVC, migracija 029 še ni zagnana na Supabase) sta v veji `uvoz-prodaje-mesecna-poraba`; na `main` še ne. Nato: 3. mesečni faktorji (z enim letom okvirni) za ciljno zalogo in predloge plana, 4. predlogi manjkajočih podatkov. Jaka: potrdi, ali je `KT Šarf` prodaja v lokalu; stranke `MP` in `CT` primerjaj s kupci v Cenikih.
+- [ ] Prodaja iz Mikrograma (17. 12. 2026): 1. korak (uvoz prodaje, PR #1) in 2. korak (uvoz RVC, migracija 029 zagnana na Supabase 17. 12. 2026, samo nova tabela) sta v veji `uvoz-prodaje-mesecna-poraba`; na `main` še ne. Nato: 3. mesečni faktorji (z enim letom okvirni) za ciljno zalogo in predloge plana, 4. predlogi manjkajočih podatkov. Jaka: potrdi, ali je `KT Šarf` prodaja v lokalu; stranke `MP` in `CT` primerjaj s kupci v Cenikih.
 
 - [ ] Koledar zaprtij (17. 12. 2026): koda je narejena v veji `koledar-zaprtij` (ni na `main`). Migracija 027 je zagnana na Supabase (17. 12. 2026; Free plan nima varnostnih kopij, migracija pa samo ustvari novo tabelo). Čaka še objava na `main` po Jakovem OK. Jaka: preveri, ali se ob zaprtju zaloga poveča toliko, kot pričakuješ (Admin → Ciljna zaloga mora imeti porabo ali dovolj izdaj).
 - [ ] Jaka: vpiši ciljne zaloge (Admin → Ciljna zaloga) – brez njih plan ne predlaga ničesar po zalogi.
