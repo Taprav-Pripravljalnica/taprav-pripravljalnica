@@ -1291,6 +1291,14 @@ export class PostgresPodatki implements Podatki {
     return r.id as string;
   }
 
+  async urediFiksno(id: string, v: NovaFiksnaNaloga) {
+    await this.db.q(
+      `update fiksne_naloge set dan_v_tednu = $1, recept_id = $2, besedilo = $3, razdelitev = $4::jsonb, opomba = $5, vrsta = $6, teden_cikla = $7
+       where id = $8`,
+      [v.danVTednu, v.receptId, v.besedilo, js(v.narocilo), v.opomba, v.vrsta ?? null, v.tedenCikla ?? null, id],
+    );
+  }
+
   async nastaviFiksnoAktivno(id: string, aktivna: boolean) {
     await this.db.q("update fiksne_naloge set aktivna = $1 where id = $2", [aktivna, id]);
   }

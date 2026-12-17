@@ -61,7 +61,7 @@ export async function spremeniKolicinoAkcija(id: string, narocilo: unknown) {
 export async function razporediNaloge(spremembe: { datum: string; ids: string[] }[]) {
   return izvedi((u) => plan.razporedi(u, spremembe));
 }
-export async function dodajFiksnoAkcija(v: {
+type VnosFiksne = {
   danVTednu: number;
   receptId: string | null;
   besedilo: string;
@@ -69,8 +69,12 @@ export async function dodajFiksnoAkcija(v: {
   opomba: string;
   vrsta?: "obhod";
   tedenCikla?: number | null;
-}) {
+};
+export async function dodajFiksnoAkcija(v: VnosFiksne) {
   return izvedi((u) => plan.dodajFiksno(u, v));
+}
+export async function urediFiksnoAkcija(id: string, v: VnosFiksne) {
+  return izvedi((u) => plan.urediFiksno(u, id, v));
 }
 export async function shraniCikelAkcija(v: { tednov: string; trenutni: string; prosti: { teden: number; dan: number }[] }) {
   return izvedi((u) => plan.shraniCikel(u, v));

@@ -9,6 +9,7 @@ import { preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
 import { IskalnoPolje } from "@/components/iskalno-polje";
 import { isci } from "@/lib/iskanje";
+import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import { dodajNalogo } from "../../plan-akcije";
 
 const izbira = (aktivna: boolean) =>
@@ -126,14 +127,16 @@ export function ObrazecNaloge({
 
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
 
-      <button
-        type="button"
-        onClick={shrani}
-        disabled={shranjujem}
-        className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.75rem)] z-10 flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-green-800 text-2xl lg:bottom-4 font-bold text-white active:bg-green-900 disabled:opacity-40"
-      >
-        <Plus size={28} /> {B.plan.shrani}
-      </button>
+      <SpodnjaVrstica>
+        <button
+          type="button"
+          onClick={shrani}
+          disabled={shranjujem}
+          className="flex min-h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
+        >
+          <Plus size={28} /> {B.plan.shrani}
+        </button>
+      </SpodnjaVrstica>
     </div>
   );
 }

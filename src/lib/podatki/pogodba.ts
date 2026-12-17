@@ -526,8 +526,13 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect(await p.dodajIzFiksne(f, "2026-12-21")).toBe(false);
       expect(await p.dodajIzFiksne(f, "2026-12-22")).toBe(true);
 
+      // urejanje: drug dan in opomba; že ustvarjena naloga v planu ostane
+      await p.urediFiksno(id, { danVTednu: 3, receptId, besedilo: null, narocilo, opomba: "sreda", tedenCikla: null });
+      expect((await p.seznamFiksnih()).find((x) => x.id === id)).toMatchObject({ danVTednu: 3, opomba: "sreda", aktivna: true });
+      expect((await p.planNaloge("2026-12-22", "2026-12-22"))[0].opomba).toBe("vsak ponedeljek");
+
       await p.nastaviFiksnoAktivno(id, false);
-      expect((await p.seznamFiksnih())[0].aktivna).toBe(false);
+      expect((await p.seznamFiksnih()).find((x) => x.id === id)!.aktivna).toBe(false);
     });
   });
 

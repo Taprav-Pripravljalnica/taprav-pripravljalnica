@@ -67,7 +67,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 
 - Tedenski pogled (pon–ned) in dnevni pogled (danes). Na telefonu privzeto **danes**.
 - Naloga v planu: recept (ali prosta naloga z besedilom, npr. »čiščenje hladilnice«), **količina** (vpisana vnaprej, lahko prazna), kupec ali razdelitev (npr. Taprav / KT), opomba, status (odprto / prevzeto / v delu / na čakanju / končano), kdo je prevzel.
-- **Fiksne naloge**: admin nastavi predloge, ki se ponavljajo (npr. vsak ponedeljek Smetanova omaka 1 šarža). Sistem jih samodejno doda v plan za nov teden. Ustvarijo se ob prijavi (ta in naslednji teden) in ko prijavljeni odpre plan, največ 8 tednov naprej; ogled brez prijave v bazo ne zapiše ničesar.
+- **Fiksne naloge**: admin nastavi predloge, ki se ponavljajo (npr. vsak ponedeljek Smetanova omaka 1 šarža). Sistem jih samodejno doda v plan za nov teden. Ustvarijo se ob prijavi (ta in naslednji teden) in ko prijavljeni odpre plan, največ 8 tednov naprej; ogled brez prijave v bazo ne zapiše ničesar. Zaslon ima pri vsakem dnevu gumb »Dodaj«; naloga se uredi (recept, količina, opomba) ali prestavi na drug dan (pri ciklični tudi na drug teden); že ustvarjene naloge v planu ostanejo. »✕« nalogo odstrani s seznama (v ozadju se arhivira, nič se ne izbriše).
 - Admin naloge **prestavlja z drag and drop** med dnevi in po vrstnem redu, dodaja, briše.
 - Vsak uporabnik pri nalogi pritisne **»Prevzemi«** → naloga je njegova (ime se vidi vsem). Sledljivost: kdo je prevzel, kdaj, kdo je končal. Admin lahko nalogo dodeli ali prevzem prekliče.
 - Razdelki na domačem zaslonu: Danes – odprto, Danes – v delu (kdo dela kaj), Končano danes, Ta teden.

@@ -243,6 +243,8 @@ export interface Podatki {
   // --- Fiksne naloge ----------------------------------------------------------
   seznamFiksnih(): Promise<FiksnaNaloga[]>;
   dodajFiksno(v: NovaFiksnaNaloga): Promise<string>;
+  /** Spremeni predlogo naprej; že ustvarjene naloge v planu ostanejo, kot so. */
+  urediFiksno(id: string, v: NovaFiksnaNaloga): Promise<void>;
   nastaviFiksnoAktivno(id: string, aktivna: boolean): Promise<void>;
   /** Doda nalogo iz fiksne na ta dan, če je tam še ni bilo (tudi arhivirane). Vrne true, če je dodana. */
   dodajIzFiksne(f: FiksnaNaloga, datum: string): Promise<boolean>;

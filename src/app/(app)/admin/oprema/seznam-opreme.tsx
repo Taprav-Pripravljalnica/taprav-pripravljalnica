@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Archive, Plus, RotateCcw } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { Oprema } from "@/lib/podatki/tipi";
+import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import { shraniOpremoAkcija } from "./akcije";
 
 const polje = "h-10 w-full min-w-0 rounded-xl border border-gray-300 bg-white px-3 text-lg";
@@ -83,7 +84,7 @@ function Obrazec({ stroj, oprema }: { stroj: Oprema | null; oprema: Oprema[] }) 
         )}
       </div>
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
-      <div className="flex gap-2">
+      <SpodnjaVrstica>
         <button type="submit" disabled={poteka} className={`${gumb} bg-green-800 text-white`}>
           {stroj ? B.urnik.shrani : <><Plus size={22} /> {B.urnik.dodaj}</>}
         </button>
@@ -92,7 +93,7 @@ function Obrazec({ stroj, oprema }: { stroj: Oprema | null; oprema: Oprema[] }) 
             {v.aktivna ? <Archive size={20} /> : <RotateCcw size={20} />} {v.aktivna ? B.urnik.arhiviraj : B.urnik.obnovi}
           </button>
         )}
-      </div>
+      </SpodnjaVrstica>
     </form>
   );
 }

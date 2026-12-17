@@ -50,6 +50,7 @@ Uporabi Tailwind `text-lg` za besedilo, `text-xl` za podnaslov, `text-2xl` za na
 - Polje in izbirnik: ozadje strani, obroba, napis polja nad njim.
 - Iskanje: polje čez širino z lupo na levi, desno filtri. Vsako iskanje uporablja `IskalnoPolje` (`src/components/`) in `isci` (`src/lib/iskanje.ts`: brez razlike v šumnikih in črkah, več besed, odpusti tipkarsko napako, najboljši zadetki prvi); nobenih lastnih različic.
 - Filtri po oddelkih: segmentni trak v enem okvirju, aktivni del turkizen. Zavihki znotraj strani: podčrtani.
+- Obrazec z gumbi Shrani/Prekliči: gumbi so v `SpodnjaVrstica` (`src/components/`), vedno vidni na dnu zaslona nad spodnjo vrstico; ni treba drseti do konca. Velja za vsak obrazec, ki je lahko daljši od zaslona.
 - Kartica: bela, obroba, naslov in kratek siv opis, nato vsebina.
 - Seznam skupin: zložljive vrstice s puščico, ime, ure, ikona dejanja desno.
 - Tabela: bela, tanke črte, vrstica približno 40 px, urejanje in brisanje kot ikoni desno.

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useB } from "@/components/jezik";
 import { isci } from "@/lib/iskanje";
 import { IskalnoPolje } from "@/components/iskalno-polje";
+import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import type { VnosOdpisa } from "@/lib/izvedbe-streznik";
 import type { MoznostiOdpisa, Odpis, RazlogOdpisa } from "@/lib/podatki/tipi";
 
@@ -178,7 +179,7 @@ export function OdpisObrazec({
 
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
 
-      <div className="flex justify-end gap-2">
+      <SpodnjaVrstica vOknu={!!preklici}>
         {preklici && (
           <button type="button" onClick={preklici} className="min-h-14 rounded-xl bg-gray-200 px-4 text-lg font-semibold">
             {B.splosno.preklici}
@@ -192,7 +193,7 @@ export function OdpisObrazec({
         >
           {B.odpis.shrani}
         </button>
-      </div>
+      </SpodnjaVrstica>
     </div>
   );
 }

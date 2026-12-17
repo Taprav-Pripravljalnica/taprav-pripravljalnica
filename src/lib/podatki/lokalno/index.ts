@@ -1306,6 +1306,12 @@ export class LokalniPodatki implements Podatki {
     return id;
   }
 
+  async urediFiksno(id: string, v: NovaFiksnaNaloga) {
+    this.db
+      .prepare("update fiksne_naloge set dan_v_tednu = ?, recept_id = ?, besedilo = ?, razdelitev = ?, opomba = ?, vrsta = ?, teden_cikla = ? where id = ?")
+      .run(v.danVTednu, v.receptId, v.besedilo, v.narocilo ? JSON.stringify(v.narocilo) : null, v.opomba, v.vrsta ?? null, v.tedenCikla ?? null, id);
+  }
+
   async nastaviFiksnoAktivno(id: string, aktivna: boolean) {
     this.db.prepare("update fiksne_naloge set aktivna = ? where id = ?").run(aktivna ? 1 : 0, id);
   }

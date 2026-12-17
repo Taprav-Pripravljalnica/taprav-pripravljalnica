@@ -6,6 +6,7 @@ import { Archive, Pencil, Plus, RotateCcw } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { IskalnoPolje } from "@/components/iskalno-polje";
 import { isci } from "@/lib/iskanje";
+import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import { VRSTE_SUROVINE, type CenaSurovine, type Surovina, type VrstaSurovine } from "@/lib/podatki/tipi";
 import { danes } from "@/lib/datum";
 import { dodajCenoAkcija } from "./akcije";
@@ -229,7 +230,7 @@ export function SeznamSurovin({ surovine, cene }: { surovine: Surovina[]; cene: 
       {napake.length > 0 && (
         <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napake.join(" ")}</p>
       )}
-      <div className="flex gap-2">
+      <SpodnjaVrstica>
         <button
           type="button"
           disabled={poteka}
@@ -243,7 +244,7 @@ export function SeznamSurovin({ surovine, cene }: { surovine: Surovina[]; cene: 
         <button type="button" onClick={() => setUrejam(null)} className={`${gumb} bg-gray-200`}>
           {B.surovine.preklici}
         </button>
-      </div>
+      </SpodnjaVrstica>
     </div>
   );
 

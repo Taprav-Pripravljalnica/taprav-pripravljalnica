@@ -54,6 +54,7 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 - Nevarne spremembe baze (brisanje, preimenovanje ali spreminjanje obstoječih podatkov) samo po Jakovem izrecnem OK in po varnostni kopiji.
 - Besedila vmesnika v `src/lib/besedila.ts` (sl) in `src/lib/besedila-en.ts` (en), ne neposredno v zaslone.
 - Vsako iskanje po seznamu uporablja `IskalnoPolje` in `isci` iz `src/lib/iskanje.ts`; svojega filtriranja z `includes` ne piši.
+- Gumbi obrazca (Shrani, Prekliči) gredo v `SpodnjaVrstica`, da so vedno vidni; obrazec, ki zahteva drsenje do gumba, ni dokončan.
 - Imena v kodi in komentarji so slovenski.
 - Zasloni morajo delovati na telefonu, tablici in računalniku.
 
@@ -149,4 +150,6 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 16. 12. 2026 | Potrditev za ▶ in ✓ v planu je okno čez zaslon (pop up), ne vrstica pod nalogo. |
 | 16. 12. 2026 | Sporočila programerju pripravi Claude sam (po OK ga pošlje iz Outlooka); Jaka jih ne posreduje ročno. |
 | 16. 12. 2026 | Vsaka sprememba se naredi v svoji veji; na `main` gre šele po Jakovem preizkusu in »OK«. |
+| 17. 12. 2026 | Gumb za shranjevanje v obrazcu je vedno viden (prilepljen na dnu zaslona), ne na koncu drsenja; velja povsod. |
+| 17. 12. 2026 | Fiksne naloge: pri vsakem dnevu svoj gumb »Dodaj«, urejanje in prestavljanje na drug dan; »✕« samo skrije nalogo (v ozadju arhiv), obnove ni. |
 | 17. 12. 2026 | Vsa iskanja so enako dobra kot pri receptih (skupno polje in `isci`): brez razlike v šumnikih, več besed, odpusti tipkarsko napako, najboljši zadetki prvi. Pravilo velja za vsako novo iskanje. |

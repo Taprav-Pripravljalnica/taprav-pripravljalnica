@@ -189,10 +189,10 @@ export async function razporedi(u: Uporabnik, spremembe: unknown) {
   for (const d of preverjene) await p.razporediDan(d.datum, d.ids);
 }
 
-export async function dodajFiksno(
-  u: Uporabnik,
-  v: { danVTednu: unknown; receptId: unknown; besedilo: unknown; narocilo: unknown; opomba: unknown; vrsta?: unknown; tedenCikla?: unknown },
-) {
+type VnosFiksne = { danVTednu: unknown; receptId: unknown; besedilo: unknown; narocilo: unknown; opomba: unknown; vrsta?: unknown; tedenCikla?: unknown };
+
+/** Preveri vnos in ga pripravi za shranjevanje (skupno za dodajanje in urejanje). */
+async function preveriFiksno(u: Uporabnik, v: VnosFiksne) {
   samoAdmin(u);
   const dan = Number(v.danVTednu);
   if (!Number.isInteger(dan) || dan < 1 || dan > 7) throw new NapakaPlana("Izberi dan v tednu.");
@@ -211,15 +211,28 @@ export async function dodajFiksno(
     // prvi vpis v cikel: shrani privzeti začetek, da se tedni ne premikajo
     if (!(await p.nastavitve()).cikel) await shraniCikelBrezPreverjanja(u, cikel);
   }
-  return p.dodajFiksno({
+  return {
     tedenCikla: teden,
-    vrsta: obhod ? "obhod" : null,
+    vrsta: obhod ? ("obhod" as const) : null,
     danVTednu: dan,
     receptId,
     besedilo: receptId ? null : besedilo,
     narocilo: receptId ? preveriNarocilo(v.narocilo) : null,
     opomba: opomba || null,
-  });
+  };
+}
+
+export async function dodajFiksno(u: Uporabnik, v: VnosFiksne) {
+  const nova = await preveriFiksno(u, v);
+  return (await podatki()).dodajFiksno(nova);
+}
+
+/** Spremeni predlogo naprej; že ustvarjene naloge v planu ostanejo, kot so (tudi pri premiku na drug dan). */
+export async function urediFiksno(u: Uporabnik, id: string, v: VnosFiksne) {
+  const nova = await preveriFiksno(u, v);
+  const p = await podatki();
+  if (!(await p.seznamFiksnih()).some((f) => f.id === id)) throw new NapakaPlana("Fiksna naloga ne obstaja.");
+  await p.urediFiksno(id, nova);
 }
 
 /** Arhiv namesto brisanja: neaktivna fiksna naloga se ne dodaja več. */
