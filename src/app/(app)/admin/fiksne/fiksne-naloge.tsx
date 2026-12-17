@@ -7,6 +7,8 @@ import { useB } from "@/components/jezik";
 import type { FiksnaNaloga, Recept } from "@/lib/podatki/tipi";
 import { preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
+import { IskalnoPolje } from "@/components/iskalno-polje";
+import { isci } from "@/lib/iskanje";
 import { dodajFiksnoAkcija, nastaviFiksnoAkcija } from "../../plan-akcije";
 
 const izbira = (a: boolean) => `min-h-10 rounded-xl px-4 text-lg font-semibold text-left ${a ? "bg-green-800 text-white" : "bg-gray-200"}`;
@@ -30,6 +32,7 @@ export function FiksneNaloge({
   const [vrsta, setVrsta] = useState<"recept" | "prosta" | "obhod">(recepti.length ? "recept" : "prosta");
   const [receptId, setReceptId] = useState(recepti[0]?.id ?? "");
   const [besedilo, setBesedilo] = useState("");
+  const [iskanje, setIskanje] = useState("");
   const [narocilo, setNarocilo] = useState<Narocilo>(() => privzetoNarocilo(recepti[0]));
   const [opomba, setOpomba] = useState("");
   const [napaka, setNapaka] = useState<string | null>(null);
@@ -104,8 +107,9 @@ export function FiksneNaloge({
           </div>
           {vrsta === "recept" ? (
             <>
+              <IskalnoPolje vrednost={iskanje} naSpremembo={setIskanje} besedilo={B.plan.isciRecept} />
               <div className="flex flex-col gap-2">
-                {recepti.map((r) => (
+                {isci(recepti, iskanje, (r) => `${r.stevilka ?? ""} ${r.ime} ${r.kategorija ?? ""}`).map((r) => (
                   <button
                     key={r.id}
                     type="button"

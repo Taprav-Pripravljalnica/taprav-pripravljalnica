@@ -48,7 +48,7 @@ Uporabi Tailwind `text-lg` za besedilo, `text-xl` za podnaslov, `text-2xl` za na
 - Primarni gumb: turkizen; onemogočen ista barva, zbledela.
 - Drugotni gumb: bel z obrobo, temen napis, po potrebi ikona levo (`bg-gray-200` to naredi sam).
 - Polje in izbirnik: ozadje strani, obroba, napis polja nad njim.
-- Iskanje: polje čez širino z lupo na levi, desno filtri.
+- Iskanje: polje čez širino z lupo na levi, desno filtri. Vsako iskanje uporablja `IskalnoPolje` (`src/components/`) in `isci` (`src/lib/iskanje.ts`: brez razlike v šumnikih in črkah, več besed, odpusti tipkarsko napako, najboljši zadetki prvi); nobenih lastnih različic.
 - Filtri po oddelkih: segmentni trak v enem okvirju, aktivni del turkizen. Zavihki znotraj strani: podčrtani.
 - Kartica: bela, obroba, naslov in kratek siv opis, nato vsebina.
 - Seznam skupin: zložljive vrstice s puščico, ime, ure, ikona dejanja desno.

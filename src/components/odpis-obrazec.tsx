@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useB } from "@/components/jezik";
-import { enostavno } from "@/lib/iskanje";
+import { isci } from "@/lib/iskanje";
+import { IskalnoPolje } from "@/components/iskalno-polje";
 import type { VnosOdpisa } from "@/lib/izvedbe-streznik";
 import type { MoznostiOdpisa, Odpis, RazlogOdpisa } from "@/lib/podatki/tipi";
 
@@ -39,9 +40,12 @@ export function OdpisObrazec({
   const velja = surovina?.enota ?? enota;
 
   const najdi = <T extends { id: string; ime: string }>(seznam: T[]) =>
-    seznam
-      .filter((x) => enostavno(x.ime).includes(enostavno(iskanje.trim())))
-      .sort((a, b) => Number(vReceptu.includes(b.id)) - Number(vReceptu.includes(a.id)) || a.ime.localeCompare(b.ime, B.locale));
+    // enako dobri zadetki ostanejo v vrstnem redu: najprej iz recepta, nato po abecedi
+    isci(
+      [...seznam].sort((a, b) => Number(vReceptu.includes(b.id)) - Number(vReceptu.includes(a.id)) || a.ime.localeCompare(b.ime, B.locale)),
+      iskanje,
+      (x) => x.ime,
+    );
 
   const oddaj = () =>
     zacni(async () => {
@@ -80,14 +84,7 @@ export function OdpisObrazec({
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-xl font-bold">{B.odpis.kaj}</legend>
-        <input
-          type="search"
-          value={iskanje}
-          onChange={(e) => setIskanje(e.target.value)}
-          aria-label={B.odpis.isci}
-          placeholder={B.odpis.isci}
-          className="min-h-14 rounded-xl border border-gray-300 px-3 text-xl"
-        />
+        <IskalnoPolje vrednost={iskanje} naSpremembo={setIskanje} besedilo={B.odpis.isci} />
         <div className="flex max-h-72 flex-col gap-2 overflow-y-auto">
           {(
             [

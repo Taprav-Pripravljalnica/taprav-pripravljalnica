@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, Pencil, Plus, RotateCcw } from "lucide-react";
 import { useB } from "@/components/jezik";
+import { IskalnoPolje } from "@/components/iskalno-polje";
+import { isci } from "@/lib/iskanje";
 import { VRSTE_SUROVINE, type CenaSurovine, type Surovina, type VrstaSurovine } from "@/lib/podatki/tipi";
 import { danes } from "@/lib/datum";
 import { dodajCenoAkcija } from "./akcije";
@@ -130,11 +132,10 @@ export function SeznamSurovin({ surovine, cene }: { surovine: Surovina[]; cene: 
   const [napake, setNapake] = useState<string[]>([]);
   const [poteka, zacni] = useTransition();
 
-  const filter = iskanje.trim().toLocaleLowerCase("sl");
-  const prikaz = surovine.filter(
-    (s) =>
-      (arhiv || s.aktivna) &&
-      (!filter || s.ime.toLocaleLowerCase("sl").includes(filter) || (s.kategorija ?? "").toLocaleLowerCase("sl").includes(filter)),
+  const prikaz = isci(
+    surovine.filter((s) => arhiv || s.aktivna),
+    iskanje,
+    (s) => `${s.ime} ${s.kategorija ?? ""}`,
   );
 
   const izvedi = (fn: () => Promise<Rezultat<Surovina>>) =>
@@ -265,13 +266,7 @@ export function SeznamSurovin({ surovine, cene }: { surovine: Surovina[]; cene: 
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <input
-          value={iskanje}
-          onChange={(e) => setIskanje(e.target.value)}
-          placeholder={B.surovine.iskanje}
-          aria-label={B.surovine.iskanje}
-          className={`${polje} flex-1`}
-        />
+        <IskalnoPolje vrednost={iskanje} naSpremembo={setIskanje} besedilo={B.surovine.iskanje} className="flex-1" />
         <label className="flex min-h-10 items-center gap-2 text-lg">
           <input type="checkbox" checked={arhiv} onChange={(e) => setArhiv(e.target.checked)} className="h-7 w-7" />
           {B.surovine.prikaziArhiv}

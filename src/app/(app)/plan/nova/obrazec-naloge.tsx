@@ -7,10 +7,9 @@ import { useB } from "@/components/jezik";
 import type { Recept } from "@/lib/podatki/tipi";
 import { preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
+import { IskalnoPolje } from "@/components/iskalno-polje";
+import { isci } from "@/lib/iskanje";
 import { dodajNalogo } from "../../plan-akcije";
-
-// Iskanje brez razlike med velikimi/malimi črkami in šumniki.
-const brezSumnikov = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 const izbira = (aktivna: boolean) =>
   `min-h-14 rounded-xl px-4 text-lg font-semibold text-left ${aktivna ? "bg-green-800 text-white" : "bg-gray-200"}`;
@@ -86,18 +85,9 @@ export function ObrazecNaloge({
 
       {vrsta === "recept" ? (
         <>
-          <input
-            type="search"
-            value={iskanje}
-            onChange={(e) => setIskanje(e.target.value)}
-            placeholder={B.plan.isciRecept}
-            aria-label={B.plan.isciRecept}
-            className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
-          />
+          <IskalnoPolje vrednost={iskanje} naSpremembo={setIskanje} besedilo={B.plan.isciRecept} />
           <div className="flex flex-col gap-2">
-            {recepti
-              .filter((r) => brezSumnikov(`${r.stevilka ?? ""} ${r.ime}`).includes(brezSumnikov(iskanje.trim())))
-              .map((r) => (
+            {isci(recepti, iskanje, (r) => `${r.stevilka ?? ""} ${r.ime} ${r.kategorija ?? ""}`).map((r) => (
               <button
                 key={r.id}
                 type="button"

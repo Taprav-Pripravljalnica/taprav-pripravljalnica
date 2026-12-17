@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronRight, Search } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useB } from "@/components/jezik";
+import { IskalnoPolje } from "@/components/iskalno-polje";
 import { isci } from "@/lib/iskanje";
 
 type Vrstica = { id: string; stevilka: number | null; ime: string; kategorija: string | null; aktiven: boolean };
@@ -17,24 +18,14 @@ export function SeznamReceptov({ recepti }: { recepti: Vrstica[] }) {
     <>
       {/* pod glavo, da polje ostane vidno med drsenjem */}
       <div className="sticky top-16 z-10 -mx-4 bg-background px-4 py-2">
-        <div className="relative">
-          <Search size={22} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gray-500" aria-hidden />
-          <input
-            type="search"
-            enterKeyHint="search"
-            data-iskanje
-            value={iskanje}
-            onChange={(e) => {
-              setIskanje(e.target.value);
-              window.scrollTo(0, 0);
-            }}
-            // »Išči« na tipkovnici jo zapre
-            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-            aria-label={B.recepti.isci}
-            placeholder={B.recepti.isci}
-            className="min-h-14 w-full rounded-xl border border-gray-300 pr-3 pl-11 text-xl"
-          />
-        </div>
+        <IskalnoPolje
+          vrednost={iskanje}
+          naSpremembo={(v) => {
+            setIskanje(v);
+            window.scrollTo(0, 0);
+          }}
+          besedilo={B.recepti.isci}
+        />
       </div>
       {zadetki.length === 0 && <p className="text-xl text-gray-600">{B.recepti.niZadetkov}</p>}
       <ul className="flex flex-col gap-3">
