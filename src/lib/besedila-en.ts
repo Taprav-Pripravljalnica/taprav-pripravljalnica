@@ -891,6 +891,32 @@ export const en: DelniPrevod = {
     dalje: (n: number) => `${n} more items; narrow the search.`,
   },
 
+  rvc: {
+    naslov: "RVC import",
+    opis: "Norms and prices from the RVC table (CSV)",
+    navodilo:
+      "The RVC table is converted into two CSV files (norms, prices; see PREDAJA.md). You see a summary first; nothing is saved until you press Import. Only suggestions are imported: a price is used only after you confirm it (a new price entry, old ones stay), and a confirmed norm counts as the dish → ingredients link for monthly consumption. Labour time is not imported.",
+    uvoz: "File import",
+    preveri: "Check",
+    uvozi: "Import",
+    koncano: "Imported. Suggestions are waiting for confirmation below.",
+    cene: "Prices",
+    normativi: "Norms",
+    normativiOpis: "A confirmed norm counts as the dish → ingredients link. Recipes in the app do not change because of it; fix differences by hand in the recipe.",
+    isci: "Search item or product",
+    samoCakajoce: "Pending suggestions only",
+    zdaj: "now",
+    izberiSurovino: "Choose ingredient",
+    potrdi: "Confirm",
+    potrdiPredlog: "Confirm suggestion",
+    zavrni: "Reject",
+    potrjeno: "Confirmed",
+    zavrnjeno: "Rejected",
+    caka: "Pending",
+    enotaNe: "Unit does not match the ingredient.",
+    recept: "recipe in the app",
+  },
+
   uvoz: {
     naslov: "Import recipes",
     opis: "From the measurements spreadsheet (XLSX)",

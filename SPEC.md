@@ -382,3 +382,10 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 - **Čiščenje:** vrstice istega artikla v mesecu (lokal/zunaj) se seštejejo, storno (negativne količine) se odšteje, artikli, ki se izteko na 0 € (Malica, vrč vode), se ne štejejo kot prodaja. `Hrana skupaj (EUR)` je prost vnos v evrih in je v skupni prodaji; uvozi se, v povezavah je privzeto izločena iz porabe.
 - **Povezave:** različice `- DODATEK`, `- DOD`, `- MENJAVA`, `- ostalo`, `meni`, `menjava …` in predpona stranke se združijo pod en ključ (ime brez šumnikov, malimi črkami). Za vsak ključ aplikacija predlaga recept (iskanje po imenu), admin potrdi, popravi ali izloči. Nič se ne uporabi, dokler ni potrjeno.
 - **Podatki:** tabeli `prodaja_mesec` (migracija 028) in `prodaja_povezava`.
+
+## Dopolnilo 4, del R (Jaka, 17. 12. 2026) – uvoz tabele RVC
+
+- **Admin → Uvoz RVC** (samo admin; vsebuje nabavne cene): uvoz dveh CSV (normativi, cene; pretvorba `scripts/rvc-v-csv.py`, glej `PREDAJA.md`). Najprej povzetek (novi, spremenjeni, enaki), zapiše se šele ob »Uvozi«. Čas dela se ne uvaža.
+- **Vse je samo predlog** (tabela `rvc_predlog`, stanje čaka/potrjeno/zavrnjeno). Ponovni uvoz spremenjene vrednosti vrne predlog na »čaka«, enaki ostanejo.
+- **Cene:** za vsak artikel aplikacija predlaga surovino (isto ime, sicer iskanje) in pokaže trenutno ceno. »Potrdi« doda nov vnos cene surovine (stare ostanejo); če enota ne ustreza (kg ↔ g, kos), potrditev ni mogoča.
+- **Normativi:** jedi in izdelki s sestavinami (količina na enoto). Potrditev velja za izdelek (vse sestavine skupaj) in postane povezava jed → sestavine za mesečno porabo (3. korak). Recepti v aplikaciji se ne spremenijo; ob izdelku je izpisan recept z istim imenom, razlike popraviš ročno v receptu.

@@ -613,3 +613,18 @@ export interface ProdajaPovezava {
   receptId: string | null;
   izloci: boolean;
 }
+
+/** Predlog iz tabele RVC: cena artikla ali normativ (količina sestavine na enoto izdelka). */
+export type VrstaRvc = "cena" | "normativ";
+export type StanjeRvc = "caka" | "potrjeno" | "zavrnjeno";
+export interface RvcPredlog {
+  kljuc: string;
+  vrsta: VrstaRvc;
+  vir: string; // list v tabeli RVC
+  ime: string; // artikel (cena) ali izdelek (normativ)
+  sestavina: string | null;
+  vrednost: number; // cena na mero ali količina sestavine
+  enota: string;
+  dobavitelj: string | null;
+  stanje: StanjeRvc;
+}

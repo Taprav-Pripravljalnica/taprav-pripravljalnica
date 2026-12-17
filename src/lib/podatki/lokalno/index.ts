@@ -66,6 +66,8 @@ import type { PushNarocnina,
   Zaprtje,
   ProdajaVrstica,
   ProdajaPovezava,
+  RvcPredlog,
+  StanjeRvc,
 } from "../tipi";
 
 const BCRYPT_KROGI = 10;
@@ -438,6 +440,53 @@ export class LokalniPodatki implements Podatki {
          on conflict(kljuc) do update set ime = excluded.ime, recept_id = excluded.recept_id, izloci = excluded.izloci, vnesel_id = excluded.vnesel_id, vneseno = excluded.vneseno`,
       )
       .run(p.kljuc, p.ime, p.receptId, p.izloci ? 1 : 0, uporabnikId, new Date().toISOString());
+  }
+
+  async uvoziRvc(v: Omit<RvcPredlog, "stanje">[], uporabnikId: string) {
+    const r = { novi: 0, spremenjeni: 0, enaki: 0 };
+    const zdaj = new Date().toISOString();
+    this.transakcija(() => {
+      const prebrano = this.db.prepare("select vrednost, enota from rvc_predlog where kljuc = ?");
+      const vstavi = this.db.prepare(
+        `insert into rvc_predlog (kljuc, vrsta, vir, ime, sestavina, vrednost, enota, dobavitelj, uvozeno) values (?,?,?,?,?,?,?,?,?)
+         on conflict(kljuc) do update set vir = excluded.vir, ime = excluded.ime, sestavina = excluded.sestavina, vrednost = excluded.vrednost, enota = excluded.enota,
+           dobavitelj = excluded.dobavitelj, uvozeno = excluded.uvozeno, stanje = 'caka', odlocil_id = null, odlocitev = null`,
+      );
+      for (const p of v) {
+        const prej = prebrano.get(p.kljuc) as Vrstica | undefined;
+        if (prej && Math.abs((prej.vrednost as number) - p.vrednost) < 1e-9 && prej.enota === p.enota) {
+          r.enaki++;
+          continue;
+        }
+        if (prej) r.spremenjeni++;
+        else r.novi++;
+        vstavi.run(p.kljuc, p.vrsta, p.vir, p.ime, p.sestavina, p.vrednost, p.enota, p.dobavitelj, zdaj);
+      }
+    });
+    void uporabnikId;
+    return r;
+  }
+
+  async seznamRvc(): Promise<RvcPredlog[]> {
+    return (this.db.prepare("select * from rvc_predlog order by ime, rowid").all() as Vrstica[]).map((v) => ({
+      kljuc: v.kljuc as string,
+      vrsta: v.vrsta as RvcPredlog["vrsta"],
+      vir: v.vir as string,
+      ime: v.ime as string,
+      sestavina: (v.sestavina as string | null) ?? null,
+      vrednost: v.vrednost as number,
+      enota: v.enota as string,
+      dobavitelj: (v.dobavitelj as string | null) ?? null,
+      stanje: v.stanje as StanjeRvc,
+    }));
+  }
+
+  async odlociRvc(kljuci: string[], stanje: Exclude<StanjeRvc, "caka">, uporabnikId: string) {
+    const zdaj = new Date().toISOString();
+    this.transakcija(() => {
+      const u = this.db.prepare("update rvc_predlog set stanje = ?, odlocil_id = ?, odlocitev = ? where kljuc = ?");
+      for (const k of kljuci) u.run(stanje, uporabnikId, zdaj, k);
+    });
   }
 
   // --- Omejitev poskusov prijave -------------------------------------------

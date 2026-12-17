@@ -378,6 +378,20 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
     });
   });
 
+  describe(`${ime}: predlogi RVC`, () => {
+    it("uvoz: novi, spremenjeni, enaki; odločitev se vrne na čaka ob spremembi", async () => {
+      const p = await nova();
+      const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
+      const c = (vrednost: number) => ({ kljuc: "cena|sol", vrsta: "cena" as const, vir: "Cene", ime: "Sol", sestavina: null, vrednost, enota: "kg", dobavitelj: null });
+      expect(await p.uvoziRvc([c(1)], jaka.id)).toEqual({ novi: 1, spremenjeni: 0, enaki: 0 });
+      await p.odlociRvc(["cena|sol"], "potrjeno", jaka.id);
+      expect(await p.uvoziRvc([c(1)], jaka.id)).toEqual({ novi: 0, spremenjeni: 0, enaki: 1 });
+      expect((await p.seznamRvc())[0].stanje).toBe("potrjeno");
+      expect(await p.uvoziRvc([c(2)], jaka.id)).toEqual({ novi: 0, spremenjeni: 1, enaki: 0 });
+      expect(await p.seznamRvc()).toMatchObject([{ vrednost: 2, stanje: "caka" }]);
+    });
+  });
+
   describe(`${ime}: delovne vloge in urnik`, () => {
     it("vloge, urniki, odsotnosti; naloga dobi vlogo recepta ob nastanku", async () => {
       const p = await nova();

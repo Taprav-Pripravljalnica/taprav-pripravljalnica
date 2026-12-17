@@ -45,6 +45,8 @@ import type {
   Zaprtje,
   ProdajaVrstica,
   ProdajaPovezava,
+  RvcPredlog,
+  StanjeRvc,
   ZalogaVnos,
   CiljZaloge,
 } from "./tipi";
@@ -108,6 +110,10 @@ export interface Podatki {
   seznamProdaje(): Promise<ProdajaVrstica[]>;
   seznamPovezavProdaje(): Promise<ProdajaPovezava[]>;
   nastaviPovezavoProdaje(p: ProdajaPovezava, uporabnikId: string): Promise<void>;
+  /** Uvoz predlogov RVC: nov ključ doda predlog »čaka«; spremenjena vrednost vrne odločen predlog na »čaka«; enaki ostanejo. */
+  uvoziRvc(v: Omit<RvcPredlog, "stanje">[], uporabnikId: string): Promise<{ novi: number; spremenjeni: number; enaki: number }>;
+  seznamRvc(): Promise<RvcPredlog[]>;
+  odlociRvc(kljuci: string[], stanje: Exclude<StanjeRvc, "caka">, uporabnikId: string): Promise<void>;
 
   // --- Omejitev poskusov prijave -------------------------------------------
   /** Vrne čas (ISO), do kdaj je prijava zaklenjena, ali null. */
