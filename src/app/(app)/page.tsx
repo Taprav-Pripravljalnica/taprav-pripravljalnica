@@ -120,7 +120,7 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
   const povezava = "flex min-h-14 items-center text-lg text-green-900 underline";
 
   return (
-    <section className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+    <section className="mx-auto flex w-full max-w-3xl flex-col gap-4 lg:max-w-none">
       <Osvezevalec />
       {!u && (
         <p className="flex items-center gap-3 rounded-xl bg-amber-100 p-4 text-lg font-semibold text-amber-900">
@@ -147,7 +147,7 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
       {u && <VTeku u={u} />}
 
       {u?.vloga === "admin" && (
-        <Link href="/teden/naslednji" className="flex min-h-14 items-center justify-center rounded-xl bg-green-800 px-4 text-lg font-bold text-white">
+        <Link href="/teden/naslednji" className="flex min-h-14 items-center justify-center rounded-xl bg-green-800 px-4 text-lg font-bold text-white lg:self-start lg:px-8">
           {B.naslednji.naslov}
         </Link>
       )}

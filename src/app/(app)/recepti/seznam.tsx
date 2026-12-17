@@ -28,7 +28,7 @@ export function SeznamReceptov({ recepti }: { recepti: Vrstica[] }) {
         />
       </div>
       {zadetki.length === 0 && <p className="text-xl text-gray-600">{B.recepti.niZadetkov}</p>}
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2 2xl:grid-cols-3">
         {zadetki.map((r) => (
           <li key={r.id}>
             <Link

@@ -57,7 +57,7 @@ export function VlogeInUrnik({ uporabniki, vloge, urniki, odsotnosti }: StanjeUr
   const imeOsebe = (id: string) => uporabniki.find((u) => u.id === id)?.ime ?? "?";
 
   return (
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 xl:items-start">
+    <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2 2xl:items-start">
       <section className={razdelek}>
         <h2 className="text-2xl font-bold">{B.urnik.vloge}</h2>
         {vloge.map((v) => (

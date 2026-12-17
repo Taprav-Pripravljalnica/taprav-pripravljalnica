@@ -70,7 +70,7 @@ export function Koledar({ zaprtja, danes }: { zaprtja: Zaprtje[]; danes: string 
   const seznam = isci(zaprtja, iskanje, vOpisu);
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
+    <div className="flex flex-col gap-4">
       <section className={razdelek}>
         <div className="flex items-center justify-between gap-2">
           <button type="button" aria-label={B.koledar.prejsnjiMesec} onClick={() => setMesec(mesecNazaj)} className={puscica}>

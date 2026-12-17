@@ -61,12 +61,12 @@ function Vrstica({ n, rocaj }: { n: NalogaVTednu; rocaj?: React.ReactNode }) {
   const stanje = n.status === "odprto" ? (n.oseba ?? B.plan.prosto) : koncano ? (n.oseba ?? B.plan.status.koncano) : [n.oseba, B.plan.status[n.status]].filter(Boolean).join(" · ");
   const glava = `flex min-h-14 items-center gap-2 py-2 ${koncano ? "text-gray-500" : ""}`;
   const besedilo = (
-      <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+      <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-3 lg:flex-col lg:items-start lg:gap-0">
         <span className={`flex items-center gap-1 text-lg leading-tight ${n.moja ? "font-bold" : ""}`}>
           {n.recept && <BookOpen size={18} className="shrink-0 text-green-900" />}
           <span className="min-w-0 break-words">{n.ime}</span>
         </span>
-        <span className="text-base text-gray-600 sm:shrink-0 sm:text-right">
+        <span className="text-base text-gray-600 sm:shrink-0 sm:text-right lg:text-left">
           {koncano && "✓ "}
           {[n.kolicina, stanje].filter(Boolean).join(" · ")}
         </span>
@@ -262,7 +262,7 @@ export function TedenPlan({ dnevi, nujne, admin, zapriPretekle }: { dnevi: Dan[]
           setStolpci(zacetno);
         }}
       >
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] xl:grid-cols-7 lg:items-start">
           {dnevi.map((d) => (
             <Razdelek key={d.datum} dan={d} ids={stolpci[d.datum] ?? []} naloge={naloge} admin={admin} zapri={zapriPretekle} />
           ))}
