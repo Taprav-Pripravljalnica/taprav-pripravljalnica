@@ -117,6 +117,9 @@ export interface Podatki {
   seznamPreslikavRvc(): Promise<PreslikavaRvc[]>;
   /** Cilj null izbriše preslikavo (surovinaId ali receptId, ne oboje). */
   nastaviPreslikavoRvc(kljuc: string, ime: string, cilj: { surovinaId: string } | { receptId: string } | null, uporabnikId: string): Promise<void>;
+  seznamPrezrtihRvc(): Promise<{ kljuc: string; ime: string }[]>;
+  /** Sestavina ni del pripravljalnice (prezri = true) ali se vrne (false). */
+  nastaviPrezriRvc(kljuc: string, ime: string, prezri: boolean, uporabnikId: string): Promise<void>;
   odlociRvc(kljuci: string[], stanje: Exclude<StanjeRvc, "caka">, uporabnikId: string): Promise<void>;
 
   // --- Omejitev poskusov prijave -------------------------------------------

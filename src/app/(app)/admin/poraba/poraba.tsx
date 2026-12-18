@@ -96,10 +96,10 @@ export function Poraba({ podatki }: { podatki: PodatkiPorabe }) {
         {surovine.length > MAX_VRSTIC && <p className="text-lg text-gray-600">{B.poraba.dalje(surovine.length - MAX_VRSTIC)}</p>}
       </div>
 
-      {(podatki.nepokriteJedi.length > 0 || podatki.nepoznaneSestavine.length > 0) && (
+      {(podatki.nepokriteJedi.length > 0 || podatki.nepoznaneSestavine.length > 0 || podatki.izlocene.length > 0) && (
         <div className="grid gap-4 lg:grid-cols-2">
           <Seznam naslov={B.poraba.nepokriteJedi} opis={B.poraba.nepokriteOpis} vrstice={podatki.nepokriteJedi} />
-          <Preslikava vrstice={podatki.nepoznaneSestavine} izbire={podatki.izbire} />
+          <Preslikava vrstice={podatki.nepoznaneSestavine} izbire={podatki.izbire} izlocene={podatki.izlocene} />
         </div>
       )}
     </div>
@@ -120,11 +120,17 @@ function Seznam({ naslov, opis, vrstice }: { naslov: string; opis: string; vrsti
   );
 }
 
-function Preslikava({ vrstice, izbire }: { vrstice: PodatkiPorabe["nepoznaneSestavine"]; izbire: PodatkiPorabe["izbire"] }) {
+function Preslikava({ vrstice, izbire, izlocene }: { vrstice: PodatkiPorabe["nepoznaneSestavine"]; izbire: PodatkiPorabe["izbire"]; izlocene: string[] }) {
   const B = useB();
   const router = useRouter();
   const [caka, zacni] = useTransition();
   const [napaka, setNapaka] = useState("");
+  const nastavi = (ime: string, cilj: string) =>
+    zacni(async () => {
+      const r = await preslikavaAkcija(ime, cilj);
+      setNapaka(r.ok ? "" : (r.napaka ?? ""));
+      if (r.ok) router.refresh();
+    });
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-gray-300 p-4">
       <h2 className="text-2xl font-bold">{B.poraba.nepoznane}</h2>
@@ -134,26 +140,33 @@ function Preslikava({ vrstice, izbire }: { vrstice: PodatkiPorabe["nepoznaneSest
         {vrstice.map((v) => (
           <li key={v.ime} className="flex flex-col gap-1">
             <span>{v.ime} · {stevilo(v.vrednost)} €</span>
-            <select
-              className="min-h-11 rounded-lg border border-gray-300 bg-white px-2 text-base"
-              value={v.cilj}
-              disabled={caka}
-              onChange={(e) =>
-                zacni(async () => {
-                  const r = await preslikavaAkcija(v.ime, e.target.value);
-                  setNapaka(r.ok ? "" : (r.napaka ?? ""));
-                  if (r.ok) router.refresh();
-                })
-              }
-            >
-              <option value="">{B.poraba.neIzbrano}</option>
-              {izbire.map((i) => (
-                <option key={i.vrednost} value={i.vrednost}>{i.ime}</option>
-              ))}
-            </select>
+            <div className="flex gap-2">
+              <select className="min-h-11 flex-1 rounded-lg border border-gray-300 bg-white px-2 text-base" value={v.cilj} disabled={caka} onChange={(e) => nastavi(v.ime, e.target.value)}>
+                <option value="">{B.poraba.neIzbrano}</option>
+                {izbire.map((i) => (
+                  <option key={i.vrednost} value={i.vrednost}>{i.ime}</option>
+                ))}
+              </select>
+              <button type="button" disabled={caka} aria-label={B.poraba.izloci} title={B.poraba.izloci} className="min-h-11 min-w-11 rounded-lg bg-gray-200 text-xl font-bold" onClick={() => nastavi(v.ime, "x")}>
+                ✕
+              </button>
+            </div>
           </li>
         ))}
       </ul>
+      {izlocene.length > 0 && (
+        <details className="text-lg">
+          <summary className="cursor-pointer font-semibold">{B.poraba.izlocene(izlocene.length)}</summary>
+          <ul className="mt-2 flex flex-col gap-2">
+            {izlocene.map((ime) => (
+              <li key={ime} className="flex items-center gap-2">
+                <span className="flex-1">{ime}</span>
+                <button type="button" disabled={caka} className="min-h-11 rounded-lg bg-gray-200 px-3 text-base font-semibold" onClick={() => nastavi(ime, "")}>{B.poraba.vrni}</button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }

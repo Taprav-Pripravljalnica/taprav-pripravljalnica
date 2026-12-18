@@ -582,6 +582,9 @@ export const sl = {
     nepoznane: "Sestavine, ki jih ne poznam",
     nepoznaneOpis: "V normativu, a brez istoimenske surovine ali recepta v aplikaciji. Izberi, čemu ustreza; izbira velja za vse jedi.",
     neIzbrano: "— ni izbrano —",
+    izloci: "Ni del pripravljalnice (skrij)",
+    izlocene: (n: number) => `Skrite sestavine (${n})`,
+    vrni: "Vrni",
     dalje: (n: number) => `Še ${n} vrstic; zoži iskanje.`,
   },
 

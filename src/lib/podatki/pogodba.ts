@@ -404,6 +404,11 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect(await p.seznamPreslikavRvc()).toEqual([{ kljuc: "sol morska", ime: "Sol Morska", surovinaId: null, receptId: rec.id }]);
       await p.nastaviPreslikavoRvc("sol morska", "Sol Morska", null, jaka.id);
       expect(await p.seznamPreslikavRvc()).toEqual([]);
+      await p.nastaviPrezriRvc("pijaca", "Pijača", true, jaka.id);
+      await p.nastaviPrezriRvc("pijaca", "Pijača", true, jaka.id); // dvakrat ne podvoji
+      expect(await p.seznamPrezrtihRvc()).toEqual([{ kljuc: "pijaca", ime: "Pijača" }]);
+      await p.nastaviPrezriRvc("pijaca", "Pijača", false, jaka.id);
+      expect(await p.seznamPrezrtihRvc()).toEqual([]);
     });
   });
 

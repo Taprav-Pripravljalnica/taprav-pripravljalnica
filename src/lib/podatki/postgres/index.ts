@@ -554,6 +554,15 @@ export class PostgresPodatki implements Podatki {
     );
   }
 
+  async seznamPrezrtihRvc() {
+    return (await this.db.q("select kljuc, ime from rvc_prezri order by ime")).map((v) => ({ kljuc: v.kljuc as string, ime: v.ime as string }));
+  }
+
+  async nastaviPrezriRvc(kljuc: string, ime: string, prezri: boolean, uporabnikId: string) {
+    if (!prezri) return void (await this.db.q("delete from rvc_prezri where kljuc = $1", [kljuc]));
+    await this.db.q("insert into rvc_prezri (kljuc, ime, vnesel_id) values ($1, $2, $3) on conflict (kljuc) do nothing", [kljuc, ime, uporabnikId]);
+  }
+
   async odlociRvc(kljuci: string[], stanje: Exclude<StanjeRvc, "caka">, uporabnikId: string) {
     await this.db.q("update rvc_predlog set stanje = $1, odlocil_id = $2, odlocitev = clock_timestamp() where kljuc = any($3::text[])", [stanje, uporabnikId, kljuci]);
   }

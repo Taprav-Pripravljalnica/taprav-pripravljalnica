@@ -502,6 +502,15 @@ export class LokalniPodatki implements Podatki {
       .run(kljuc, ime, "surovinaId" in cilj ? cilj.surovinaId : null, "receptId" in cilj ? cilj.receptId : null, uporabnikId, new Date().toISOString());
   }
 
+  async seznamPrezrtihRvc() {
+    return (this.db.prepare("select kljuc, ime from rvc_prezri order by ime").all() as Vrstica[]).map((v) => ({ kljuc: v.kljuc as string, ime: v.ime as string }));
+  }
+
+  async nastaviPrezriRvc(kljuc: string, ime: string, prezri: boolean, uporabnikId: string) {
+    if (!prezri) return void this.db.prepare("delete from rvc_prezri where kljuc = ?").run(kljuc);
+    this.db.prepare("insert into rvc_prezri (kljuc, ime, vnesel_id, vneseno) values (?, ?, ?, ?) on conflict (kljuc) do nothing").run(kljuc, ime, uporabnikId, new Date().toISOString());
+  }
+
   async odlociRvc(kljuci: string[], stanje: Exclude<StanjeRvc, "caka">, uporabnikId: string) {
     const zdaj = new Date().toISOString();
     this.transakcija(() => {

@@ -60,6 +60,7 @@ Pomembna načela iz speca (prosim upoštevaj):
    28a. `20261217000028_prodaja.sql` (prodaja iz Mikrograma po mesecih in povezave artiklov z recepti; samo nove tabele, obstoječih podatkov ne spreminja)
    29. `20261217000029_rvc.sql` (predlogi iz tabele RVC: normativi in cene; samo nova tabela, obstoječih podatkov ne spreminja)
    30. `20261217000030_rvc_preslikava.sql` (preslikava imen sestavin RVC na surovino ali recept; samo nova tabela; zagnana na Supabase 17. 12. 2026)
+   31. `20261217000031_rvc_prezri.sql` (sestavine RVC, ki niso del pripravljalnice; samo nova tabela; zagnana na Supabase 18. 12. 2026)
    28b. `20261217000028_sestavine_korak.sql` (sestavina dobi neobvezen korak; samo nov prazen stolpec, obstoječih podatkov ne spreminja)
 3. RLS je vklopljen na vseh tabelah **brez politik** → dostop ima samo povezava z vlogo `postgres` (strežnik). Ne dodajaj politik za `anon`/`authenticated`, razen če se kasneje odločimo za Realtime v brskalniku.
 4. Povezava: **Project Settings → Database → Connection string → Transaction pooler (vrata 6543)**. To gre v `DATABASE_URL`. (Gonilnik uporablja `prepare: false`, kar transaction pooler zahteva.)

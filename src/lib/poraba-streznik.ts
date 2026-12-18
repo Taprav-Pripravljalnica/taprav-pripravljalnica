@@ -32,6 +32,7 @@ export interface PodatkiPorabe {
   surovine: SurovinaPorabe[];
   nepokriteJedi: { ime: string; vrednost: number }[];
   nepoznaneSestavine: { ime: string; vrednost: number; cilj: string }[]; // cilj: "s:id" | "r:id" | ""
+  izlocene: string[]; // imena sestavin, ki niso del pripravljalnice
   izbire: { vrednost: string; ime: string }[]; // surovine in recepti za preslikavo
 }
 
@@ -40,6 +41,11 @@ export async function shraniPreslikavo(u: Uporabnik, ime: string, cilj: string) 
   const kljuc = enostavno(ime);
   if (!kljuc || ime.length > 200) throw new NaPorabe("Neveljavno ime.");
   const [vrsta, id] = [cilj.slice(0, 2), cilj.slice(2)];
+  if (cilj === "x") {
+    await (await podatki()).nastaviPrezriRvc(kljuc, ime, true, u.id);
+    return void (await (await podatki()).nastaviPreslikavoRvc(kljuc, ime, null, u.id));
+  }
+  await (await podatki()).nastaviPrezriRvc(kljuc, ime, false, u.id);
   const izbira = cilj === "" ? null : vrsta === "s:" && id ? { surovinaId: id } : vrsta === "r:" && id ? { receptId: id } : undefined;
   if (izbira === undefined) throw new NaPorabe("Neveljavna izbira.");
   await (await podatki()).nastaviPreslikavoRvc(kljuc, ime, izbira, u.id);
@@ -52,6 +58,7 @@ export async function podatkiPorabe(u: Uporabnik): Promise<PodatkiPorabe> {
   const p = await podatki();
   const [prodaja, povezave, rvc, povzetki, surovine] = await Promise.all([p.seznamProdaje(), p.seznamPovezavProdaje(), p.seznamRvc(), p.seznamReceptov(), p.seznamSurovin()]);
   const preslikave = await p.seznamPreslikavRvc();
+  const prezrte = await p.seznamPrezrtihRvc();
   const recepti = (await Promise.all(povzetki.map((r) => p.receptPoId(r.id)))).filter((r): r is Recept => !!r);
   const r = izracunajPorabo({
     prodaja,
@@ -60,6 +67,7 @@ export async function podatkiPorabe(u: Uporabnik): Promise<PodatkiPorabe> {
     normativi: rvc.filter((x) => x.vrsta === "normativ" && x.stanje === "potrjeno"),
     recepti,
     surovine,
+    prezri: new Set(prezrte.map((x) => x.kljuc)),
     preslikava: new Map(preslikave.map((x) => [x.kljuc, x])),
   });
   const n = r.meseci.length;
@@ -91,6 +99,7 @@ export async function podatkiPorabe(u: Uporabnik): Promise<PodatkiPorabe> {
       const m = preslikave.find((q) => q.kljuc === enostavno(x.ime));
       return { ...x, cilj: m?.surovinaId ? `s:${m.surovinaId}` : m?.receptId ? `r:${m.receptId}` : "" };
     }),
+    izlocene: prezrte.map((x) => x.ime),
     izbire: [
       ...surovine.filter((s) => s.aktivna).map((s) => ({ vrednost: `s:${s.id}`, ime: `${s.ime} (surovina)` })),
       ...recepti.filter((x) => x.aktiven).map((x) => ({ vrednost: `r:${x.id}`, ime: `${x.ime} (recept)` })),

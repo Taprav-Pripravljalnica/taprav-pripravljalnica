@@ -11,6 +11,8 @@ export interface VhodPorabe {
   recepti: readonly Recept[];
   surovine: readonly Surovina[];
   /** Ročna preslikava imen sestavin (ključ = enostavno ime) na surovino ali recept; prednost pred istim imenom. */
+  /** Sestavine, ki niso del pripravljalnice (ključ = enostavno ime): preskočijo se. */
+  prezri?: ReadonlySet<string>;
   preslikava?: ReadonlyMap<string, { surovinaId: string | null; receptId: string | null }>;
 }
 
@@ -56,6 +58,7 @@ export function izracunajPorabo(v: VhodPorabe): RezultatPorabe {
   /** Razvije `kolicina` (v enotah izdelka) sestavine z imenom `ime` v izdelke in surovine; vrne false, če je ni mogoče. */
   function razvij(ime: string, enota: string, kolicina: number, mesec: string, vrednost: number, globina: number): boolean {
     const k = enostavno(ime);
+    if (v.prezri?.has(k)) return true;
     const m = v.preslikava?.get(k);
     const s = (m?.surovinaId ? surovinaPoId.get(m.surovinaId) : undefined) ?? surovinaPoImenu.get(k);
     if (s) {

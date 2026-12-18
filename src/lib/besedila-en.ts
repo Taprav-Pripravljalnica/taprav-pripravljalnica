@@ -949,6 +949,9 @@ export const en: DelniPrevod = {
     nepoznane: "Unknown ingredients",
     nepoznaneOpis: "In a norm, but no ingredient or recipe with the same name in the app. Choose what it matches; the choice applies to all dishes.",
     neIzbrano: "— not chosen —",
+    izloci: "Not part of the prep kitchen (hide)",
+    izlocene: (n: number) => `Hidden ingredients (${n})`,
+    vrni: "Restore",
     dalje: (n: number) => `${n} more rows; narrow the search.`,
   },
 

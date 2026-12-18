@@ -273,6 +273,10 @@ create table if not exists rvc_preslikava (
   check ((surovina_id is null) <> (recept_id is null))
 );
 
+create table if not exists rvc_prezri (
+  kljuc text primary key, ime text not null, vnesel_id text references uporabniki(id), vneseno text not null
+);
+
 create table if not exists uvoz_recepti (
   izdelek_id text primary key,
   recept_id text not null references recepti(id)
