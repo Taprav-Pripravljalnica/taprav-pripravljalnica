@@ -61,5 +61,9 @@ describe("osnutek plana (strežnik)", () => {
     const dva = await os.pogledOsnutka(jaka, teden, async (r) => r);
     expect(dva.dnevi[1].obstojece.map((n) => n.drugiDan)).toEqual([false]);
     expect(dva.dnevi[2].obstojece).toMatchObject([{ drugiDan: true, oseba: "Ana" }]);
+    // dela "id#1"/"id#2" se ne iščejo v bazi (na Postgresu to ni uuid in zrušijo stran)
+    const iskani = vi.spyOn(p, "receptPoId");
+    await os.pogledOsnutka(jaka, teden, async (r) => r);
+    expect(iskani.mock.calls.filter(([id]) => String(id).includes("#"))).toEqual([]);
   });
 });

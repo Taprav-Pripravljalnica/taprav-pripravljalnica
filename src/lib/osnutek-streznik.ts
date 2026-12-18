@@ -237,7 +237,8 @@ export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: R
   const o = await okolje(pon, ned, nove.map((n) => n.receptId));
   const imena = new Map<string, string>();
   const povzetki = (await p.seznamReceptov()).filter((r) => r.aktiven);
-  for (const id of new Set([...povzetki.map((r) => r.id), ...o.recepti.keys()])) {
+  // dela "id#1"/"id#2" niso recepti v bazi (Postgres zavrne neveljaven uuid)
+  for (const id of new Set([...povzetki.map((r) => r.id), ...[...o.recepti.keys()].filter((k) => !k.includes("#"))])) {
     const r = await p.receptPoId(id);
     if (r) imena.set(id, (await prevedi(r)).ime);
   }
