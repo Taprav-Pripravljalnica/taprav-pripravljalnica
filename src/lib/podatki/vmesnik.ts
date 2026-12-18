@@ -43,11 +43,6 @@ import type {
   Urnik,
   Odsotnost,
   Zaprtje,
-  ProdajaVrstica,
-  ProdajaPovezava,
-  RvcPredlog,
-  PreslikavaRvc,
-  StanjeRvc,
   ZalogaVnos,
   CiljZaloge,
 } from "./tipi";
@@ -105,19 +100,6 @@ export interface Podatki {
   seznamZaprtij(od: string): Promise<Zaprtje[]>;
   dodajZaprtje(v: Omit<Zaprtje, "id"> & { vneselId: string }): Promise<string>;
   prekliciZaprtje(id: string): Promise<void>;
-  /** Prodaja iz Mikrograma: vrstice navedenih mesecev nadomestijo prejšnje (te se označijo kot preklicane). */
-  zamenjajProdajo(vrstice: ProdajaVrstica[], uporabnikId: string): Promise<void>;
-  /** Veljavne (nepreklicane) vrstice, po mesecu in vrednosti. */
-  seznamProdaje(): Promise<ProdajaVrstica[]>;
-  seznamPovezavProdaje(): Promise<ProdajaPovezava[]>;
-  nastaviPovezavoProdaje(p: ProdajaPovezava, uporabnikId: string): Promise<void>;
-  /** Uvoz predlogov RVC: nov ključ doda predlog »čaka«; spremenjena vrednost vrne odločen predlog na »čaka«; enaki ostanejo. */
-  uvoziRvc(v: Omit<RvcPredlog, "stanje">[], uporabnikId: string): Promise<{ novi: number; spremenjeni: number; enaki: number }>;
-  seznamRvc(): Promise<RvcPredlog[]>;
-  seznamPreslikavRvc(): Promise<PreslikavaRvc[]>;
-  /** Cilj null izbriše preslikavo (surovinaId ali receptId, ne oboje). */
-  nastaviPreslikavoRvc(kljuc: string, ime: string, cilj: { surovinaId: string } | { receptId: string } | null, uporabnikId: string): Promise<void>;
-  odlociRvc(kljuci: string[], stanje: Exclude<StanjeRvc, "caka">, uporabnikId: string): Promise<void>;
 
   // --- Omejitev poskusov prijave -------------------------------------------
   /** Vrne čas (ISO), do kdaj je prijava zaklenjena, ali null. */

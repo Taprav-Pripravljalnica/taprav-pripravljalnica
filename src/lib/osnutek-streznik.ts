@@ -88,7 +88,7 @@ export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
     if (!r?.aktiven) continue;
     const svoji = izdelki.filter((i) => i.receptId === receptId);
     const serije = predlogSarz(r, Object.fromEntries(svoji.map((i) => [i.embalazaKljuc, i.manjka])), dan, delovniDnevi, zaprti);
-    const zaloga = svoji.filter((i) => i.cilj && i.manjka > 0).map((i) => ({ embalaza: i.embalaza, stanje: i.stanje, cilj: i.cilj!.cilj + i.zaradiZaprtja + i.zaradiSezone, zaprtje: i.zaradiZaprtja || undefined, sezona: i.zaradiSezone || undefined, okvirno: i.sezonaOkvirno || undefined }));
+    const zaloga = svoji.filter((i) => i.cilj && i.manjka > 0).map((i) => ({ embalaza: i.embalaza, stanje: i.stanje, cilj: i.cilj!.cilj + i.zaradiZaprtja, zaprtje: i.zaradiZaprtja || undefined }));
     const rok = svoji.flatMap((i) => i.serije.map((s) => s.izteka)).filter((x): x is string => !!x).sort()[0] ?? null;
     serije.forEach((s, i) =>
       novi.push({

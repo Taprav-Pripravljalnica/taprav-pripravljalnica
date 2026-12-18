@@ -131,7 +131,7 @@ export interface Nastavitve {
 
 /** Zakaj je osnutek nalogo predlagal (besedilo sestavi vmesnik). */
 export type RazlogOsnutka =
-  | { vrsta: "obhod"; zaporedna: number; sarz: number; zaloga: { embalaza: string; stanje: number; cilj: number; zaprtje?: number; sezona?: number; okvirno?: boolean }[] }
+  | { vrsta: "obhod"; zaporedna: number; sarz: number; zaloga: { embalaza: string; stanje: number; cilj: number; zaprtje?: number }[] }
   | { vrsta: "cikel"; zmanjka: string }
   | { vrsta: "rocno" };
 
@@ -591,49 +591,4 @@ export interface FilterRezultatov {
   do_: string; // ISO (izključno)
   uporabnikId: string | null;
   receptId: string | null;
-}
-
-/** Prodaja iz Mikrograma: direktno = lokali (brez predpone), b2b = predpona PR, MP ali CT. */
-export type KanalProdaje = "direktno" | "b2b";
-
-/** Mesečna prodaja enega artikla (vsota vrstic izvoza, ki se ujemajo po artiklu, kanalu in stranki). */
-export interface ProdajaVrstica {
-  mesec: string; // YYYY-MM
-  artikel: string; // ime brez predpone stranke
-  kljuc: string; // poenoteno ime brez šumnikov in dodatkov (»- DODATEK«, »meni«); po njem se povezuje z receptom
-  kanal: KanalProdaje;
-  stranka: string | null; // KT, MP, CT (samo pri b2b)
-  enota: string;
-  kolicina: number;
-  vrednost: number; // brez DDV, EUR
-}
-
-/** Potrjena povezava artikla iz Mikrograma (po ključu) z receptom; izloci = ne šteje kot poraba. */
-export interface ProdajaPovezava {
-  kljuc: string;
-  ime: string;
-  receptId: string | null;
-  izloci: boolean;
-}
-
-/** Predlog iz tabele RVC: cena artikla ali normativ (količina sestavine na enoto izdelka). */
-export type VrstaRvc = "cena" | "normativ";
-/** Ime sestavine iz RVC (brez šumnikov, malo) → surovina ali recept v aplikaciji. */
-export interface PreslikavaRvc {
-  kljuc: string;
-  ime: string;
-  surovinaId: string | null;
-  receptId: string | null;
-}
-export type StanjeRvc = "caka" | "potrjeno" | "zavrnjeno";
-export interface RvcPredlog {
-  kljuc: string;
-  vrsta: VrstaRvc;
-  vir: string; // list v tabeli RVC
-  ime: string; // artikel (cena) ali izdelek (normativ)
-  sestavina: string | null;
-  vrednost: number; // cena na mero ali količina sestavine
-  enota: string;
-  dobavitelj: string | null;
-  stanje: StanjeRvc;
 }

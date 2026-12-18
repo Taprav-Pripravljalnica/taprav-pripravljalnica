@@ -363,50 +363,6 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
     });
   });
 
-  describe(`${ime}: prodaja iz Mikrograma`, () => {
-    it("zamenjava meseca označi stare vrstice, povezave se posodobijo", async () => {
-      const p = await nova();
-      const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
-      const v = (mesec: string, kolicina: number) => ({ mesec, artikel: "BBQ bacon", kljuc: "bbq bacon", kanal: "direktno" as const, stranka: null, enota: "x", kolicina, vrednost: kolicina * 9 });
-      await p.zamenjajProdajo([v("2026-06", 10), v("2026-07", 20)], jaka.id);
-      await p.zamenjajProdajo([v("2026-07", 30)], jaka.id);
-      expect((await p.seznamProdaje()).map((x) => [x.mesec, x.kolicina])).toEqual([["2026-06", 10], ["2026-07", 30]]);
-      const recept = (await p.seznamReceptov())[0];
-      await p.nastaviPovezavoProdaje({ kljuc: "bbq bacon", ime: "BBQ bacon", receptId: recept.id, izloci: false }, jaka.id);
-      await p.nastaviPovezavoProdaje({ kljuc: "bbq bacon", ime: "BBQ bacon", receptId: null, izloci: true }, jaka.id);
-      expect(await p.seznamPovezavProdaje()).toEqual([{ kljuc: "bbq bacon", ime: "BBQ bacon", receptId: null, izloci: true }]);
-    });
-  });
-
-  describe(`${ime}: predlogi RVC`, () => {
-    it("uvoz: novi, spremenjeni, enaki; odločitev se vrne na čaka ob spremembi", async () => {
-      const p = await nova();
-      const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
-      const c = (vrednost: number) => ({ kljuc: "cena|sol", vrsta: "cena" as const, vir: "Cene", ime: "Sol", sestavina: null, vrednost, enota: "kg", dobavitelj: null });
-      expect(await p.uvoziRvc([c(1)], jaka.id)).toEqual({ novi: 1, spremenjeni: 0, enaki: 0 });
-      await p.odlociRvc(["cena|sol"], "potrjeno", jaka.id);
-      expect(await p.uvoziRvc([c(1)], jaka.id)).toEqual({ novi: 0, spremenjeni: 0, enaki: 1 });
-      expect((await p.seznamRvc())[0].stanje).toBe("potrjeno");
-      expect(await p.uvoziRvc([c(2)], jaka.id)).toEqual({ novi: 0, spremenjeni: 1, enaki: 0 });
-      expect(await p.seznamRvc()).toMatchObject([{ vrednost: 2, stanje: "caka" }]);
-    });
-  });
-
-  describe(`${ime}: preslikava imen RVC`, () => {
-    it("nastavi, zamenja in izbriše; ena izmed surovine ali recepta", async () => {
-      const p = await nova();
-      const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
-      const sur = (await p.seznamSurovin())[0];
-      const rec = (await p.seznamReceptov())[0];
-      await p.nastaviPreslikavoRvc("sol morska", "Sol Morska", { surovinaId: sur.id }, jaka.id);
-      expect(await p.seznamPreslikavRvc()).toEqual([{ kljuc: "sol morska", ime: "Sol Morska", surovinaId: sur.id, receptId: null }]);
-      await p.nastaviPreslikavoRvc("sol morska", "Sol Morska", { receptId: rec.id }, jaka.id);
-      expect(await p.seznamPreslikavRvc()).toEqual([{ kljuc: "sol morska", ime: "Sol Morska", surovinaId: null, receptId: rec.id }]);
-      await p.nastaviPreslikavoRvc("sol morska", "Sol Morska", null, jaka.id);
-      expect(await p.seznamPreslikavRvc()).toEqual([]);
-    });
-  });
-
   describe(`${ime}: delovne vloge in urnik`, () => {
     it("vloge, urniki, odsotnosti; naloga dobi vlogo recepta ob nastanku", async () => {
       const p = await nova();

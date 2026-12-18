@@ -12,8 +12,6 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Odprto
 
-- [ ] Prodaja iz Mikrograma (17. 12. 2026): 1. korak (uvoz prodaje, PR #1) in 2. korak (uvoz RVC, migracija 029 zagnana na Supabase 17. 12. 2026, samo nova tabela) sta v veji `uvoz-prodaje-mesecna-poraba`; na `main` še ne. 3. korak (sezonski faktorji v osnutku plana in predlogih po obhodu) je narejen v isti veji; trend proti lani šele od dec 2027. 4. korak: Admin → Poraba iz prodaje (samo prikaz porab izdelkov in surovin, največja zaloga = cilj); dopolnjevanje praznih količin v receptih iz RVC ni narejeno. Jaka: potrdi normativ jedi (Uvoz RVC) in povezave (Prodaja), sicer je pokritje majhno. Jaka: potrdi, ali je `KT Šarf` prodaja v lokalu; stranke `MP` in `CT` primerjaj s kupci v Cenikih.
-
 - [ ] Sestavine po korakih (17. 12. 2026): koda je narejena v veji `worktree-sestavine-po-korakih` (ni na `main`). Migracija 028 je zagnana na Supabase (17. 12. 2026; samo nov prazen stolpec, preverjeno). Jaka: obstoječim receptom razporedi sestavine po korakih (urejevalnik, izbira »Korak« pri sestavini); dokler tega ne narediš, se vse pokaže pri pripravi kot doslej.
 - [ ] Embalaža po korakih (17. 12. 2026): koda je narejena v veji `embalaza-po-korakih` (ni na `main`). Migracija 029 (samo nov prazen stolpec `embalaza.korak_kljuc`) je zagnana na Supabase (18. 12. 2026, preverjeno). Čaka še objava na `main` po Jakovem OK. Jaka: obstoječi recepti delujejo kot prej, dokler embalaže ne razporediš po korakih.
 - [ ] Koledar zaprtij (17. 12. 2026): koda je narejena v veji `koledar-zaprtij` (ni na `main`). Migracija 027 je zagnana na Supabase (17. 12. 2026; Free plan nima varnostnih kopij, migracija pa samo ustvari novo tabelo). Čaka še objava na `main` po Jakovem OK. Jaka: preveri, ali se ob zaprtju zaloga poveča toliko, kot pričakuješ (Admin → Ciljna zaloga mora imeti porabo ali dovolj izdaj).
@@ -46,5 +44,3 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 - `npm run dev` – zaženi aplikacijo za razvoj
 - `npm test` – zaženi teste
 - `npm run ponastavi` – izbriši lokalne testne podatke (ob naslednjem zagonu se vnesejo znova)
-
-- [ ] Migracija 030 (`rvc_preslikava`) je pripravljena, a zagnana na Supabase 17. 12. 2026 (6 stolpcev preverjeno).

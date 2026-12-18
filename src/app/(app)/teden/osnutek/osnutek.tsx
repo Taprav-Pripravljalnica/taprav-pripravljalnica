@@ -113,7 +113,7 @@ export function Osnutek({ podatki: d }: { podatki: PogledOsnutka }) {
   const imeDne = (x: string) => imeDneva(x, true, B.locale);
   const razlog = (r: RazlogOsnutka) =>
     r.vrsta === "obhod"
-      ? t.razlogObhod(r.zaloga.map((z) => t.zaloga(z.embalaza, z.stanje, z.cilj, z.zaprtje, z.sezona, z.okvirno)).join("; "), r.zaporedna, r.sarz)
+      ? t.razlogObhod(r.zaloga.map((z) => t.zaloga(z.embalaza, z.stanje, z.cilj, z.zaprtje)).join("; "), r.zaporedna, r.sarz)
       : r.vrsta === "cikel"
         ? t.razlogCikel(imeDne(r.zmanjka))
         : t.razlogRocno;
