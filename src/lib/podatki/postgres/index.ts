@@ -61,6 +61,11 @@ import type { PushNarocnina,
   VrstaOdsotnosti,
   VrstaZaprtja,
   Zaprtje,
+  ProdajaVrstica,
+  ProdajaPovezava,
+  RvcPredlog,
+  PreslikavaRvc,
+  StanjeRvc,
 } from "../tipi";
 
 type Vrstica = Record<string, unknown>;
@@ -448,6 +453,109 @@ export class PostgresPodatki implements Podatki {
 
   async prekliciZaprtje(id: string) {
     await this.db.q("update zaprtja set preklicano = true where id = $1", [id]);
+  }
+
+  async zamenjajProdajo(vrstice: ProdajaVrstica[], uporabnikId: string) {
+    await this.db.transakcija(async (o) => {
+      for (const m of new Set(vrstice.map((v) => v.mesec))) await o.q("update prodaja_mesec set preklicano = true where mesec = $1 and not preklicano", [m]);
+      for (const v of vrstice) {
+        await o.q(
+          "insert into prodaja_mesec (mesec, artikel, kljuc, kanal, stranka, enota, kolicina, vrednost, vnesel_id) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+          [v.mesec, v.artikel, v.kljuc, v.kanal, v.stranka, v.enota, v.kolicina, v.vrednost, uporabnikId],
+        );
+      }
+    });
+  }
+
+  async seznamProdaje(): Promise<ProdajaVrstica[]> {
+    return (await this.db.q("select * from prodaja_mesec where not preklicano order by mesec, vrednost desc, vneseno")).map((v) => ({
+      mesec: v.mesec as string,
+      artikel: v.artikel as string,
+      kljuc: v.kljuc as string,
+      kanal: v.kanal as ProdajaVrstica["kanal"],
+      stranka: (v.stranka as string | null) ?? null,
+      enota: v.enota as string,
+      kolicina: Number(v.kolicina),
+      vrednost: Number(v.vrednost),
+    }));
+  }
+
+  async seznamPovezavProdaje(): Promise<ProdajaPovezava[]> {
+    return (await this.db.q("select * from prodaja_povezava order by ime")).map((v) => ({
+      kljuc: v.kljuc as string,
+      ime: v.ime as string,
+      receptId: (v.recept_id as string | null) ?? null,
+      izloci: v.izloci === true,
+    }));
+  }
+
+  async nastaviPovezavoProdaje(p: ProdajaPovezava, uporabnikId: string) {
+    await this.db.q(
+      `insert into prodaja_povezava (kljuc, ime, recept_id, izloci, vnesel_id) values ($1,$2,$3,$4,$5)
+       on conflict (kljuc) do update set ime = excluded.ime, recept_id = excluded.recept_id, izloci = excluded.izloci, vnesel_id = excluded.vnesel_id, vneseno = clock_timestamp()`,
+      [p.kljuc, p.ime, p.receptId, p.izloci, uporabnikId],
+    );
+  }
+
+  async uvoziRvc(v: Omit<RvcPredlog, "stanje">[], _uporabnikId: string) {
+    void _uporabnikId;
+    const r = { novi: 0, spremenjeni: 0, enaki: 0 };
+    await this.db.transakcija(async (o) => {
+      const stare = new Map((await o.q("select kljuc, vrednost, enota from rvc_predlog")).map((x) => [x.kljuc as string, x]));
+      for (const p of v) {
+        const prej = stare.get(p.kljuc);
+        if (prej && Math.abs(Number(prej.vrednost) - p.vrednost) < 1e-9 && prej.enota === p.enota) {
+          r.enaki++;
+          continue;
+        }
+        if (prej) r.spremenjeni++;
+        else r.novi++;
+        await o.q(
+          `insert into rvc_predlog (kljuc, vrsta, vir, ime, sestavina, vrednost, enota, dobavitelj) values ($1,$2,$3,$4,$5,$6,$7,$8)
+           on conflict (kljuc) do update set vir = excluded.vir, ime = excluded.ime, sestavina = excluded.sestavina, vrednost = excluded.vrednost, enota = excluded.enota,
+             dobavitelj = excluded.dobavitelj, uvozeno = clock_timestamp(), stanje = 'caka', odlocil_id = null, odlocitev = null`,
+          [p.kljuc, p.vrsta, p.vir, p.ime, p.sestavina, p.vrednost, p.enota, p.dobavitelj],
+        );
+      }
+    });
+    return r;
+  }
+
+  async seznamRvc(): Promise<RvcPredlog[]> {
+    return (await this.db.q("select * from rvc_predlog order by ime, uvozeno")).map((v) => ({
+      kljuc: v.kljuc as string,
+      vrsta: v.vrsta as RvcPredlog["vrsta"],
+      vir: v.vir as string,
+      ime: v.ime as string,
+      sestavina: (v.sestavina as string | null) ?? null,
+      vrednost: Number(v.vrednost),
+      enota: v.enota as string,
+      dobavitelj: (v.dobavitelj as string | null) ?? null,
+      stanje: v.stanje as StanjeRvc,
+    }));
+  }
+
+  async seznamPreslikavRvc(): Promise<PreslikavaRvc[]> {
+    return (await this.db.q("select kljuc, ime, surovina_id, recept_id from rvc_preslikava order by ime")).map((v) => ({
+      kljuc: v.kljuc as string,
+      ime: v.ime as string,
+      surovinaId: (v.surovina_id as string | null) ?? null,
+      receptId: (v.recept_id as string | null) ?? null,
+    }));
+  }
+
+  async nastaviPreslikavoRvc(kljuc: string, ime: string, cilj: { surovinaId: string } | { receptId: string } | null, uporabnikId: string) {
+    if (!cilj) return void (await this.db.q("delete from rvc_preslikava where kljuc = $1", [kljuc]));
+    await this.db.q(
+      `insert into rvc_preslikava (kljuc, ime, surovina_id, recept_id, vnesel_id) values ($1, $2, $3, $4, $5)
+       on conflict (kljuc) do update set ime = excluded.ime, surovina_id = excluded.surovina_id, recept_id = excluded.recept_id,
+         vnesel_id = excluded.vnesel_id, vneseno = clock_timestamp()`,
+      [kljuc, ime, "surovinaId" in cilj ? cilj.surovinaId : null, "receptId" in cilj ? cilj.receptId : null, uporabnikId],
+    );
+  }
+
+  async odlociRvc(kljuci: string[], stanje: Exclude<StanjeRvc, "caka">, uporabnikId: string) {
+    await this.db.q("update rvc_predlog set stanje = $1, odlocil_id = $2, odlocitev = clock_timestamp() where kljuc = any($3::text[])", [stanje, uporabnikId, kljuci]);
   }
 
   // --- Omejitev poskusov prijave -------------------------------------------

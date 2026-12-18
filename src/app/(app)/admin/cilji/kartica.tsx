@@ -57,6 +57,7 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
           {B.cilji.shrani}
         </button>
       </form>
+      {i.cilj && i.sezona !== null && i.zaradiSezone !== 0 && <p className="rounded-lg bg-sky-50 p-2 font-semibold text-sky-950">{B.cilji.sezona(i.sezona, i.zaradiSezone, i.sezonaOkvirno)}</p>}
       {i.cilj && i.najvec !== null && i.cilj.cilj > i.najvec && (
         <p className="rounded-lg bg-amber-100 p-2 font-semibold text-amber-900">{B.cilji.prevec(i.rokDni!, i.najvec)}</p>
       )}
