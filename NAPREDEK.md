@@ -8,6 +8,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 - Navodila za Dopolnilo 3: Google Drive, mapa »Dopolnilo 3 – prompti za Claude Code«, en dokument na del. Starejši skupni dokument »2026-12-11_pripravljalnica_app-dopolnilo-3« ima zastarele dele D, E, F in H.
 - Popravek (12. 12. 2026): ogled plana brez prijave ne zapiše ničesar več v bazo. Fiksne naloge se ustvarijo ob prijavi (ta in naslednji teden) in ko prijavljeni odpre plan, največ 8 tednov naprej. Brez nove migracije.
 - Popravki (12. 12. 2026): gumbi med delom vsaj 56 px; »vidi cene« odpre Cenike in Promet za ogled (gumba na zaslonu Rezultati); »vrsta naloge« je skrita. Brez nove migracije.
+- Popravek (18. 12. 2026): osnutek plana ne išče več delov receptov `id#1`/`id#2` v bazi (na Postgresu je to zrušilo stran, če je v tednu recept z dvodnevno pripravo). Reset žive baze na svežo: glej dnevnik odločitev v `CLAUDE.md`. Odprto: nesmiselne količine v planu (npr. 40.760 vrečk Polpetov), vzrok ni raziskan.
 - Popravek (12. 12. 2026): strošek in marža v Prometu sta iz stroška serij po FIFO. Brez nove migracije.
 
 ## Odprto
