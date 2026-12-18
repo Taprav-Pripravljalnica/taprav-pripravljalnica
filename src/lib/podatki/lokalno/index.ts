@@ -64,11 +64,6 @@ import type { PushNarocnina,
   VrstaOdsotnosti,
   VrstaZaprtja,
   Zaprtje,
-  ProdajaVrstica,
-  ProdajaPovezava,
-  RvcPredlog,
-  PreslikavaRvc,
-  StanjeRvc,
 } from "../tipi";
 
 const BCRYPT_KROGI = 10;
@@ -399,115 +394,6 @@ export class LokalniPodatki implements Podatki {
 
   async prekliciZaprtje(id: string) {
     this.db.prepare("update zaprtja set preklicano = 1 where id = ?").run(id);
-  }
-
-  async zamenjajProdajo(vrstice: ProdajaVrstica[], uporabnikId: string) {
-    const zdaj = new Date().toISOString();
-    this.transakcija(() => {
-      for (const m of new Set(vrstice.map((v) => v.mesec))) this.db.prepare("update prodaja_mesec set preklicano = 1 where mesec = ? and preklicano = 0").run(m);
-      const vstavi = this.db.prepare(
-        "insert into prodaja_mesec (id, mesec, artikel, kljuc, kanal, stranka, enota, kolicina, vrednost, vnesel_id, vneseno) values (?,?,?,?,?,?,?,?,?,?,?)",
-      );
-      for (const v of vrstice) vstavi.run(randomUUID(), v.mesec, v.artikel, v.kljuc, v.kanal, v.stranka, v.enota, v.kolicina, v.vrednost, uporabnikId, zdaj);
-    });
-  }
-
-  async seznamProdaje(): Promise<ProdajaVrstica[]> {
-    return (this.db.prepare("select * from prodaja_mesec where preklicano = 0 order by mesec, vrednost desc, rowid").all() as Vrstica[]).map((v) => ({
-      mesec: v.mesec as string,
-      artikel: v.artikel as string,
-      kljuc: v.kljuc as string,
-      kanal: v.kanal as ProdajaVrstica["kanal"],
-      stranka: (v.stranka as string | null) ?? null,
-      enota: v.enota as string,
-      kolicina: v.kolicina as number,
-      vrednost: v.vrednost as number,
-    }));
-  }
-
-  async seznamPovezavProdaje(): Promise<ProdajaPovezava[]> {
-    return (this.db.prepare("select * from prodaja_povezava order by ime").all() as Vrstica[]).map((v) => ({
-      kljuc: v.kljuc as string,
-      ime: v.ime as string,
-      receptId: (v.recept_id as string | null) ?? null,
-      izloci: v.izloci === 1,
-    }));
-  }
-
-  async nastaviPovezavoProdaje(p: ProdajaPovezava, uporabnikId: string) {
-    this.db
-      .prepare(
-        `insert into prodaja_povezava (kljuc, ime, recept_id, izloci, vnesel_id, vneseno) values (?,?,?,?,?,?)
-         on conflict(kljuc) do update set ime = excluded.ime, recept_id = excluded.recept_id, izloci = excluded.izloci, vnesel_id = excluded.vnesel_id, vneseno = excluded.vneseno`,
-      )
-      .run(p.kljuc, p.ime, p.receptId, p.izloci ? 1 : 0, uporabnikId, new Date().toISOString());
-  }
-
-  async uvoziRvc(v: Omit<RvcPredlog, "stanje">[], uporabnikId: string) {
-    const r = { novi: 0, spremenjeni: 0, enaki: 0 };
-    const zdaj = new Date().toISOString();
-    this.transakcija(() => {
-      const prebrano = this.db.prepare("select vrednost, enota from rvc_predlog where kljuc = ?");
-      const vstavi = this.db.prepare(
-        `insert into rvc_predlog (kljuc, vrsta, vir, ime, sestavina, vrednost, enota, dobavitelj, uvozeno) values (?,?,?,?,?,?,?,?,?)
-         on conflict(kljuc) do update set vir = excluded.vir, ime = excluded.ime, sestavina = excluded.sestavina, vrednost = excluded.vrednost, enota = excluded.enota,
-           dobavitelj = excluded.dobavitelj, uvozeno = excluded.uvozeno, stanje = 'caka', odlocil_id = null, odlocitev = null`,
-      );
-      for (const p of v) {
-        const prej = prebrano.get(p.kljuc) as Vrstica | undefined;
-        if (prej && Math.abs((prej.vrednost as number) - p.vrednost) < 1e-9 && prej.enota === p.enota) {
-          r.enaki++;
-          continue;
-        }
-        if (prej) r.spremenjeni++;
-        else r.novi++;
-        vstavi.run(p.kljuc, p.vrsta, p.vir, p.ime, p.sestavina, p.vrednost, p.enota, p.dobavitelj, zdaj);
-      }
-    });
-    void uporabnikId;
-    return r;
-  }
-
-  async seznamRvc(): Promise<RvcPredlog[]> {
-    return (this.db.prepare("select * from rvc_predlog order by ime, rowid").all() as Vrstica[]).map((v) => ({
-      kljuc: v.kljuc as string,
-      vrsta: v.vrsta as RvcPredlog["vrsta"],
-      vir: v.vir as string,
-      ime: v.ime as string,
-      sestavina: (v.sestavina as string | null) ?? null,
-      vrednost: v.vrednost as number,
-      enota: v.enota as string,
-      dobavitelj: (v.dobavitelj as string | null) ?? null,
-      stanje: v.stanje as StanjeRvc,
-    }));
-  }
-
-  async seznamPreslikavRvc(): Promise<PreslikavaRvc[]> {
-    return (this.db.prepare("select kljuc, ime, surovina_id, recept_id from rvc_preslikava order by ime").all() as Vrstica[]).map((v) => ({
-      kljuc: v.kljuc as string,
-      ime: v.ime as string,
-      surovinaId: (v.surovina_id as string | null) ?? null,
-      receptId: (v.recept_id as string | null) ?? null,
-    }));
-  }
-
-  async nastaviPreslikavoRvc(kljuc: string, ime: string, cilj: { surovinaId: string } | { receptId: string } | null, uporabnikId: string) {
-    if (!cilj) return void this.db.prepare("delete from rvc_preslikava where kljuc = ?").run(kljuc);
-    this.db
-      .prepare(
-        `insert into rvc_preslikava (kljuc, ime, surovina_id, recept_id, vnesel_id, vneseno) values (?, ?, ?, ?, ?, ?)
-         on conflict (kljuc) do update set ime = excluded.ime, surovina_id = excluded.surovina_id, recept_id = excluded.recept_id,
-           vnesel_id = excluded.vnesel_id, vneseno = excluded.vneseno`,
-      )
-      .run(kljuc, ime, "surovinaId" in cilj ? cilj.surovinaId : null, "receptId" in cilj ? cilj.receptId : null, uporabnikId, new Date().toISOString());
-  }
-
-  async odlociRvc(kljuci: string[], stanje: Exclude<StanjeRvc, "caka">, uporabnikId: string) {
-    const zdaj = new Date().toISOString();
-    this.transakcija(() => {
-      const u = this.db.prepare("update rvc_predlog set stanje = ?, odlocil_id = ?, odlocitev = ? where kljuc = ?");
-      for (const k of kljuci) u.run(stanje, uporabnikId, zdaj, k);
-    });
   }
 
   // --- Omejitev poskusov prijave -------------------------------------------

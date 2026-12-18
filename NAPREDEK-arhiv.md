@@ -219,3 +219,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 17. 12. 2026 – Nova naloga: iskanje receptov (brez razlike v šumnikih) in gumb »Dodaj v plan« vedno viden na dnu zaslona.
 - [x] 17. 12. 2026 – Enotno iskanje: skupno polje in `isci` pri receptih, novi nalogi, fiksnih nalogah, odpisu in surovinah.
 - [x] 17. 12. 2026 – Fiksne naloge: gumb »Dodaj« pri vsakem dnevu, urejanje, prestavljanje med dnevi, ✕ namesto arhiva; gumbi obrazcev vedno vidni (SpodnjaVrstica).
+- [x] 18. 12. 2026 – Uvoz prodaje iz Mikrograma in RVC razveljavljen (PR #1 razveljavljen, PR #2 zaprt brez združitve); tabele izbriše migracija 032 (zagon po objavi na `main`).
