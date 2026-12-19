@@ -501,6 +501,19 @@ export const sl = {
       "Režija (energija, najemnina, ostalo) se prišteje kot pribitek v % na surovine, embalažo in delo. Delo = čas × urna postavka.",
     shrani: "Shrani nastavitve",
     shranjeno: "Nastavitve so shranjene.",
+    javiTezavo: "Gumb »Javi težavo« je viden vsem prijavljenim",
+  },
+
+  tezave: {
+    gumb: "Javi težavo",
+    pokazi: "Dotakni se dela, ki je narobe",
+    vesZaslon: "Ves zaslon",
+    kaj: "Kaj je narobe?",
+    poslji: "Pošlji",
+    posiljam: "Pošiljam …",
+    niPoslano: "Ni poslano, poskusi znova.",
+    hvala: "Hvala, zapisano.",
+    vrste: { gumb: "gumb", povezava: "povezava", polje: "polje", izbirnik: "izbirnik", del: "del", onemogocen: "onemogočen", v: "v" },
   },
 
   uvoz: {

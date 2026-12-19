@@ -20,6 +20,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
   const [dni, setDni] = useState(sv(zacetne.opozoriloRokDni ?? 2));
   const [ure, setUre] = useState(sv(zacetne.maxUrNaDan ?? 6));
   const [delovni, setDelovni] = useState(zacetne.delovniDnevi ?? [1, 2, 3, 4, 5]);
+  const [javi, setJavi] = useState(zacetne.javiTezavo !== false);
   const [poteka, zacni] = useTransition();
   return (
     <div className="flex max-w-xl flex-col gap-4">
@@ -56,6 +57,10 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
           ))}
         </div>
       </fieldset>
+      <label className="flex min-h-10 items-center gap-2 text-lg">
+        <input type="checkbox" className="h-5 w-5" checked={javi} onChange={(e) => { setJavi(e.target.checked); setShranjeno(false); }} />
+        {B.nastavitve.javiTezavo}
+      </label>
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
       {shranjeno && (
         <p className="flex items-center gap-2 rounded-xl bg-green-100 p-3 text-lg font-semibold text-green-900">
@@ -67,7 +72,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
         disabled={poteka}
         onClick={() =>
           zacni(async () => {
-            const r = await shraniNastavitveAkcija({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure, delovniDnevi: delovni });
+            const r = await shraniNastavitveAkcija({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure, delovniDnevi: delovni, javiTezavo: javi });
             if (!r.ok) return setNapaka(r.napaka);
             setNapaka(null);
             setShranjeno(true);

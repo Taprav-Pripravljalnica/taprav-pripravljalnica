@@ -15,7 +15,7 @@ export async function preberiNastavitve(u: Uporabnik): Promise<Nastavitve | null
 
 export async function shraniNastavitve(
   u: Uporabnik,
-  vhod: { urnaPostavkaEur: unknown; rezijaPct: unknown; opozoriloRokDni?: unknown; maxUrNaDan?: unknown; delovniDnevi?: unknown },
+  vhod: { urnaPostavkaEur: unknown; rezijaPct: unknown; opozoriloRokDni?: unknown; maxUrNaDan?: unknown; delovniDnevi?: unknown; javiTezavo?: unknown },
 ) {
   if (u.vloga !== "admin") throw new NapakaNastavitev("To lahko naredi samo admin.");
   const urna = preberiCeno(vhod.urnaPostavkaEur);
@@ -34,5 +34,7 @@ export async function shraniNastavitve(
     if (!x.length || !x.every((d) => Number.isInteger(d) && d >= 1 && d <= 7)) throw new NapakaNastavitev("Izberi vsaj en delovni dan.");
     delovni = [...new Set(x as number[])].sort();
   }
-  return (await podatki()).shraniNastavitve({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure, delovniDnevi: delovni }, u.id);
+  const { javiTezavo } = vhod;
+  if (javiTezavo !== undefined && typeof javiTezavo !== "boolean") throw new NapakaNastavitev("Nastavitev gumba »Javi težavo« ni veljavna.");
+  return (await podatki()).shraniNastavitve({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure, delovniDnevi: delovni, javiTezavo }, u.id);
 }

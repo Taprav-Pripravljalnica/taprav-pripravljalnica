@@ -1,8 +1,10 @@
 import { trenutniUporabnik } from "@/lib/seja";
 import { Navigacija } from "./navigacija";
 import { Opozorilnik } from "@/components/opozorilnik";
+import { JaviTezavo } from "@/components/javi-tezavo";
 import { Glava } from "./glava";
 import { opozorilaCakanja } from "@/lib/izvedbe-streznik";
+import { smeJavitiTezavo } from "@/lib/tezave-streznik";
 
 export default async function AppOgrodje({ children }: LayoutProps<"/">) {
   const u = await trenutniUporabnik();
@@ -16,6 +18,7 @@ export default async function AppOgrodje({ children }: LayoutProps<"/">) {
       <main className="flex flex-1 flex-col p-4">{children}</main>
 
       <Navigacija vloga={u?.vloga ?? null} pravice={u?.pravice ?? []} />
+      {(await smeJavitiTezavo(u)) && <JaviTezavo />}
     </div>
   );
 }

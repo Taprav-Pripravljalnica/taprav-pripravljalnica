@@ -25,6 +25,9 @@ describe("nastavitve stroškov (strežnik)", () => {
     await expect(s.shraniNastavitve(jaka, { ...osnovne, delovniDnevi: [8] })).rejects.toThrow(/delovni dan/);
     expect((await s.shraniNastavitve(jaka, { ...osnovne, delovniDnevi: [6, 1, 1] })).delovniDnevi).toEqual([1, 6]);
     await s.shraniNastavitve(jaka, { ...osnovne, delovniDnevi: [1, 2, 3, 4, 5] });
+    await expect(s.shraniNastavitve(jaka, { ...osnovne, javiTezavo: "ne" })).rejects.toThrow(/Javi težavo/);
+    expect((await s.shraniNastavitve(jaka, { ...osnovne, javiTezavo: false })).javiTezavo).toBe(false);
+    await s.shraniNastavitve(jaka, { ...osnovne, javiTezavo: true });
     const smeAna = await p.posodobiUporabnika(ana.id, { pravice: ["vidi_cene"] });
     expect(await s.preberiNastavitve(smeAna)).toEqual({ urnaPostavkaEur: 12.5, rezijaPct: 8, opozoriloRokDni: 2, maxUrNaDan: 6, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null });
   });

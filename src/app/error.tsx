@@ -1,9 +1,12 @@
 "use client";
 
+import { useEffect } from "react";
 import { useB } from "@/components/jezik";
+import { zabeleziNapako } from "@/lib/tezave";
 
-export default function Napaka({ retry }: { error: unknown; retry: () => void }) {
+export default function Napaka({ error, retry }: { error: unknown; retry: () => void }) {
   const B = useB();
+  useEffect(() => zabeleziNapako(error), [error]);
   return (
     <div role="alert" className="flex flex-1 flex-col items-center justify-center gap-4 p-4 text-center">
       <h1 className="text-2xl font-bold">{B.sesutje.naslov}</h1>

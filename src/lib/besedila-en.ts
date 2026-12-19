@@ -490,6 +490,19 @@ export const en: DelniPrevod = {
       "Overheads (energy, rent, other) are added as a % mark-up on raw materials, packaging and labour. Labour = time × hourly rate.",
     shrani: "Save settings",
     shranjeno: "Settings saved.",
+    javiTezavo: "The “Report a problem” button is visible to everyone signed in",
+  },
+
+  tezave: {
+    gumb: "Report a problem",
+    pokazi: "Tap the part that is wrong",
+    vesZaslon: "Whole screen",
+    kaj: "What is wrong?",
+    poslji: "Send",
+    posiljam: "Sending …",
+    niPoslano: "Not sent, try again.",
+    hvala: "Thank you, noted.",
+    vrste: { gumb: "button", povezava: "link", polje: "field", izbirnik: "menu", del: "part", onemogocen: "disabled", v: "in" },
   },
 
   meritve: {
