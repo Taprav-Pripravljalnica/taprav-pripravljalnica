@@ -375,3 +375,11 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 - Moje naloge so odebeljene. Na vrhu plana je okvir »V teku« (moji odprti recepti in čakanja z odštevanjem); brez odprtih izvedb ga ni. Posebne strani »Moje naloge« ni (ukinjeno 15. 12. 2026). Današnji dan je obrobljen; zamujene naloge so rdeče na vrhu; pretekli dnevi tekočega tedna so zaprti.
 - Admin premika naloge med dnevi z vlečenjem. Opozorila o roku so zložena v eno vrstico.
 - `/teden` preusmeri na `/`.
+
+## Gumb »Javi težavo« (Jaka, 19. 12. 2026)
+
+- Majhen jeziček na desnem robu vidijo vsi prijavljeni; neprijavljeni ne (ogled brez prijave ne piše v bazo). Izklopi ga admin v Admin → Nastavitve; zapisi ostanejo.
+- Potek: jeziček → dotik dela, ki je narobe (ali »Ves zaslon«) → stavek → »Pošlji« → uporabnik ostane na istem mestu. Dotik med označevanjem ne sproži gumba pod prstom; označiti je mogoče tudi onemogočen gumb.
+- Zapiše se: kdo, kdaj (ura strežnika), zaslon, označeni del, naprava, velikost zaslona, jezik, različica aplikacije in zadnjih 5 napak v brskalniku. Vpisane vrednosti polj se nikoli ne shranijo, samo ime polja.
+- Če pošiljanje ne uspe, besedilo ostane v oknu (»Ni poslano, poskusi znova«).
+- Težave prebere Claude z ukazom `/tezave`; po objavljenem popravku in Jakovem OK dobijo čas in opombo. Nič se ne briše.

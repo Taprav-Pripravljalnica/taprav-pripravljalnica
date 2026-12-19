@@ -29,7 +29,7 @@ Pomembna načela iz speca (prosim upoštevaj):
 ## 2. Supabase
 
 1. Nov projekt, **regija EU – Frankfurt (eu-central-1)**. Geslo baze shrani v upravitelja gesel.
-2. Zaženi migracije **po vrstnem redu** (SQL Editor ali `supabase db push`):
+2. Zaženi migracije **po vrstnem redu** (SQL Editor ali `supabase db query --file <datoteka>`). **Ne uporabljaj `supabase db push`**: na Supabase ni evidence zagnanih migracij, številki 028 in 029 pa sta dvojni, zato bi stare migracije poskusil zagnati znova:
    1. `supabase/migrations/20261209000001_zacetna_shema.sql`
    2. `…000002_arhiv_nalog.sql`
    3. `…000003_surovine.sql`
@@ -63,6 +63,7 @@ Pomembna načela iz speca (prosim upoštevaj):
    32. `20261217000032_razveljavi_prodajo.sql` (izbriše tabele `prodaja_mesec`, `prodaja_povezava`, `rvc_predlog`, `rvc_preslikava`, `rvc_prezri`; ne zaženi, dokler razveljavitev kode ni živa v `main`)
    28b. `20261217000028_sestavine_korak.sql` (sestavina dobi neobvezen korak; samo nov prazen stolpec, obstoječih podatkov ne spreminja)
    29b. `20261217000029_embalaza_korak.sql` (embalaža dobi neobvezen korak; samo nov prazen stolpec, obstoječih podatkov ne spreminja)
+   33. `20261219000033_tezave.sql` (gumb »Javi težavo«; samo nova prazna tabela, obstoječih podatkov ne spreminja)
 3. RLS je vklopljen na vseh tabelah **brez politik** → dostop ima samo povezava z vlogo `postgres` (strežnik). Ne dodajaj politik za `anon`/`authenticated`, razen če se kasneje odločimo za Realtime v brskalniku.
 4. Povezava: **Project Settings → Database → Connection string → Transaction pooler (vrata 6543)**. To gre v `DATABASE_URL`. (Gonilnik uporablja `prepare: false`, kar transaction pooler zahteva.)
 5. Varnostne kopije: preveri, kaj ima izbrani paket (dnevne kopije / PITR). Podatki so HACCP evidenca – priporočam vsaj dnevne kopije.

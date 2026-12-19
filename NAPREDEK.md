@@ -13,6 +13,8 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Odprto
 
+- [ ] Gumb »Javi težavo« (19. 12. 2026): koda je v veji `javi-tezavo` (ni na `main`), načrt v `PLAN.md`. Čaka Jakov OK za korak 6: migracija 033 na Supabase (nova prazna tabela) **pred** predogledom in objavo, nato preizkus s telefona.
+- [ ] Napaka (najdena 19. 12. 2026, še ni popravljena): na Supabase se štetja zaloge (obhod, inventura; `shraniZalogaVnos`) shranijo kot besedilo namesto kot seznam, zato jih aplikacija ne prebere pravilno. Lokalno deluje, ker testi tega gonilnika pri zalogi ne preverjajo. Popravek: `::text::jsonb` kot pri težavah, test v `povezava.test.ts` in pregled že shranjenih vpisov.
 - [ ] Jaka: obstoječim receptom razporedi sestavine po korakih (urejevalnik, izbira »Korak« pri sestavini); dokler tega ne narediš, se vse pokaže pri pripravi kot doslej.
 - [ ] Jaka: obstoječim receptom razporedi embalažo po korakih (urejevalnik, »Embalaža tega koraka«); do takrat delujejo kot prej.
 - [ ] Jaka: preveri, ali se ob zaprtju zaloga poveča toliko, kot pričakuješ (Admin → Ciljna zaloga mora imeti porabo ali dovolj izdaj).
