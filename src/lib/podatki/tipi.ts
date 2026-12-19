@@ -127,7 +127,23 @@ export interface Nastavitve {
   cikel?: Cikel | null; // null = cikel ni nastavljen
   maxUrNaDan?: number; // največ aktivnega dela na osebo v osnutku plana (privzeto 6)
   delovniDnevi?: number[]; // dnevi za nove naloge, 1 = pon … 7 = ned (privzeto pon–pet)
+  javiTezavo?: boolean; // gumb »Javi težavo« je viden prijavljenim (privzeto da)
 }
+
+/** Težava, ki jo uporabnik javi med uporabo. Vpisane vrednosti polj se nikoli ne shranijo. */
+export interface NovaTezava {
+  uporabnikId: string;
+  opis: string;
+  zaslon: string; // pot z iskalnim delom
+  element: string | null; // npr. 'gumb »Shrani« v »Nov recept«'; null = ves zaslon
+  elementPot: string | null; // pot do elementa v strani (CSS)
+  naprava: string; // user agent
+  velikost: string; // "390x844"
+  jezik: string;
+  razlicica: string;
+  napake: string[]; // zadnje napake v brskalniku
+}
+export type Tezava = NovaTezava & { id: string; cas: string };
 
 /** Zakaj je osnutek nalogo predlagal (besedilo sestavi vmesnik). */
 export type RazlogOsnutka =

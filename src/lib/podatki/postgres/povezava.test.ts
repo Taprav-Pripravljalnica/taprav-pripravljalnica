@@ -42,5 +42,7 @@ describe("povezava na Postgres (postgres.js)", () => {
     const n = await p.dodajPlanNalogo({ datum: "2026-12-14", receptId: id, besedilo: null, narocilo: { nacin: "sarze", sarze: 1, kosi: {} }, opomba: null });
     expect(await p.prevzemiNalogo(n, u[0].id)).toBe(true);
     expect((await p.planNaloge("2026-12-14", "2026-12-14"))[0].narocilo).toEqual({ nacin: "sarze", sarze: 1, kosi: {} });
+    await p.dodajTezavo({ uporabnikId: u[0].id, opis: "Ne dela", zaslon: "/", element: null, elementPot: null, naprava: "", velikost: "", jezik: "sl", razlicica: "", napake: ["a", 'b "c"'] });
+    expect((await p.odprteTezave())[0].napake).toEqual(["a", 'b "c"']);
   }, 120_000);
 });

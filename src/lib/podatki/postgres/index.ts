@@ -61,6 +61,8 @@ import type { PushNarocnina,
   VrstaOdsotnosti,
   VrstaZaprtja,
   Zaprtje,
+  NovaTezava,
+  Tezava,
 } from "../tipi";
 
 type Vrstica = Record<string, unknown>;
@@ -448,6 +450,32 @@ export class PostgresPodatki implements Podatki {
 
   async prekliciZaprtje(id: string) {
     await this.db.q("update zaprtja set preklicano = true where id = $1", [id]);
+  }
+
+  async dodajTezavo(v: NovaTezava) {
+    const [r] = await this.db.q(
+      `insert into tezave (uporabnik_id, opis, zaslon, element, element_pot, naprava, velikost, jezik, razlicica, napake)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::text::jsonb) returning id`, // ::text: sicer postgres.js niz še enkrat zavije v JSON
+      [v.uporabnikId, v.opis, v.zaslon, v.element, v.elementPot, v.naprava, v.velikost, v.jezik, v.razlicica, JSON.stringify(v.napake)],
+    );
+    return r.id as string;
+  }
+
+  async odprteTezave(): Promise<Tezava[]> {
+    return (await this.db.q("select * from tezave where reseno is null order by cas")).map((v) => ({
+      id: v.id as string,
+      cas: new Date(v.cas as string | Date).toISOString(),
+      uporabnikId: v.uporabnik_id as string,
+      opis: v.opis as string,
+      zaslon: v.zaslon as string,
+      element: v.element as string | null,
+      elementPot: v.element_pot as string | null,
+      naprava: v.naprava as string,
+      velikost: v.velikost as string,
+      jezik: v.jezik as string,
+      razlicica: v.razlicica as string,
+      napake: v.napake as string[],
+    }));
   }
 
   // --- Omejitev poskusov prijave -------------------------------------------
@@ -1044,6 +1072,7 @@ export class PostgresPodatki implements Podatki {
       opozoriloRokDni: Number(v.get("opozorilo_rok_dni") ?? 2),
       maxUrNaDan: Number(v.get("max_ur_na_dan") ?? 6),
       delovniDnevi: JSON.parse((v.get("delovni_dnevi") as string) ?? "[1,2,3,4,5]"),
+      javiTezavo: v.get("javi_tezavo") !== "ne",
       cikel: v.get("cikel") ? JSON.parse(v.get("cikel") as string) : null,
     };
   }
@@ -1055,6 +1084,7 @@ export class PostgresPodatki implements Podatki {
       ...(n.opozoriloRokDni === undefined ? [] : [["opozorilo_rok_dni", String(n.opozoriloRokDni)]]),
       ...(n.maxUrNaDan === undefined ? [] : [["max_ur_na_dan", String(n.maxUrNaDan)]]),
       ...(n.delovniDnevi === undefined ? [] : [["delovni_dnevi", JSON.stringify(n.delovniDnevi)]]),
+      ...(n.javiTezavo === undefined ? [] : [["javi_tezavo", n.javiTezavo ? "da" : "ne"]]),
       ...(n.cikel === undefined ? [] : [["cikel", JSON.stringify(n.cikel)]]),
     ]) {
       await this.db.q(

@@ -247,6 +247,13 @@ create table if not exists zaprtja (
   preklicano integer not null default 0, vnesel_id text references uporabniki(id), vneseno text not null, check (do_dne >= od)
 );
 
+create table if not exists tezave (
+  id text primary key, cas text not null, uporabnik_id text not null references uporabniki(id),
+  opis text not null check (length(opis) between 1 and 2000), zaslon text not null, element text, element_pot text,
+  naprava text not null default '', velikost text not null default '', jezik text not null default 'sl',
+  razlicica text not null default '', napake text not null default '[]', reseno text, resitev text
+);
+
 create table if not exists uvoz_recepti (
   izdelek_id text primary key,
   recept_id text not null references recepti(id)

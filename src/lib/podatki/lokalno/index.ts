@@ -64,6 +64,8 @@ import type { PushNarocnina,
   VrstaOdsotnosti,
   VrstaZaprtja,
   Zaprtje,
+  NovaTezava,
+  Tezava,
 } from "../tipi";
 
 const BCRYPT_KROGI = 10;
@@ -394,6 +396,33 @@ export class LokalniPodatki implements Podatki {
 
   async prekliciZaprtje(id: string) {
     this.db.prepare("update zaprtja set preklicano = 1 where id = ?").run(id);
+  }
+
+  async dodajTezavo(v: NovaTezava) {
+    const id = randomUUID();
+    this.db
+      .prepare(
+        "insert into tezave (id, cas, uporabnik_id, opis, zaslon, element, element_pot, naprava, velikost, jezik, razlicica, napake) values (?,?,?,?,?,?,?,?,?,?,?,?)",
+      )
+      .run(id, new Date().toISOString(), v.uporabnikId, v.opis, v.zaslon, v.element, v.elementPot, v.naprava, v.velikost, v.jezik, v.razlicica, JSON.stringify(v.napake));
+    return id;
+  }
+
+  async odprteTezave(): Promise<Tezava[]> {
+    return (this.db.prepare("select * from tezave where reseno is null order by cas, rowid").all() as Vrstica[]).map((v) => ({
+      id: v.id as string,
+      cas: v.cas as string,
+      uporabnikId: v.uporabnik_id as string,
+      opis: v.opis as string,
+      zaslon: v.zaslon as string,
+      element: v.element as string | null,
+      elementPot: v.element_pot as string | null,
+      naprava: v.naprava as string,
+      velikost: v.velikost as string,
+      jezik: v.jezik as string,
+      razlicica: v.razlicica as string,
+      napake: JSON.parse(v.napake as string),
+    }));
   }
 
   // --- Omejitev poskusov prijave -------------------------------------------
@@ -1031,6 +1060,7 @@ export class LokalniPodatki implements Podatki {
       opozoriloRokDni: Number(v.get("opozorilo_rok_dni") ?? 2),
       maxUrNaDan: Number(v.get("max_ur_na_dan") ?? 6),
       delovniDnevi: JSON.parse((v.get("delovni_dnevi") as string) ?? "[1,2,3,4,5]"),
+      javiTezavo: v.get("javi_tezavo") !== "ne",
       cikel: v.get("cikel") ? JSON.parse(v.get("cikel") as string) : null,
     };
   }
@@ -1045,6 +1075,7 @@ export class LokalniPodatki implements Podatki {
     if (n.opozoriloRokDni !== undefined) q.run("opozorilo_rok_dni", String(n.opozoriloRokDni), uporabnikId, zdaj);
     if (n.maxUrNaDan !== undefined) q.run("max_ur_na_dan", String(n.maxUrNaDan), uporabnikId, zdaj);
     if (n.delovniDnevi !== undefined) q.run("delovni_dnevi", JSON.stringify(n.delovniDnevi), uporabnikId, zdaj);
+    if (n.javiTezavo !== undefined) q.run("javi_tezavo", n.javiTezavo ? "da" : "ne", uporabnikId, zdaj);
     if (n.cikel !== undefined) q.run("cikel", JSON.stringify(n.cikel), uporabnikId, zdaj);
     return this.nastavitve();
   }

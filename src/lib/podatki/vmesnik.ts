@@ -43,6 +43,8 @@ import type {
   Urnik,
   Odsotnost,
   Zaprtje,
+  NovaTezava,
+  Tezava,
   ZalogaVnos,
   CiljZaloge,
 } from "./tipi";
@@ -100,6 +102,12 @@ export interface Podatki {
   seznamZaprtij(od: string): Promise<Zaprtje[]>;
   dodajZaprtje(v: Omit<Zaprtje, "id"> & { vneselId: string }): Promise<string>;
   prekliciZaprtje(id: string): Promise<void>;
+
+  // --- Težave (gumb »Javi težavo«) ------------------------------------------
+  /** Vrne id; čas določi strežnik. */
+  dodajTezavo(v: NovaTezava): Promise<string>;
+  /** Nerešene, najstarejše prve. */
+  odprteTezave(): Promise<Tezava[]>;
 
   // --- Omejitev poskusov prijave -------------------------------------------
   /** Vrne čas (ISO), do kdaj je prijava zaklenjena, ali null. */
