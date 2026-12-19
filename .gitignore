@@ -49,3 +49,6 @@ next-env.d.ts
 
 # lokalna testna baza
 /lokalni-podatki/
+
+# zacasne datoteke Supabase CLI (oznaka projekta; repozitorij je javen)
+/supabase/.temp/
