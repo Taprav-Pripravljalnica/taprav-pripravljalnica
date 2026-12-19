@@ -44,5 +44,25 @@ describe("povezava na Postgres (postgres.js)", () => {
     expect((await p.planNaloge("2026-12-14", "2026-12-14"))[0].narocilo).toEqual({ nacin: "sarze", sarze: 1, kosi: {} });
     await p.dodajTezavo({ uporabnikId: u[0].id, opis: "Ne dela", zaslon: "/", element: null, elementPot: null, naprava: "", velikost: "", jezik: "sl", razlicica: "", napake: ["a", 'b "c"'] });
     expect((await p.odprteTezave())[0].napake).toEqual(["a", 'b "c"']);
+
+    // štetje zaloge (obhod, inventura) se mora vrniti kot seznam, ne kot besedilo
+    const vrstica = { receptId: id, embalazaKljuc: r.embalaza[0].kljuc, kolicina: 4 };
+    const obhod = await p.dodajPlanNalogo({ datum: "2026-12-14", vrsta: "obhod", receptId: null, besedilo: "Obhod", narocilo: null, opomba: null });
+    expect(await p.shraniStetje(obhod, { cas: 1000, vrstice: [vrstica] })).toBe(true);
+    expect(await p.stetja()).toEqual([{ cas: 1000, vrstice: [vrstica] }]);
+    const vnos = {
+      cas: 2000, vrsta: "inventura" as const, potrditevId: null,
+      surovine: [{ surovinaId: (await p.seznamSurovin())[0].id, kolicina: 2500, izracunano: null }],
+      izdelki: [{ ...vrstica, izracunano: 3 }],
+    };
+    expect(await p.shraniZalogaVnos(vnos, u[0].id)).toBe(true);
+    expect(await p.zalogaVnosi()).toEqual([vnos]);
+
+    const izvedba = await p.ustvariIzvedbo({
+      uporabnikId: u[0].id, receptId: id, receptVerzija: 2, planNalogaId: n, faktor: 1,
+      narocilo: { nacin: "sarze", sarze: 1, kosi: {} }, planiranoG: 1000, zacetek: 1000,
+    });
+    await p.razveljaviIzvedbeNaloge(n, u[0].id);
+    expect((await p.dogodkiIzvedbe(izvedba))[0].podatki).toEqual({ kdo: u[0].id });
   }, 120_000);
 });

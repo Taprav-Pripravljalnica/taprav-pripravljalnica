@@ -767,10 +767,10 @@ export class PostgresPodatki implements Podatki {
   }
 
   async shraniZalogaVnos(v: ZalogaVnos, uporabnikId: string) {
-    // JSON.stringify: gonilnik bi JS tabelo poslal kot Postgres array, ne kot JSON
+    // ::text: sicer postgres.js niz še enkrat zavije v JSON
     const r = await this.db.q(
       `insert into zaloga_vnosi (vrsta, cas, surovine, izdelki, potrditev_id, vnesel_id)
-       values ($1, $2, $3::jsonb, $4::jsonb, $5, $6) on conflict (potrditev_id) do nothing returning id`,
+       values ($1, $2, $3::text::jsonb, $4::text::jsonb, $5, $6) on conflict (potrditev_id) do nothing returning id`,
       [v.vrsta, new Date(v.cas).toISOString(), JSON.stringify(v.surovine), JSON.stringify(v.izdelki), v.potrditevId, uporabnikId],
     );
     return r.length > 0;
@@ -1273,7 +1273,7 @@ export class PostgresPodatki implements Podatki {
         await t.q("update pavze set konec = now() where izvedba_id = $1 and konec is null", [v.id]);
         await t.q(
           `insert into izvedbe_dogodki (id, izvedba_id, zap_st, vrsta, podatki, cas, prejeto)
-           select $1, $2::uuid, coalesce(max(zap_st), 0) + 1, 'razveljavi', $3, now(), now() from izvedbe_dogodki where izvedba_id = $2::uuid`,
+           select $1, $2::uuid, coalesce(max(zap_st), 0) + 1, 'razveljavi', $3::text::jsonb, now(), now() from izvedbe_dogodki where izvedba_id = $2::uuid`,
           [randomUUID(), v.id, JSON.stringify({ kdo: uporabnikId })],
         );
       }

@@ -223,3 +223,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 17. 12. 2026 – Koledar zaprtij: koda je na `main`, migracija 027 zagnana (17. 12.).
 - [x] 17. 12. 2026 – Sestavine po korakih: koda je na `main`, migracija 028 (`sestavine_korak`) zagnana (17. 12.).
 - [x] 18. 12. 2026 – Embalaža po korakih: koda je na `main`, migracija 029 (`embalaza_korak`) zagnana (18. 12.).
+- [x] 19. 12. 2026: Popravek: inventura in prejem blaga se na Supabase shranita kot seznam (prej kot besedilo, zato ju aplikacija ni prebrala); enako zapis, kdo je razveljavil izvedbo. Obhod je deloval že prej. Test s pravim gonilnikom v `povezava.test.ts`. Brez nove migracije.
