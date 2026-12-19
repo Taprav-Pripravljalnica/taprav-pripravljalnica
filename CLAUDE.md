@@ -26,9 +26,10 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 
 ## Kateri model
 
-- Glavni pogovor: Sonnet, medium (`.claude/settings.json`).
-- Tudi delo z bazo (`supabase/migrations/`, `lokalno/shema.ts`, `src/lib/podatki/`) naredi glavni model sam.
-- Pomočnika (orodje Agent, `model: "opus"`, `effort: "medium"`) pokliči le, če se zatakne: isti preizkus ali napaka dvakrat ne uspe. To je Jakova izrecna zahteva: ni treba spraševati.
+- **Večja naloga** (nova funkcija, več korakov, sprememba baze): glavni pogovor je Opus. Naredi `PLAN.md`, odloči o bazi in strukturi, korake da pomočniku `izvajalec` (Sonnet; če ga ni, orodje Agent z `model: "sonnet"`) in pred naslednjim korakom pregleda njegove spremembe in teste.
+- **Manjši popravek**: glavni pogovor je Sonnet, medium (`.claude/settings.json`), brez pomočnikov. Če se zatakne (isti preizkus ali napaka dvakrat ne uspe), pokliče pomočnika Opus (orodje Agent, `model: "opus"`, `effort: "medium"`).
+- Če teče Sonnet, naloga pa je večja, to povej Jaku, preden začneš (model pogovora izbere on).
+- Za zagon pomočnikov ni treba spraševati: to je Jakova izrecna zahteva. Pomočniki ne objavljajo in ne spreminjajo prave baze.
 - Pomočniku napiši vse, kar mora vedeti (naloga, datoteke, pravila kode, kaj je že poskušeno); njegovo delo preveri sam.
 
 ## Kaj sproti beležiš
@@ -96,7 +97,7 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 12. 12. 2026 | Del D: obhod je naloga v planu dela (brez svoje tabele), iz nje se pripravi plan. Zaloga izdelkov = zadnje štetje + narejeno (samodejno iz izvedb) − izdaje; obhod preveri in popravi, kar je vmes odšlo. Izdelki izven obhoda se štejejo ob mesečni inventuri. |
 | 12. 12. 2026 | Modeli: Sonnet medium za vse; za bazo in kadar se zatakne, pomočnik Opus medium. (zamenjano, 12. 12. 2026) |
 | 12. 12. 2026 | Popravek »koliko imamo« na seznamu surovin velja kot štetje in popravi zalogo. Pri seznamu vnaprej se upošteva še poraba odprtih nalog do tistega tedna. |
-| 12. 12. 2026 | Modeli (varčevanje s tokeni): Sonnet medium za vse, tudi za bazo; pomočnik Opus medium samo, kadar se zatakne. |
+| 12. 12. 2026 | Modeli (varčevanje s tokeni): Sonnet medium za vse, tudi za bazo; pomočnik Opus medium samo, kadar se zatakne. (za večje naloge zamenjano, 19. 12. 2026) |
 | 12. 12. 2026 | Osnutek plana: naloge, ki so že v planu, ostanejo, kjer so, in štejejo v ure; osnutek razporeja samo nove. |
 | 12. 12. 2026 | Osnutek plana: ob več prisotnih z isto vlogo predlaga najmanj zasedeno osebo in ji ob potrditvi nalogo dodeli (v osnutku jo admin lahko pusti na vlogi). |
 | 12. 12. 2026 | Delovni dnevi so nastavitev v aplikaciji (trenutno pon–pet, lahko se spremeni). |
@@ -162,3 +163,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 18. 12. 2026 | Vse do zdaj v živi aplikaciji je bilo testiranje: reset na svežo. Izbrisani plan, osnutki, zaloge, izvedbe (z meritvami iz aplikacije), cilji, zaprtja; ostanejo recepti, surovine, kupci, oprema, vloge, uporabniki, nastavitve, fiksne naloge in uvožene meritve (`uvoz_meritve`). Kopija v shemah `kopija_20261218` in `kopija_20261218b` na Supabase (Free nima varnostnih kopij). |
 | 19. 12. 2026 | Gumb »Javi težavo« vidijo vsi prijavljeni, neprijavljeni ne. Svoj gumb v aplikaciji; komentarji na Vercelu in zunanja storitev so zavrnjeni. Claude težave bere z `/tezave`. |
 | 19. 12. 2026 | »Javi težavo«: jeziček na sredini desnega roba, izklop v Admin → Nastavitve (zapisi ostanejo). Migracije se na Supabase zaganjajo z `supabase db query --file`, nikoli z `db push`. |
+| 19. 12. 2026 | Modeli: večje naloge vodi Opus (načrt, baza, pregled), korake izvaja Sonnet kot pomočnik. Manjše popravke še naprej dela Sonnet sam. |
