@@ -197,4 +197,4 @@ Potek:
 2. Najprej samo branje: `select to_regclass('public.tezave')` mora vrniti prazno. Nato migracija z `db query --file supabase/migrations/20261219000033_tezave.sql`. Doda samo novo prazno tabelo, zato varnostna kopija ni predvidena; če jo Jaka želi, se naredi pred tem.
 3. Preizkus na predogledu s telefona: Jaka javi eno težavo, Claude jo prebere z `/tezave` in po potrditvi označi kot rešeno.
 4. Po Jakovem OK združitev v `main`.
-5. V globalni `~/.claude/CLAUDE.md`, razdelek »Izdelki«: »Vsak nov app ima od začetka gumb »Javi težavo« in ukaz `/tezave` (vzorec: `C:\Prep-manager`); ne šteje med 3 funkcije prve verzije.«
+5. V `C:\Projekti\javi-tezavo.md` popravi stanje (zgrajeno, datum) in vzorec, če se je pri gradnji kaj spremenilo. Pravilo za nove projekte je v globalnem `~/.claude/CLAUDE.md` že od 19. 12. 2026.
