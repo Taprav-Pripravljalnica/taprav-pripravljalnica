@@ -220,3 +220,6 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 17. 12. 2026 – Enotno iskanje: skupno polje in `isci` pri receptih, novi nalogi, fiksnih nalogah, odpisu in surovinah.
 - [x] 17. 12. 2026 – Fiksne naloge: gumb »Dodaj« pri vsakem dnevu, urejanje, prestavljanje med dnevi, ✕ namesto arhiva; gumbi obrazcev vedno vidni (SpodnjaVrstica).
 - [x] 18. 12. 2026 – Uvoz prodaje iz Mikrograma in RVC razveljavljen (PR #1 razveljavljen, PR #2 zaprt brez združitve); tabele izbriše migracija 032 (zagon po objavi na `main`).
+- [x] 17. 12. 2026 – Koledar zaprtij: koda je na `main`, migracija 027 zagnana (17. 12.).
+- [x] 17. 12. 2026 – Sestavine po korakih: koda je na `main`, migracija 028 (`sestavine_korak`) zagnana (17. 12.).
+- [x] 18. 12. 2026 – Embalaža po korakih: koda je na `main`, migracija 029 (`embalaza_korak`) zagnana (18. 12.).
