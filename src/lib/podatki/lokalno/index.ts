@@ -469,7 +469,7 @@ export class LokalniPodatki implements Podatki {
   async seznamReceptov(): Promise<ReceptPovzetek[]> {
     return (
       this.db
-        .prepare("select id, stevilka, ime, kategorija, aktiven from recepti order by stevilka, ime")
+        .prepare("select id, stevilka, ime, kategorija, aktiven, prevodi from recepti order by stevilka, ime")
         .all() as Vrstica[]
     ).map((v) => ({
       id: v.id as string,
@@ -477,7 +477,24 @@ export class LokalniPodatki implements Podatki {
       ime: v.ime as string,
       kategorija: (v.kategorija as string | null) ?? null,
       aktiven: v.aktiven === 1,
+      prevodi: JSON.parse((v.prevodi as string) || "{}"),
     }));
+  }
+
+  async receptiPoIdih(ids: readonly string[]): Promise<Map<string, Recept>> {
+    const izid = new Map<string, Recept>();
+    for (const id of new Set(ids)) {
+      const r = await this.receptPoId(id);
+      if (r) izid.set(id, r);
+    }
+    return izid;
+  }
+
+  async fiksneNaDneh(od: string, do_: string): Promise<Set<string>> {
+    const vrstice = this.db
+      .prepare("select fiksna_naloga_id, fiksna_datum from plan_naloge where fiksna_naloga_id is not null and fiksna_datum between ? and ?")
+      .all(od, do_) as Vrstica[];
+    return new Set(vrstice.map((v) => `${v.fiksna_naloga_id}|${v.fiksna_datum}`));
   }
 
   async receptPoId(id: string): Promise<Recept | null> {

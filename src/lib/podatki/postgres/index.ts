@@ -512,22 +512,30 @@ export class PostgresPodatki implements Podatki {
 
   async seznamReceptov(): Promise<ReceptPovzetek[]> {
     return (
-      await this.db.q("select id, stevilka, ime, kategorija, aktiven from recepti order by stevilka nulls last, ime")
+      await this.db.q("select id, stevilka, ime, kategorija, aktiven, prevodi from recepti order by stevilka nulls last, ime")
     ).map((v) => ({
       id: v.id as string,
       stevilka: st(v.stevilka),
       ime: v.ime as string,
       kategorija: (v.kategorija as string | null) ?? null,
       aktiven: v.aktiven === true,
+      prevodi: (v.prevodi as ReceptPovzetek["prevodi"]) ?? {},
     }));
   }
 
   async receptPoId(id: string): Promise<Recept | null> {
-    const [r] = await this.db.q("select * from recepti where id = $1", [id]);
-    if (!r) return null;
+    return (await this.receptiPoIdih([id])).get(id) ?? null;
+  }
+
+  async receptiPoIdih(ids: readonly string[]): Promise<Map<string, Recept>> {
+    const vsi = [...new Set(ids)];
+    const izid = new Map<string, Recept>();
+    if (!vsi.length) return izid;
+    const vIds = "(select (jsonb_array_elements_text($1::jsonb))::uuid)";
     const vse = (t: string, red = "vrstni_red") =>
-      this.db.q(`select * from ${t} where recept_id = $1 order by ${red}`, [id]);
-    const [sestavine, pripomocki, kkt, embalaza, koraki, korakiKkt] = await Promise.all([
+      this.db.q(`select * from ${t} where recept_id in ${vIds} order by ${red}`, [vsi]);
+    const [recepti, sestavine, pripomocki, kkt, embalaza, koraki, korakiKkt] = await Promise.all([
+      this.db.q(`select * from recepti where id in ${vIds}`, [vsi]),
       vse("sestavine"),
       vse("pripomocki"),
       vse("kkt_pred_zacetkom"),
@@ -535,10 +543,46 @@ export class PostgresPodatki implements Podatki {
       vse("koraki"),
       this.db.q(
         `select kk.* from koraki_kkt kk join koraki k on k.id = kk.korak_id
-         where k.recept_id = $1 order by kk.vrstni_red`,
-        [id],
+         where k.recept_id in ${vIds} order by kk.vrstni_red`,
+        [vsi],
       ),
     ]);
+    const po = (vrstice: Vrstica[], kljuc: string) => {
+      const m = new Map<string, Vrstica[]>();
+      for (const v of vrstice) {
+        const k = v[kljuc] as string;
+        const s = m.get(k);
+        if (s) s.push(v);
+        else m.set(k, [v]);
+      }
+      return m;
+    };
+    const [pSestavine, pPripomocki, pKkt, pEmbalaza, pKoraki] = [sestavine, pripomocki, kkt, embalaza, koraki].map(
+      (v) => po(v, "recept_id"),
+    );
+    const pKorakiKkt = po(korakiKkt, "korak_id");
+    for (const r of recepti) {
+      const id = r.id as string;
+      izid.set(id, this.vRecept(r, {
+        sestavine: pSestavine.get(id) ?? [],
+        pripomocki: pPripomocki.get(id) ?? [],
+        kkt: pKkt.get(id) ?? [],
+        embalaza: pEmbalaza.get(id) ?? [],
+        koraki: pKoraki.get(id) ?? [],
+        korakiKkt: pKorakiKkt,
+      }));
+    }
+    return izid;
+  }
+
+  private vRecept(
+    r: Vrstica,
+    d: {
+      sestavine: Vrstica[]; pripomocki: Vrstica[]; kkt: Vrstica[]; embalaza: Vrstica[]; koraki: Vrstica[];
+      korakiKkt: Map<string, Vrstica[]>;
+    },
+  ): Recept {
+    const { sestavine, pripomocki, kkt, embalaza, koraki, korakiKkt } = d;
     return {
       id: r.id as string,
       trenutnaVerzija: Number(r.trenutna_verzija),
@@ -582,7 +626,7 @@ export class PostgresPodatki implements Podatki {
         material: (e.material as Embalaza["material"]) ?? [],
       })),
       koraki: koraki.map((k) => {
-        const preverjanja = korakiKkt.filter((x) => x.korak_id === k.id);
+        const preverjanja = korakiKkt.get(k.id as string) ?? [];
         return {
           id: k.id as string,
           faza: k.faza as Faza,
@@ -1377,6 +1421,15 @@ export class PostgresPodatki implements Podatki {
       [datum, f.receptId, f.besedilo, js(f.narocilo), f.opomba, f.id, f.vrsta ?? null],
     );
     return r.length === 1;
+  }
+
+  async fiksneNaDneh(od: string, do_: string) {
+    const vrstice = await this.db.q(
+      `select fiksna_naloga_id, to_char(fiksna_datum, 'YYYY-MM-DD') as dan from plan_naloge
+       where fiksna_naloga_id is not null and fiksna_datum between $1::date and $2::date`,
+      [od, do_],
+    );
+    return new Set(vrstice.map((v) => `${v.fiksna_naloga_id}|${v.dan}`));
   }
 
   async koncaneIzvedbe(f: FilterRezultatov): Promise<IzvedbaZaRezultate[]> {

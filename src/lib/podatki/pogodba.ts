@@ -35,6 +35,58 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
     });
   });
 
+  describe(`${ime}: branje več receptov`, () => {
+    it("receptiPoIdih je enak receptPoId; podvojen, neobstoječ in prazen seznam", async () => {
+      const p = await nova();
+      const u = (await p.seznamUporabnikov())[0];
+      const prvi = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
+      // drugi recept z obrnjenim vrstnim redom sestavin, korakov in KKT
+      const drugi = await p.shraniRecept(
+        {
+          ...prvi,
+          ime: "Drugi recept",
+          stevilka: 999,
+          prevodi: { en: { ime: "Second recipe" } },
+          sestavine: [...prvi.sestavine].reverse(),
+          kktPredZacetkom: [...prvi.kktPredZacetkom].reverse(),
+          koraki: [...prvi.koraki].reverse().map((k) => ({ ...k, kkt: [...k.kkt].reverse() })),
+        },
+        u.id,
+      );
+      const obe = await p.receptiPoIdih([prvi.id, drugi.id]);
+      expect([...obe.keys()].sort()).toEqual([prvi.id, drugi.id].sort());
+      expect(obe.get(prvi.id)).toEqual(await p.receptPoId(prvi.id));
+      expect(obe.get(drugi.id)).toEqual(await p.receptPoId(drugi.id));
+      expect(obe.get(drugi.id)!.sestavine.map((s) => s.kljuc)).toEqual(prvi.sestavine.map((s) => s.kljuc).reverse());
+
+      const nicesar = "00000000-0000-4000-8000-0000000000aa";
+      const nenavadno = await p.receptiPoIdih([prvi.id, prvi.id, nicesar]);
+      expect([...nenavadno.keys()]).toEqual([prvi.id]);
+      expect((await p.receptiPoIdih([])).size).toBe(0);
+
+      const povzetki = await p.seznamReceptov();
+      expect(povzetki.find((x) => x.id === drugi.id)!.prevodi).toEqual({ en: { ime: "Second recipe" } });
+      expect(povzetki.find((x) => x.id === prvi.id)!.prevodi).toEqual({});
+    });
+
+    it("fiksneNaDneh vsebuje tudi arhivirano in prestavljeno nalogo", async () => {
+      const p = await nova();
+      const [{ id: receptId }] = await p.seznamReceptov();
+      const narocilo = { nacin: "sarze" as const, sarze: 1, kosi: {} };
+      const id = await p.dodajFiksno({ danVTednu: 1, receptId, besedilo: null, narocilo, opomba: null });
+      const f = (await p.seznamFiksnih()).find((x) => x.id === id)!;
+      expect((await p.fiksneNaDneh("2026-12-14", "2026-12-22")).size).toBe(0);
+      await p.dodajIzFiksne(f, "2026-12-14");
+      await p.dodajIzFiksne(f, "2026-12-21");
+      const [n14] = await p.planNaloge("2026-12-14", "2026-12-14");
+      await p.arhivirajPlanNalogo(n14.id, (await p.seznamUporabnikov())[0].id);
+      const [n21] = await p.planNaloge("2026-12-21", "2026-12-21");
+      await p.razporediDan("2026-12-22", [n21.id]);
+      expect(await p.fiksneNaDneh("2026-12-14", "2026-12-22")).toEqual(new Set([`${id}|2026-12-14`, `${id}|2026-12-21`]));
+      expect((await p.fiksneNaDneh("2026-12-15", "2026-12-20")).size).toBe(0);
+    });
+  });
+
   describe(`${ime}: prijava s PIN-om`, () => {
     it("najde uporabnika po pravem PIN-u, ne po napačnem", async () => {
       const p = await nova();

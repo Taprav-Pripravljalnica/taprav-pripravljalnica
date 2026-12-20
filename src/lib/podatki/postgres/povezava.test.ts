@@ -39,6 +39,9 @@ describe("povezava na Postgres (postgres.js)", () => {
     expect(v2.trenutnaVerzija).toBe(2);
     expect(v2.prevodi?.en?.ime).toBe("Herb sauce");
     expect((await p.uporabnikPoPinu("3333"))?.ime).toBe("Ana");
+    // seznam id-jev gre kot JSON (ne dvakrat zavit niz)
+    expect((await p.receptiPoIdih([id, id])).get(id)).toEqual(await p.receptPoId(id));
+    expect((await p.receptiPoIdih([])).size).toBe(0);
     const n = await p.dodajPlanNalogo({ datum: "2026-12-14", receptId: id, besedilo: null, narocilo: { nacin: "sarze", sarze: 1, kosi: {} }, opomba: null });
     expect(await p.prevzemiNalogo(n, u[0].id)).toBe(true);
     expect((await p.planNaloge("2026-12-14", "2026-12-14"))[0].narocilo).toEqual({ nacin: "sarze", sarze: 1, kosi: {} });
@@ -64,5 +67,9 @@ describe("povezava na Postgres (postgres.js)", () => {
     });
     await p.razveljaviIzvedbeNaloge(n, u[0].id);
     expect((await p.dogodkiIzvedbe(izvedba))[0].podatki).toEqual({ kdo: u[0].id });
+
+    const fiksna = await p.dodajFiksno({ danVTednu: 1, receptId: id, besedilo: null, narocilo: null, opomba: null });
+    await p.dodajIzFiksne((await p.seznamFiksnih())[0], "2031-03-03");
+    expect(await p.fiksneNaDneh("2031-03-03", "2031-03-09")).toEqual(new Set([`${fiksna}|2031-03-03`]));
   }, 120_000);
 });

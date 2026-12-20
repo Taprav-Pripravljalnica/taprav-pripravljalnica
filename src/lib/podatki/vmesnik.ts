@@ -120,6 +120,8 @@ export interface Podatki {
   // --- Recepti --------------------------------------------------------------
   seznamReceptov(): Promise<ReceptPovzetek[]>;
   receptPoId(id: string): Promise<Recept | null>;
+  /** Več receptov naenkrat (na strežniku fiksno število poizvedb). Neobstoječi id manjka, podvojen šteje enkrat. */
+  receptiPoIdih(ids: readonly string[]): Promise<Map<string, Recept>>;
   /** Shrani recept kot novo verzijo. Brez id-ja ustvari nov recept. */
   shraniRecept(vsebina: ReceptVsebina, spremenilId: string | null, id?: string): Promise<Recept>;
   verzijeRecepta(id: string): Promise<ReceptVerzija[]>;
@@ -261,6 +263,8 @@ export interface Podatki {
   nastaviFiksnoAktivno(id: string, aktivna: boolean): Promise<void>;
   /** Doda nalogo iz fiksne na ta dan, če je tam še ni bilo (tudi arhivirane). Vrne true, če je dodana. */
   dodajIzFiksne(f: FiksnaNaloga, datum: string): Promise<boolean>;
+  /** Ključi `fiksnaId|datum` (po fiksna_datum, tudi arhivirane in prestavljene) za dneve od..do_ (YYYY-MM-DD, vključno). */
+  fiksneNaDneh(od: string, do_: string): Promise<Set<string>>;
 
   /** Odstopanja pri KKT med dvema časoma (ISO, [od, do)); najnovejša prva. */
   odstopanjaObdobja(od: string, do_: string): Promise<OdstopanjePrikaz[]>;

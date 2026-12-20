@@ -33,6 +33,30 @@ pogodbaPodatkov("supabase (Postgres)", async () => {
   return p;
 });
 
+describe("število poizvedb", () => {
+  it("receptiPoIdih porabi enako poizvedb za 1 in za več receptov", async () => {
+    const db = new PGlite();
+    for (const m of migracije) await db.exec(m);
+    let stevilo = 0;
+    const odjemalec = ovij(db);
+    const p = new PostgresPodatki({ ...odjemalec, q: (sql, params) => (stevilo++, odjemalec.q(sql, params)) });
+    await vnesiTestnePodatke(p);
+    const u = (await p.seznamUporabnikov())[0];
+    const prvi = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
+    const ostali = [];
+    for (let i = 0; i < 2; i++) ostali.push((await p.shraniRecept({ ...prvi, ime: `Kopija ${i}`, stevilka: 900 + i }, u.id)).id);
+    const poizvedb = async (ids: string[]) => {
+      stevilo = 0;
+      await p.receptiPoIdih(ids);
+      return stevilo;
+    };
+    const ena = await poizvedb([prvi.id]);
+    expect(ena).toBeLessThanOrEqual(7);
+    expect(await poizvedb([prvi.id, ...ostali])).toBe(ena);
+    expect(await poizvedb([])).toBe(0);
+  });
+});
+
 describe("migracija surovin", () => {
   it("obstoječe sestavine poveže s surovinami po imenu", async () => {
     const db = new PGlite();

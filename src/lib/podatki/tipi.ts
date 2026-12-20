@@ -309,6 +309,7 @@ export interface ReceptPovzetek {
   ime: string;
   kategorija: string | null;
   aktiven: boolean;
+  prevodi: Recept["prevodi"];
 }
 
 export interface ReceptVerzija {
