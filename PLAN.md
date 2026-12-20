@@ -151,6 +151,7 @@ Odločitev (Jaka, 20. 12. 2026): pregled recepta je edina stran, ureja se po skl
 ### Pravila izračuna
 - **Cilj** = poraba v roku uporabe, a največ za 4 tedne in največ toliko, kolikor je prostora. Brez vpisanega roka veljata samo zadnji dve meji.
 - **Kdaj delati:** aplikacija od zaloge odšteva dnevno porabo (tedenska / 7) in prišteva delo, ki je že v planu. Izdelek gre v plan, če bi zmanjkal pred začetkom tedna za planiranim (iz četrtka je to približno 10 dni). Zaprtje to obdobje podaljša.
+- **Kateri dan:** aplikacija določi samo okno, od prvega možnega dne do zadnjega dne pred koncem zaloge. Dan znotraj okna izbere razporeditev osnutka (najmanj zaseden dan, ljudje, stroji), ne vedno zadnji dan (Jaka, 20. 12. 2026). Količina se izračuna za izbrani dan: dopolni do cilja vsa pakiranja tega recepta.
 - **Večkrat na teden:** če cilj ne zdrži do konca obdobja, predlaga dve ali več izdelav. Pogostosti ni treba vpisovati.
 - **Minimuma** pri teh izdelkih ni več; »nujno« pomeni, da zmanjka, preden ga je mogoče narediti.
 - Izdelek **brez vpisane porabe** deluje kot doslej (do cilja).
