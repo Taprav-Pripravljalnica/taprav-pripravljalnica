@@ -177,3 +177,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 20. 12. 2026 | `/tezave`: vedno ena težava naenkrat (zamenjano, 20. 12. 2026); težava se označi kot rešena takoj, ko je popravek objavljen na `main`, brez čakanja na Jakovo potrditev (če ne deluje, jo Jaka javi znova). |
 | 20. 12. 2026 | Manjše spremembe zaslona brez baze (npr. popravki iz `/tezave`) gredo po preizkusih takoj na `main`, brez Jakove potrditve. Sprememba baze, večja nova funkcija in nevarne spremembe še vedno samo po OK. Dopolni odločitev z 16. 12. |
 | 20. 12. 2026 | Pregled recepta je edina stran za recept: ureja se po sklopih (svinčnik), brez ločenega dolgega obrazca. Nov recept nastane s podvajanjem obstoječega. |
+| 20. 12. 2026 | Seznam receptov: neaktivni recepti so v lastnem sklopu »Neaktivno« (zadnji), vidi ga samo admin; iskanje išče čez vse. |
