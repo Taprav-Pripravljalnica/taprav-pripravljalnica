@@ -132,6 +132,76 @@ Odločitev (Jaka, 20. 12. 2026): pregled recepta je edina stran, ureja se po skl
 - [x] **F2. Ena vrstica:** pritisk na korak ali sestavino odpre samo to vrstico; redka polja so pod »Več možnosti«. (Na `main` 20. 12. 2026.)
 - [x] **F3. Podvoji recept** namesto praznega obrazca »Nov recept«; kopija je neaktivna, dokler je admin ne vklopi. (Na `main` 20. 12. 2026.)
 
+## Ciljna zaloga in pakiranje (20. 12. 2026, veja `claude/ciljna-zaloga-8f7969`)
+
+> Stanje: **predlog, čaka Jakov OK.** Do potrditve se koda in baza ne spremenita. Obsega tri težave z gumba »Javi težavo« na zaslonu Ciljna zaloga.
+
+**Namen:** Jaka vpiše samo, kar ve (koliko se porabi in koliko gre največ v hladilnico). Kdaj in koliko delati, izračuna aplikacija.
+
+### Kaj je Jaka povedal (20. 12. 2026)
+- Zaloga se šteje v četrtek in ponedeljek. Iz četrtka nastane plan, ponedeljek ga lahko dopolni z dodajanjem.
+- Naredi se toliko, kolikor dopuščata poraba in rok uporabe. Pri dolgem roku za približno mesec vnaprej. Večina izdelkov ima največjo zalogo zaradi prostora.
+- Ameriška solata: stalen batch, tretjič v tednu po potrebi (odpade, če se je porabilo malo).
+- Štejejo se polne škatle in kosi. Škatla ima lahko vrečke, vrečka kose.
+
+### Zakaj dva dela in v tem vrstnem redu
+1. **Pakiranje najprej.** Največjo zalogo Jaka pove v škatlah, teže pakiranj pa so pogoj, da so količine v planu smiselne. Vnos je tako samo en.
+2. **Kdaj in koliko delati.** Minimum in pogostost sta isto vprašanje, zato gresta skupaj.
+
+### Pravila izračuna
+- **Cilj** = poraba v roku uporabe, a največ za 4 tedne in največ toliko, kolikor je prostora. Brez vpisanega roka veljata samo zadnji dve meji.
+- **Kdaj delati:** aplikacija od zaloge odšteva dnevno porabo (tedenska / 7) in prišteva delo, ki je že v planu. Izdelek gre v plan, če bi zmanjkal pred začetkom tedna za planiranim (iz četrtka je to približno 10 dni). Zaprtje to obdobje podaljša.
+- **Večkrat na teden:** če cilj ne zdrži do konca obdobja, predlaga dve ali več izdelav. Pogostosti ni treba vpisovati.
+- **Minimuma** pri teh izdelkih ni več; »nujno« pomeni, da zmanjka, preden ga je mogoče narediti.
+- Izdelek **brez vpisane porabe** deluje kot doslej (do cilja).
+- **Stalne naloge** ostanejo, kot so. Aplikacija njihovo količino samo upošteva v zalogi.
+
+Predlogi Clauda (Jaka jih še ni potrdil): rok se skrajša za 2 dni rezerve (obstoječa nastavitev opozorila na rok); količina se zaokroži navzgor na polne škatle, a ne čez največjo zalogo; v ponedeljek dodajanje potrdi admin z gumbom, nič se ne doda samo.
+
+### Koraki
+Oznaki: **[BAZA]** = nova polja v bazi, obstoječi podatki ostanejo; **[PODATKI]** = vpis ali sprememba obstoječih podatkov. Oboje na Supabase šele po kopiji in Jakovem OK.
+
+#### P1. Polja za pakiranje in nalogo po potrebi **[BAZA]**
+- [ ] Ena migracija (034) za vse korake: `embalaza.kosov` (kosov v enem pakiranju), `embalaza.v_skatli` (pakiranj v škatli), `fiksne_naloge.po_potrebi`. Prazno = kot doslej.
+- [ ] Obe izvedbi podatkov, `lokalno/shema.ts`, skupni test v `pogodba.ts`; polji v oknu »Embalaža« pri receptu.
+- Zaloga, stroški in prodaja ostanejo v istih enotah kot zdaj; škatla je samo preračun.
+
+#### P2. Škatle na zaslonih
+- [ ] Vnos »škatle + posamezno«: obhod, inventura, Ciljna zaloga, zaključek recepta, izbira količine.
+- [ ] Prikaz »2 škatli + 30«: plan, osnutek, pregled recepta, stalne in ciklične naloge. Izdelek brez škatle ostane enak.
+
+#### P3. Vnos pakiranj **[PODATKI]**
+- [ ] Claude tabeli s težami (korak 1 zgoraj) doda stolpca »kosov v pakiranju« in »pakiranj v škatli«; Jaka jo izpolni enkrat.
+- [ ] Kopija → OK → vnos kot nova verzija recepta. Pri nekaterih izdelkih število kosov v imenu pakiranja ne drži več, popravi se tudi ime.
+
+#### P4. Izračun in zaslon Ciljna zaloga
+- [ ] Kartica: »Poraba na teden« in »Največ na zalogi« (dosedanje polje cilja), pod njima izračunan cilj in »zdrži do«. Minimum odpade z zaslona, shranjene vrednosti ostanejo.
+- [ ] Izdelek s stalno nalogo na kartici pokaže dneve (»stalno: tor, pet«).
+- [ ] Čista funkcija z testi: en termin, več terminov, kratek rok, omejen prostor, že planirano delo, zaprtje.
+
+#### P5. Četrtek in ponedeljek
+- [ ] Osnutek uporabi nov izračun. Recept, ki je že v planu, se ne preskoči več, ampak se njegovo delo upošteva.
+- [ ] Po ponedeljkovem štetju: česa bo zmanjkalo ta teden in gumb »Dodaj v plan«, s povezavo na seznam surovin tekočega tedna (nabava je za to že poslana).
+- [ ] Ciklični recepti: če bi zaloga in batch presegla največjo zalogo, predlog manjšega batcha.
+
+#### P6. Izdelava po potrebi (ameriška solata)
+- [ ] Stalna naloga ima oznako »po potrebi«. V planu je od četrtka, zato so surovine že na nabavnem seznamu.
+- [ ] V ponedeljek: če je zaloge vsaj toliko, kot je vpisana meja, predlog »Izpusti«; sicer ostane. Meja uporabi obstoječe polje minimuma.
+
+#### P7. Porabe in največje zaloge **[PODATKI]**
+- [ ] Tabela `plan-podatki.xlsx`: namesto »koliko hočeš imeti na zalogi« stolpca »poraba na teden« in »največ na zalogi (škatle)«.
+- [ ] Jaka potrdi, ali že vpisana cilja pomenita največjo zalogo. Kopija → OK → vnos.
+- [ ] Vaja: štetje → osnutek → Jaka primerja s svojim planom.
+
+Po P2 in P3 je rešena težava s pakiranjem, po P5 težava z minimumom, po P6 težava s pogostostjo. Vsaka se označi kot rešena po objavi na `main`.
+
+### Še odprto (ne ustavlja P1 in P2)
+- Ostanek, ki ni v polni škatli: se pri sladicah štejejo vrečke ali posamezni kosi?
+- Ameriška solata: kateri dan je izdelava po potrebi in pri koliko vrečkah v ponedeljek odpade?
+
+### Ne zdaj
+Gumb za dvojni batch (nadomesti ga izdelava po potrebi), samodejni izračun porabe iz štetij, škatle na nabavnem seznamu, škatle na skritih zaslonih (Izdaja, Promet, Ceniki).
+
 ## KASNEJE
 
 - Mail brez pritiska, če se po nekaj tednih izkaže, da seznama ni treba popravljati.
