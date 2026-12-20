@@ -316,11 +316,13 @@ export function Urejevalnik({
   surovine: zacetneSurovine,
   vloge,
   oprema,
+  predlogi,
 }: {
   recept: Recept | null;
   surovine: Surovina[];
   vloge: DelovnaVloga[];
   oprema: Oprema[];
+  predlogi: { kategorije: string[]; shranjevanje: string[] };
 }) {
   const B = useB();
   const router = useRouter();
@@ -580,13 +582,15 @@ export function Urejevalnik({
             <input inputMode="numeric" value={s.stevilka} onChange={(e) => nastavi("stevilka", e.target.value)} className={polje} />
           </Polje>
           <Polje oznaka={B.urejevalnik.kategorija}>
-            <input value={s.kategorija} onChange={(e) => nastavi("kategorija", e.target.value)} className={polje} />
+            <input list="predlogi-kategorija" value={s.kategorija} onChange={(e) => nastavi("kategorija", e.target.value)} className={polje} />
+            <datalist id="predlogi-kategorija">{predlogi.kategorije.map((x) => <option key={x} value={x} />)}</datalist>
           </Polje>
           <Polje oznaka={B.urejevalnik.rok}>
             <input inputMode="numeric" value={s.rokUporabeDni} onChange={(e) => nastavi("rokUporabeDni", e.target.value)} className={polje} />
           </Polje>
           <Polje oznaka={B.urejevalnik.shranjevanje}>
-            <input value={s.shranjevanje} onChange={(e) => nastavi("shranjevanje", e.target.value)} className={polje} />
+            <input list="predlogi-shranjevanje" value={s.shranjevanje} onChange={(e) => nastavi("shranjevanje", e.target.value)} className={polje} />
+            <datalist id="predlogi-shranjevanje">{predlogi.shranjevanje.map((x) => <option key={x} value={x} />)}</datalist>
           </Polje>
           <Polje oznaka={B.zaloga.skladisce}>
             <select value={s.skladisce} onChange={(e) => nastavi("skladisce", e.target.value)} className={polje}>

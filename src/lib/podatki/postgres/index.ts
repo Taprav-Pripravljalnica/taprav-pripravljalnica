@@ -512,12 +512,13 @@ export class PostgresPodatki implements Podatki {
 
   async seznamReceptov(): Promise<ReceptPovzetek[]> {
     return (
-      await this.db.q("select id, stevilka, ime, kategorija, aktiven, prevodi from recepti order by stevilka nulls last, ime")
+      await this.db.q("select id, stevilka, ime, kategorija, shranjevanje, aktiven, prevodi from recepti order by stevilka nulls last, ime")
     ).map((v) => ({
       id: v.id as string,
       stevilka: st(v.stevilka),
       ime: v.ime as string,
       kategorija: (v.kategorija as string | null) ?? null,
+      shranjevanje: (v.shranjevanje as string | null) ?? null,
       aktiven: v.aktiven === true,
       prevodi: (v.prevodi as ReceptPovzetek["prevodi"]) ?? {},
     }));

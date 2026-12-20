@@ -308,6 +308,7 @@ export interface ReceptPovzetek {
   stevilka: number | null;
   ime: string;
   kategorija: string | null;
+  shranjevanje: string | null;
   aktiven: boolean;
   prevodi: Recept["prevodi"];
 }

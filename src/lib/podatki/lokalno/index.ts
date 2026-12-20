@@ -469,13 +469,14 @@ export class LokalniPodatki implements Podatki {
   async seznamReceptov(): Promise<ReceptPovzetek[]> {
     return (
       this.db
-        .prepare("select id, stevilka, ime, kategorija, aktiven, prevodi from recepti order by stevilka, ime")
+        .prepare("select id, stevilka, ime, kategorija, shranjevanje, aktiven, prevodi from recepti order by stevilka, ime")
         .all() as Vrstica[]
     ).map((v) => ({
       id: v.id as string,
       stevilka: (v.stevilka as number | null) ?? null,
       ime: v.ime as string,
       kategorija: (v.kategorija as string | null) ?? null,
+      shranjevanje: (v.shranjevanje as string | null) ?? null,
       aktiven: v.aktiven === 1,
       prevodi: JSON.parse((v.prevodi as string) || "{}"),
     }));
