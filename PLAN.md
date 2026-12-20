@@ -73,6 +73,48 @@ Nesmiselna količina polpetov ima isti izvor: vrečka ima namesto neznane teže 
 - [ ] Preizkus na telefonu: en recept od začetka do konca in »Javi težavo«.
 - [ ] Jakov OK → `main` → prvi pravi teden.
 
+## Popravki iz prve uporabe (20. 12. 2026, veja `tezave-hitrost-skupine`)
+
+Ločeno od korakov 1–5; ne spreminja zgradbe baze in ne potrebuje migracije. Vrstni red: A → B → C → D, po vsakem commit.
+
+**Vzrok počasnosti (prebrano v kodi):** en recept = 7 poizvedb. Zasloni Recepti, Odpisi, plan (opozorila o roku) in večina Admina berejo vse recepte enega po enega, torej pri 65 receptih približno 450 poizvedb na ogled. Plan to ponovi vsakih 10 sekund. V angleščini se ob vsakem receptu znova prebere še ves šifrant surovin.
+
+**Merilo:** število poizvedb na zaslon ne raste s številom receptov. Prikazano ostane natančno enako kot prej.
+
+### A. Branje več receptov naenkrat (podatkovna plast)
+- [ ] `vmesnik.ts`: `receptiPoIdih(ids: readonly string[]): Promise<Map<string, Recept>>`. Neobstoječi id manjka v rezultatu, podvojen šteje enkrat, prazen seznam vrne prazen Map brez poizvedbe.
+- [ ] `postgres/index.ts`: največ 7 poizvedb za poljubno število receptov (`recept_id in (select (jsonb_array_elements_text($1::jsonb))::uuid)`, vzorec je v `koncaneIzvedbe`). Vrstni red znotraj recepta ostane. `receptPoId` kliče isto preslikavo, da je na enem mestu.
+- [ ] `lokalno/index.ts`: ista metoda prek obstoječega `receptPoId`.
+- [ ] `ReceptPovzetek` dobi `prevodi` (obe izvedbi), da seznam imen ne rabi celih receptov.
+- [ ] `fiksneNaDneh(od, do_)`: množica ključev `fiksnaId|datum` po `fiksna_datum`, **tudi arhivirane in prestavljene** naloge (sicer bi se odstranjena naloga vrnila).
+- [ ] Skupni testi v `pogodba.ts`: enakost z `receptPoId` (dva recepta, tudi vrstni red sestavin, korakov in KKT), prazen seznam, neobstoječi id, arhivirana in prestavljena fiksna naloga. V `postgres.test.ts`: števec poizvedb za 1 in za več receptov je enak.
+
+### B. Uporaba na zaslonih
+- [ ] Imena brez celih receptov (`prevodi` iz povzetka): `recepti/page.tsx`, `moznostiOdpisa`.
+- [ ] `receptiPoIdih` namesto zank: `page.tsx` (plan), `zalogaZdaj`, `predlogiPlana`, `predlogiCikla`, `okolje`, `sestaviOsnutek`, `pogledOsnutka`, `seznam-streznik.ts`, `admin/cikel`, `admin/fiksne`, `plan/nova`, ter `ceniki`, `izdaje` in `promet` na strežniku. Posamezna branja (en recept) ostanejo.
+- [ ] `imenaSurovin`: enkrat na ogled (`cache` iz `react`, kot v `seja.ts`).
+- [ ] `zagotoviFiksne`: najprej `fiksneNaDneh`, `dodajIzFiksne` samo za manjkajoče. Zaščita pred podvajanjem v bazi ostane.
+- [ ] Plan (`page.tsx`): neodvisna branja hkrati (`Promise.all`). `zagotoviFiksne` mora končati **pred** branjem nalog.
+- [ ] Osveževanje na 10 s ostane (drugi morajo videti prevzem).
+- [ ] Test s števcem poizvedb: `zalogaZdaj` in ponovni `zagotoviFiksne` ne rasteta s številom receptov oz. nalog.
+
+### C. Recepti po skupinah
+- [ ] `recepti/seznam.tsx`: brez iskanja so recepti v zložljivih skupinah po kategoriji (`<details>`, vrstica vsaj 56 px: puščica, ime, število; `DESIGN.md`, »Seznam skupin«). Skupine po abecedi, recepti v skupini v dosedanjem vrstnem redu, brez kategorije zadnji pod »Ostalo«.
+- [ ] Ob odprtju zaprte; odprta skupina ostane odprta, ko se oseba vrne z recepta (spremenljivka modula, brez shranjevanja v napravo).
+- [ ] Med iskanjem raven seznam čez vse skupine, najboljši zadetek prvi (pravilo iskanja ostane).
+- [ ] V vrstici recepta se kategorija ne ponavlja, med iskanjem pa je vidna. Oznaka »neaktiven« ostane.
+- [ ] Besedila v `besedila.ts` in `besedila-en.ts`. Skupina se v angleščini razvrsti po prevedenem imenu.
+
+### D. Preverjanje in zapis
+- [ ] `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`.
+- [ ] Ogled (admin in zaposleni): 375, 768 in 1280 px, slovensko in angleško: Plan, Recepti, Odpisi, Naslednji teden, Ciljna zaloga. Število poizvedb prej in potem.
+- [ ] `NAPREDEK.md`, `SPEC.md` (seznam receptov po skupinah).
+- [ ] Jakov OK → `main`.
+
+**Že urejeno na `main` (953db77):** Izdaje ni v meniju; gumba »Več« ni, zadnji je »Admin«. Rezultati so po potrjenem načrtu ob startu skriti.
+
+**Čaka odločitev:** samodejni prevod receptov. Potrebuje zunanjo storitev, ključ v Vercelu in soglasje, da gredo recepture k njej.
+
 ## KASNEJE
 
 - Mail brez pritiska, če se po nekaj tednih izkaže, da seznama ni treba popravljati.
