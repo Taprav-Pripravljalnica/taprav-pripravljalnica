@@ -624,10 +624,7 @@ export function Urejevalnik({
           <Polje oznaka={B.urejevalnik.rok}>
             <input inputMode="numeric" value={s.rokUporabeDni} onChange={(e) => nastavi("rokUporabeDni", e.target.value)} className={polje} />
           </Polje>
-          <Polje oznaka={B.urejevalnik.shranjevanje}>
-            <input list="predlogi-shranjevanje" value={s.shranjevanje} onChange={(e) => nastavi("shranjevanje", e.target.value)} className={polje} />
-            <datalist id="predlogi-shranjevanje">{predlogi.shranjevanje.map((x) => <option key={x} value={x} />)}</datalist>
-          </Polje>
+          {/* »shranjevanje« je skrito (zadostuje skladišče); vrednost ostane v stanju in se shrani nespremenjena */}
           <Polje oznaka={B.zaloga.skladisce}>
             <select value={s.skladisce} onChange={(e) => nastavi("skladisce", e.target.value)} className={polje}>
               <option value="">{B.zaloga.skladisca.brez}</option>
