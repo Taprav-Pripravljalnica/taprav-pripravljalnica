@@ -113,7 +113,16 @@ Ločeno od korakov 1–5; ne spreminja zgradbe baze in ne potrebuje migracije. V
 
 **Že urejeno na `main` (953db77):** Izdaje ni v meniju; gumba »Več« ni, zadnji je »Admin«. Rezultati so po potrjenem načrtu ob startu skriti.
 
-**Čaka odločitev:** samodejni prevod receptov. Potrebuje zunanjo storitev, ključ v Vercelu in soglasje, da gredo recepture k njej.
+### E. Samodejni prevod v angleščino (po B in C, pred D)
+Odločitev (Jaka, 20. 12. 2026): prevaja brskalnik, kot Chrome prevede tujo stran; brez AI storitve in brez ključa. Uporabi se Chromov vgrajeni prevajalnik (`Translator`, sl → en; preverjeno na Jakovem računalniku, Chrome 159: par je na voljo, jezikovni paket se prenese ob prvi uporabi). Prevede se enkrat na adminovem računalniku in shrani v obstoječa polja `prevodi`, zato angleščino vidijo vsi telefoni.
+Zakaj ne prevajanje cele strani na telefonu zaposlenega: odvisno je od nastavitev vsakega telefona, v nameščeni aplikaciji ni zanesljivo in lahko podre zaslon med delom.
+- [ ] Strežnik (admin): seznam manjkajočih prevodov receptov in imen surovin; shranjevanje zavrne prevod, če je recept medtem dobil novo verzijo.
+- [ ] Ob spremembi recepta se prevod prenese po slovenskem besedilu, ne po vrstnem redu; spremenjeno besedilo ostane brez prevoda in se prevede znova.
+- [ ] Recepti (admin): vrstica »Brez prevoda: N« z gumbom »Prevedi v angleščino« in napredkom. Prvič na pritisk, pozneje steče sam, ko admin v Chromu na računalniku odpre Recepte. Drugje kratko pojasnilo, brez napake.
+- [ ] Prevajajo se samo prazna polja; ročni popravki ostanejo.
+- [ ] Varovalo: spremenljivke `{…}` in številke (°C, minute) morajo biti enake kot v slovenščini, sicer polje ostane prazno (pokaže se slovenščina).
+- [ ] Testi za prenos prevodov, varovalo in zavrnitev stare verzije (prevajalnik je v testih nadomeščen).
+- [ ] V živi bazi prevod sproži Jaka sam, po varnostni kopiji in objavi. Predogled uporablja isto bazo, zato se tam gumb ne pritiska.
 
 ## KASNEJE
 
