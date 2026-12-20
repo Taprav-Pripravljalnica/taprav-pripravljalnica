@@ -10,6 +10,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 - Popravki (12. 12. 2026): gumbi med delom vsaj 56 px; »vidi cene« odpre Cenike in Promet za ogled (gumba na zaslonu Rezultati); »vrsta naloge« je skrita. Brez nove migracije.
 - Popravek (18. 12. 2026): osnutek plana ne išče več delov receptov `id#1`/`id#2` v bazi (na Postgresu je to zrušilo stran, če je v tednu recept z dvodnevno pripravo). Reset žive baze na svežo: glej dnevnik odločitev v `CLAUDE.md`. Nesmiselne količine v planu (npr. 40.760 vrečk Polpetov): vzrok je teža embalaže 1 g v predlogu embalaže (20. 12. 2026), popravek je korak 1 v `PLAN.md`.
 - Popravek (20. 12. 2026, objavljen): dvodnevni recepti (npr. slanina, orehove rolce) so v osnutku plana šteli 0 minut; zdaj štejejo v ure ljudi. Brez nove migracije.
+- Popravek (20. 12. 2026): Admin → Nastavitve so v 4 zložljivih sklopih (odprt največ eden). Brez nove migracije.
 - Popravek (12. 12. 2026): strošek in marža v Prometu sta iz stroška serij po FIFO. Brez nove migracije.
 
 ## Odprto
