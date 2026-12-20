@@ -53,12 +53,12 @@ async function okolje(od: string, ned: string, receptIds: Iterable<string> = [])
   const s = await stanjeUrnika(p);
   const oprema = await p.seznamOpreme();
   const osebe = (n: PlanNaloga) => (n.prevzelId ? [n.prevzelId] : n.vlogaId ? kdoLahko(n.vlogaId, n.datum, s) : []);
+  const deli = zDeli(recepti);
   const opravilo = (n: PlanNaloga): Opravilo => {
-    const r = n.receptId ? recepti.get(n.receptId) : undefined;
+    const r = n.receptId ? deli.get(n.receptId) : undefined;
     return { datum: n.datum, min: r ? minuteNaloge(r, n.narocilo, oprema) : 0, osebe: osebe(n) };
   };
   const { maxUrNaDan = 6, delovniDnevi = [1, 2, 3, 4, 5] } = await p.nastavitve();
-  const deli = zDeli(recepti);
   const zaprti = await zaprtiNaOknu(p, dodajDni(od, -7), dodajDni(ned, 31));
   const kosi = vse.flatMap((n) => poDnevih(n, deli, delovniDnevi, zaprti)).filter((n) => n.datum >= od && n.datum <= ned);
   return { p, naloge, kosi, recepti: deli, delovniDnevi, zaprti, s, opravilo, oprema, maxMin: maxUrNaDan * 60 };

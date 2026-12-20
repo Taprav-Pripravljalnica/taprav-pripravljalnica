@@ -119,6 +119,14 @@ export interface MaterialEmbalaze {
   kolicina: number; // v osnovni enoti surovine (kos za embalažo in nalepke)
 }
 
+/** Mail nabavniku: naslov (prazen = še ni nastavljen), zadeva, pozdrav in podpis. */
+export interface MailNabave {
+  naslov: string;
+  zadeva: string;
+  pozdrav: string;
+  podpis: string;
+}
+
 /** Nastavitve za izračun stroškov (Dopolnilo 2). */
 export interface Nastavitve {
   urnaPostavkaEur: number; // ena skupna urna postavka
@@ -127,6 +135,7 @@ export interface Nastavitve {
   cikel?: Cikel | null; // null = cikel ni nastavljen
   maxUrNaDan?: number; // največ aktivnega dela na osebo v osnutku plana (privzeto 6)
   delovniDnevi?: number[]; // dnevi za nove naloge, 1 = pon … 7 = ned (privzeto pon–pet)
+  nabava?: MailNabave; // mail nabavniku (brez: še ni nastavljen)
   javiTezavo?: boolean; // gumb »Javi težavo« je viden prijavljenim (privzeto da)
 }
 

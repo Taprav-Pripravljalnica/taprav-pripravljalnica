@@ -361,7 +361,7 @@ Cilj: plan nastane skoraj avtomatsko, človek samo prešteje zalogo in potrdi. Z
 
 1. **Preštej zalogo:** odpre obhod tega tedna (če ga ni, ga doda v plan za danes). Opozori na izdelke brez ciljne zaloge.
 2. **Preglej in potrdi plan:** ko je ta teden prešteto, se osnutek za naslednji teden sestavi sam (če ga še ni). Potrditev je na zaslonu Osnutek plana. Po ponovnem štetju obstoječega osnutka ne spremeni sam (gumb »Sestavi znova«).
-3. **Pošlji nabavniku:** po potrditvi surovine za naročilo in gumb »Kopiraj«.
+3. **Pošlji nabavniku:** po potrditvi surovine za naročilo, gumb »Pošlji nabavi« (odpre pripravljen mail v slovenščini, pošlje ga človek) in »Kopiraj«. Naslov, zadevo, pozdrav in podpis vpiše admin v Admin → Nastavitve; teden se zadevi doda sam. Na Windows se predolg seznam kopira, v mail ga človek prilepi.
 
 **Uvoz plana:** Admin → Fiksne naloge → »Uvozi iz datoteke« vpiše stalna in ciklična opravila iz datoteke (`teden_cikla;dan;ime;kg`, prva vrstica `cikel_naslednji_teden;N`). Ime, enako receptu, postane naloga z receptom; obstoječih ne podvoji.
 

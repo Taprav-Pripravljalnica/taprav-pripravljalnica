@@ -6,9 +6,12 @@ import { danes, dodajDni, zacetekTedna } from "@/lib/datum";
 import { zahtevajAdmina } from "@/lib/seja";
 import { naslednjiTeden } from "@/lib/osnutek-streznik";
 import { pripraviTeden } from "@/lib/seznam-streznik";
-import { besediloNarocila, izpisKolicine } from "@/lib/seznam-surovin";
+import { izpisKolicine } from "@/lib/seznam-surovin";
+import { PRIVZETI_MAIL, mailNabavi } from "@/lib/nabava";
+import { preberiNastavitve } from "@/lib/nastavitve-streznik";
 import { zacniStetjeAkcija } from "./akcije";
 import { Kopiraj } from "./kopiraj";
+import { Poslji } from "./poslji";
 
 const glavni = "flex min-h-14 w-full items-center justify-center rounded-xl bg-green-800 px-4 text-lg font-bold text-white";
 const drugi = "flex min-h-14 w-full items-center justify-center rounded-xl bg-gray-200 px-4 text-lg font-bold";
@@ -41,6 +44,10 @@ export default async function NaslednjiTeden() {
 
   const fmt = (x: string) => new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", timeZone: "UTC" }).format(new Date(`${x}T12:00:00Z`));
   const kdaj = d.presteto && new Date(d.presteto).toLocaleDateString(B.locale, { weekday: "long", day: "numeric", month: "numeric", timeZone: "Europe/Ljubljana" });
+
+  const mail = (await preberiNastavitve(u))?.nabava ?? PRIVZETI_MAIL;
+  // Mail je vedno v slovenščini (nabavnik), ne glede na jezik vmesnika.
+  const mailTeden = mailNabavi(mail, seznam?.vrstice ?? [], `${fmt(d.teden)}–${fmt(dodajDni(d.teden, 6))}`);
 
   return (
     <section className="flex flex-col gap-4">
@@ -85,7 +92,15 @@ export default async function NaslednjiTeden() {
                 ))}
               </ul>
               <p className="text-gray-700">{t.preveriImamo}</p>
-              <Kopiraj besedilo={besediloNarocila(seznam.vrstice, `${B.seznam.naslovNarocila} (${d.teden})`)} />
+              {mail.naslov ? (
+                <Poslji naslov={mail.naslov} zadeva={mailTeden.zadeva} besedilo={mailTeden.besedilo} />
+              ) : (
+                <p className="rounded-lg bg-amber-100 p-3 text-amber-900">
+                  {t.brezNaslova}{" "}
+                  <Link href="/admin/nastavitve#nabava" className="font-semibold underline">{t.vpisiNaslov}</Link>
+                </p>
+              )}
+              <Kopiraj besedilo={mailTeden.besedilo} siv={!!mail.naslov} />
             </>
           )}
           <Link href={`/teden/surovine?od=${d.teden}`} className={drugi}>{t.celSeznam}</Link>

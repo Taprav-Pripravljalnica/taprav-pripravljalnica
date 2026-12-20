@@ -145,6 +145,12 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect((await p.nastavitve()).cikel).toEqual(cikel);
       await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10, cikel: null }, jaka.id);
       expect((await p.nastavitve()).cikel).toBeNull();
+      expect((await p.nastavitve()).nabava).toBeUndefined();
+      const nabava = { naslov: "nabava@primer.si", zadeva: "Naročilo čez", pozdrav: "Pozdravljeni,\nšž", podpis: "Lep pozdrav" };
+      await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10, nabava }, jaka.id);
+      expect((await p.nastavitve()).nabava).toEqual(nabava);
+      await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10 }, jaka.id); // brez maila: ostane
+      expect((await p.nastavitve()).nabava).toEqual(nabava);
 
       const sur = await p.seznamSurovin();
       const vrecka = await p.dodajSurovino({ ime: "Vakuum vrečka", enota: "kos", kategorija: null, alergeni: [], opomba: null, prevodi: {}, vrsta: "embalaza" });

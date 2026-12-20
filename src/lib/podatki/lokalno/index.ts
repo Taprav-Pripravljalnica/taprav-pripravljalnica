@@ -1062,6 +1062,7 @@ export class LokalniPodatki implements Podatki {
       delovniDnevi: JSON.parse((v.get("delovni_dnevi") as string) ?? "[1,2,3,4,5]"),
       javiTezavo: v.get("javi_tezavo") !== "ne",
       cikel: v.get("cikel") ? JSON.parse(v.get("cikel") as string) : null,
+      nabava: v.get("nabava") ? JSON.parse(v.get("nabava") as string) : undefined,
     };
   }
 
@@ -1077,6 +1078,7 @@ export class LokalniPodatki implements Podatki {
     if (n.delovniDnevi !== undefined) q.run("delovni_dnevi", JSON.stringify(n.delovniDnevi), uporabnikId, zdaj);
     if (n.javiTezavo !== undefined) q.run("javi_tezavo", n.javiTezavo ? "da" : "ne", uporabnikId, zdaj);
     if (n.cikel !== undefined) q.run("cikel", JSON.stringify(n.cikel), uporabnikId, zdaj);
+    if (n.nabava !== undefined) q.run("nabava", JSON.stringify(n.nabava), uporabnikId, zdaj);
     return this.nastavitve();
   }
 

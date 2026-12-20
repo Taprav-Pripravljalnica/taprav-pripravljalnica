@@ -1074,6 +1074,7 @@ export class PostgresPodatki implements Podatki {
       delovniDnevi: JSON.parse((v.get("delovni_dnevi") as string) ?? "[1,2,3,4,5]"),
       javiTezavo: v.get("javi_tezavo") !== "ne",
       cikel: v.get("cikel") ? JSON.parse(v.get("cikel") as string) : null,
+      nabava: v.get("nabava") ? JSON.parse(v.get("nabava") as string) : undefined,
     };
   }
 
@@ -1086,6 +1087,7 @@ export class PostgresPodatki implements Podatki {
       ...(n.delovniDnevi === undefined ? [] : [["delovni_dnevi", JSON.stringify(n.delovniDnevi)]]),
       ...(n.javiTezavo === undefined ? [] : [["javi_tezavo", n.javiTezavo ? "da" : "ne"]]),
       ...(n.cikel === undefined ? [] : [["cikel", JSON.stringify(n.cikel)]]),
+      ...(n.nabava === undefined ? [] : [["nabava", JSON.stringify(n.nabava)]]),
     ]) {
       await this.db.q(
         `insert into nastavitve (kljuc, vrednost, spremenil_id, spremenjeno) values ($1,$2,$3, now())

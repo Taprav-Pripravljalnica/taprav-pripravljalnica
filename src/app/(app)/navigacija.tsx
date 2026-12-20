@@ -17,14 +17,15 @@ import { useB } from "@/components/jezik";
 import { imaPravico } from "@/lib/pravice";
 import type { Pravica } from "@/lib/podatki/tipi";
 
-type Zavihek = { pot: string; ime: keyof ReturnType<typeof useB>["zavihki"]; ikona: LucideIcon; samoAdmin?: boolean; pravica?: Pravica };
+type Zavihek = { pot: string; ime: keyof ReturnType<typeof useB>["zavihki"]; ikona: LucideIcon; samoAdmin?: boolean; pravica?: Pravica; skrito?: boolean };
 
+// skrito: ob startu brez gumba (PLAN.md), stran in podatki ostanejo
 const ZAVIHKI: Zavihek[] = [
   { pot: "/", ime: "plan", ikona: CalendarDays },
   { pot: "/recepti", ime: "recepti", ikona: BookOpen },
   { pot: "/odpisi", ime: "odpisi", ikona: Trash2 },
-  { pot: "/izdaje", ime: "izdaje", ikona: PackageCheck, pravica: "ureja_zalogo" },
-  { pot: "/rezultati", ime: "rezultati", ikona: BarChart3, pravica: "vidi_cene" },
+  { pot: "/izdaje", ime: "izdaje", ikona: PackageCheck, pravica: "ureja_zalogo", skrito: true },
+  { pot: "/rezultati", ime: "rezultati", ikona: BarChart3, pravica: "vidi_cene", skrito: true },
   { pot: "/admin", ime: "admin", ikona: Settings, samoAdmin: true },
 ];
 
@@ -35,7 +36,7 @@ export function Navigacija({ vloga, pravice }: { vloga: "admin" | "uporabnik" | 
   const B = useB();
   const pot = usePathname();
   const zavihki = ZAVIHKI.filter(
-    (z) => (!z.samoAdmin || vloga === "admin") && (!z.pravica || (vloga !== null && imaPravico({ vloga, pravice }, z.pravica))),
+    (z) => !z.skrito && (!z.samoAdmin || vloga === "admin") && (!z.pravica || (vloga !== null && imaPravico({ vloga, pravice }, z.pravica))),
   );
 
   // Največ 5 mest: če je zavihkov več, so zadnji pod »Več« (na računalniku so vsi v stranskem meniju).

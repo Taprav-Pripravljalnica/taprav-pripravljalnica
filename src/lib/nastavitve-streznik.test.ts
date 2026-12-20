@@ -28,7 +28,17 @@ describe("nastavitve stroškov (strežnik)", () => {
     await expect(s.shraniNastavitve(jaka, { ...osnovne, javiTezavo: "ne" })).rejects.toThrow(/Javi težavo/);
     expect((await s.shraniNastavitve(jaka, { ...osnovne, javiTezavo: false })).javiTezavo).toBe(false);
     await s.shraniNastavitve(jaka, { ...osnovne, javiTezavo: true });
-    const smeAna = await p.posodobiUporabnika(ana.id, { pravice: ["vidi_cene"] });
-    expect(await s.preberiNastavitve(smeAna)).toEqual({ urnaPostavkaEur: 12.5, rezijaPct: 8, opozoriloRokDni: 2, maxUrNaDan: 6, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null });
+    const mail = { naslov: " nabava@primer.si ", zadeva: " Naročilo ", pozdrav: "Živjo\nčšž", podpis: "LP" };
+    expect((await s.shraniNastavitve(jaka, { ...osnovne, nabava: mail })).nabava).toEqual({ ...mail, naslov: "nabava@primer.si", zadeva: "Naročilo" });
+    expect((await s.shraniNastavitve(jaka, { ...osnovne, nabava: { ...mail, naslov: "" } })).nabava?.naslov).toBe("");
+    for (const naslov of ["nabava", "a@b.si, c@d.si", "a b@c.si", "a@b.si?cc=x"]) {
+      await expect(s.shraniNastavitve(jaka, { ...osnovne, nabava: { ...mail, naslov } })).rejects.toThrow(/Naslov/);
+    }
+    await expect(s.shraniNastavitve(jaka, { ...osnovne, nabava: { ...mail, zadeva: "  " } })).rejects.toThrow(/Zadeva/);
+    await expect(s.shraniNastavitve(jaka, { ...osnovne, nabava: { ...mail, zadeva: "a\nb" } })).rejects.toThrow(/Zadeva/);
+    await expect(s.shraniNastavitve(jaka, { ...osnovne, nabava: "x" })).rejects.toThrow(/Mail/);
+    await expect(s.shraniNastavitve(jaka, { ...osnovne, nabava: { ...mail, podpis: "x".repeat(1001) } })).rejects.toThrow(/Pozdrav/);
+    const smeAna =await p.posodobiUporabnika(ana.id, { pravice: ["vidi_cene"] });
+    expect(await s.preberiNastavitve(smeAna)).toEqual({ urnaPostavkaEur: 12.5, rezijaPct: 8, opozoriloRokDni: 2, maxUrNaDan: 6, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null, nabava: { naslov: "", zadeva: "Naročilo", pozdrav: "Živjo\nčšž", podpis: "LP" } });
   });
 });

@@ -1,6 +1,6 @@
 import "server-only";
 import { podatki } from "@/lib/podatki";
-import type { Nastavitve, Uporabnik } from "@/lib/podatki/tipi";
+import type { MailNabave, Nastavitve, Uporabnik } from "@/lib/podatki/tipi";
 import { imaPravico } from "@/lib/pravice";
 import { preberiCeno } from "@/lib/cene-streznik";
 
@@ -15,7 +15,7 @@ export async function preberiNastavitve(u: Uporabnik): Promise<Nastavitve | null
 
 export async function shraniNastavitve(
   u: Uporabnik,
-  vhod: { urnaPostavkaEur: unknown; rezijaPct: unknown; opozoriloRokDni?: unknown; maxUrNaDan?: unknown; delovniDnevi?: unknown; javiTezavo?: unknown },
+  vhod: { urnaPostavkaEur: unknown; rezijaPct: unknown; opozoriloRokDni?: unknown; maxUrNaDan?: unknown; delovniDnevi?: unknown; javiTezavo?: unknown; nabava?: unknown },
 ) {
   if (u.vloga !== "admin") throw new NapakaNastavitev("To lahko naredi samo admin.");
   const urna = preberiCeno(vhod.urnaPostavkaEur);
@@ -36,5 +36,20 @@ export async function shraniNastavitve(
   }
   const { javiTezavo } = vhod;
   if (javiTezavo !== undefined && typeof javiTezavo !== "boolean") throw new NapakaNastavitev("Nastavitev gumba »Javi težavo« ni veljavna.");
-  return (await podatki()).shraniNastavitve({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure, delovniDnevi: delovni, javiTezavo }, u.id);
+  const nabava = vhod.nabava === undefined ? undefined : preveriMail(vhod.nabava);
+  return (await podatki()).shraniNastavitve({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure, delovniDnevi: delovni, javiTezavo, nabava }, u.id);
+}
+
+function preveriMail(x: unknown): MailNabave {
+  const o = x as Record<string, unknown> | null;
+  const nizi = ["naslov", "zadeva", "pozdrav", "podpis"] as const;
+  if (!o || typeof o !== "object" || !nizi.every((k) => typeof o[k] === "string")) throw new NapakaNastavitev("Mail nabavi ni veljaven.");
+  const m = Object.fromEntries(nizi.map((k) => [k, (o[k] as string).trim()])) as unknown as MailNabave;
+  // Prazen naslov = še ni nastavljen; sicer en sam preprost naslov (brez presledkov, vejic, ? in &).
+  if (m.naslov && (m.naslov.length > 200 || !/^[^\s@,;?&<>"]+@[^\s@,;?&<>"]+\.[^\s@,;?&<>"]+$/.test(m.naslov))) {
+    throw new NapakaNastavitev("Naslov nabave ni veljaven (vpiši en e-poštni naslov).");
+  }
+  if (!m.zadeva || m.zadeva.length > 200 || /[\r\n]/.test(m.zadeva)) throw new NapakaNastavitev("Zadeva je obvezna, v eni vrstici, do 200 znakov.");
+  if (m.pozdrav.length > 1000 || m.podpis.length > 1000) throw new NapakaNastavitev("Pozdrav in podpis sta lahko dolga do 1000 znakov.");
+  return m;
 }

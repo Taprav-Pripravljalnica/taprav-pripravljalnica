@@ -166,3 +166,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 19. 12. 2026 | Modeli: večje naloge vodi Opus (načrt, baza, pregled), korake izvaja Sonnet kot pomočnik. Manjše popravke še naprej dela Sonnet sam. |
 | 20. 12. 2026 | Ob startu so v aplikaciji samo funkcije, ki jih res rabimo (MVP); ostalo se skrije, koda in podatki ostanejo. Obseg je v `PLAN.md`. |
 | 20. 12. 2026 | Nabavni seznam in vse, kar potrebuje samodejni plan dela, je v MVP. Seznam gre po mailu takoj, ko je plan za naslednji teden narejen. |
+| 20. 12. 2026 | Oprema ostane vidna v Adminu: plan iz nje računa ozka grla. Naslov, zadeva, pozdrav in podpis maila nabavi se urejajo v Admin → Nastavitve. |
