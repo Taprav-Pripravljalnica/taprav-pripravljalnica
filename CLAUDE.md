@@ -164,3 +164,5 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 19. 12. 2026 | Gumb »Javi težavo« vidijo vsi prijavljeni, neprijavljeni ne. Svoj gumb v aplikaciji; komentarji na Vercelu in zunanja storitev so zavrnjeni. Claude težave bere z `/tezave`. |
 | 19. 12. 2026 | »Javi težavo«: jeziček na sredini desnega roba, izklop v Admin → Nastavitve (zapisi ostanejo). Migracije se na Supabase zaganjajo z `supabase db query --file`, nikoli z `db push`. |
 | 19. 12. 2026 | Modeli: večje naloge vodi Opus (načrt, baza, pregled), korake izvaja Sonnet kot pomočnik. Manjše popravke še naprej dela Sonnet sam. |
+| 20. 12. 2026 | Ob startu so v aplikaciji samo funkcije, ki jih res rabimo (MVP); ostalo se skrije, koda in podatki ostanejo. Obseg je v `PLAN.md`. |
+| 20. 12. 2026 | Nabavni seznam in vse, kar potrebuje samodejni plan dela, je v MVP. Seznam gre po mailu takoj, ko je plan za naslednji teden narejen. |

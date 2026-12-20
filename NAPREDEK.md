@@ -8,12 +8,13 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 - Navodila za Dopolnilo 3: Google Drive, mapa »Dopolnilo 3 – prompti za Claude Code«, en dokument na del. Starejši skupni dokument »2026-12-11_pripravljalnica_app-dopolnilo-3« ima zastarele dele D, E, F in H.
 - Popravek (12. 12. 2026): ogled plana brez prijave ne zapiše ničesar več v bazo. Fiksne naloge se ustvarijo ob prijavi (ta in naslednji teden) in ko prijavljeni odpre plan, največ 8 tednov naprej. Brez nove migracije.
 - Popravki (12. 12. 2026): gumbi med delom vsaj 56 px; »vidi cene« odpre Cenike in Promet za ogled (gumba na zaslonu Rezultati); »vrsta naloge« je skrita. Brez nove migracije.
-- Popravek (18. 12. 2026): osnutek plana ne išče več delov receptov `id#1`/`id#2` v bazi (na Postgresu je to zrušilo stran, če je v tednu recept z dvodnevno pripravo). Reset žive baze na svežo: glej dnevnik odločitev v `CLAUDE.md`. Odprto: nesmiselne količine v planu (npr. 40.760 vrečk Polpetov), vzrok ni raziskan.
+- Popravek (18. 12. 2026): osnutek plana ne išče več delov receptov `id#1`/`id#2` v bazi (na Postgresu je to zrušilo stran, če je v tednu recept z dvodnevno pripravo). Reset žive baze na svežo: glej dnevnik odločitev v `CLAUDE.md`. Nesmiselne količine v planu (npr. 40.760 vrečk Polpetov): vzrok je teža embalaže 1 g v predlogu embalaže (20. 12. 2026), popravek je korak 1 v `PLAN.md`.
 - Popravek (12. 12. 2026): strošek in marža v Prometu sta iz stroška serij po FIFO. Brez nove migracije.
 
 ## Odprto
 
-- [ ] Gumb »Javi težavo« (19. 12. 2026): objavljeno na `main`, načrt v `PLAN.md`. Migracija 033 je zagnana na Supabase (19. 12. 2026, preverjeno: prazna tabela, RLS). Čaka prvi preizkus s telefona v živi aplikaciji (predogled zahteva prijavo v Matejev Vercel).
+- [ ] **Start v kuhinji (MVP):** načrt in vrstni red v `PLAN.md` (20. 12. 2026, čaka Jakov OK).
+- [ ] Gumb »Javi težavo« (19. 12. 2026): objavljeno na `main`. Migracija 033 je zagnana na Supabase (19. 12. 2026, preverjeno: prazna tabela, RLS). Čaka prvi preizkus s telefona v živi aplikaciji (predogled zahteva prijavo v Matejev Vercel).
 - [ ] Jaka: obstoječim receptom razporedi sestavine po korakih (urejevalnik, izbira »Korak« pri sestavini); dokler tega ne narediš, se vse pokaže pri pripravi kot doslej.
 - [ ] Jaka: obstoječim receptom razporedi embalažo po korakih (urejevalnik, »Embalaža tega koraka«); do takrat delujejo kot prej.
 - [ ] Jaka: preveri, ali se ob zaprtju zaloga poveča toliko, kot pričakuješ (Admin → Ciljna zaloga mora imeti porabo ali dovolj izdaj).
