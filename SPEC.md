@@ -121,7 +121,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 - Čakajočo nalogo lahko nadaljuje šele, ko je druga aktivna na čakanju ali zaključena.
 
 ### 7. Recepti in urejanje (samo admin)
-- Urejanje je na pregledu recepta po sklopih (20. 12. 2026): svinčnik ob sklopu odpre okno samo s tem sklopom; shrani se nova verzija celega recepta. Cel obrazec je samo še pri novem receptu. Sklopi: osnovni podatki, sestavine, pripomočki, KKT pred začetkom, embalaža, koraki (dodaj, briši, premakni z drag and drop), standardni časi po fazah.
+- Urejanje je na pregledu recepta po sklopih (20. 12. 2026): svinčnik ob sklopu odpre okno samo s tem sklopom, pritisk na korak ali sestavino pa samo to vrstico (redka polja koraka so pod »Več možnosti«); dodajanje, brisanje in vrstni red so v oknu sklopa. Shrani se nova verzija celega recepta. Cel obrazec je samo še pri novem receptu. Sklopi: osnovni podatki, sestavine, pripomočki, KKT pred začetkom, embalaža, koraki (dodaj, briši, premakni z drag and drop), standardni časi po fazah.
 - Besedilo koraka uporablja **spremenljivke**, ki se preračunajo: npr. `Zmešaj {kisla_smetana} in {majoneza} z metlico.` → »Zmešaj 10.000 g kisle smetane in 5.000 g majoneze z metlico.« Plus izračunane vrednosti: `{st_omacnic}`, `{st_vreck_kt}`, `{st_nalepk}`, `{skupaj_kg}`.
 - **Zgodovina sprememb**: vsaka shranjena sprememba je nova verzija recepta (kdo, kdaj, kaj). Izvedba si zapomni verzijo, po kateri je bila narejena (HACCP sledljivost).
 - **Iskanje po receptih** (13. 12. 2026): polje na vrhu seznama, zadetki se filtrirajo med tipkanjem po imenu in kategoriji. Šumniki in vrstni red besed niso pomembni, v daljših besedah oprosti tipkarsko napako.

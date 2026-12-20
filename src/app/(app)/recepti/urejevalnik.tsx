@@ -75,6 +75,18 @@ function Polje({ oznaka, children, siroko }: { oznaka: string; children: React.R
   );
 }
 
+/** Redko rabljena polja koraka: v oknu zložena, v celem obrazcu (nov recept) odprta. */
+function RedkaPolja({ skrij, children }: { skrij: boolean; children: React.ReactNode }) {
+  const B = useB();
+  if (!skrij) return <>{children}</>;
+  return (
+    <details>
+      <summary className="cursor-pointer py-4 text-lg font-semibold">{B.urejevalnik.vecMoznosti}</summary>
+      <div className="flex flex-col gap-3">{children}</div>
+    </details>
+  );
+}
+
 const pokaziNapake = (el: HTMLElement | null) => el?.scrollIntoView({ block: "center" });
 
 /** Brez naslova: vsebina okna, ki ima svoj naslov. */
@@ -176,7 +188,7 @@ export type PodatkiUrejanja = {
   predlogi: { kategorije: string[] };
 };
 
-/** Brez `sklop`: cel obrazec (nov recept). S `sklop`: samo ta del v oknu; shrani se vedno cel recept, ostali deli nespremenjeni. */
+/** Brez `sklop`: cel obrazec (nov recept). S `sklop`: samo ta del v oknu, z `vrstica` samo en korak ali sestavina (mesto v receptu); shrani se vedno cel recept, ostali deli nespremenjeni. */
 export function Urejevalnik({
   recept,
   surovine: zacetneSurovine,
@@ -184,16 +196,19 @@ export function Urejevalnik({
   oprema,
   predlogi,
   sklop,
+  vrstica,
   zapri,
 }: PodatkiUrejanja & {
   recept: Recept | null;
   sklop?: Sklop;
+  vrstica?: number;
   zapri?: () => void;
 }) {
   const B = useB();
   const router = useRouter();
   const [s, setS] = useState<Stanje>(() => zacetnoStanje(recept));
   const [surovine, setSurovine] = useState(zacetneSurovine);
+  const [samo] = useState(() => (vrstica === undefined ? null : ((sklop === "koraki" ? s.koraki : s.sestavine)[vrstica]?.uid ?? null)));
   const [napake, setNapake] = useState<string[]>([]);
   const [poskus, setPoskus] = useState(0);
   const [shranjujem, zacni] = useTransition();
@@ -317,12 +332,14 @@ export function Urejevalnik({
             ))}
           </select>
         </Polje>
-        <Premikanje
-          i={i}
-          n={s.sestavine.length}
-          premakni={(d) => nastavi("sestavine", premakni(s.sestavine, i, d))}
-          odstrani={() => nastavi("sestavine", s.sestavine.filter((y) => y.uid !== x.uid))}
-        />
+        {!samo && (
+          <Premikanje
+            i={i}
+            n={s.sestavine.length}
+            premakni={(d) => nastavi("sestavine", premakni(s.sestavine, i, d))}
+            odstrani={() => nastavi("sestavine", s.sestavine.filter((y) => y.uid !== x.uid))}
+          />
+        )}
       </div>
     );
   };
@@ -522,10 +539,12 @@ export function Urejevalnik({
       {kaze("sestavine") && (
       <Razdelek naslov={sklop ? null : B.urejevalnik.sestavine}>
         {!sklop && <p className="text-base text-gray-700">{B.urejevalnik.predZacetkomOpis}</p>}
-        {s.sestavine.filter((x) => sklop || !vKoraku(x)).map(vrsticaSestavine)}
-        <button type="button" onClick={() => dodajSestavino("")} className={dodajGumb}>
-          <Plus size={22} /> {B.urejevalnik.dodajSestavino}
-        </button>
+        {s.sestavine.filter((x) => (samo ? x.uid === samo : sklop || !vKoraku(x))).map(vrsticaSestavine)}
+        {!samo && (
+          <button type="button" onClick={() => dodajSestavino("")} className={dodajGumb}>
+            <Plus size={22} /> {B.urejevalnik.dodajSestavino}
+          </button>
+        )}
         <p className="text-xl font-semibold">{B.urejevalnik.osnovnaSarza(fmt(vsotaG / 1000, 3))}</p>
       </Razdelek>
       )}
@@ -560,6 +579,7 @@ export function Urejevalnik({
       {kaze("koraki") && (
       <Razdelek naslov={sklop ? null : B.urejevalnik.koraki}>
         {s.koraki.map((k, i) => {
+          if (samo && k.uid !== samo) return null;
           const spremeni = (v: Partial<KorakU>) => nastavi("koraki", s.koraki.map((y) => (y.uid === k.uid ? { ...y, ...v } : y)));
           const stroj = oprema.find((o) => o.id === k.opremaId);
           const izbira = (seznam: "predTem" | "vzporedno", kljuc: string, oznaka: string) => (
@@ -584,12 +604,14 @@ export function Urejevalnik({
                     </option>
                   ))}
                 </select>
-                <Premikanje
-                  i={i}
-                  n={s.koraki.length}
-                  premakni={(d) => nastavi("koraki", premakni(s.koraki, i, d))}
-                  odstrani={() => nastavi("koraki", s.koraki.filter((y) => y.uid !== k.uid))}
-                />
+                {!samo && (
+                  <Premikanje
+                    i={i}
+                    n={s.koraki.length}
+                    premakni={(d) => nastavi("koraki", premakni(s.koraki, i, d))}
+                    odstrani={() => nastavi("koraki", s.koraki.filter((y) => y.uid !== k.uid))}
+                  />
+                )}
               </div>
               <textarea
                 ref={(el) => {
@@ -598,7 +620,7 @@ export function Urejevalnik({
                 }}
                 value={k.besedilo}
                 onChange={(e) => spremeni({ besedilo: e.target.value })}
-                rows={3}
+                rows={samo ? 6 : 3}
                 aria-label={`${B.urejevalnik.besedilo} ${i + 1}`}
                 placeholder={B.urejevalnik.besedilo}
                 className="rounded-xl border border-gray-300 p-3 text-lg"
@@ -631,6 +653,7 @@ export function Urejevalnik({
                   {besediloKoraka(k.besedilo, zaPreracun, preracun).map((d, j) => (d.tip === "vrednost" ? <b key={j}>{d.vsebina}</b> : <span key={j}>{d.vsebina}</span>))}
                 </p>
               )}
+              <RedkaPolja skrij={!!sklop}>
               <div className="grid gap-3 md:grid-cols-4">
                 <Polje oznaka={B.korak.tip}>
                   <select value={k.tip} onChange={(e) => spremeni({ tip: e.target.value as TipKoraka })} className={polje}>
@@ -710,9 +733,11 @@ export function Urejevalnik({
               </details>
               <span className="text-base font-semibold text-gray-700">{B.urejevalnik.kkt}</span>
               <SeznamBesedil stevilcne vrednost={k.kkt} onChange={(v) => spremeni({ kkt: v })} oznaka={B.urejevalnik.kkt} />
+              </RedkaPolja>
             </div>
           );
         })}
+        {!samo && (
         <button
           type="button"
           onClick={() => nastavi("koraki", [...s.koraki, { uid: uid(), faza: "delo", besedilo: "", pogoj: "", timerMin: "", videoUrl: "", opremaId: "", opremaMin: "", opremaKolicina: "", kljuc: novKljucKoraka(), tip: "aktivno", minOseb: "1", stdCasMin: "", skaliranje: "sorazmerno", predTem: [], vzporedno: [], cakanjeDlje: false, kkt: [] }])}
@@ -720,6 +745,7 @@ export function Urejevalnik({
         >
           <Plus size={22} /> {B.urejevalnik.dodajKorak}
         </button>
+        )}
       </Razdelek>
       )}
       </div>

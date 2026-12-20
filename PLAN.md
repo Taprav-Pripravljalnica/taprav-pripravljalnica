@@ -128,8 +128,8 @@ Zakaj ne prevajanje cele strani na telefonu zaposlenega: odvisno je od nastavite
 
 ### F. Urejanje recepta na pregledu (težava z gumba »Javi težavo«, 20. 12. 2026)
 Odločitev (Jaka, 20. 12. 2026): pregled recepta je edina stran, ureja se po sklopih. Brez spremembe baze; vsako shranjevanje je nova verzija celega recepta.
-- [ ] **F1. Sklopi:** svinčnik ob vsakem sklopu odpre okno samo s tem sklopom. Stran »Uredi recept« odpade. (Narejeno na veji, čaka OK za `main`.)
-- [ ] **F2. Ena vrstica:** pritisk na korak ali sestavino odpre samo to vrstico; redka polja so pod »Več«.
+- [x] **F1. Sklopi:** svinčnik ob vsakem sklopu odpre okno samo s tem sklopom. Stran »Uredi recept« odpade. (Na `main` 20. 12. 2026.)
+- [ ] **F2. Ena vrstica:** pritisk na korak ali sestavino odpre samo to vrstico; redka polja so pod »Več možnosti«. (Narejeno na veji, čaka OK za `main`.)
 - [ ] **F3. Podvoji recept** namesto praznega obrazca »Nov recept«.
 
 ## KASNEJE

@@ -15,8 +15,9 @@ import { Urejevalnik, type PodatkiUrejanja, type Sklop } from "../urejevalnik";
 /** `urejanje` (samo admin): izvirni slovenski recept in šifranti; brez njega je stran samo za branje. */
 export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recept; strosek: PodatkiStroska | null; urejanje: (PodatkiUrejanja & { recept: Recept }) | null }) {
   const B = useB();
-  const [sklop, setSklop] = useState<Sklop | null>(null);
-  const uredi = (x: Sklop) => (urejanje ? () => setSklop(x) : undefined);
+  const [okno, setOkno] = useState<{ sklop: Sklop; vrstica?: number; naslov: string } | null>(null);
+  const uredi = (x: Sklop) => (urejanje ? () => setOkno({ sklop: x, naslov: naslovi[x] }) : undefined);
+  const urediVrstico = (x: Sklop, vrstica: number, naslov: string) => (urejanje ? () => setOkno({ sklop: x, vrstica, naslov }) : undefined);
   const naslovi: Record<Sklop, string> = {
     osnovno: B.urejevalnik.osnovno,
     sestavine: B.recepti.sestavine,
@@ -96,10 +97,12 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
               {s.skupina && s.skupina !== p.sestavine[i - 1]?.skupina && (
                 <span className="text-base font-bold text-gray-600">{s.skupina}</span>
               )}
-              <span className="flex justify-between gap-4">
-                <span>{s.ime}</span>
-                <b className="tabular-nums">{fmt(s.g)} g</b>
-              </span>
+              <Vrstica onClick={urediVrstico("sestavine", i, s.ime)}>
+                <span className="flex justify-between gap-4">
+                  <span>{s.ime}</span>
+                  <b className="tabular-nums">{fmt(s.g)} g</b>
+                </span>
+              </Vrstica>
             </li>
           ))}
         </ul>
@@ -206,16 +209,18 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-200 text-lg font-bold">
                 {i + 1}
               </span>
-              <div className="flex flex-col gap-1">
-                <span className="text-sm font-semibold uppercase tracking-wide text-gray-600">
-                  {B.recepti.faze[k.faza]}
-                  {k.timerMin ? ` · ${B.recepti.timer(k.timerMin)}` : ""}
-                </span>
-                <p className="text-xl">
-                  {besediloKoraka(k.besedilo, r, p).map((d, j) =>
-                    d.tip === "vrednost" ? <b key={j}>{d.vsebina}</b> : <span key={j}>{d.vsebina}</span>,
-                  )}
-                </p>
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <Vrstica onClick={urediVrstico("koraki", i, `${B.urejevalnik.korakSestavine} ${i + 1}`)}>
+                  <span className="block text-sm font-semibold uppercase tracking-wide text-gray-600">
+                    {B.recepti.faze[k.faza]}
+                    {k.timerMin ? ` · ${B.recepti.timer(k.timerMin)}` : ""}
+                  </span>
+                  <span className="block text-xl">
+                    {besediloKoraka(k.besedilo, r, p).map((d, j) =>
+                      d.tip === "vrednost" ? <b key={j}>{d.vsebina}</b> : <span key={j}>{d.vsebina}</span>,
+                    )}
+                  </span>
+                </Vrstica>
                 {!k.velja && <p className="italic">{B.recepti.preskocen}</p>}
                 {k.kkt.length > 0 && (
                   <ul className="flex flex-col gap-1">
@@ -239,25 +244,36 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
       </Razdelek>
       </div>
 
-      {urejanje && sklop && (
+      {urejanje && okno && (
         <dialog
           ref={(d) => {
             if (d && !d.open) d.showModal();
           }}
-          aria-label={B.urejevalnik.urediSklop(naslovi[sklop])}
-          onClose={() => setSklop(null)}
+          aria-label={B.urejevalnik.urediSklop(okno.naslov)}
+          onClose={() => setOkno(null)}
           className="mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-t-3xl bg-white px-4 pt-4 backdrop:bg-black/50 md:mb-auto md:rounded-3xl"
         >
           <div className="mb-3 flex items-center justify-between gap-4">
-            <h2 className="text-2xl font-bold">{naslovi[sklop]}</h2>
-            <button type="button" onClick={() => setSklop(null)} aria-label={B.izvedba.zapri} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl active:bg-gray-100">
+            <h2 className="text-2xl font-bold">{okno.naslov}</h2>
+            <button type="button" onClick={() => setOkno(null)} aria-label={B.izvedba.zapri} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl active:bg-gray-100">
               <X size={26} aria-hidden />
             </button>
           </div>
-          <Urejevalnik {...urejanje} sklop={sklop} zapri={() => setSklop(null)} />
+          <Urejevalnik {...urejanje} sklop={okno.sklop} vrstica={okno.vrstica} zapri={() => setOkno(null)} />
         </dialog>
       )}
     </div>
+  );
+}
+
+/** Vrstica, ki jo admin s pritiskom odpre za urejanje; za druge navadno besedilo. */
+function Vrstica({ onClick, children }: { onClick?: () => void; children: React.ReactNode }) {
+  if (!onClick) return <div>{children}</div>;
+  return (
+    <button type="button" onClick={onClick} className="flex min-h-14 w-full items-center gap-3 rounded-xl text-left active:bg-gray-100">
+      <span className="min-w-0 flex-1">{children}</span>
+      <Pencil size={18} className="shrink-0 text-gray-500" aria-hidden />
+    </button>
   );
 }
 

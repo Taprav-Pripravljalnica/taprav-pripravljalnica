@@ -860,6 +860,7 @@ export const en: DelniPrevod = {
     odstrani: "Remove",
     shrani: "Save (new version)",
     shraniSklop: "Save",
+    vecMoznosti: "More options (time, machine, condition, CCP, video)",
     urediSklop: (sklop: string) => `Edit: ${sklop}`,
     napake: "Fix before saving:",
     shranjeno: "Saved.",
