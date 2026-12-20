@@ -69,6 +69,35 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect(povzetki.find((x) => x.id === prvi.id)!.prevodi).toEqual({});
     });
 
+    it("pakiranje: kosov in vSkatli se shranita in preberesta po vseh poteh; brez njiju ju ni; poPotrebi", async () => {
+      const p = await nova();
+      const [{ id }] = await p.seznamReceptov();
+      const r = (await p.receptPoId(id))!;
+      expect(r.embalaza[0]).not.toHaveProperty("kosov");
+      expect(r.embalaza[0]).not.toHaveProperty("vSkatli");
+      const nov = await p.shraniRecept(
+        { ...r, embalaza: r.embalaza.map((e, i) => (i === 0 ? { ...e, kosov: 9, vSkatli: 8 } : e)) },
+        (await p.seznamUporabnikov())[0].id,
+        r.id,
+      );
+      const pricakovano = { kosov: 9, vSkatli: 8 };
+      expect(nov.embalaza[0]).toMatchObject(pricakovano);
+      expect((await p.receptPoId(id))!.embalaza[0]).toMatchObject(pricakovano);
+      expect((await p.receptiPoIdih([id])).get(id)!.embalaza[0]).toMatchObject(pricakovano);
+      expect((await p.receptVerzija(id, nov.trenutnaVerzija))!.embalaza[0]).toMatchObject(pricakovano);
+      expect(nov.embalaza[1]).not.toHaveProperty("kosov");
+
+      const narocilo = { nacin: "sarze" as const, sarze: 1, kosi: {} };
+      const a = await p.dodajFiksno({ danVTednu: 1, receptId: id, besedilo: null, narocilo, opomba: null });
+      const b = await p.dodajFiksno({ danVTednu: 1, receptId: id, besedilo: null, narocilo, opomba: null, poPotrebi: true });
+      let sez = await p.seznamFiksnih();
+      expect(sez.find((x) => x.id === a)!.poPotrebi).toBe(false);
+      expect(sez.find((x) => x.id === b)!.poPotrebi).toBe(true);
+      await p.urediFiksno(b, { danVTednu: 1, receptId: id, besedilo: null, narocilo, opomba: null });
+      sez = await p.seznamFiksnih();
+      expect(sez.find((x) => x.id === b)!.poPotrebi).toBe(false);
+    });
+
     it("fiksneNaDneh vsebuje tudi arhivirano in prestavljeno nalogo", async () => {
       const p = await nova();
       const [{ id: receptId }] = await p.seznamReceptov();

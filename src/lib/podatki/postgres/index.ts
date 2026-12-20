@@ -180,6 +180,7 @@ function vFiksno(v: Vrstica): FiksnaNaloga {
     aktivna: v.aktivna === true,
     vrsta: (v.vrsta as "obhod" | null) ?? null,
     tedenCikla: v.teden_cikla == null ? null : Number(v.teden_cikla),
+    poPotrebi: v.po_potrebi === true,
   };
 }
 
@@ -624,6 +625,8 @@ export class PostgresPodatki implements Podatki {
         prioriteta: Number(e.prioriteta),
         nalepka: e.nalepka === true,
         ...(e.korak_kljuc ? { korakKljuc: e.korak_kljuc as string } : {}),
+        ...(e.kosov ? { kosov: Number(e.kosov) } : {}),
+        ...(e.v_skatli ? { vSkatli: Number(e.v_skatli) } : {}),
         material: (e.material as Embalaza["material"]) ?? [],
       })),
       koraki: koraki.map((k) => {
@@ -707,8 +710,8 @@ export class PostgresPodatki implements Podatki {
         await t.q("insert into kkt_pred_zacetkom (recept_id, besedilo, vrstni_red) values ($1,$2,$3)", [rid, k, i]);
       for (const e of v.embalaza)
         await t.q(
-          "insert into embalaza (recept_id, kljuc, ime, vsebina_g, kupec, prioriteta, nalepka, material, korak_kljuc) values ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9)",
-          [rid, e.kljuc, e.ime, e.vsebinaG, e.kupec, e.prioriteta, e.nalepka, js(e.material ?? []), e.korakKljuc ?? null],
+          "insert into embalaza (recept_id, kljuc, ime, vsebina_g, kupec, prioriteta, nalepka, material, korak_kljuc, kosov, v_skatli) values ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,$10,$11)",
+          [rid, e.kljuc, e.ime, e.vsebinaG, e.kupec, e.prioriteta, e.nalepka, js(e.material ?? []), e.korakKljuc ?? null, e.kosov ?? null, e.vSkatli ?? null],
         );
       for (const [i, k] of v.koraki.entries()) {
         const [kr] = await t.q(
@@ -1393,18 +1396,18 @@ export class PostgresPodatki implements Podatki {
 
   async dodajFiksno(v: NovaFiksnaNaloga) {
     const [r] = await this.db.q(
-      `insert into fiksne_naloge (dan_v_tednu, recept_id, besedilo, razdelitev, opomba, vrsta, teden_cikla)
-       values ($1, $2, $3, $4::jsonb, $5, $6, $7) returning id`,
-      [v.danVTednu, v.receptId, v.besedilo, js(v.narocilo), v.opomba, v.vrsta ?? null, v.tedenCikla ?? null],
+      `insert into fiksne_naloge (dan_v_tednu, recept_id, besedilo, razdelitev, opomba, vrsta, teden_cikla, po_potrebi)
+       values ($1, $2, $3, $4::jsonb, $5, $6, $7, $8) returning id`,
+      [v.danVTednu, v.receptId, v.besedilo, js(v.narocilo), v.opomba, v.vrsta ?? null, v.tedenCikla ?? null, v.poPotrebi === true],
     );
     return r.id as string;
   }
 
   async urediFiksno(id: string, v: NovaFiksnaNaloga) {
     await this.db.q(
-      `update fiksne_naloge set dan_v_tednu = $1, recept_id = $2, besedilo = $3, razdelitev = $4::jsonb, opomba = $5, vrsta = $6, teden_cikla = $7
-       where id = $8`,
-      [v.danVTednu, v.receptId, v.besedilo, js(v.narocilo), v.opomba, v.vrsta ?? null, v.tedenCikla ?? null, id],
+      `update fiksne_naloge set dan_v_tednu = $1, recept_id = $2, besedilo = $3, razdelitev = $4::jsonb, opomba = $5, vrsta = $6, teden_cikla = $7, po_potrebi = $8
+       where id = $9`,
+      [v.danVTednu, v.receptId, v.besedilo, js(v.narocilo), v.opomba, v.vrsta ?? null, v.tedenCikla ?? null, v.poPotrebi === true, id],
     );
   }
 

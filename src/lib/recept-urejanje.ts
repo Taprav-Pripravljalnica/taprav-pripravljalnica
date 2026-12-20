@@ -85,6 +85,17 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
     kljuci.add(kljuc);
     if (!(vsebinaG > 0)) napake.push(`Embalaža ${imeE || i + 1}: vsebina mora biti večja od 0 g.`);
     if (!kupec) napake.push(`Embalaža ${imeE || i + 1}: vpiši kupca (npr. Taprav, KT).`);
+    const celo = (x: unknown, ime: string) => {
+      if (x === null || x === undefined || x === "") return null;
+      const n = typeof x === "string" ? Number(x.replace(",", ".")) : x;
+      if (typeof n !== "number" || !Number.isInteger(n) || n < 1 || n > 100000) {
+        napake.push(`Embalaža ${imeE || i + 1}: ${ime} mora biti celo število.`);
+        return null;
+      }
+      return n;
+    };
+    const kosov = celo(e.kosov, "kosov v pakiranju");
+    const vSkatli = celo(e.vSkatli, "pakiranj v škatli");
     const vhodMaterial = Array.isArray(e.material) ? e.material : [];
     const videne = new Set<string>();
     const material = vhodMaterial.map((m, j) => {
@@ -98,7 +109,7 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
       if (!(kolicina > 0)) napake.push(`${oznaka}: količina mora biti večja od 0.`);
       return { surovinaId: su?.id ?? "", kolicina };
     });
-    return { kljuc, ime: imeE, vsebinaG, kupec, prioriteta: i + 1, nalepka: e.nalepka !== false, material, korakKljuc: besedilo(e.korakKljuc, 60) };
+    return { kljuc, ime: imeE, vsebinaG, kupec, prioriteta: i + 1, nalepka: e.nalepka !== false, material, korakKljuc: besedilo(e.korakKljuc, 60), ...(kosov ? { kosov } : {}), ...(vSkatli ? { vSkatli } : {}) };
   });
 
   const seznam = (x: unknown, max = 300) =>
@@ -285,6 +296,8 @@ export function razlikeVerzij(stara: ReceptVsebina | null, nova: ReceptVsebina):
 
   const opisE = (e: ReceptVsebina["embalaza"][number]) =>
     `${e.ime} ${e.vsebinaG} g (${e.kupec})` +
+    (e.kosov ? `, ${e.kosov} kosov v pakiranju` : "") +
+    (e.vSkatli ? `, ${e.vSkatli} pakiranj v škatli` : "") +
     (e.material?.length ? ` + material: ${e.material.map((m) => `${m.kolicina}× ${m.surovinaId.slice(0, 8)}`).join(", ")}` : "");
   seznam("Embalaža –", stara.embalaza.map(opisE), nova.embalaza.map(opisE));
 

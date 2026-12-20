@@ -329,6 +329,9 @@ export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: st
   ["sestavine", "skupina", "text"],
   ["sestavine", "korak_kljuc", "text"],
   ["embalaza", "korak_kljuc", "text"],
+  ["embalaza", "kosov", "integer check (kosov > 0)"],
+  ["embalaza", "v_skatli", "integer check (v_skatli > 0)"],
+  ["fiksne_naloge", "po_potrebi", "integer not null default 0"],
 ];
 
 /** Indeksi, ki se ustvarijo po dopolnitvah. */

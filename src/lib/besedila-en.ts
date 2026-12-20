@@ -851,6 +851,8 @@ export const en: DelniPrevod = {
     embIme: "Packaging name",
     embVsebina: "Content (g)",
     embKupec: "Customer",
+    embKosov: "Pieces per pack",
+    embVSkatli: "Packs per box",
     embNalepka: "Label",
     embMaterial: "Material per 1 unit (packaging, label …) – from the raw materials list",
     matKolicina: "Quantity (pcs)",

@@ -121,6 +121,19 @@ describe("preverjanje recepta", () => {
     ]);
   });
 
+  it("kosov in pakiranj v škatli: prazno je v redu, sicer celo število", () => {
+    const z = (e: Record<string, unknown>) =>
+      napake({ ...recept, embalaza: [{ ...SMETANOVA_OMAKA.embalaza[0], ...e }] }).filter((x) => x.startsWith("Embalaža"));
+    const ime = SMETANOVA_OMAKA.embalaza[0].ime;
+    expect(z({ kosov: "", vSkatli: null })).toEqual([]);
+    expect(z({ kosov: "9", vSkatli: 8 })).toEqual([]);
+    expect(z({ kosov: 0 })).toEqual([`Embalaža ${ime}: kosov v pakiranju mora biti celo število.`]);
+    expect(z({ kosov: -1 })).toHaveLength(1);
+    expect(z({ vSkatli: 2.5 })).toEqual([`Embalaža ${ime}: pakiranj v škatli mora biti celo število.`]);
+    expect(z({ vSkatli: "2,5" })).toHaveLength(1);
+    expect(preveriRecept({ ...recept, embalaza: recept.embalaza.map((e, i) => (i === 0 ? { ...e, kosov: "9", vSkatli: 8 } : e)) }, surovine).embalaza[0]).toMatchObject({ kosov: 9, vSkatli: 8 });
+  });
+
   it("brez sestavin in korakov ne gre", () => {
     expect(napake({ ime: "Prazno" })).toEqual(["Dodaj vsaj eno sestavino.", "Dodaj vsaj en korak."]);
   });

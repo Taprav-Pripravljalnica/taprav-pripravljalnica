@@ -216,7 +216,7 @@ export function Urejevalnik({
   }, [vsebina, surovine]);
 
   const vsotaG = vsebina.sestavine.reduce((a, x) => a + (x.kolicinaG > 0 ? x.kolicinaG : 0), 0);
-  const zaPreracun: ReceptVsebina = { ...vsebina, osnovnaSarzaG: vsotaG || 1, embalaza: vsebina.embalaza.map((e, i) => ({ ...e, vsebinaG: e.vsebinaG || 1, prioriteta: i + 1 })) } as ReceptVsebina;
+  const zaPreracun: ReceptVsebina = { ...vsebina, osnovnaSarzaG: vsotaG || 1, embalaza: vsebina.embalaza.map((e, i) => ({ ...e, vsebinaG: e.vsebinaG || 1, prioriteta: i + 1 })) } as unknown as ReceptVsebina;
   const spremenljivke = razpolozljiveSpremenljivke(zaPreracun).filter((x) => /^[a-z]/.test(x));
 
   // Alergeni surovin, ki jih v receptu še ni
@@ -356,6 +356,12 @@ export function Urejevalnik({
               <Polje oznaka={B.urejevalnik.embKupec}>
                 <input value={e.kupec} onChange={(ev) => spremeni({ kupec: ev.target.value })} className={`${polje} md:w-32`} />
               </Polje>
+              <Polje oznaka={B.urejevalnik.embKosov}>
+                <input inputMode="numeric" value={e.kosov} onChange={(ev) => spremeni({ kosov: ev.target.value })} className={`${polje} md:w-28`} />
+              </Polje>
+              <Polje oznaka={B.urejevalnik.embVSkatli}>
+                <input inputMode="numeric" value={e.vSkatli} onChange={(ev) => spremeni({ vSkatli: ev.target.value })} className={`${polje} md:w-28`} />
+              </Polje>
               <Polje oznaka={B.urejevalnik.spremenljivka}>
                 <input value={e.kljuc} onChange={(ev) => spremeni({ kljuc: ev.target.value, kljucAuto: false })} className={`${polje} font-mono md:w-40`} />
               </Polje>
@@ -432,7 +438,7 @@ export function Urejevalnik({
           );
   };
   const dodajEmbalazo = () =>
-    nastavi("embalaza", [...s.embalaza, { uid: uid(), kljuc: "", kljucAuto: true, ime: "", vsebinaG: "", kupec: "Taprav", nalepka: true, korakKljuc: "", material: [] }]);
+    nastavi("embalaza", [...s.embalaza, { uid: uid(), kljuc: "", kljucAuto: true, ime: "", vsebinaG: "", kupec: "Taprav", nalepka: true, korakKljuc: "", kosov: "", vSkatli: "", material: [] }]);
 
   const prikazNapak = napake.length ? napake : poskus ? sprotneNapake : [];
 

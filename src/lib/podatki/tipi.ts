@@ -110,6 +110,8 @@ export interface Embalaza {
   prioriteta: number; // vrstni red polnjenja: manjše = prej
   nalepka: boolean;
   korakKljuc?: string | null; // korak, pri katerem se embalaža vzame; brez = pri pripravi
+  kosov?: number | null; // kosov v enem pakiranju (npr. vrečka); brez = ni podatka
+  vSkatli?: number | null; // pakiranj v eni škatli; brez = ni podatka
   /** Material na 1 enoto te embalaže (npr. omačnica + nalepka), povezan s šifrantom surovin. */
   material?: MaterialEmbalaze[];
 }
@@ -492,6 +494,7 @@ export interface FiksnaNaloga {
   aktivna: boolean;
   vrsta?: "obhod" | null;
   tedenCikla?: number | null; // null = vsak teden; 1..52 = samo v tem tednu cikla
+  poPotrebi?: boolean; // izdelava, ki lahko odpade (privzeto ne)
 }
 
 export type NovaFiksnaNaloga = Omit<FiksnaNaloga, "id" | "receptIme" | "aktivna">;

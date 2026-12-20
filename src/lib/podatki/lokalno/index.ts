@@ -551,6 +551,8 @@ export class LokalniPodatki implements Podatki {
         prioriteta: e.prioriteta as number,
         nalepka: e.nalepka === 1,
         ...(e.korak_kljuc ? { korakKljuc: e.korak_kljuc as string } : {}),
+        ...(e.kosov ? { kosov: e.kosov as number } : {}),
+        ...(e.v_skatli ? { vSkatli: e.v_skatli as number } : {}),
         material: JSON.parse((e.material as string) || "[]"),
       })),
       koraki: vse("koraki").map((k) => {
@@ -656,9 +658,9 @@ export class LokalniPodatki implements Podatki {
       v.embalaza.forEach((e) =>
         this.db
           .prepare(
-            "insert into embalaza (id, recept_id, kljuc, ime, vsebina_g, kupec, prioriteta, nalepka, material, korak_kljuc) values (?,?,?,?,?,?,?,?,?,?)",
+            "insert into embalaza (id, recept_id, kljuc, ime, vsebina_g, kupec, prioriteta, nalepka, material, korak_kljuc, kosov, v_skatli) values (?,?,?,?,?,?,?,?,?,?,?,?)",
           )
-          .run(randomUUID(), r, e.kljuc, e.ime, e.vsebinaG, e.kupec, e.prioriteta, e.nalepka ? 1 : 0, JSON.stringify(e.material ?? []), e.korakKljuc ?? null),
+          .run(randomUUID(), r, e.kljuc, e.ime, e.vsebinaG, e.kupec, e.prioriteta, e.nalepka ? 1 : 0, JSON.stringify(e.material ?? []), e.korakKljuc ?? null, e.kosov ?? null, e.vSkatli ?? null),
       );
       v.koraki.forEach((k, i) => {
         const kid = randomUUID();
@@ -1373,20 +1375,20 @@ export class LokalniPodatki implements Podatki {
     const id = randomUUID();
     this.db
       .prepare(
-        `insert into fiksne_naloge (id, dan_v_tednu, recept_id, besedilo, razdelitev, opomba, aktivna, ustvarjeno, vrsta, teden_cikla)
-         values (?,?,?,?,?,?,1,?,?,?)`,
+        `insert into fiksne_naloge (id, dan_v_tednu, recept_id, besedilo, razdelitev, opomba, aktivna, ustvarjeno, vrsta, teden_cikla, po_potrebi)
+         values (?,?,?,?,?,?,1,?,?,?,?)`,
       )
       .run(
         id, v.danVTednu, v.receptId, v.besedilo, v.narocilo ? JSON.stringify(v.narocilo) : null, v.opomba,
-        new Date().toISOString(), v.vrsta ?? null, v.tedenCikla ?? null,
+        new Date().toISOString(), v.vrsta ?? null, v.tedenCikla ?? null, v.poPotrebi ? 1 : 0,
       );
     return id;
   }
 
   async urediFiksno(id: string, v: NovaFiksnaNaloga) {
     this.db
-      .prepare("update fiksne_naloge set dan_v_tednu = ?, recept_id = ?, besedilo = ?, razdelitev = ?, opomba = ?, vrsta = ?, teden_cikla = ? where id = ?")
-      .run(v.danVTednu, v.receptId, v.besedilo, v.narocilo ? JSON.stringify(v.narocilo) : null, v.opomba, v.vrsta ?? null, v.tedenCikla ?? null, id);
+      .prepare("update fiksne_naloge set dan_v_tednu = ?, recept_id = ?, besedilo = ?, razdelitev = ?, opomba = ?, vrsta = ?, teden_cikla = ?, po_potrebi = ? where id = ?")
+      .run(v.danVTednu, v.receptId, v.besedilo, v.narocilo ? JSON.stringify(v.narocilo) : null, v.opomba, v.vrsta ?? null, v.tedenCikla ?? null, v.poPotrebi ? 1 : 0, id);
   }
 
   async nastaviFiksnoAktivno(id: string, aktivna: boolean) {
@@ -1627,6 +1629,7 @@ function vFiksno(v: Vrstica): FiksnaNaloga {
     aktivna: v.aktivna === 1,
     vrsta: (v.vrsta as "obhod" | null) ?? null,
     tedenCikla: (v.teden_cikla as number | null) ?? null,
+    poPotrebi: v.po_potrebi === 1,
   };
 }
 

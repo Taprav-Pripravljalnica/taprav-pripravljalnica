@@ -10,7 +10,7 @@ export type MejaU = { enota: string; min: string; max: string };
 export type Vrsta = { uid: string; t: string; meja?: MejaU | null };
 export type SestavinaU = { uid: string; kljuc: string; kljucAuto: boolean; surovinaId: string; kolicinaG: string; korakKljuc: string; skupina?: string | null };
 export type MaterialU = { uid: string; surovinaId: string; kolicina: string };
-export type EmbalazaU = { uid: string; kljuc: string; kljucAuto: boolean; ime: string; vsebinaG: string; kupec: string; nalepka: boolean; korakKljuc: string; material: MaterialU[] };
+export type EmbalazaU = { uid: string; kljuc: string; kljucAuto: boolean; ime: string; vsebinaG: string; kupec: string; nalepka: boolean; korakKljuc: string; kosov: string; vSkatli: string; material: MaterialU[] };
 export type KorakU = {
   uid: string;
   faza: Faza;
@@ -98,6 +98,8 @@ export function zacetnoStanje(r: Recept | null): Stanje {
       kupec: e.kupec,
       nalepka: e.nalepka,
       korakKljuc: e.korakKljuc ?? "",
+      kosov: s2(e.kosov),
+      vSkatli: s2(e.vSkatli),
       material: (e.material ?? []).map((m) => ({ uid: uid(), surovinaId: m.surovinaId, kolicina: s2(m.kolicina) })),
     })),
     koraki: (r?.koraki ?? []).map((k) => ({
@@ -166,6 +168,8 @@ export function vVsebino(s: Stanje, surovine: Surovina[]) {
       kupec: e.kupec,
       nalepka: e.nalepka,
       korakKljuc: e.korakKljuc || null,
+      kosov: e.kosov.trim(), // besedilo; strežnik preveri celo število
+      vSkatli: e.vSkatli.trim(),
       material: e.material.map((m) => ({ surovinaId: m.surovinaId, kolicina: st(m.kolicina) ?? 0 })),
     })),
     koraki: s.koraki.map((k) => ({

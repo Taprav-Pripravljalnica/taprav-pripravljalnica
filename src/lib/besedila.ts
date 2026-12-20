@@ -883,6 +883,8 @@ export const sl = {
     embIme: "Ime embalaže",
     embVsebina: "Vsebina (g)",
     embKupec: "Kupec",
+    embKosov: "Kosov v pakiranju",
+    embVSkatli: "Pakiranj v škatli",
     embNalepka: "Nalepka",
     embMaterial: "Material na 1 enoto (embalaža, nalepka …) – iz šifranta surovin",
     matKolicina: "Količina (kos)",
