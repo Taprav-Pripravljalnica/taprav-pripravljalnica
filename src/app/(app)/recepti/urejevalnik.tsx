@@ -4,6 +4,8 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from "lucide-react";
 import { useB } from "@/components/jezik";
+import { IskalnoPolje } from "@/components/iskalno-polje";
+import { enostavno, isci } from "@/lib/iskanje";
 import { DRUGI_IZDELKI, SKALIRANJA, SKLADISCA, TIPI_KORAKA, VRSTE_NALOG, type DelovnaVloga, type Faza, type Oprema, type Recept, type ReceptVsebina, type Skaliranje, type TipKoraka, type Surovina } from "@/lib/podatki/tipi";
 import { besediloKoraka, fmt, preracunaj, razpolozljiveSpremenljivke } from "@/lib/preracun";
 import { NapakaRecepta, kljucIzImena, novKljucKoraka, preveriRecept } from "@/lib/recept-urejanje";
@@ -213,6 +215,44 @@ const majhenGumb =
   "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300 disabled:opacity-30";
 const dodajGumb = "flex min-h-10 items-center justify-center gap-2 self-start rounded-xl bg-gray-200 px-4 text-lg font-bold";
 
+/** Izbira surovine z iskanjem (enaka pravila kot povsod); če je ni, jo je mogoče dodati kar tu. */
+function IzbiraSurovine({ vrednost, surovine, naIzbiro, dodaj }: { vrednost: string; surovine: Surovina[]; naIzbiro: (id: string) => void; dodaj: (ime: string) => Promise<void> }) {
+  const B = useB();
+  const [odprto, setOdprto] = useState(false);
+  const [iskano, setIskano] = useState("");
+  const izbrana = surovine.find((y) => y.id === vrednost);
+  const zadetki = isci(surovine, iskano, (y) => `${y.ime} ${y.kategorija ?? ""}`).slice(0, 30);
+  const tocno = surovine.some((y) => enostavno(y.ime) === enostavno(iskano.trim()));
+  if (!odprto)
+    return (
+      <button type="button" onClick={() => setOdprto(true)} className={`${polje} text-left md:w-72`}>
+        {izbrana ? izbrana.ime : <span className="text-gray-500">{B.urejevalnik.izberiSurovino}</span>}
+      </button>
+    );
+  const zapri = () => {
+    setOdprto(false);
+    setIskano("");
+  };
+  return (
+    <div className="flex flex-col gap-2 md:w-72">
+      <IskalnoPolje vrednost={iskano} naSpremembo={setIskano} besedilo={B.urejevalnik.iskanjeSurovine} />
+      <div className="flex max-h-60 flex-col overflow-y-auto rounded-xl border border-gray-300 bg-white">
+        {zadetki.map((y) => (
+          <button key={y.id} type="button" onClick={() => { naIzbiro(y.id); zapri(); }} className="min-h-14 px-3 text-left text-lg">
+            {y.ime}
+          </button>
+        ))}
+        {iskano.trim() && !tocno && (
+          <button type="button" onClick={async () => { await dodaj(iskano.trim()); zapri(); }} className="flex min-h-14 items-center gap-2 px-3 text-left text-lg font-bold">
+            <Plus size={22} /> {B.urejevalnik.dodajNovoSurovino(iskano.trim())}
+          </button>
+        )}
+      </div>
+      <button type="button" onClick={zapri} className={dodajGumb}>{B.urejevalnik.prekliciIzbiro}</button>
+    </div>
+  );
+}
+
 function Polje({ oznaka, children, siroko }: { oznaka: string; children: React.ReactNode; siroko?: boolean }) {
   return (
     <label className={`flex flex-col gap-1 ${siroko ? "md:col-span-2" : ""}`}>
@@ -331,7 +371,6 @@ export function Urejevalnik({
   const [napake, setNapake] = useState<string[]>([]);
   const [poskus, setPoskus] = useState(false);
   const [shranjujem, zacni] = useTransition();
-  const [novaSurovina, setNovaSurovina] = useState("");
   const besedilaKorakov = useRef(new Map<string, HTMLTextAreaElement>());
 
   const nastavi = <K extends keyof Stanje>(k: K, v: Stanje[K]) => setS((x) => ({ ...x, [k]: v }));
@@ -361,7 +400,6 @@ export function Urejevalnik({
   const aktivne = surovine.filter((x) => x.aktivna || s.sestavine.some((y) => y.surovinaId === x.id));
   // Sestavine so samo prave surovine; embalaža in nalepke gredo v »material« pri embalaži.
   const zaSestavine = aktivne.filter((x) => x.vrsta === "surovina" || s.sestavine.some((y) => y.surovinaId === x.id));
-  const kategorije = [...new Set(zaSestavine.map((x) => x.kategorija ?? "Drugo"))].sort((a, b) => a.localeCompare(b, "sl"));
 
   function izberiSurovino(u: string, surovinaId: string) {
     setS((x) => {
@@ -397,12 +435,15 @@ export function Urejevalnik({
     });
   }
 
-  async function dodajNovoSurovino() {
-    const r = await dodajSurovinoAkcija({ ime: novaSurovina, enota: "g" });
-    if (!r.ok) return setNapake(r.napake);
+  async function dodajNovoSurovino(ime: string): Promise<string | null> {
+    const r = await dodajSurovinoAkcija({ ime, enota: "g" });
+    if (!r.ok) {
+      setNapake(r.napake);
+      return null;
+    }
     setSurovine((x) => [...x, r.vrednost].sort((a, b) => a.ime.localeCompare(b.ime, "sl")));
-    setNovaSurovina("");
     setNapake([]);
+    return r.vrednost.id;
   }
 
   const imeKoraka = (y: KorakU, j: number) => `${j + 1}. ${y.besedilo.slice(0, 40)}`;
@@ -417,20 +458,15 @@ export function Urejevalnik({
     return (
       <div key={x.uid} className="flex flex-col gap-2 rounded-xl bg-gray-50 p-3 md:flex-row md:items-end">
         <Polje oznaka={B.urejevalnik.surovina}>
-          <select value={x.surovinaId} onChange={(e) => izberiSurovino(x.uid, e.target.value)} className={`${polje} md:w-72`}>
-            <option value="">{B.urejevalnik.izberiSurovino}</option>
-            {kategorije.map((kat) => (
-              <optgroup key={kat} label={kat}>
-                {zaSestavine
-                  .filter((y) => (y.kategorija ?? "Drugo") === kat)
-                  .map((y) => (
-                    <option key={y.id} value={y.id}>
-                      {y.ime}
-                    </option>
-                  ))}
-              </optgroup>
-            ))}
-          </select>
+          <IzbiraSurovine
+            vrednost={x.surovinaId}
+            surovine={zaSestavine}
+            naIzbiro={(id) => izberiSurovino(x.uid, id)}
+            dodaj={async (ime) => {
+              const id = await dodajNovoSurovino(ime);
+              if (id) izberiSurovino(x.uid, id);
+            }}
+          />
         </Polje>
         <Polje oznaka={B.urejevalnik.kolicinaG}>
           <input
@@ -663,13 +699,6 @@ export function Urejevalnik({
           <Plus size={22} /> {B.urejevalnik.dodajSestavino}
         </button>
         <p className="text-xl font-semibold">{B.urejevalnik.osnovnaSarza(fmt(vsotaG / 1000, 3))}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-lg text-gray-700">{B.urejevalnik.novaSurovina}</span>
-          <input value={novaSurovina} onChange={(e) => setNovaSurovina(e.target.value)} aria-label={B.surovine.ime} className={`${polje} flex-1`} />
-          <button type="button" onClick={dodajNovoSurovino} disabled={!novaSurovina.trim()} className={`${dodajGumb} disabled:opacity-40`}>
-            <Plus size={22} /> {B.surovine.dodaj}
-          </button>
-        </div>
       </Razdelek>
 
       <Razdelek naslov={B.urejevalnik.pripomocki}>
