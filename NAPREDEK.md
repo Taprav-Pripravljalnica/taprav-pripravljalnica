@@ -14,11 +14,12 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Odprto
 
+- [ ] **Urejanje recepta na pregledu:** koraki F1–F3 v `PLAN.md`; F1 (sklopi) je na veji `recept-sklopi-na-pregledu`, čaka OK.
 - [ ] **Start v kuhinji (MVP):** načrt in vrstni red v `PLAN.md` (potrjen 20. 12. 2026). Skrivanje in mail nabavi sta objavljena na `main` (20. 12. 2026); čaka vpis naslova nabave in prvi preizkus s pravim mailom. Čaka Jakove podatke: `lokalni-podatki/teze-embalaze.xlsx` in `lokalni-podatki/plan-podatki.xlsx`.
 - [ ] **Prevod receptov v angleščino:** koda je na `main` (20. 12. 2026), v pravi bazi pa še ni nobenega prevoda. Jaka v Chromu na računalniku pritisne »Prevedi v angleščino« (Recepti), nato preveri stanje v bazi in nekaj receptov.
 - [ ] Gumb »Javi težavo« (19. 12. 2026): objavljeno na `main`. Migracija 033 je zagnana na Supabase (19. 12. 2026, preverjeno: prazna tabela, RLS). Čaka prvi preizkus s telefona v živi aplikaciji (predogled zahteva prijavo v Matejev Vercel).
-- [ ] Jaka: obstoječim receptom razporedi sestavine po korakih (urejevalnik, izbira »Korak« pri sestavini); dokler tega ne narediš, se vse pokaže pri pripravi kot doslej.
-- [ ] Jaka: obstoječim receptom razporedi embalažo po korakih (urejevalnik, »Embalaža tega koraka«); do takrat delujejo kot prej.
+- [ ] Jaka: obstoječim receptom razporedi sestavine po korakih (okno »Sestavine«, izbira »Korak«); dokler tega ne narediš, se vse pokaže pri pripravi kot doslej.
+- [ ] Jaka: obstoječim receptom razporedi embalažo po korakih (okno »Embalaža«, izbira »Korak«); do takrat delujejo kot prej.
 - [ ] Jaka: preveri, ali se ob zaprtju zaloga poveča toliko, kot pričakuješ (Admin → Ciljna zaloga mora imeti porabo ali dovolj izdaj).
 - [ ] Jaka: vpiši ciljne zaloge (Admin → Ciljna zaloga) – brez njih plan ne predlaga ničesar po zalogi.
 - [ ] Jaka: preveri količine stalnih in cikličnih nalog – brez podatka je vpisan 1 batch, pri nekaterih receptih je to 40–76 kg (npr. tiramisu, cheesecake, polpet).

@@ -5,200 +5,13 @@ import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { IskalnoPolje } from "@/components/iskalno-polje";
+import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import { enostavno, isci } from "@/lib/iskanje";
-import { DRUGI_IZDELKI, SKALIRANJA, SKLADISCA, TIPI_KORAKA, VRSTE_NALOG, type DelovnaVloga, type Faza, type Oprema, type Recept, type ReceptVsebina, type Skaliranje, type TipKoraka, type Surovina } from "@/lib/podatki/tipi";
+import { DRUGI_IZDELKI, SKALIRANJA, SKLADISCA, TIPI_KORAKA, type DelovnaVloga, type Faza, type Oprema, type Recept, type ReceptVsebina, type Skaliranje, type TipKoraka, type Surovina } from "@/lib/podatki/tipi";
 import { besediloKoraka, fmt, preracunaj, razpolozljiveSpremenljivke } from "@/lib/preracun";
+import { uid, vVsebino, zacetnoStanje, type EmbalazaU, type KorakU, type MaterialU, type MejaU, type SestavinaU, type Stanje, type Vrsta } from "@/lib/recept-obrazec";
 import { NapakaRecepta, kljucIzImena, novKljucKoraka, preveriRecept } from "@/lib/recept-urejanje";
 import { dodajSurovinoAkcija, shraniReceptAkcija } from "./akcije";
-
-// --- Stanje urejevalnika (besedila, da se polja lahko prazna urejajo) -------
-
-let stevec = 0;
-const uid = () => `u${++stevec}`;
-
-type MejaU = { enota: string; min: string; max: string };
-type Vrsta = { uid: string; t: string; meja?: MejaU | null };
-type SestavinaU = { uid: string; kljuc: string; kljucAuto: boolean; surovinaId: string; kolicinaG: string; korakKljuc: string; skupina?: string | null };
-type MaterialU = { uid: string; surovinaId: string; kolicina: string };
-type EmbalazaU = { uid: string; kljuc: string; kljucAuto: boolean; ime: string; vsebinaG: string; kupec: string; nalepka: boolean; korakKljuc: string; material: MaterialU[] };
-type KorakU = {
-  uid: string;
-  faza: Faza;
-  besedilo: string;
-  pogoj: string;
-  timerMin: string;
-  videoUrl: string;
-  opremaId: string;
-  opremaMin: string;
-  opremaKolicina: string;
-  kljuc: string;
-  tip: TipKoraka;
-  minOseb: string;
-  stdCasMin: string;
-  skaliranje: Skaliranje;
-  predTem: string[];
-  vzporedno: string[];
-  cakanjeDlje: boolean;
-  kkt: Vrsta[];
-};
-type Stanje = {
-  stevilka: string;
-  ime: string;
-  kategorija: string;
-  izgubePct: string;
-  rokUporabeDni: string;
-  shranjevanje: string;
-  alergeni: string;
-  stdCasPripravaMin: string;
-  stdCasDeloMin: string;
-  stdCasPospravljanjeMin: string;
-  aktiven: boolean;
-  lastnikVlogaId: string;
-  skladisce: string;
-  vrstaNaloge: string;
-  sarzaMinKg: string;
-  sarzaMaxKg: string;
-  najzgodnejeDan: string;
-  sestavine: SestavinaU[];
-  pripomocki: Vrsta[];
-  kktPredZacetkom: Vrsta[];
-  embalaza: EmbalazaU[];
-  koraki: KorakU[];
-};
-
-const s2 = (n: number | null | undefined) => (n === null || n === undefined ? "" : String(n));
-const vrste = (a: string[]) => a.map((t) => ({ uid: uid(), t }));
-
-function zacetnoStanje(r: Recept | null): Stanje {
-  return {
-    stevilka: s2(r?.stevilka),
-    ime: r?.ime ?? "",
-    kategorija: r?.kategorija ?? "",
-    izgubePct: s2(r?.izgubePct ?? 0),
-    rokUporabeDni: s2(r?.rokUporabeDni),
-    shranjevanje: r?.shranjevanje ?? "",
-    alergeni: (r?.alergeni ?? []).join(", "),
-    stdCasPripravaMin: s2(r?.stdCasPripravaMin ?? 0),
-    stdCasDeloMin: s2(r?.stdCasDeloMin ?? 0),
-    stdCasPospravljanjeMin: s2(r?.stdCasPospravljanjeMin ?? 0),
-    aktiven: r?.aktiven ?? true,
-    lastnikVlogaId: r?.lastnikVlogaId ?? "",
-    skladisce: r?.skladisce ?? "",
-    vrstaNaloge: r?.vrstaNaloge ?? "",
-    sarzaMinKg: s2(r?.sarzaMinKg),
-    sarzaMaxKg: s2(r?.sarzaMaxKg),
-    najzgodnejeDan: s2(r?.najzgodnejeDan),
-    sestavine: (r?.sestavine ?? []).map((s) => ({
-      uid: uid(),
-      kljuc: s.kljuc,
-      kljucAuto: false,
-      surovinaId: s.surovinaId ?? "",
-      kolicinaG: s2(s.kolicinaG),
-      korakKljuc: s.korakKljuc ?? "",
-    })),
-    pripomocki: vrste(r?.pripomocki ?? []),
-    kktPredZacetkom: vrste(r?.kktPredZacetkom ?? []),
-    embalaza: (r?.embalaza ?? []).map((e) => ({
-      uid: uid(),
-      kljuc: e.kljuc,
-      kljucAuto: false,
-      ime: e.ime,
-      vsebinaG: s2(e.vsebinaG),
-      kupec: e.kupec,
-      nalepka: e.nalepka,
-      korakKljuc: e.korakKljuc ?? "",
-      material: (e.material ?? []).map((m) => ({ uid: uid(), surovinaId: m.surovinaId, kolicina: s2(m.kolicina) })),
-    })),
-    koraki: (r?.koraki ?? []).map((k) => ({
-      uid: uid(),
-      faza: k.faza,
-      besedilo: k.besedilo,
-      pogoj: k.pogoj ?? "",
-      timerMin: s2(k.timerMin),
-      videoUrl: k.videoUrl ?? "",
-      opremaId: k.opremaId ?? "",
-      opremaMin: s2(k.opremaMin),
-      opremaKolicina: s2(k.opremaKolicina),
-      kljuc: k.kljuc ?? novKljucKoraka(),
-      tip: k.tip ?? "aktivno",
-      minOseb: s2(k.minOseb || 1),
-      stdCasMin: s2(k.stdCasMin),
-      skaliranje: k.skaliranje ?? "fiksno",
-      predTem: k.predTem ?? [],
-      vzporedno: k.vzporedno ?? [],
-      cakanjeDlje: k.cakanjeDlje ?? false,
-      kkt: vrste(k.kkt).map((x, j) => {
-        const m = k.kktMeje?.[j];
-        return { ...x, meja: m ? { enota: m.enota, min: s2(m.min), max: s2(m.max) } : null };
-      }),
-    })),
-  };
-}
-
-const st = (x: string) => (x.trim() === "" ? null : Number(x.replace(",", ".")));
-const besedila = (a: Vrsta[]) => a.map((x) => x.t.trim()).filter(Boolean);
-
-/** Stanje -> podatki, kot jih pričakuje strežnik. */
-function vVsebino(s: Stanje, surovine: Surovina[]) {
-  return {
-    stevilka: st(s.stevilka),
-    ime: s.ime,
-    kategorija: s.kategorija,
-    izgubePct: st(s.izgubePct) ?? 0,
-    rokUporabeDni: st(s.rokUporabeDni),
-    shranjevanje: s.shranjevanje,
-    alergeni: s.alergeni.split(",").map((x) => x.trim()).filter(Boolean),
-    stdCasPripravaMin: st(s.stdCasPripravaMin) ?? 0,
-    stdCasDeloMin: st(s.stdCasDeloMin) ?? 0,
-    stdCasPospravljanjeMin: st(s.stdCasPospravljanjeMin) ?? 0,
-    aktiven: s.aktiven,
-    lastnikVlogaId: s.lastnikVlogaId || null,
-    skladisce: SKLADISCA.find((x) => x === s.skladisce) ?? null,
-    vrstaNaloge: VRSTE_NALOG.find((x) => x === s.vrstaNaloge) ?? null,
-    sarzaMinKg: st(s.sarzaMinKg),
-    sarzaMaxKg: st(s.sarzaMaxKg),
-    najzgodnejeDan: st(s.najzgodnejeDan),
-    sestavine: s.sestavine.map((x) => ({
-      kljuc: x.kljuc,
-      surovinaId: x.surovinaId || null,
-      ime: surovine.find((y) => y.id === x.surovinaId)?.ime ?? "",
-      kolicinaG: st(x.kolicinaG) ?? 0,
-      skupina: x.skupina ?? null,
-      korakKljuc: x.korakKljuc || null,
-    })),
-    pripomocki: besedila(s.pripomocki),
-    kktPredZacetkom: besedila(s.kktPredZacetkom),
-    embalaza: s.embalaza.map((e) => ({
-      kljuc: e.kljuc,
-      ime: e.ime,
-      vsebinaG: st(e.vsebinaG) ?? 0,
-      kupec: e.kupec,
-      nalepka: e.nalepka,
-      korakKljuc: e.korakKljuc || null,
-      material: e.material.map((m) => ({ surovinaId: m.surovinaId, kolicina: st(m.kolicina) ?? 0 })),
-    })),
-    koraki: s.koraki.map((k) => ({
-      faza: k.faza,
-      besedilo: k.besedilo,
-      pogoj: k.pogoj || null,
-      timerMin: st(k.timerMin),
-      videoUrl: k.videoUrl || null,
-      stdCasMin: st(k.stdCasMin),
-      opremaId: k.opremaId || null,
-      opremaMin: st(k.opremaMin),
-      opremaKolicina: st(k.opremaKolicina),
-      kljuc: k.kljuc,
-      tip: k.tip,
-      minOseb: st(k.minOseb) ?? 1,
-      skaliranje: k.skaliranje,
-      predTem: k.predTem,
-      vzporedno: k.vzporedno,
-      cakanjeDlje: k.cakanjeDlje,
-      kkt: k.kkt.map((x) => x.t),
-      kktMeje: k.kkt.map((x) => (x.meja ? { enota: x.meja.enota, min: st(x.meja.min), max: st(x.meja.max) } : null)),
-    })),
-  };
-}
 
 function premakni<T>(a: T[], i: number, d: -1 | 1): T[] {
   const j = i + d;
@@ -262,7 +75,11 @@ function Polje({ oznaka, children, siroko }: { oznaka: string; children: React.R
   );
 }
 
-function Razdelek({ naslov, children }: { naslov: string; children: React.ReactNode }) {
+const pokaziNapake = (el: HTMLElement | null) => el?.scrollIntoView({ block: "center" });
+
+/** Brez naslova: vsebina okna, ki ima svoj naslov. */
+function Razdelek({ naslov, children }: { naslov: string | null; children: React.ReactNode }) {
+  if (naslov === null) return <>{children}</>;
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-gray-300 p-4">
       <h2 className="text-2xl font-bold">{naslov}</h2>
@@ -351,25 +168,34 @@ function SeznamBesedil({
 
 // --- Urejevalnik --------------------------------------------------------------
 
+export type Sklop = "osnovno" | "sestavine" | "pripomocki" | "kktPred" | "embalaza" | "koraki";
+export type PodatkiUrejanja = {
+  surovine: Surovina[];
+  vloge: DelovnaVloga[];
+  oprema: Oprema[];
+  predlogi: { kategorije: string[] };
+};
+
+/** Brez `sklop`: cel obrazec (nov recept). S `sklop`: samo ta del v oknu; shrani se vedno cel recept, ostali deli nespremenjeni. */
 export function Urejevalnik({
   recept,
   surovine: zacetneSurovine,
   vloge,
   oprema,
   predlogi,
-}: {
+  sklop,
+  zapri,
+}: PodatkiUrejanja & {
   recept: Recept | null;
-  surovine: Surovina[];
-  vloge: DelovnaVloga[];
-  oprema: Oprema[];
-  predlogi: { kategorije: string[]; shranjevanje: string[] };
+  sklop?: Sklop;
+  zapri?: () => void;
 }) {
   const B = useB();
   const router = useRouter();
   const [s, setS] = useState<Stanje>(() => zacetnoStanje(recept));
   const [surovine, setSurovine] = useState(zacetneSurovine);
   const [napake, setNapake] = useState<string[]>([]);
-  const [poskus, setPoskus] = useState(false);
+  const [poskus, setPoskus] = useState(0);
   const [shranjujem, zacni] = useTransition();
   const besedilaKorakov = useRef(new Map<string, HTMLTextAreaElement>());
 
@@ -425,12 +251,13 @@ export function Urejevalnik({
   }
 
   function shrani() {
-    setPoskus(true);
+    setPoskus((n) => n + 1);
     zacni(async () => {
       const r = await shraniReceptAkcija(recept?.id ?? null, vsebina);
       if (!r.ok) return setNapake(r.napake);
       setNapake([]);
-      router.push(`/recepti/${r.vrednost}`);
+      if (zapri) zapri();
+      else router.push(`/recepti/${r.vrednost}`);
       router.refresh();
     });
   }
@@ -604,12 +431,14 @@ export function Urejevalnik({
   const dodajEmbalazo = (korakKljuc: string) =>
     nastavi("embalaza", [...s.embalaza, { uid: uid(), kljuc: "", kljucAuto: true, ime: "", vsebinaG: "", kupec: "Taprav", nalepka: true, korakKljuc, material: [] }]);
 
+  const kaze = (x: Sklop) => !sklop || sklop === x;
   const prikazNapak = napake.length ? napake : poskus ? sprotneNapake : [];
 
   return (
-    <div className="flex flex-col gap-4 pb-28">
-      <div className="flex flex-col gap-4 xl:grid xl:grid-cols-2 xl:items-start"><div className="flex flex-col gap-4">
-      <Razdelek naslov={B.urejevalnik.osnovno}>
+    <div className={`flex flex-col gap-4 ${sklop ? "" : "pb-28"}`}>
+      <div className={sklop ? "contents" : "flex flex-col gap-4 xl:grid xl:grid-cols-2 xl:items-start"}><div className={sklop ? "contents" : "flex flex-col gap-4"}>
+      {kaze("osnovno") && (
+      <Razdelek naslov={sklop ? null : B.urejevalnik.osnovno}>
         <div className="grid gap-3 md:grid-cols-2">
           <Polje oznaka={B.urejevalnik.ime} siroko>
             <input value={s.ime} onChange={(e) => nastavi("ime", e.target.value)} className={polje} />
@@ -688,26 +517,35 @@ export function Urejevalnik({
           {B.urejevalnik.aktiven}
         </label>
       </Razdelek>
+      )}
 
-      <Razdelek naslov={B.urejevalnik.sestavine}>
-        <p className="text-base text-gray-700">{B.urejevalnik.predZacetkomOpis}</p>
-        {s.sestavine.filter((x) => !vKoraku(x)).map(vrsticaSestavine)}
+      {kaze("sestavine") && (
+      <Razdelek naslov={sklop ? null : B.urejevalnik.sestavine}>
+        {!sklop && <p className="text-base text-gray-700">{B.urejevalnik.predZacetkomOpis}</p>}
+        {s.sestavine.filter((x) => sklop || !vKoraku(x)).map(vrsticaSestavine)}
         <button type="button" onClick={() => dodajSestavino("")} className={dodajGumb}>
           <Plus size={22} /> {B.urejevalnik.dodajSestavino}
         </button>
         <p className="text-xl font-semibold">{B.urejevalnik.osnovnaSarza(fmt(vsotaG / 1000, 3))}</p>
       </Razdelek>
+      )}
 
-      <Razdelek naslov={B.urejevalnik.pripomocki}>
+      {kaze("pripomocki") && (
+      <Razdelek naslov={sklop ? null : B.urejevalnik.pripomocki}>
         <SeznamBesedil vrednost={s.pripomocki} onChange={(v) => nastavi("pripomocki", v)} oznaka={B.urejevalnik.pripomocki} />
       </Razdelek>
+      )}
 
-      <Razdelek naslov={B.urejevalnik.kktPred}>
+      {kaze("kktPred") && (
+      <Razdelek naslov={sklop ? null : B.urejevalnik.kktPred}>
         <SeznamBesedil vrednost={s.kktPredZacetkom} onChange={(v) => nastavi("kktPredZacetkom", v)} oznaka={B.urejevalnik.kktPred} />
       </Razdelek>
+      )}
 
-      <Razdelek naslov={B.urejevalnik.embalaza}>
-        {s.embalaza.filter((e) => !vKoraku(e)).map(vrsticaEmbalaze)}
+      {kaze("embalaza") && (
+      <Razdelek naslov={sklop ? null : B.urejevalnik.embalaza}>
+        {sklop && <p className="text-base text-gray-700">{B.urejevalnik.embalaza}</p>}
+        {s.embalaza.filter((e) => sklop || !vKoraku(e)).map(vrsticaEmbalaze)}
         <button
           type="button"
           onClick={() => dodajEmbalazo("")}
@@ -716,9 +554,11 @@ export function Urejevalnik({
           <Plus size={22} /> {B.urejevalnik.dodajEmbalazo}
         </button>
       </Razdelek>
+      )}
 
       </div>
-      <Razdelek naslov={B.urejevalnik.koraki}>
+      {kaze("koraki") && (
+      <Razdelek naslov={sklop ? null : B.urejevalnik.koraki}>
         {s.koraki.map((k, i) => {
           const spremeni = (v: Partial<KorakU>) => nastavi("koraki", s.koraki.map((y) => (y.uid === k.uid ? { ...y, ...v } : y)));
           const stroj = oprema.find((o) => o.id === k.opremaId);
@@ -763,6 +603,7 @@ export function Urejevalnik({
                 placeholder={B.urejevalnik.besedilo}
                 className="rounded-xl border border-gray-300 p-3 text-lg"
               />
+              {!sklop && (<>
               <span className="text-base font-semibold text-gray-700">{B.urejevalnik.sestavineKoraka}</span>
               {s.sestavine.filter((x) => vKoraku(x) === k.kljuc).map(vrsticaSestavine)}
               <button type="button" onClick={() => dodajSestavino(k.kljuc)} className={dodajGumb}>
@@ -773,6 +614,7 @@ export function Urejevalnik({
               <button type="button" onClick={() => dodajEmbalazo(k.kljuc)} className={dodajGumb}>
                 <Plus size={22} /> {B.urejevalnik.dodajEmbalazo}
               </button>
+              </>)}
               <details>
                 <summary className="min-h-10 cursor-pointer text-base text-gray-700">{B.urejevalnik.vstavi}</summary>
               <div className="flex flex-wrap items-center gap-2">
@@ -783,7 +625,7 @@ export function Urejevalnik({
                 ))}
               </div>
               </details>
-              {k.besedilo && (
+              {!sklop && k.besedilo && (
                 <p className="rounded-lg bg-gray-50 p-2 text-lg">
                   <span className="text-gray-600">{B.urejevalnik.predogled} </span>
                   {besediloKoraka(k.besedilo, zaPreracun, preracun).map((d, j) => (d.tip === "vrednost" ? <b key={j}>{d.vsebina}</b> : <span key={j}>{d.vsebina}</span>))}
@@ -879,10 +721,12 @@ export function Urejevalnik({
           <Plus size={22} /> {B.urejevalnik.dodajKorak}
         </button>
       </Razdelek>
+      )}
       </div>
 
       {prikazNapak.length > 0 && (
-        <div className="rounded-xl bg-red-100 p-4 text-lg text-red-900">
+        // ključ: ob vsakem poskusu shranjevanja se seznam znova pokaže na zaslonu
+        <div key={poskus} ref={pokaziNapake} role="alert" className="rounded-xl bg-red-100 p-4 text-lg text-red-900">
           <p className="font-bold">{B.urejevalnik.napake}</p>
           <ul className="list-disc pl-6">
             {prikazNapak.map((n) => (
@@ -892,6 +736,16 @@ export function Urejevalnik({
         </div>
       )}
 
+      {zapri ? (
+        <SpodnjaVrstica vOknu>
+          <button type="button" onClick={zapri} disabled={shranjujem} className="min-h-14 flex-1 rounded-xl bg-gray-200 px-4 text-lg font-semibold">
+            {B.splosno.preklici}
+          </button>
+          <button type="button" onClick={shrani} disabled={shranjujem} className="min-h-14 flex-1 rounded-xl bg-green-800 px-4 text-lg font-semibold text-white active:bg-green-900 disabled:opacity-40">
+            {B.urejevalnik.shraniSklop}
+          </button>
+        </SpodnjaVrstica>
+      ) : (
       <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-10 border-t border-gray-300 bg-white p-3 lg:bottom-0 lg:left-28">
         <button
           type="button"
@@ -902,6 +756,7 @@ export function Urejevalnik({
           <Save size={28} /> {B.urejevalnik.shrani}
         </button>
       </div>
+      )}
     </div>
   );
 }

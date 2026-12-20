@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CheckCircle2, Clock, PlayCircle } from "lucide-react";
+import { CheckCircle2, Clock, Pencil, PlayCircle, X } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { Recept } from "@/lib/podatki/tipi";
 import type { PodatkiStroska } from "@/lib/stroski-streznik";
@@ -10,9 +10,21 @@ import { standardIzvedbe } from "@/lib/standard";
 import { opisMeje } from "@/lib/kkt";
 import { brezDvojnikov, aktivniKoraki, besediloKoraka, fmt, preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
+import { Urejevalnik, type PodatkiUrejanja, type Sklop } from "../urejevalnik";
 
-export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek: PodatkiStroska | null }) {
+/** `urejanje` (samo admin): izvirni slovenski recept in šifranti; brez njega je stran samo za branje. */
+export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recept; strosek: PodatkiStroska | null; urejanje: (PodatkiUrejanja & { recept: Recept }) | null }) {
   const B = useB();
+  const [sklop, setSklop] = useState<Sklop | null>(null);
+  const uredi = (x: Sklop) => (urejanje ? () => setSklop(x) : undefined);
+  const naslovi: Record<Sklop, string> = {
+    osnovno: B.urejevalnik.osnovno,
+    sestavine: B.recepti.sestavine,
+    pripomocki: B.recepti.pripomocki,
+    kktPred: B.recepti.kktPred,
+    embalaza: B.recepti.embalaza,
+    koraki: B.recepti.koraki,
+  };
   // Kasneje: privzeto zadnja narejena šarža tega recepta.
   const [narocilo, setNarocilo] = useState<Narocilo>(() => privzetoNarocilo(r));
   const p = useMemo(() => preracunaj(r, narocilo), [r, narocilo]);
@@ -39,10 +51,13 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
   return (
     <div className="flex flex-col gap-4">
       <header>
-        <h1 className="text-3xl font-bold">
-          {r.stevilka !== null && <span className="text-green-900">{r.stevilka}. </span>}
-          {r.ime}
-        </h1>
+        <div className="flex items-start justify-between gap-2">
+          <h1 className="text-3xl font-bold">
+            {r.stevilka !== null && <span className="text-green-900">{r.stevilka}. </span>}
+            {r.ime}
+          </h1>
+          <GumbUredi naslov={naslovi.osnovno} onClick={uredi("osnovno")} />
+        </div>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-lg text-gray-700">
           {r.alergeni.length > 0 && (
             <span>
@@ -74,7 +89,7 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
       <IzbiraKolicine recept={r} narocilo={narocilo} onChange={setNarocilo} preracun={p} />
 
       <div className="flex flex-col gap-4 xl:grid xl:grid-cols-2 xl:items-start"><div className="flex flex-col gap-4">
-      <Razdelek naslov={B.recepti.sestavine}>
+      <Razdelek naslov={naslovi.sestavine} naUredi={uredi("sestavine")}>
         <ul className="divide-y divide-gray-200">
           {p.sestavine.map((s, i) => (
             <li key={s.kljuc} className="flex flex-col py-2 text-xl">
@@ -90,9 +105,9 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
         </ul>
       </Razdelek>
 
-      {r.embalaza.length > 0 && (
-        <Razdelek naslov={B.recepti.embalaza}>
-          <ul className="divide-y divide-gray-200">
+      {(urejanje || r.embalaza.length > 0) && (
+        <Razdelek naslov={naslovi.embalaza} naUredi={uredi("embalaza")}>
+          {r.embalaza.length === 0 ? <p className="text-xl">–</p> : <ul className="divide-y divide-gray-200">
             {p.embalaza.map((e) => (
               <li key={e.kljuc} className="flex justify-between gap-4 py-2 text-xl">
                 <span>
@@ -105,7 +120,7 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
               <span>{B.recepti.nalepke}</span>
               <b className="tabular-nums">{fmt(p.nalepke)} kos</b>
             </li>
-          </ul>
+          </ul>}
           {p.neporabljenoG > 0 && (
             <p className="mt-2 text-gray-600">{B.recepti.neporabljeno(fmt(p.neporabljenoG))}</p>
           )}
@@ -164,14 +179,15 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
         </Razdelek>
       )}
 
-      {brezDvojnikov(r.pripomocki).length > 0 && (
-        <Razdelek naslov={B.recepti.pripomocki}>
-          <p className="text-xl">{brezDvojnikov(r.pripomocki).join(", ")}</p>
+      {(urejanje || brezDvojnikov(r.pripomocki).length > 0) && (
+        <Razdelek naslov={naslovi.pripomocki} naUredi={uredi("pripomocki")}>
+          <p className="text-xl">{brezDvojnikov(r.pripomocki).join(", ") || "–"}</p>
         </Razdelek>
       )}
 
-      {r.kktPredZacetkom.length > 0 && (
-        <Razdelek naslov={B.recepti.kktPred}>
+      {(urejanje || r.kktPredZacetkom.length > 0) && (
+        <Razdelek naslov={naslovi.kktPred} naUredi={uredi("kktPred")}>
+          {r.kktPredZacetkom.length === 0 && <p className="text-xl">–</p>}
           <ul className="flex flex-col gap-1 text-xl">
             {r.kktPredZacetkom.map((k) => (
               <li key={k} className="flex items-start gap-2">
@@ -183,7 +199,7 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
       )}
 
       </div>
-      <Razdelek naslov={B.recepti.koraki}>
+      <Razdelek naslov={naslovi.koraki} naUredi={uredi("koraki")}>
         <ol className="flex flex-col gap-4">
           {koraki.map((k, i) => (
             <li key={k.id ?? i} className={`flex gap-3 ${k.velja ? "" : "opacity-40"}`}>
@@ -222,14 +238,46 @@ export function PregledRecepta({ recept: r, strosek }: { recept: Recept; strosek
         </ol>
       </Razdelek>
       </div>
+
+      {urejanje && sklop && (
+        <dialog
+          ref={(d) => {
+            if (d && !d.open) d.showModal();
+          }}
+          aria-label={B.urejevalnik.urediSklop(naslovi[sklop])}
+          onClose={() => setSklop(null)}
+          className="mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-t-3xl bg-white px-4 pt-4 backdrop:bg-black/50 md:mb-auto md:rounded-3xl"
+        >
+          <div className="mb-3 flex items-center justify-between gap-4">
+            <h2 className="text-2xl font-bold">{naslovi[sklop]}</h2>
+            <button type="button" onClick={() => setSklop(null)} aria-label={B.izvedba.zapri} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl active:bg-gray-100">
+              <X size={26} aria-hidden />
+            </button>
+          </div>
+          <Urejevalnik {...urejanje} sklop={sklop} zapri={() => setSklop(null)} />
+        </dialog>
+      )}
     </div>
   );
 }
 
-function Razdelek({ naslov, children }: { naslov: string; children: React.ReactNode }) {
+function GumbUredi({ naslov, onClick }: { naslov: string; onClick?: () => void }) {
+  const B = useB();
+  if (!onClick) return null;
+  return (
+    <button type="button" onClick={onClick} aria-label={B.urejevalnik.urediSklop(naslov)} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300">
+      <Pencil size={22} aria-hidden />
+    </button>
+  );
+}
+
+function Razdelek({ naslov, naUredi, children }: { naslov: string; naUredi?: () => void; children: React.ReactNode }) {
   return (
     <section className="rounded-xl border border-gray-300 p-4">
-      <h2 className="mb-2 text-2xl font-bold">{naslov}</h2>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 className="text-2xl font-bold">{naslov}</h2>
+        <GumbUredi naslov={naslov} onClick={naUredi} />
+      </div>
       {children}
     </section>
   );

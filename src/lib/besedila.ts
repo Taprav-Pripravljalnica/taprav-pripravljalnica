@@ -891,6 +891,8 @@ export const sl = {
     dol: "Dol",
     odstrani: "Odstrani",
     shrani: "Shrani (nova verzija)",
+    shraniSklop: "Shrani",
+    urediSklop: (sklop: string) => `Uredi: ${sklop}`,
     napake: "Popravi pred shranjevanjem:",
     shranjeno: "Shranjeno.",
     verzija: (v: number) => `Verzija ${v}`,

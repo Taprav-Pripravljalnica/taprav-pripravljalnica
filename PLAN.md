@@ -126,6 +126,12 @@ Zakaj ne prevajanje cele strani na telefonu zaposlenega: odvisno je od nastavite
 - [x] Testi za prenos prevodov, varovalo in zavrnitev stare verzije (prevajalnik je v testih nadomeščen).
 - [ ] V živi bazi prevod sproži Jaka sam, po varnostni kopiji in objavi. Predogled uporablja isto bazo, zato se tam gumb ne pritiska.
 
+### F. Urejanje recepta na pregledu (težava z gumba »Javi težavo«, 20. 12. 2026)
+Odločitev (Jaka, 20. 12. 2026): pregled recepta je edina stran, ureja se po sklopih. Brez spremembe baze; vsako shranjevanje je nova verzija celega recepta.
+- [ ] **F1. Sklopi:** svinčnik ob vsakem sklopu odpre okno samo s tem sklopom. Stran »Uredi recept« odpade. (Narejeno na veji, čaka OK za `main`.)
+- [ ] **F2. Ena vrstica:** pritisk na korak ali sestavino odpre samo to vrstico; redka polja so pod »Več«.
+- [ ] **F3. Podvoji recept** namesto praznega obrazca »Nov recept«.
+
 ## KASNEJE
 
 - Mail brez pritiska, če se po nekaj tednih izkaže, da seznama ni treba popravljati.

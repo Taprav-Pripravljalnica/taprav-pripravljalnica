@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, History, Languages, Pencil, Play, Timer } from "lucide-react";
+import { ChevronLeft, History, Languages, Play, Timer } from "lucide-react";
 import { vJeziku } from "@/lib/prevod-streznik";
 import { besedila } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
 import { zahtevajPrijavo } from "@/lib/seja";
 import { podatkiStroska } from "@/lib/stroski-streznik";
+import { podatkiUrejanja } from "../podatki-urejanja";
 import { PregledRecepta } from "./pregled-recepta";
 
 export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
@@ -41,12 +42,6 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
             >
               <Languages size={22} /> {B.prevodi.gumb}
             </Link>
-            <Link
-              href={`/recepti/${r.id}/uredi`}
-              className="flex min-h-14 items-center gap-2 rounded-xl bg-gray-200 px-4 text-lg font-bold"
-            >
-              <Pencil size={22} /> {B.urejevalnik.uredi}
-            </Link>
           </div>
         )}
       </div>
@@ -58,7 +53,13 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
           <Play size={30} /> {B.izvedba.zacniIzvedbo}
         </Link>
       )}
-      <PregledRecepta recept={await vJeziku(r)} strosek={await podatkiStroska(u)} />
+      {/* ključ: po shranjevanju (nova verzija) se izbrana količina nastavi na novo, ker se embalaža lahko spremeni */}
+      <PregledRecepta
+        key={r.trenutnaVerzija}
+        recept={await vJeziku(r)}
+        strosek={await podatkiStroska(u)}
+        urejanje={u.vloga === "admin" ? { recept: r, ...(await podatkiUrejanja(r.lastnikVlogaId)) } : null}
+      />
     </section>
   );
 }

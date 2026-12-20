@@ -859,6 +859,8 @@ export const en: DelniPrevod = {
     dol: "Down",
     odstrani: "Remove",
     shrani: "Save (new version)",
+    shraniSklop: "Save",
+    urediSklop: (sklop: string) => `Edit: ${sklop}`,
     napake: "Fix before saving:",
     shranjeno: "Saved.",
     verzija: (v: number) => `Version ${v}`,
