@@ -108,9 +108,9 @@ Ločeno od korakov 1–5; ne spreminja zgradbe baze in ne potrebuje migracije. V
 ### D. Preverjanje in zapis
 - [x] `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`.
 - [x] Ogled 20. 12. 2026 na lokalni kopiji: 375, 768 in 1280 px; admin slovensko in angleško (11 zaslonov), zaposleni slovensko (Plan, Recepti, Odpisi).
-- [ ] Po objavi: hitrost v živo in pravi Chromov prevajalnik (lokalno je bil nadomeščen).
+- [x] Po objavi: hitrost v živo in pravi Chromov prevajalnik (lokalno je bil nadomeščen). Jaka potrdil 20. 12. 2026.
 - [x] `NAPREDEK.md`, `SPEC.md` (seznam receptov po skupinah).
-- [ ] Jakov OK → `main`.
+- [x] Jakov OK → `main` (20. 12. 2026).
 
 **Že urejeno na `main` (953db77):** Izdaje ni v meniju; gumba »Več« ni, zadnji je »Admin«. Rezultati so po potrjenem načrtu ob startu skriti.
 
@@ -123,7 +123,7 @@ Zakaj ne prevajanje cele strani na telefonu zaposlenega: odvisno je od nastavite
 - [x] Prevajajo se samo prazna polja; ročni popravki ostanejo.
 - [x] Varovalo: spremenljivke `{…}` in številke (°C, minute) morajo biti enake kot v slovenščini, sicer polje ostane prazno (pokaže se slovenščina).
 - [x] Testi za prenos prevodov, varovalo in zavrnitev stare verzije (prevajalnik je v testih nadomeščen).
-- [ ] V živi bazi prevod sproži Jaka sam, po varnostni kopiji in objavi. Predogled uporablja isto bazo, zato se tam gumb ne pritiska.
+- [x] V živi bazi prevod sproži Jaka sam, po varnostni kopiji in objavi. Predogled uporablja isto bazo, zato se tam gumb ne pritiska.
 
 ## KASNEJE
 
