@@ -36,14 +36,17 @@ describe("urejanje receptov in surovin", () => {
     const p = await podatki();
     const [{ id }] = await p.seznamReceptov();
     const stari = (await p.receptPoId(id))!;
+    const dolgo = "Pakiranje: ".padEnd(250, "a"); // dolg opis se ob shranjevanju ne sme odrezati
     const novId = await r.shraniRecept(jaka, id, {
       ...stari,
+      pripomocki: [...stari.pripomocki, dolgo],
       sestavine: stari.sestavine.map((s, i) => (i === 0 ? { ...s, kolicinaG: 9000 } : s)),
     });
     expect(novId).toBe(id);
     const nov = (await p.receptPoId(id))!;
     expect(nov.trenutnaVerzija).toBe(2);
     expect(nov.osnovnaSarzaG).toBe(16220);
+    expect(nov.pripomocki.at(-1)).toBe(dolgo);
     expect((await p.receptVerzija(id, 1))?.osnovnaSarzaG).toBe(17220);
     await expect(r.shraniRecept(jaka, id, { ...stari, koraki: [] })).rejects.toThrow(/vsaj en korak/);
   });

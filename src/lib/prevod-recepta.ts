@@ -66,7 +66,7 @@ export function preveriPrevod(r: ReceptVsebina, vhod: unknown): { prevod: Prevod
     ime: t(v.ime, 120),
     kategorija: t(v.kategorija, 60),
     shranjevanje: t(v.shranjevanje, 120),
-    pripomocki: seznam(v.pripomocki, r.pripomocki.length, 120),
+    pripomocki: seznam(v.pripomocki, r.pripomocki.length),
     kktPredZacetkom: seznam(v.kktPredZacetkom, r.kktPredZacetkom.length),
     embalaza: seznam(v.embalaza, r.embalaza.length, 120),
     koraki,
@@ -99,7 +99,7 @@ function preslikaj(r: ReceptVsebina, p: PrevodRecepta, f: (sl: string, prev: str
     ime: g(r.ime, p.ime, 120),
     kategorija: g(r.kategorija, p.kategorija, 60),
     shranjevanje: g(r.shranjevanje, p.shranjevanje, 120),
-    pripomocki: r.pripomocki.map((x, i) => g(x, p.pripomocki?.[i], 120)),
+    pripomocki: r.pripomocki.map((x, i) => g(x, p.pripomocki?.[i], 300)),
     kktPredZacetkom: r.kktPredZacetkom.map((x, i) => g(x, p.kktPredZacetkom?.[i], 300)),
     embalaza: r.embalaza.map((e, i) => g(e.ime, p.embalaza?.[i], 120)),
     koraki: r.koraki.map((k, i) => ({

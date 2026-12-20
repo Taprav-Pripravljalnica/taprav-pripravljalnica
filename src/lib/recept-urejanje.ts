@@ -132,7 +132,7 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
     aktiven: v.aktiven !== false,
     lastnikVlogaId: besedilo(v.lastnikVlogaId, 60) || null,
     sestavine,
-    pripomocki: seznam(v.pripomocki, 120),
+    pripomocki: seznam(v.pripomocki),
     kktPredZacetkom: seznam(v.kktPredZacetkom),
     embalaza,
   };

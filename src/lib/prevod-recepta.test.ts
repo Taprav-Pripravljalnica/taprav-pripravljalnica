@@ -67,6 +67,14 @@ describe("samodejni prevod", () => {
     expect(p.koraki?.[2].besedilo).toBe(""); // nevaren prevod se ne vpiše
   });
 
+  it("dolg opis pripomočka (pakiranje) se ne zavrže in ne odreže", () => {
+    const dolg = "Pakiranje: ".padEnd(250, "a");
+    const en = "Packing: ".padEnd(250, "a");
+    const recept = { ...r, pripomocki: [dolg] };
+    expect(dopolniPrevod(recept, "en", new Map([[dolg, en]])).pripomocki).toEqual([en]);
+    expect(preveriPrevod(recept, { pripomocki: [en] }).prevod.pripomocki).toEqual([en]);
+  });
+
   it("prenesiPrevode: po besedilu, ne po vrstnem redu; spremenjeno ostane prazno", () => {
     const stari = { ...r, prevodi: { en: { koraki: [{ besedilo: "A" }, { besedilo: "B" }, { besedilo: "C" }] } } };
     const novi = { ...r, koraki: [r.koraki[2], { ...r.koraki[0], besedilo: "Spremenjeno {sol}" }, r.koraki[1]] };
