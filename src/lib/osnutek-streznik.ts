@@ -203,6 +203,8 @@ export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
   // ciklični recepti: samo dodatni (rezervni) termin; manjša šarža in izpust ostaneta pri obhodu
   for (const [receptId, c] of await predlogiCikla(u)) {
     if (c.vrsta !== "zgodaj" || !prihodnji.includes(c.datum)) continue;
+    // recept s porabo ima okna izdelav (že zgoraj), rezervni termin bi ga podvojil
+    if (izdelki.some((i) => i.receptId === receptId && i.vhod)) continue;
     const f = fiksne.find((x) => x.id === c.fiksnaId)!;
     novi.push({
       receptId,

@@ -183,9 +183,10 @@ Oznaki: **[BAZA]** = nova polja v bazi, obstoječi podatki ostanejo; **[PODATKI]
 
 #### P5. Četrtek in ponedeljek
 Opomba: do P5 osnutek še uporablja `manjka` (cilj − zaloga) brez okna, zato bi predlagal izdelavo, tudi ko zaloga zdrži. P4 zato ne gre na `main` brez P5.
-- [ ] Osnutek uporabi nov izračun. Recept, ki je že v planu, se ne preskoči več, ampak se njegovo delo upošteva.
-- [ ] Po ponedeljkovem štetju: česa bo zmanjkalo ta teden in gumb »Dodaj v plan«, s povezavo na seznam surovin tekočega tedna (nabava je za to že poslana).
-- [ ] Ciklični recepti: če bi zaloga in batch presegla največjo zalogo, predlog manjšega batcha.
+- [x] Osnutek uporabi nov izračun. Recept, ki je že v planu, se ne preskoči več, ampak se njegovo delo upošteva.
+- [x] Po ponedeljkovem štetju: česa bo zmanjkalo ta teden in gumb »Dodaj v plan«, s povezavo na seznam surovin tekočega tedna (nabava je za to že poslana).
+- [x] Ciklični recepti: če bi zaloga in batch presegla največjo zalogo, predlog manjšega batcha. Recept s porabo nima rezervnega termina cikla (okna ga že pokrijejo).
+- Lokalno preverjeno 20. 12. 2026: osnutek postavi izdelavo v okno (pon–čet) z razlogom »19, cilj 24«. Predlog med tednom in povezava do surovin samo s testi (na nedeljo tekočega tedna ni več). Znana omejitev: kar v četrtek zmanjka že pred ponedeljkom, gre v osnutku na ponedeljek kot nujno; po dodani petkovi izdelavi pomaga »Sestavi znova«. Količina nad največjo šaržo ostane ena naloga.
 
 #### P6. Izdelava po potrebi (ameriška solata)
 - [ ] Stalna naloga ima oznako »po potrebi«. V planu je od četrtka, zato so surovine že na nabavnem seznamu.
