@@ -82,33 +82,34 @@ Ločeno od korakov 1–5; ne spreminja zgradbe baze in ne potrebuje migracije. V
 **Merilo:** število poizvedb na zaslon ne raste s številom receptov. Prikazano ostane natančno enako kot prej.
 
 ### A. Branje več receptov naenkrat (podatkovna plast)
-- [ ] `vmesnik.ts`: `receptiPoIdih(ids: readonly string[]): Promise<Map<string, Recept>>`. Neobstoječi id manjka v rezultatu, podvojen šteje enkrat, prazen seznam vrne prazen Map brez poizvedbe.
-- [ ] `postgres/index.ts`: največ 7 poizvedb za poljubno število receptov (`recept_id in (select (jsonb_array_elements_text($1::jsonb))::uuid)`, vzorec je v `koncaneIzvedbe`). Vrstni red znotraj recepta ostane. `receptPoId` kliče isto preslikavo, da je na enem mestu.
-- [ ] `lokalno/index.ts`: ista metoda prek obstoječega `receptPoId`.
-- [ ] `ReceptPovzetek` dobi `prevodi` (obe izvedbi), da seznam imen ne rabi celih receptov.
-- [ ] `fiksneNaDneh(od, do_)`: množica ključev `fiksnaId|datum` po `fiksna_datum`, **tudi arhivirane in prestavljene** naloge (sicer bi se odstranjena naloga vrnila).
-- [ ] Skupni testi v `pogodba.ts`: enakost z `receptPoId` (dva recepta, tudi vrstni red sestavin, korakov in KKT), prazen seznam, neobstoječi id, arhivirana in prestavljena fiksna naloga. V `postgres.test.ts`: števec poizvedb za 1 in za več receptov je enak.
+- [x] `vmesnik.ts`: `receptiPoIdih(ids: readonly string[]): Promise<Map<string, Recept>>`. Neobstoječi id manjka v rezultatu, podvojen šteje enkrat, prazen seznam vrne prazen Map brez poizvedbe.
+- [x] `postgres/index.ts`: največ 7 poizvedb za poljubno število receptov (`recept_id in (select (jsonb_array_elements_text($1::jsonb))::uuid)`, vzorec je v `koncaneIzvedbe`). Vrstni red znotraj recepta ostane. `receptPoId` kliče isto preslikavo, da je na enem mestu.
+- [x] `lokalno/index.ts`: ista metoda prek obstoječega `receptPoId`.
+- [x] `ReceptPovzetek` dobi `prevodi` (obe izvedbi), da seznam imen ne rabi celih receptov.
+- [x] `fiksneNaDneh(od, do_)`: množica ključev `fiksnaId|datum` po `fiksna_datum`, **tudi arhivirane in prestavljene** naloge (sicer bi se odstranjena naloga vrnila).
+- [x] Skupni testi v `pogodba.ts`: enakost z `receptPoId` (dva recepta, tudi vrstni red sestavin, korakov in KKT), prazen seznam, neobstoječi id, arhivirana in prestavljena fiksna naloga. V `postgres.test.ts`: števec poizvedb za 1 in za več receptov je enak.
 
 ### B. Uporaba na zaslonih
-- [ ] Imena brez celih receptov (`prevodi` iz povzetka): `recepti/page.tsx`, `moznostiOdpisa`.
-- [ ] `receptiPoIdih` namesto zank: `page.tsx` (plan), `zalogaZdaj`, `predlogiPlana`, `predlogiCikla`, `okolje`, `sestaviOsnutek`, `pogledOsnutka`, `seznam-streznik.ts`, `admin/cikel`, `admin/fiksne`, `plan/nova`, ter `ceniki`, `izdaje` in `promet` na strežniku. Posamezna branja (en recept) ostanejo.
-- [ ] `imenaSurovin`: enkrat na ogled (`cache` iz `react`, kot v `seja.ts`).
-- [ ] `zagotoviFiksne`: najprej `fiksneNaDneh`, `dodajIzFiksne` samo za manjkajoče. Zaščita pred podvajanjem v bazi ostane.
-- [ ] Plan (`page.tsx`): neodvisna branja hkrati (`Promise.all`). `zagotoviFiksne` mora končati **pred** branjem nalog.
-- [ ] Osveževanje na 10 s ostane (drugi morajo videti prevzem).
-- [ ] Test s števcem poizvedb: `zalogaZdaj` in ponovni `zagotoviFiksne` ne rasteta s številom receptov oz. nalog.
+- [x] Imena brez celih receptov (`prevodi` iz povzetka): `recepti/page.tsx`, `moznostiOdpisa`.
+- [x] `receptiPoIdih` namesto zank: `page.tsx` (plan), `zalogaZdaj`, `predlogiPlana`, `predlogiCikla`, `okolje`, `sestaviOsnutek`, `pogledOsnutka`, `seznam-streznik.ts`, `admin/cikel`, `admin/fiksne`, `plan/nova`, ter `ceniki`, `izdaje` in `promet` na strežniku. Posamezna branja (en recept) ostanejo.
+- [x] `imenaSurovin`: enkrat na ogled (`cache` iz `react`, kot v `seja.ts`).
+- [x] `zagotoviFiksne`: najprej `fiksneNaDneh`, `dodajIzFiksne` samo za manjkajoče. Zaščita pred podvajanjem v bazi ostane.
+- [x] Plan (`page.tsx`): neodvisna branja hkrati (`Promise.all`). `zagotoviFiksne` mora končati **pred** branjem nalog.
+- [x] Osveževanje na 10 s ostane (drugi morajo videti prevzem).
+- [x] Test s števcem poizvedb: `zalogaZdaj` in ponovni `zagotoviFiksne` ne rasteta s številom receptov oz. nalog.
 
 ### C. Recepti po skupinah
-- [ ] `recepti/seznam.tsx`: brez iskanja so recepti v zložljivih skupinah po kategoriji (`<details>`, vrstica vsaj 56 px: puščica, ime, število; `DESIGN.md`, »Seznam skupin«). Skupine po abecedi, recepti v skupini v dosedanjem vrstnem redu, brez kategorije zadnji pod »Ostalo«.
-- [ ] Ob odprtju zaprte; odprta skupina ostane odprta, ko se oseba vrne z recepta (spremenljivka modula, brez shranjevanja v napravo).
-- [ ] Med iskanjem raven seznam čez vse skupine, najboljši zadetek prvi (pravilo iskanja ostane).
-- [ ] V vrstici recepta se kategorija ne ponavlja, med iskanjem pa je vidna. Oznaka »neaktiven« ostane.
-- [ ] Besedila v `besedila.ts` in `besedila-en.ts`. Skupina se v angleščini razvrsti po prevedenem imenu.
+- [x] `recepti/seznam.tsx`: brez iskanja so recepti v zložljivih skupinah po kategoriji (`<details>`, vrstica vsaj 56 px: puščica, ime, število; `DESIGN.md`, »Seznam skupin«). Skupine po abecedi, recepti v skupini v dosedanjem vrstnem redu, brez kategorije zadnji pod »Ostalo«.
+- [x] Ob odprtju zaprte; odprta skupina ostane odprta, ko se oseba vrne z recepta (spremenljivka modula, brez shranjevanja v napravo).
+- [x] Med iskanjem raven seznam čez vse skupine, najboljši zadetek prvi (pravilo iskanja ostane).
+- [x] V vrstici recepta se kategorija ne ponavlja, med iskanjem pa je vidna. Oznaka »neaktiven« ostane.
+- [x] Besedila v `besedila.ts` in `besedila-en.ts`. Skupina se v angleščini razvrsti po prevedenem imenu.
 
 ### D. Preverjanje in zapis
-- [ ] `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`.
-- [ ] Ogled (admin in zaposleni): 375, 768 in 1280 px, slovensko in angleško: Plan, Recepti, Odpisi, Naslednji teden, Ciljna zaloga. Število poizvedb prej in potem.
-- [ ] `NAPREDEK.md`, `SPEC.md` (seznam receptov po skupinah).
+- [x] `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`.
+- [x] Ogled 20. 12. 2026 na lokalni kopiji: 375, 768 in 1280 px; admin slovensko in angleško (11 zaslonov), zaposleni slovensko (Plan, Recepti, Odpisi).
+- [ ] Po objavi: hitrost v živo in pravi Chromov prevajalnik (lokalno je bil nadomeščen).
+- [x] `NAPREDEK.md`, `SPEC.md` (seznam receptov po skupinah).
 - [ ] Jakov OK → `main`.
 
 **Že urejeno na `main` (953db77):** Izdaje ni v meniju; gumba »Več« ni, zadnji je »Admin«. Rezultati so po potrjenem načrtu ob startu skriti.
@@ -116,12 +117,12 @@ Ločeno od korakov 1–5; ne spreminja zgradbe baze in ne potrebuje migracije. V
 ### E. Samodejni prevod v angleščino (po B in C, pred D)
 Odločitev (Jaka, 20. 12. 2026): prevaja brskalnik, kot Chrome prevede tujo stran; brez AI storitve in brez ključa. Uporabi se Chromov vgrajeni prevajalnik (`Translator`, sl → en; preverjeno na Jakovem računalniku, Chrome 159: par je na voljo, jezikovni paket se prenese ob prvi uporabi). Prevede se enkrat na adminovem računalniku in shrani v obstoječa polja `prevodi`, zato angleščino vidijo vsi telefoni.
 Zakaj ne prevajanje cele strani na telefonu zaposlenega: odvisno je od nastavitev vsakega telefona, v nameščeni aplikaciji ni zanesljivo in lahko podre zaslon med delom.
-- [ ] Strežnik (admin): seznam manjkajočih prevodov receptov in imen surovin; shranjevanje zavrne prevod, če je recept medtem dobil novo verzijo.
-- [ ] Ob spremembi recepta se prevod prenese po slovenskem besedilu, ne po vrstnem redu; spremenjeno besedilo ostane brez prevoda in se prevede znova.
-- [ ] Recepti (admin): vrstica »Brez prevoda: N« z gumbom »Prevedi v angleščino« in napredkom. Prvič na pritisk, pozneje steče sam, ko admin v Chromu na računalniku odpre Recepte. Drugje kratko pojasnilo, brez napake.
-- [ ] Prevajajo se samo prazna polja; ročni popravki ostanejo.
-- [ ] Varovalo: spremenljivke `{…}` in številke (°C, minute) morajo biti enake kot v slovenščini, sicer polje ostane prazno (pokaže se slovenščina).
-- [ ] Testi za prenos prevodov, varovalo in zavrnitev stare verzije (prevajalnik je v testih nadomeščen).
+- [x] Strežnik (admin): seznam manjkajočih prevodov receptov in imen surovin; shranjevanje zavrne prevod, če je recept medtem dobil novo verzijo.
+- [x] Ob spremembi recepta se prevod prenese po slovenskem besedilu, ne po vrstnem redu; spremenjeno besedilo ostane brez prevoda in se prevede znova.
+- [x] Recepti (admin): vrstica »Brez prevoda: N« z gumbom »Prevedi v angleščino« in napredkom. Prvič na pritisk, pozneje steče sam, ko admin v Chromu na računalniku odpre Recepte. Drugje se vrstica ne pokaže; pojasnilo je na strani »Prevodi«.
+- [x] Prevajajo se samo prazna polja; ročni popravki ostanejo.
+- [x] Varovalo: spremenljivke `{…}` in številke (°C, minute) morajo biti enake kot v slovenščini, sicer polje ostane prazno (pokaže se slovenščina).
+- [x] Testi za prenos prevodov, varovalo in zavrnitev stare verzije (prevajalnik je v testih nadomeščen).
 - [ ] V živi bazi prevod sproži Jaka sam, po varnostni kopiji in objavi. Predogled uporablja isto bazo, zato se tam gumb ne pritiska.
 
 ## KASNEJE
@@ -129,4 +130,4 @@ Zakaj ne prevajanje cele strani na telefonu zaposlenega: odvisno je od nastavite
 - Mail brez pritiska, če se po nekaj tednih izkaže, da seznama ni treba popravljati.
 - Izdaja, Rezultati, Ceniki, Promet, Uvoz cen.
 - Pakiranja surovin (brez njih je naročilo v točnih gramih, ne v škatlah).
-- Zvonec, iskanje s filtri, samodejni prevodi, »Razveljavi« za recept brez naloge, potisna obvestila (čakajo ključe v Vercelu).
+- Zvonec, iskanje s filtri, »Razveljavi« za recept brez naloge, potisna obvestila (čakajo ključe v Vercelu).

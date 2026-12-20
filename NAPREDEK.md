@@ -15,6 +15,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 ## Odprto
 
 - [ ] **Start v kuhinji (MVP):** načrt in vrstni red v `PLAN.md` (potrjen 20. 12. 2026). Skrivanje in mail nabavi sta objavljena na `main` (20. 12. 2026); čaka vpis naslova nabave in prvi preizkus s pravim mailom. Čaka Jakove podatke: `lokalni-podatki/teze-embalaze.xlsx` in `lokalni-podatki/plan-podatki.xlsx`.
+- [ ] **Hitrost, skupine receptov in samodejni prevod** (20. 12. 2026, veja `tezave-hitrost-skupine`): koda je narejena in preizkušena lokalno, čaka Jakov OK za `main`. Brez nove migracije. Po objavi: varnostna kopija, Jaka v Chromu na računalniku pritisne »Prevedi v angleščino« in pregleda nekaj receptov. Pravi Chromov prevajalnik v aplikaciji še ni preizkušen (lokalno z nadomestnim).
 - [ ] Gumb »Javi težavo« (19. 12. 2026): objavljeno na `main`. Migracija 033 je zagnana na Supabase (19. 12. 2026, preverjeno: prazna tabela, RLS). Čaka prvi preizkus s telefona v živi aplikaciji (predogled zahteva prijavo v Matejev Vercel).
 - [ ] Jaka: obstoječim receptom razporedi sestavine po korakih (urejevalnik, izbira »Korak« pri sestavini); dokler tega ne narediš, se vse pokaže pri pripravi kot doslej.
 - [ ] Jaka: obstoječim receptom razporedi embalažo po korakih (urejevalnik, »Embalaža tega koraka«); do takrat delujejo kot prej.
@@ -33,12 +34,10 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 - [ ] Jaka: preveri uvožene recepte (65, na spletu od 13. 12. 2026): alergene z opozorilom »preveri«, manjkajoče količine. Podvojene surovine so združene; če uvoziš neposredno iz tabele MERITVE (stara imena), se vrnejo – uporabi datoteko za uvoz. V 36 receptih iz Knjige receptur: 1 ml = 1 g, brez časov in strojev. Datoteka `lokalni-podatki/uvoz-vsi-recepti.xlsx` (ni v gitu).
 - [ ] Jaka: dopolni v urejevalniku: embalažo (teža, kupec), manjkajoče količine, zasedeno kapaciteto pri korakih s strojem.
 - [ ] Uvoz cen surovin iz tabele RVC (CSV/XLSX): pozneje, ko bo tabela urejena.
-- [ ] Samodejni prevod receptov ob shranjevanju (programer nastavi ključ prevajalske storitve).
 - [ ] Sporočila o napakah s strežnika in izvozi CSV so samo v slovenščini.
 
 ## Na kaj paziti
 
-- Če admin doda ali premakne korake recepta, preveri prevode (vezani so na vrstni red korakov).
 - Potisna obvestila: koda je objavljena, migracija 026 je zagnana (16. 12.). Manjkajo ključi v Vercelu, urnik v Supabase in Redeploy (`PREDAJA.md`, razdelek 8); Vercel projekt je v programerjevem računu (Jakov nima dostopa); Matej je 16. 12. dobil mail s prošnjo, čaka se odgovor. Potem preizkus na pravem telefonu.
 - 13. 12. 2026: spletni plan je obvisel na »Nalagam …«. Izklopljeno cevljenje poizvedb (`postgres/povezava.ts`), vzrok še ni potrjen. Če se ponovi: dnevniki na Vercelu in Supabase.
 - Predaja programerju: `PREDAJA.md`.

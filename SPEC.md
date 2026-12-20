@@ -229,7 +229,9 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 
 - Vsak uporabnik si v nastavitvah izbere svoj jezik: **slovenščina (sl) in angleščina (en)**. (Hindijščina je bila sprva načrtovana; Jaka jo je 9. 12. 2026 umaknil.)
 - Prevedeni so vmesnik **in vsebina receptov** (imena sestavin, koraki, KKT, pripomočki).
-- Admin piše recept v slovenščini; ob shranjevanju se samodejno prevede v ostale jezike; admin lahko prevod popravi.
+- Admin piše recept v slovenščini; angleški prevod naredi vgrajeni prevajalnik Chroma na računalniku (Recepti → »Prevedi v angleščino«, pozneje sam ob odprtju Receptov) in ga shrani, zato ga vidijo vsi telefoni (Jaka, 20. 12. 2026). Prevedejo se samo prazna polja; admin lahko prevod popravi. Prevod s spremenjeno številko ali spremenljivko se ne shrani.
+- Prevod je vezan na slovensko besedilo: če se vrstni red korakov spremeni, gre z njim; če se besedilo spremeni, se prevede znova.
+- Seznam receptov je razdeljen v zložljive skupine po kategoriji; iskanje išče čez vse skupine.
 - Številke in količine se ne prevajajo.
 - Če prevoda ni, se prikaže slovenščina.
 

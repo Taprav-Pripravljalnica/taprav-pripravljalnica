@@ -126,7 +126,7 @@ Nove spremembe sheme: dodaj novo datoteko v `supabase/migrations/` (ne spreminja
 
 ## 6. Znano, a še ni narejeno (za kasneje)
 
-- **Samodejni prevod receptov** ob shranjevanju (Dopolnilo 2) – rabi prevajalsko storitev (npr. Claude API ali DeepL) in ključ v Vercelu. Do takrat admin prevode vpiše ročno (Recepti → recept → »Prevodi«). Mesto za priklop: `shraniRecept` v `src/lib/recepti-streznik.ts`.
+- **Samodejni prevod receptov** naredi Chrome na adminovem računalniku (vgrajeni `Translator`, brez ključa; `recepti/prevajanje.tsx`) in ga shrani v `recepti.prevodi` in `surovine.prevodi`. Na strežniku ni treba nastaviti ničesar. Drugi brskalniki in telefon prevajanja ne ponudijo, prevode samo prikažejo.
 - **Realtime**: zdaj se plan osveži vsakih 10 s (`osvezevalec.tsx`). Supabase Realtime bi zahteval politike RLS za branje – premisliti.
 - Sporočila o napakah s strežnika so samo v slovenščini; izvozi CSV so v slovenščini.
 - Cene surovin: tabela `surovine_cene` obstaja, uporabniškega vmesnika še ni.
