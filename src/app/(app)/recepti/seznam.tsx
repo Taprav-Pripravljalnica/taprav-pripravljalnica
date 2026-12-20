@@ -12,11 +12,14 @@ type Vrstica = { id: string; stevilka: number | null; ime: string; kategorija: s
 /** Odprte skupine ostanejo odprte ob vrnitvi z recepta; spreminja se samo v brskalniku (onToggle). */
 const odprte = new Set<string>();
 
+/** Ključ skupine neaktivnih receptov (ne more se ujemati z imenom kategorije). */
+const NEAKTIVNO = "\u0000neaktivno";
+
 const mreza = "flex flex-col gap-3 lg:grid lg:grid-cols-2 2xl:grid-cols-3";
 
-function Kartica({ r, kategorija }: { r: Vrstica; kategorija: boolean }) {
+function Kartica({ r, kategorija, vNeaktivnih = false }: { r: Vrstica; kategorija: boolean; vNeaktivnih?: boolean }) {
   const B = useB();
-  const podnaslov = [kategorija ? r.kategorija : null, r.aktiven ? null : B.recepti.neaktiven].filter(Boolean).join(" · ");
+  const podnaslov = [kategorija ? r.kategorija : null, r.aktiven || vNeaktivnih ? null : B.recepti.neaktiven].filter(Boolean).join(" · ");
   return (
     <Link
       href={`/recepti/${r.id}`}
@@ -45,11 +48,12 @@ export function SeznamReceptov({ recepti }: { recepti: Vrstica[] }) {
   const skupine = new Map<string, Vrstica[]>();
   if (!iscemo)
     for (const r of recepti) {
-      const k = r.kategorija?.trim() || "";
+      const k = r.aktiven ? r.kategorija?.trim() || "" : NEAKTIVNO;
       skupine.set(k, [...(skupine.get(k) ?? []), r]);
     }
-  // brez kategorije zadnji
-  const urejene = [...skupine].sort(([a], [b]) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b, B.locale)));
+  // brez kategorije predzadnji, neaktivno zadnje
+  const teza = (k: string) => (k === NEAKTIVNO ? 2 : k === "" ? 1 : 0);
+  const urejene = [...skupine].sort(([a], [b]) => teza(a) - teza(b) || a.localeCompare(b, B.locale));
 
   return (
     <>
@@ -87,13 +91,13 @@ export function SeznamReceptov({ recepti }: { recepti: Vrstica[] }) {
             >
               <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 text-xl font-bold [&::-webkit-details-marker]:hidden">
                 <ChevronRight size={24} className="shrink-0 text-gray-500 transition-transform group-open:rotate-90" />
-                <span className="flex-1">{k || B.recepti.ostalo}</span>
+                <span className="flex-1">{k === NEAKTIVNO ? B.recepti.skupinaNeaktivno : k || B.recepti.ostalo}</span>
                 <span className="text-lg font-normal text-gray-600">{seznam.length}</span>
               </summary>
               <ul className={`${mreza} pb-4`}>
                 {seznam.map((r) => (
                   <li key={r.id}>
-                    <Kartica r={r} kategorija={false} />
+                    <Kartica r={r} kategorija={k === NEAKTIVNO} vNeaktivnih={k === NEAKTIVNO} />
                   </li>
                 ))}
               </ul>

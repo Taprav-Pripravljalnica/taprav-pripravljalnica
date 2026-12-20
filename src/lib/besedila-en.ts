@@ -113,6 +113,7 @@ export const en: DelniPrevod = {
     isci: "Search recipes …",
     niZadetkov: "No results.",
     neaktiven: "inactive",
+    skupinaNeaktivno: "Inactive",
     ostalo: "Other",
     nazaj: "All recipes",
     kolicina: "Quantity",
