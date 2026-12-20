@@ -1,7 +1,9 @@
 import "server-only";
 import { podatki } from "@/lib/podatki";
 import type { CiljZaloge, PlanNaloga, Recept, Skladisce, Surovina, Uporabnik } from "@/lib/podatki/tipi";
-import { danes, dodajDni } from "@/lib/datum";
+import { danes, danVTednu, dodajDni, zacetekTedna } from "@/lib/datum";
+import { izracunajCilj, type IzracunCilja, type OknoIzdelave } from "@/lib/cilj-izdelka";
+import { preracunaj } from "@/lib/preracun";
 import { ciklicniPredlog, datumiTerminov, predlogSarz, type CiklicniPredlog, type SerijaPredloga } from "@/lib/vrste-nalog";
 import { preberiCikel, zagotoviFiksne } from "@/lib/plan-streznik";
 import { imaPravico } from "@/lib/pravice";
@@ -83,33 +85,102 @@ export async function zalogaZdaj(prevedi: (r: Recept) => Promise<Recept> = async
 }
 
 export interface IzdelekSCiljem extends IzdelekZaloge {
-  cilj: CiljZaloge | null;
+  cilj: CiljZaloge | null; // cilj = »največ na zalogi« (prostor); 0 = brez omejitve
   manjka: number; // do cilja
-  nujno: boolean; // pod minimumom
+  nujno: boolean; // zmanjka, preden ga je mogoče narediti (s porabo); sicer pod minimumom
   povprecje: number | null; // tedenske izdaje zadnjih 4 tednov
   predlog: ReturnType<typeof predlogCilja>;
   najvec: number | null; // poraba v roku uporabe; null, če je ni mogoče izračunati
-  /** Dodatni kosi do cilja zaradi zaprtja v naslednjem tednu (0 = brez zaprtja). */
+  /** Dodatni kosi do cilja zaradi zaprtja v naslednjem tednu (0 = brez zaprtja; pri izračunu iz porabe vedno 0). */
   zaradiZaprtja: number;
+  izracunanCilj: number | null; // iz porabe, roka in prostora; null brez vpisane porabe
+  zdrziDo: string | null; // zadnji dan zaloge brez nove izdelave; null = zdrži do konca obdobja
+  izdelave: OknoIzdelave[]; // okna izdelav recepta (enaka pri vseh embalažah recepta)
+  stalniDnevi: number[]; // dnevi v tednu (1 = ponedeljek) aktivnih tedenskih stalnih nalog recepta
+}
+
+/** Zadnji dan, ki ga mora zaloga pokriti: nedelja naslednjega tedna, podaljšana do dneva pred prvim delovnim dnem. */
+export function konecObdobja(dan: string, delovni: (d: string) => boolean): string {
+  let konec = dodajDni(zacetekTedna(dan), 13);
+  for (let i = 0; i < 60 && !delovni(dodajDni(konec, 1)); i++) konec = dodajDni(konec, 1);
+  return konec;
 }
 
 /** Zaloga izdelkov s cilji, manjkom in predlogi (Dopolnilo 3 E). */
 export async function cilji(prevedi?: (r: Recept) => Promise<Recept>): Promise<IzdelekSCiljem[]> {
   const p = await podatki();
-  const [izdelki, vnosi, izdaje, nastavitve, zaprti] = await Promise.all([
+  const dan = danes();
+  const [izdelki, vnosi, izdaje, nastavitve, zaprti, fiksne] = await Promise.all([
     zalogaZdaj(prevedi),
     p.cilji(),
     p.seznamIzdaj(),
     p.nastavitve(),
-    zaprtiNaOknu(p, danes(), dodajDni(danes(), 40)),
+    zaprtiNaOknu(p, dan, dodajDni(dan, 90)),
+    p.seznamFiksnih(),
   ]);
   const poKljucu = new Map(vnosi.map((c) => [kljucIzdelka(c.receptId, c.embalazaKljuc), c]));
-  const povprecja = povprecjeIzdaj(izdaje, danes());
-  const { delovniDnevi = [1, 2, 3, 4, 5] } = nastavitve;
-  const dniZaprtja = delovniDniZaprtja(zaprti, danes(), delovniDnevi);
+  const povprecja = povprecjeIzdaj(izdaje, dan);
+  const { delovniDnevi = [1, 2, 3, 4, 5], opozoriloRokDni = 2 } = nastavitve;
+  const dniZaprtja = delovniDniZaprtja(zaprti, dan, delovniDnevi);
+  const delovni = (d: string) => delovniDnevi.includes(danVTednu(d)) && !zaprti.has(d);
+  const konec = konecObdobja(dan, delovni);
+  const dnevi: string[] = [];
+  for (let d = dodajDni(dan, 1); d <= konec; d = dodajDni(d, 1)) if (delovni(d)) dnevi.push(d);
+
+  // že planirano nedokončano delo (kosi po embalaži), od danes naprej
+  const receptiSPorabo = new Set(izdelki.filter((i) => poKljucu.get(i.kljuc)?.poraba != null).map((i) => i.receptId));
+  const naloge = (await p.planNaloge(dan, konec)).filter((n) => !n.arhivirano && n.status !== "koncano" && !n.vrsta && n.receptId && receptiSPorabo.has(n.receptId));
+  const polni = await p.receptiPoIdih([...new Set(naloge.map((n) => n.receptId!))]);
+  const planirano = new Map<string, { datum: string; kosi: Record<string, number> }[]>();
+  for (const n of naloge) {
+    const r = polni.get(n.receptId!);
+    if (!r) continue;
+    const kosi = Object.fromEntries(preracunaj(r, n.narocilo ?? { nacin: "sarze", sarze: 1, kosi: {} }).embalaza.map((e) => [e.kljuc, e.kosi]));
+    planirano.set(n.receptId!, [...(planirano.get(n.receptId!) ?? []), { datum: n.datum, kosi }]);
+  }
+
+  const izracuni = new Map<string, IzracunCilja>();
+  for (const receptId of receptiSPorabo) {
+    const svoji = izdelki.filter((i) => i.receptId === receptId);
+    izracuni.set(
+      receptId,
+      izracunajCilj({
+        dan,
+        konec,
+        dnevi,
+        rokDni: svoji[0].rokDni,
+        rezervaDni: opozoriloRokDni,
+        planirano: planirano.get(receptId) ?? [],
+        embalaze: svoji.map((i) => {
+          const c = poKljucu.get(i.kljuc);
+          return { kljuc: i.embalazaKljuc, stanje: i.stanje, porabaTeden: c?.poraba ?? null, najvec: c?.cilj ?? 0, vSkatli: i.vSkatli };
+        }),
+      }),
+    );
+  }
+
   return izdelki.map((i) => {
     const cilj = poKljucu.get(i.kljuc) ?? null;
     const povprecje = povprecja.get(i.kljuc) ?? null;
+    const stalniDnevi = [...new Set(fiksne.filter((f) => f.aktivna && !f.tedenCikla && f.receptId === i.receptId).map((f) => f.danVTednu))].sort();
+    const izracun = izracuni.get(i.receptId);
+    const izracunanCilj = izracun?.cilji[i.embalazaKljuc] ?? null;
+    if (izracun && izracunanCilj !== null) {
+      return {
+        ...i,
+        cilj,
+        povprecje,
+        manjka: Math.max(0, izracunanCilj - i.stanje),
+        nujno: !!izracun.izdelave[0]?.nujno,
+        predlog: cilj && predlogCilja(cilj, povprecje ?? undefined),
+        najvec: najvecjiCilj(cilj?.poraba, i.rokDni),
+        zaradiZaprtja: 0,
+        izracunanCilj,
+        zdrziDo: izracun.zdrziDo[i.embalazaKljuc],
+        izdelave: izracun.izdelave,
+        stalniDnevi,
+      };
+    }
     const poraba = cilj?.poraba ?? povprecje;
     const najvec = najvecjiCilj(poraba, i.rokDni);
     // pred zaprtjem večja zaloga: dnevna poraba × zaprti delovni dnevi, a ne čez rok uporabe
@@ -123,6 +194,10 @@ export async function cilji(prevedi?: (r: Recept) => Promise<Recept>): Promise<I
       predlog: cilj && predlogCilja(cilj, povprecje ?? undefined),
       najvec,
       zaradiZaprtja,
+      izracunanCilj: null,
+      zdrziDo: null,
+      izdelave: izracun?.izdelave ?? [],
+      stalniDnevi,
     };
   });
 }
@@ -142,7 +217,7 @@ export async function shraniCilj(u: Uporabnik, kljuc: string, vpisano: { cilj: s
   if (![cilj, minimum].every((n) => Number.isInteger(n) && n >= 0 && n <= 100_000)) {
     throw new NapakaZaloge("Vpiši cela števila od 0 do 100000.");
   }
-  if (minimum > cilj) throw new NapakaZaloge("Minimalna zaloga ne sme biti večja od ciljne.");
+  if (cilj > 0 && minimum > cilj) throw new NapakaZaloge("Minimalna zaloga ne sme biti večja od največje zaloge.");
   const poraba = String(vpisano.poraba ?? "").trim() ? stevilo(vpisano.poraba) : null;
   if (poraba !== null && !(poraba >= 0 && poraba <= 100_000)) throw new NapakaZaloge("Poraba mora biti število, npr. 12,5.");
   await (await podatki()).shraniCilj(

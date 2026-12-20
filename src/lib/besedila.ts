@@ -743,8 +743,15 @@ export const sl = {
   cilji: {
     naslov: "Ciljna zaloga",
     opis: "Koliko izdelkov želimo imeti po obhodu",
-    pojasnilo: "Količine so v enotah embalaže. Pod minimalno zalogo je nujno. Tedenska poraba ni obvezna.",
-    polja: { cilj: "Cilj", minimum: "Minimum", poraba: "Poraba / teden" },
+    pojasnilo:
+      "Količine so v enotah embalaže. Vpiši, koliko se porabi na teden in koliko gre največ na zalogo. Cilj, kdaj in koliko delati izračuna aplikacija iz porabe, roka uporabe in prostora. Brez vpisane porabe velja največja zaloga kot cilj.",
+    polja: { najvec: "Največ na zalogi", poraba: "Poraba / teden" },
+    cilj: (n: number) => `Cilj: ${n.toLocaleString("sl-SI")}`,
+    zdrziDo: (dan: string) => `zdrži do: ${dan}`,
+    zdrziVse: "zdrži do konca naslednjega tedna",
+    izdelava: (okna: string) => `izdelava: ${okna}`,
+    stalno: (dnevi: string) => `stalno: ${dnevi}`,
+    dnevi: ["pon", "tor", "sre", "čet", "pet", "sob", "ned"],
     shrani: "Shrani",
     nujno: "nujno",
     manjka: (n: number) => `manjka ${n} do cilja`,

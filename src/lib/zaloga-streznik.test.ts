@@ -124,12 +124,21 @@ describe("ciljna zaloga (strežnik)", () => {
     const jaka = u.find((x) => x.vloga === "admin")!;
     const ana = u.find((x) => x.ime === "Ana")!;
     const { kljuc, stanje } = (await zs.cilji())[0];
-    const vnos = { cilj: String(stanje + 10), minimum: String(stanje + 1), poraba: "7,5" };
+    const vnos = { cilj: String(stanje + 10), minimum: String(stanje + 1), poraba: "" };
 
     await expect(zs.shraniCilj(ana, kljuc, vnos)).rejects.toThrow(/admin/);
-    await expect(zs.shraniCilj(jaka, kljuc, { ...vnos, cilj: "0" })).rejects.toThrow(/večja/);
+    await expect(zs.shraniCilj(jaka, kljuc, { ...vnos, minimum: String(stanje + 20) })).rejects.toThrow(/večja/);
+    await zs.shraniCilj(jaka, kljuc, { ...vnos, cilj: "0" }); // 0 = brez omejitve: minimum je lahko poljuben
     await zs.shraniCilj(jaka, kljuc, vnos);
-    expect((await zs.cilji()).find((i) => i.kljuc === kljuc)).toMatchObject({ manjka: 10, nujno: true, cilj: { poraba: 7.5 } });
+    // brez porabe velja stari način: do cilja, nujno pod minimumom
+    expect((await zs.cilji()).find((i) => i.kljuc === kljuc)).toMatchObject({ manjka: 10, nujno: true, izracunanCilj: null });
+    // s porabo cilj izračuna aplikacija; vpisani cilj je največja zaloga
+    await zs.shraniCilj(jaka, kljuc, { ...vnos, poraba: "7,5" });
+    const izracunan = (await zs.cilji()).find((i) => i.kljuc === kljuc)!;
+    expect(izracunan).toMatchObject({ cilj: { poraba: 7.5 }, zaradiZaprtja: 0 });
+    expect(izracunan.izracunanCilj).toBeGreaterThan(0);
+    expect(izracunan.izracunanCilj).toBeLessThanOrEqual(stanje + 10);
+    expect(izracunan.manjka).toBe(Math.max(0, izracunan.izracunanCilj! - stanje));
     await expect(zs.odgovoriNaPredlog(jaka, kljuc, true)).rejects.toThrow(/Predloga ni/);
   });
 });

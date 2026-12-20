@@ -4,17 +4,23 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useB } from "@/components/jezik";
 import type { IzdelekSCiljem } from "@/lib/zaloga-streznik";
-import { vOklepaju } from "@/lib/pakiranje";
+import { PoljeSkatle } from "@/components/polje-skatle";
+import { danVTednu, imeDneva } from "@/lib/datum";
+import { razdeli, sestavi, vOklepaju } from "@/lib/pakiranje";
 import { predlogAkcija, shraniCiljAkcija } from "./akcije";
 
 export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
   const B = useB();
   const router = useRouter();
+  const najvec0 = i.cilj?.cilj ?? 0;
+  const delitev = i.vSkatli && najvec0 ? razdeli(najvec0, i.vSkatli) : null;
   const [vpisano, setVpisano] = useState({
-    cilj: String(i.cilj?.cilj || ""),
-    minimum: String(i.cilj?.minimum || ""),
+    // pri škatlah je `najvec` »posamezno«, škatle so posebej
+    najvec: String((delitev ? delitev.ostanek : najvec0) || ""),
     poraba: String(i.cilj?.poraba ?? "").replace(".", ","),
   });
+  const [skatle, setSkatle] = useState(delitev ? String(delitev.skatel || "") : "");
+  const imeD = (d: number) => B.cilji.dnevi[d - 1];
   const [napaka, setNapaka] = useState<string | null>(null);
   const [poteka, zacni] = useTransition();
 
@@ -40,25 +46,65 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
         className="flex flex-wrap items-end gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          poslji(() => shraniCiljAkcija(i.kljuc, vpisano));
+          const cilj = i.vSkatli ? sestavi(skatle, vpisano.najvec, i.vSkatli) : vpisano.najvec;
+          // minimum z zaslona izgine, shranjena vrednost ostane (ne višja od nove največje zaloge, da se da shraniti)
+          const minimum = String(Math.min(i.cilj?.minimum ?? 0, Number(cilj) > 0 ? Number(cilj) : Infinity));
+          poslji(() => shraniCiljAkcija(i.kljuc, { cilj, minimum, poraba: vpisano.poraba }));
         }}
       >
-        {(["cilj", "minimum", "poraba"] as const).map((polje) => (
-          <label key={polje} className="flex min-w-24 flex-1 flex-col">
-            <span className="text-base text-gray-700">{B.cilji.polja[polje]}</span>
+        <label className="flex min-w-24 flex-1 flex-col">
+          <span className="text-base text-gray-700">{B.cilji.polja.poraba}</span>
+          <input
+            inputMode="decimal"
+            value={vpisano.poraba}
+            onChange={(e) => setVpisano({ ...vpisano, poraba: e.target.value })}
+            className="h-12 w-full rounded-xl border-2 border-gray-300 text-center text-2xl font-bold"
+          />
+        </label>
+        {i.vSkatli ? (
+          <div className="flex min-w-48 flex-[2] flex-col">
+            <span className="text-base text-gray-700">{B.cilji.polja.najvec}</span>
+            <PoljeSkatle
+              vSkatli={i.vSkatli}
+              stanje={najvec0}
+              skatle={skatle}
+              ostanek={vpisano.najvec}
+              onChange={(s, o) => {
+                setSkatle(s);
+                setVpisano({ ...vpisano, najvec: o });
+              }}
+            />
+          </div>
+        ) : (
+          <label className="flex min-w-24 flex-1 flex-col">
+            <span className="text-base text-gray-700">{B.cilji.polja.najvec}</span>
             <input
-              inputMode={polje === "poraba" ? "decimal" : "numeric"}
-              value={vpisano[polje]}
-              onChange={(e) => setVpisano({ ...vpisano, [polje]: e.target.value })}
+              inputMode="numeric"
+              value={vpisano.najvec}
+              onChange={(e) => setVpisano({ ...vpisano, najvec: e.target.value })}
               className="h-12 w-full rounded-xl border-2 border-gray-300 text-center text-2xl font-bold"
             />
           </label>
-        ))}
+        )}
         <button disabled={poteka} className="h-12 rounded-xl bg-green-800 px-4 font-bold text-white disabled:opacity-40">
           {B.cilji.shrani}
         </button>
       </form>
-      {i.cilj && i.najvec !== null && i.cilj.cilj > i.najvec && (
+      {i.izracunanCilj !== null && (
+        <p className="flex flex-wrap gap-x-3 text-gray-800">
+          <b>{B.cilji.cilj(i.izracunanCilj)}{vOklepaju(i.izracunanCilj, i.vSkatli, B.skatle)}</b>
+          <span>{i.zdrziDo ? B.cilji.zdrziDo(imeDneva(i.zdrziDo, true, B.locale)) : B.cilji.zdrziVse}</span>
+          {i.izdelave.length > 0 && (
+            <span>
+              {B.cilji.izdelava(
+                i.izdelave.map((o) => (o.od === o.do_ ? imeD(danVTednu(o.od)) : `${imeD(danVTednu(o.od))}–${imeD(danVTednu(o.do_))}`)).join(", "),
+              )}
+            </span>
+          )}
+        </p>
+      )}
+      {i.stalniDnevi.length > 0 && <p className="text-gray-800">{B.cilji.stalno(i.stalniDnevi.map(imeD).join(", "))}</p>}
+      {i.izracunanCilj === null && i.cilj && i.najvec !== null && i.cilj.cilj > i.najvec && (
         <p className="rounded-lg bg-amber-100 p-2 font-semibold text-amber-900">{B.cilji.prevec(i.rokDni!, i.najvec)}</p>
       )}
       {i.predlog && (

@@ -709,8 +709,15 @@ export const en: DelniPrevod = {
   cilji: {
     naslov: "Target stock",
     opis: "How much of each product we want after a stock round",
-    pojasnilo: "Quantities are in packaging units. Below minimum stock is urgent. Weekly use is optional.",
-    polja: { cilj: "Target", minimum: "Minimum", poraba: "Use / week" },
+    pojasnilo:
+      "Quantities are in packaging units. Enter how much is used per week and the most that fits in storage. The app works out the target and when and how much to make from use, shelf life and space. Without use, the maximum stock is the target.",
+    polja: { najvec: "Most in stock", poraba: "Use / week" },
+    cilj: (n: number) => `Target: ${n.toLocaleString("en-GB")}`,
+    zdrziDo: (dan: string) => `lasts until: ${dan}`,
+    zdrziVse: "lasts until the end of next week",
+    izdelava: (okna: string) => `make: ${okna}`,
+    stalno: (dnevi: string) => `fixed: ${dnevi}`,
+    dnevi: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     shrani: "Save",
     nujno: "urgent",
     manjka: (n: number) => `${n} short of target`,
