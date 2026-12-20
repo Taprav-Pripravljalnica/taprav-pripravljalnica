@@ -9,9 +9,9 @@ export default async function NovaNaloga({ searchParams }: PageProps<"/plan/nova
   await zahtevajAdmina();
   const { datum, recept, nazaj } = await searchParams;
   const p = await podatki();
-  const recepti = (
-    await Promise.all((await p.seznamReceptov()).filter((r) => r.aktiven).map((r) => p.receptPoId(r.id)))
-  ).filter((r): r is Recept => !!r);
+  const aktivni = (await p.seznamReceptov()).filter((r) => r.aktiven);
+  const polni = await p.receptiPoIdih(aktivni.map((r) => r.id));
+  const recepti = aktivni.map((r) => polni.get(r.id)).filter((r): r is Recept => !!r);
 
   return (
     <section className="flex flex-col gap-4">

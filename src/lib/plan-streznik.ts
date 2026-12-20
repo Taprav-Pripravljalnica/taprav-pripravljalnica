@@ -161,10 +161,15 @@ export async function zagotoviFiksne(u: Uporabnik | null, od: string, do_: strin
   const veljaTeden = (f: FiksnaNaloga, d: string) => !f.tedenCikla || (!!cikel && tedenCikla(d, cikel) === f.tedenCikla);
   const zaprti = await zaprtiNaOknu(p, od, zadnji); // na zaprte dneve se fiksne naloge ne dodajo
   let dodanih = 0;
-  for (let d = od < danesDatum ? danesDatum : od; d <= zadnji; d = dodajDni(d, 1)) {
+  const prvi = od < danesDatum ? danesDatum : od;
+  if (prvi > zadnji) return 0;
+  // že dodane (tudi arhivirane in prestavljene) preskočimo; podvajanje prepreči tudi baza
+  const ze = await p.fiksneNaDneh(prvi, zadnji);
+  for (let d = prvi; d <= zadnji; d = dodajDni(d, 1)) {
     if (zaprti.has(d)) continue;
     const dan = danVTednu(d);
     for (const f of fiksne.filter((x) => x.danVTednu === dan && veljaTeden(x, d))) {
+      if (ze.has(`${f.id}|${d}`)) continue;
       if (await p.dodajIzFiksne(f, d)) dodanih++;
     }
   }

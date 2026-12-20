@@ -55,8 +55,10 @@ export async function zalogaZdaj(prevedi: (r: Recept) => Promise<Recept> = async
   const [{ stetja, proizvodnja, izdaje }, povzetki] = await Promise.all([gibanjaIzdelkov(), p.seznamReceptov()]);
   const stanja = zalogaIzdelkov(stetja, proizvodnja, izdaje);
   const rezultat: IzdelekZaloge[] = [];
-  for (const povzetek of povzetki.filter((x) => x.aktiven)) {
-    const surov = await p.receptPoId(povzetek.id);
+  const aktivni = povzetki.filter((x) => x.aktiven);
+  const polni = await p.receptiPoIdih(aktivni.map((x) => x.id));
+  for (const povzetek of aktivni) {
+    const surov = polni.get(povzetek.id);
     if (!surov) continue;
     const r = await prevedi(surov);
     for (const e of r.embalaza) {
@@ -92,11 +94,17 @@ export interface IzdelekSCiljem extends IzdelekZaloge {
 /** Zaloga izdelkov s cilji, manjkom in predlogi (Dopolnilo 3 E). */
 export async function cilji(prevedi?: (r: Recept) => Promise<Recept>): Promise<IzdelekSCiljem[]> {
   const p = await podatki();
-  const [izdelki, vnosi, izdaje] = await Promise.all([zalogaZdaj(prevedi), p.cilji(), p.seznamIzdaj()]);
+  const [izdelki, vnosi, izdaje, nastavitve, zaprti] = await Promise.all([
+    zalogaZdaj(prevedi),
+    p.cilji(),
+    p.seznamIzdaj(),
+    p.nastavitve(),
+    zaprtiNaOknu(p, danes(), dodajDni(danes(), 40)),
+  ]);
   const poKljucu = new Map(vnosi.map((c) => [kljucIzdelka(c.receptId, c.embalazaKljuc), c]));
   const povprecja = povprecjeIzdaj(izdaje, danes());
-  const { delovniDnevi = [1, 2, 3, 4, 5] } = await p.nastavitve();
-  const dniZaprtja = delovniDniZaprtja(await zaprtiNaOknu(p, danes(), dodajDni(danes(), 40)), danes(), delovniDnevi);
+  const { delovniDnevi = [1, 2, 3, 4, 5] } = nastavitve;
+  const dniZaprtja = delovniDniZaprtja(zaprti, danes(), delovniDnevi);
   return izdelki.map((i) => {
     const cilj = poKljucu.get(i.kljuc) ?? null;
     const povprecje = povprecja.get(i.kljuc) ?? null;
@@ -166,8 +174,10 @@ export async function predlogiPlana(): Promise<Map<string, PredlogNaloge>> {
   const zaprti = await zaprtiNaOknu(p, dan, dodajDni(dan, 60));
   const ciklicni = new Set((await p.seznamFiksnih()).filter((f) => f.aktivna && f.tedenCikla).map((f) => f.receptId));
   // ciklični recepti imajo svoj predlog (predlogiCikla)
-  for (const receptId of new Set(izdelki.filter((i) => i.manjka > 0 && !ciklicni.has(i.receptId)).map((i) => i.receptId))) {
-    const r = await p.receptPoId(receptId);
+  const idji = [...new Set(izdelki.filter((i) => i.manjka > 0 && !ciklicni.has(i.receptId)).map((i) => i.receptId))];
+  const polni = await p.receptiPoIdih(idji);
+  for (const receptId of idji) {
+    const r = polni.get(receptId);
     if (!r) continue;
     const manjka = Object.fromEntries(izdelki.filter((i) => i.receptId === receptId).map((i) => [i.embalazaKljuc, i.manjka]));
     const vPlanu = naloge.find((n) => n.receptId === receptId && n.status !== "koncano" && !n.vrsta)?.datum ?? null;
@@ -197,8 +207,10 @@ export async function predlogiCikla(u: Uporabnik): Promise<Map<string, CiklicniP
   if (!vrstice.length) return rezultat;
   const [izdelki, cikel] = await Promise.all([cilji(), preberiCikel()]);
   const prosti = datumiTerminov(cikel.prosti, cikel, dan);
-  for (const receptId of new Set(vrstice.map((f) => f.receptId!))) {
-    const r = await p.receptPoId(receptId);
+  const idji = [...new Set(vrstice.map((f) => f.receptId!))];
+  const polni = await p.receptiPoIdih(idji);
+  for (const receptId of idji) {
+    const r = polni.get(receptId);
     if (!r?.aktiven) continue;
     const svoje = vrstice.filter((f) => f.receptId === receptId).map((f) => ({ id: f.id, teden: f.tedenCikla!, dan: f.danVTednu, narocilo: f.narocilo }));
     const termini = datumiTerminov(svoje, cikel, dan);

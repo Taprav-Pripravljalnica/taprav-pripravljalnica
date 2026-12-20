@@ -12,9 +12,9 @@ export default async function CikelStran() {
   const B = await besedila();
   await zahtevajAdmina();
   const p = await podatki();
-  const recepti = (
-    await Promise.all((await p.seznamReceptov()).filter((r) => r.aktiven).map((r) => p.receptPoId(r.id)))
-  ).filter((r): r is Recept => !!r);
+  const aktivni = (await p.seznamReceptov()).filter((r) => r.aktiven);
+  const polni = await p.receptiPoIdih(aktivni.map((r) => r.id));
+  const recepti = aktivni.map((r) => polni.get(r.id)).filter((r): r is Recept => !!r);
   const cikel = await preberiCikel();
   const naloge = (await p.seznamFiksnih()).filter((f) => f.tedenCikla).map((f) => {
     const r = recepti.find((x) => x.id === f.receptId);

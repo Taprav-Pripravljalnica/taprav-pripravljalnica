@@ -64,9 +64,8 @@ export async function pregledPrometa(u: Uporabnik, f: FilterPrometa) {
   // Imena izdelkov (tudi arhiviranih receptov, ki so bili izdani)
   const imena = new Map<string, string>();
   for (const v of c.vrstice) imena.set(`${v.receptId}|${v.embalazaKljuc}`, `${v.recept} · ${v.embalaza}`);
-  for (const id of new Set([...izdaje.map((i) => i.receptId), ...narejeno.map((n) => n.receptId)])) {
-    const r = await p.receptPoId(id);
-    if (!r) continue;
+  const polni = await p.receptiPoIdih([...new Set([...izdaje.map((i) => i.receptId), ...narejeno.map((n) => n.receptId)])]);
+  for (const [id, r] of polni) {
     for (const e of r.embalaza) if (!imena.has(`${id}|${e.kljuc}`)) imena.set(`${id}|${e.kljuc}`, `${r.ime} · ${e.ime}`);
   }
   const kupci = new Map(c.kupci.map((k) => [k.id, k.ime]));

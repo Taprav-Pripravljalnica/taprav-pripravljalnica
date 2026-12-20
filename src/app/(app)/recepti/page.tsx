@@ -1,8 +1,8 @@
-import { vJeziku } from "@/lib/prevod-streznik";
 import Link from "next/link";
+import { Prevajanje } from "./prevajanje";
 import { SeznamReceptov } from "./seznam";
 import { Plus } from "lucide-react";
-import { besedila } from "@/lib/jezik";
+import { besedila, trenutniJezik } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
 import { zahtevajPrijavo } from "@/lib/seja";
 
@@ -11,15 +11,13 @@ export default async function Recepti() {
   const u = await zahtevajPrijavo("/recepti");
   const vsi = await (await podatki()).seznamReceptov();
   const vidni = u.vloga === "admin" ? vsi : vsi.filter((r) => r.aktiven);
-  // Imena v jeziku osebe
-  const p = await podatki();
-  const recepti = await Promise.all(
-    vidni.map(async (r) => {
-      const polni = await p.receptPoId(r.id);
-      const v = polni ? await vJeziku(polni) : null;
-      return { ...r, ime: v?.ime ?? r.ime, kategorija: v?.kategorija ?? r.kategorija };
-    }),
-  );
+  // Imena v jeziku osebe (iz povzetka; prazen prevod pomeni slovenščino)
+  const jezik = await trenutniJezik();
+  const ali = (prevod: string | undefined, izvirnik: string) => (prevod && prevod.trim() ? prevod : izvirnik);
+  const recepti = vidni.map((r) => {
+    const pr = jezik === "sl" ? undefined : r.prevodi?.[jezik];
+    return { ...r, ime: ali(pr?.ime, r.ime), kategorija: r.kategorija ? ali(pr?.kategorija, r.kategorija) : r.kategorija };
+  });
 
   return (
     <section className="flex flex-col gap-4">
@@ -34,6 +32,7 @@ export default async function Recepti() {
           </Link>
         )}
       </div>
+      {u.vloga === "admin" && <Prevajanje />}
       {recepti.length === 0 ? (
         <p className="text-xl text-gray-600">{B.recepti.prazno}</p>
       ) : (

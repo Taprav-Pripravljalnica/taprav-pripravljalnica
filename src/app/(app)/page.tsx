@@ -29,31 +29,32 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
   const ned = dodajDni(pon, 6);
   const jeTaTeden = pon === zacetekTedna(dan);
   await zagotoviFiksne(u, pon, ned, dan);
-  const naloge = await zLastniki(await p.planNaloge(pon, ned));
-  // Neopravljene naloge iz prejšnjih dni (zadnjih 30) so v tem tednu na vrhu kot »nujno«.
-  const zamujene = jeTaTeden
-    ? (await zLastniki(await p.planNaloge(dodajDni(dan, -30), dodajDni(dan, -1)))).filter((n) => n.status !== "koncano")
-    : [];
+  // Neodvisna branja hkrati. Neopravljene naloge iz prejšnjih dni (zadnjih 30) so v tem tednu na vrhu kot »nujno«.
+  const [naloge, zamujeneVse, uporabnikiVsi, nastavitve, zaprtja, opozorila] = await Promise.all([
+    p.planNaloge(pon, ned).then((x) => zLastniki(x)),
+    jeTaTeden ? p.planNaloge(dodajDni(dan, -30), dodajDni(dan, -1)).then((x) => zLastniki(x)) : Promise.resolve([]),
+    u?.vloga === "admin" ? p.seznamUporabnikov() : Promise.resolve([]),
+    p.nastavitve(),
+    p.seznamZaprtij(pon),
+    u ? opozorilaRoka(vJeziku) : Promise.resolve([]),
+  ]);
+  const zamujene = zamujeneVse.filter((n) => n.status !== "koncano");
+  const uporabniki = uporabnikiVsi.filter((x) => x.aktiven);
 
   // Količine kot besedilo (potrebujemo recepte)
+  const idjiReceptov = [...new Set([...naloge, ...zamujene].map((n) => n.receptId).filter((x): x is string => !!x))];
+  const [polniRecepti, posebne] = await Promise.all([p.receptiPoIdih(idjiReceptov), posebneNaloge(u, [...naloge, ...zamujene])]);
   const recepti = new Map(
     await Promise.all(
-      [...new Set([...naloge, ...zamujene].map((n) => n.receptId).filter((x): x is string => !!x))].map(
-        async (id) => {
-          const r = await p.receptPoId(id);
-          return [id, r ? await vJeziku(r) : null] as const;
-        },
-      ),
+      idjiReceptov.map(async (id) => {
+        const r = polniRecepti.get(id);
+        return [id, r ? await vJeziku(r) : null] as const;
+      }),
     ),
   );
-  const uporabniki = u?.vloga === "admin" ? (await p.seznamUporabnikov()).filter((x) => x.aktiven) : [];
-
-  const posebne = await posebneNaloge(u, [...naloge, ...zamujene]);
-  const opozorila = u ? await opozorilaRoka(vJeziku) : [];
 
   // Dvodnevni recept na drugi dan ni »nujno«, ampak današnja (ali prihodnja) naloga z oznako »2. dan«.
-  const { delovniDnevi = [1, 2, 3, 4, 5] } = await p.nastavitve();
-  const zaprtja = await p.seznamZaprtij(pon);
+  const { delovniDnevi = [1, 2, 3, 4, 5] } = nastavitve;
   const zaprti = zaprtiDnevi(zaprtja, dodajDni(dan, -30), dodajDni(ned, 31));
   const nujne: typeof zamujene = [];
   const drugiDnevi: ((typeof naloge)[number] & { drugiDan?: boolean })[] = [];

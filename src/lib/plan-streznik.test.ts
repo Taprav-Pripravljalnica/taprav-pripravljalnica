@@ -155,6 +155,27 @@ describe("tedenski plan in fiksne naloge", () => {
     expect(await plan.zagotoviFiksne(ana, "2028-05-01", "2028-05-07", "2026-12-16")).toBe(0);
   });
 
+  it("ponovni klic za isti teden ne kliče dodajIzFiksne; arhivirana naloga se ne vrne", async () => {
+    const p = await podatki();
+    const od = "2027-01-11";
+    const do_ = "2027-01-17";
+    expect(await plan.zagotoviFiksne(jaka, od, do_, "2026-12-16")).toBe(1);
+    const dodaj = vi.spyOn(p, "dodajIzFiksne");
+    expect(await plan.zagotoviFiksne(jaka, od, do_, "2026-12-16")).toBe(0);
+    expect(dodaj).not.toHaveBeenCalled();
+    const naloga = (await p.planNaloge(od, do_)).find((n) => n.fiksnaNalogaId)!;
+    await p.arhivirajPlanNalogo(naloga.id, jaka.id);
+    expect(await plan.zagotoviFiksne(jaka, od, do_, "2026-12-16")).toBe(0);
+    expect(dodaj).not.toHaveBeenCalled();
+    expect((await p.planNaloge(od, do_)).filter((n) => n.fiksnaNalogaId)).toEqual([]);
+    // brez dni (od > zadnji) se ne bere nič
+    const dnevi = vi.spyOn(p, "fiksneNaDneh");
+    expect(await plan.zagotoviFiksne(jaka, "2026-12-01", "2026-12-10", "2026-12-16")).toBe(0);
+    expect(dnevi).not.toHaveBeenCalled();
+    dodaj.mockRestore();
+    dnevi.mockRestore();
+  });
+
   it("premik nalog: samo admin, naloga v delu ne more na drug dan", async () => {
     const p = await podatki();
     const a = await plan.dodaj(jaka, { datum: "2027-02-01", receptId: null, besedilo: "A", narocilo: null, opomba: "" });

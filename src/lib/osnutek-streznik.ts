@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { podatki } from "@/lib/podatki";
-import type { OsnutekNaloga, PlanNaloga, RazlogOsnutka, ReceptVsebina, Uporabnik } from "@/lib/podatki/tipi";
+import type { OsnutekNaloga, PlanNaloga, RazlogOsnutka, Recept, ReceptVsebina, Uporabnik } from "@/lib/podatki/tipi";
 import { danes, danVTednu, dodajDni, polnocLjubljana, veljavenDatum, zacetekTedna } from "@/lib/datum";
 import { dodaj, zagotoviFiksne } from "@/lib/plan-streznik";
 import { stanjeUrnika, zabeleziPrivzetega } from "@/lib/vloge-streznik";
@@ -45,23 +45,22 @@ async function okolje(od: string, ned: string, receptIds: Iterable<string> = [])
   // teden nazaj zaradi dvodnevnih nalog, ki se nadaljujejo v ta teden
   const vse = (await p.planNaloge(dodajDni(od, -7), ned)).filter((n) => !n.vrsta);
   const naloge = vse.filter((n) => n.datum >= od);
-  const recepti = new Map<string, ReceptVsebina>();
-  for (const id of new Set([...receptIds, ...vse.map((n) => n.receptId).filter((x): x is string => !!x)])) {
-    const r = await p.receptPoId(id);
-    if (r) recepti.set(id, r);
-  }
-  const s = await stanjeUrnika(p);
-  const oprema = await p.seznamOpreme();
+  const [recepti, s, oprema, nastavitve, zaprti] = await Promise.all([
+    p.receptiPoIdih([...new Set([...receptIds, ...vse.map((n) => n.receptId).filter((x): x is string => !!x)])]) as Promise<Map<string, Recept>>,
+    stanjeUrnika(p),
+    p.seznamOpreme(),
+    p.nastavitve(),
+    zaprtiNaOknu(p, dodajDni(od, -7), dodajDni(ned, 31)),
+  ]);
   const osebe = (n: PlanNaloga) => (n.prevzelId ? [n.prevzelId] : n.vlogaId ? kdoLahko(n.vlogaId, n.datum, s) : []);
   const deli = zDeli(recepti);
   const opravilo = (n: PlanNaloga): Opravilo => {
     const r = n.receptId ? deli.get(n.receptId) : undefined;
     return { datum: n.datum, min: r ? minuteNaloge(r, n.narocilo, oprema) : 0, osebe: osebe(n) };
   };
-  const { maxUrNaDan = 6, delovniDnevi = [1, 2, 3, 4, 5] } = await p.nastavitve();
-  const zaprti = await zaprtiNaOknu(p, dodajDni(od, -7), dodajDni(ned, 31));
+  const { maxUrNaDan = 6, delovniDnevi = [1, 2, 3, 4, 5] } = nastavitve;
   const kosi = vse.flatMap((n) => poDnevih(n, deli, delovniDnevi, zaprti)).filter((n) => n.datum >= od && n.datum <= ned);
-  return { p, naloge, kosi, recepti: deli, delovniDnevi, zaprti, s, opravilo, oprema, maxMin: maxUrNaDan * 60 };
+  return { p, naloge, kosi, polni: recepti, recepti: deli, delovniDnevi, zaprti, s, opravilo, oprema, maxMin: maxUrNaDan * 60 };
 }
 
 export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
@@ -82,9 +81,12 @@ export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
 
   // po potrebi: manjko do ciljne zaloge
   const izdelki = await cilji();
-  for (const receptId of new Set(izdelki.filter((i) => i.manjka > 0).map((i) => i.receptId))) {
-    if (ciklicni.has(receptId) || vPlanu.has(receptId)) continue;
-    const r = await p.receptPoId(receptId);
+  const zaPredlog = [...new Set(izdelki.filter((i) => i.manjka > 0).map((i) => i.receptId))].filter(
+    (id) => !ciklicni.has(id) && !vPlanu.has(id),
+  );
+  const polni = await p.receptiPoIdih(zaPredlog);
+  for (const receptId of zaPredlog) {
+    const r = polni.get(receptId);
     if (!r?.aktiven) continue;
     const svoji = izdelki.filter((i) => i.receptId === receptId);
     const serije = predlogSarz(r, Object.fromEntries(svoji.map((i) => [i.embalazaKljuc, i.manjka])), dan, delovniDnevi, zaprti);
@@ -206,8 +208,9 @@ export async function potrdiOsnutek(u: Uporabnik, teden: unknown) {
   const { dan, pon } = preveri(u, teden);
   const osnutek = await odprtOsnutek(pon);
   const p = await podatki();
+  const polni = await p.receptiPoIdih(osnutek.naloge.map((n) => n.receptId));
   for (const n of osnutek.naloge) {
-    if (!(await p.receptPoId(n.receptId))?.aktiven) throw new NapakaOsnutka("Recept iz osnutka ne obstaja več. Sestavi osnutek znova.");
+    if (!polni.get(n.receptId)?.aktiven) throw new NapakaOsnutka("Recept iz osnutka ne obstaja več. Sestavi osnutek znova.");
   }
   // najprej zakleni, da dvojni klik ne doda nalog dvakrat
   if (!(await p.potrdiOsnutek(osnutek.id, u.id))) throw new NapakaOsnutka("Osnutek je že potrjen.");
@@ -237,10 +240,11 @@ export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: R
   const o = await okolje(pon, ned, nove.map((n) => n.receptId));
   const imena = new Map<string, string>();
   const povzetki = (await p.seznamReceptov()).filter((r) => r.aktiven);
-  // dela "id#1"/"id#2" niso recepti v bazi (Postgres zavrne neveljaven uuid)
-  for (const id of new Set([...povzetki.map((r) => r.id), ...[...o.recepti.keys()].filter((k) => !k.includes("#"))])) {
-    const r = await p.receptPoId(id);
-    if (r) imena.set(id, (await prevedi(r)).ime);
+  // dela "id#1"/"id#2" niso recepti v bazi (Postgres zavrne neveljaven uuid); že prebrane ne beremo znova
+  const manjkajoci = povzetki.map((r) => r.id).filter((id) => !o.polni.has(id));
+  const polni = new Map([...o.polni, ...(await p.receptiPoIdih(manjkajoci))]);
+  for (const [id, r] of polni) {
+    if (!id.includes("#")) imena.set(id, (await prevedi(r)).ime);
   }
   const oseba = new Map(o.s.uporabniki.map((x) => [x.id, x.ime]));
   const noviKosi = nove.flatMap((n) => poDnevih(n, o.recepti, o.delovniDnevi, o.zaprti));

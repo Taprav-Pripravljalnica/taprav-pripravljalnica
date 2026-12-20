@@ -70,15 +70,10 @@ async function sestavi(u: Uporabnik, teden: string) {
   const naloge = (await p.planNaloge(teden, ned)).filter((n) => !n.vrsta);
   // odprte naloge od danes do tega tedna bodo porabile zalogo še pred njim
   const prejNaloge = teden > dan ? (await p.planNaloge(dan, dodajDni(teden, -1))).filter((n) => !n.vrsta && n.status !== "koncano") : [];
-  const recepti = new Map<string, ReceptVsebina>();
-  const verzije = new Map<string, number>();
-  for (const id of new Set([...naloge, ...prejNaloge].map((n) => n.receptId).filter((x): x is string => !!x))) {
-    const r = await p.receptPoId(id);
-    if (r) {
-      recepti.set(id, r);
-      verzije.set(id, r.trenutnaVerzija);
-    }
-  }
+  const recepti: Map<string, ReceptVsebina & { trenutnaVerzija: number }> = await p.receptiPoIdih([
+    ...new Set([...naloge, ...prejNaloge].map((n) => n.receptId).filter((x): x is string => !!x)),
+  ]);
+  const verzije = new Map([...recepti].map(([id, r]) => [id, r.trenutnaVerzija]));
   const surovine = await p.seznamSurovin();
   const vNalogo = (n: (typeof naloge)[number]): NalogaZaSeznam & { verzija: number | null } => ({
     id: n.id,

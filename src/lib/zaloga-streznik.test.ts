@@ -51,6 +51,18 @@ describe("obhod in naloga izdaje (strežnik)", () => {
   });
 });
 
+describe("zalogaZdaj: število poizvedb", () => {
+  it("recepte prebere naenkrat, ne po enega", async () => {
+    const p = await podatki();
+    // lokalna izvedba receptiPoIdih interno kliče receptPoId, zato štejemo samo klice zunanje metode
+    const naenkrat = vi.spyOn(p, "receptiPoIdih");
+    const izdelki = await zs.zalogaZdaj();
+    expect(izdelki.length).toBeGreaterThan(0);
+    expect(naenkrat).toHaveBeenCalledTimes(1);
+    naenkrat.mockRestore();
+  });
+});
+
 describe("zaloga surovin: inventura, poraba, odpis, prejem (strežnik)", () => {
   it("stanje in tedenski seznam", async () => {
     const p = await podatki();

@@ -9,9 +9,9 @@ export default async function Fiksne() {
   const B = await besedila();
   await zahtevajAdmina();
   const p = await podatki();
-  const recepti = (
-    await Promise.all((await p.seznamReceptov()).filter((r) => r.aktiven).map((r) => p.receptPoId(r.id)))
-  ).filter((r): r is Recept => !!r);
+  const aktivni = (await p.seznamReceptov()).filter((r) => r.aktiven);
+  const polni = await p.receptiPoIdih(aktivni.map((r) => r.id));
+  const recepti = aktivni.map((r) => polni.get(r.id)).filter((r): r is Recept => !!r);
   const fiksne = (await p.seznamFiksnih()).filter((f) => !f.tedenCikla).map((f) => {
     const r = recepti.find((x) => x.id === f.receptId);
     return { ...f, kolicina: r && f.narocilo ? povzetekKolicine(r, f.narocilo) : null };

@@ -116,8 +116,10 @@ export async function podatkiCenikov(u: Uporabnik): Promise<PodatkiCenikov | nul
   for (const c of ceneVse) if (!cene.has(c.surovinaId)) cene.set(c.surovinaId, c.cenaNaEnoto);
   const imena = new Map(surovine.map((s) => [s.id, { ime: s.ime, enota: s.enota }]));
   const vrstice: VrsticaCenika[] = [];
-  for (const rp of povzetki.filter((x) => x.aktiven)) {
-    const r = await p.receptPoId(rp.id);
+  const aktivni = povzetki.filter((x) => x.aktiven);
+  const polni = await p.receptiPoIdih(aktivni.map((x) => x.id));
+  for (const rp of aktivni) {
+    const r = polni.get(rp.id);
     if (!r) continue;
     const stroski = new Map(stroskiNaEnoto(r, cene, nastavitve, imena, oprema).map((s) => [s.kljuc, s]));
     for (const e of r.embalaza) {

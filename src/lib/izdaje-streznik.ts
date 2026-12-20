@@ -188,8 +188,10 @@ export async function podatkiIzdaj(u: Uporabnik): Promise<PodatkiIzdaj | null> {
   const p = await podatki();
   const [kupci, narocila, izdaje, povzetki] = await Promise.all([p.seznamKupcev(), p.seznamNarocil(), p.seznamIzdaj(), p.seznamReceptov()]);
   const izdelki: IzdelekZaIzdajo[] = [];
-  for (const rp of povzetki.filter((x) => x.aktiven)) {
-    const r = await p.receptPoId(rp.id);
+  const aktivni = povzetki.filter((x) => x.aktiven);
+  const polni = await p.receptiPoIdih(aktivni.map((x) => x.id));
+  for (const rp of aktivni) {
+    const r = polni.get(rp.id);
     if (r) for (const e of r.embalaza) izdelki.push({ receptId: r.id, recept: r.ime, embalazaKljuc: e.kljuc, embalaza: e.ime });
   }
   return { kupci, izdelki, narocila, izdaje: izdaje.slice(0, 100), zaloga: await zalogaZdaj() };
