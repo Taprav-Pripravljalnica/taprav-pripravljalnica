@@ -1,7 +1,7 @@
 # Načrt: start v kuhinji (MVP)
 
 > Prejšnji načrt (gumb »Javi težavo«) je končan; ostane v zgodovini gita.
-> En korak = ena naloga. Opus vodi in pregleda, korake s kodo izvede pomočnik `izvajalec`. Stanje: **osnutek, čaka Jakov OK**.
+> En korak = ena naloga. Opus vodi in pregleda, korake s kodo izvede pomočnik `izvajalec`. Stanje: potrjen (Jaka, 20. 12. 2026), teče korak 1.
 
 **Kaj je ta app:** zaposlenemu v pripravljalnici pokaže, kaj mora danes narediti in kako, vodja pa iz zaloge dobi plan za naslednji teden in nabavni seznam.
 
@@ -31,7 +31,7 @@ Skrito = ni gumba. Koda, podatki in naslovi strani ostanejo.
 |---|---|
 | Nabavni seznam ob startu | Da, kot mail takoj po potrjenem planu (Jaka, 20. 12. 2026). |
 | Samodejni plan ob startu | Da, z vsem, kar zanj potrebujemo (Jaka, 20. 12. 2026). |
-| Kako gre mail | ODPRTO. Predlog: gumb odpre pripravljen mail, Jaka pritisne Pošlji. Pošiljanje brez pritiska potrebuje poštno storitev in ključ v Vercelu (Matej). |
+| Kako gre mail | Gumb »Pošlji nabavi« odpre pripravljen mail, Jaka pritisne Pošlji (potrjeno, 20. 12. 2026). Pošiljanje brez pritiska potrebuje poštno storitev in ključ v Vercelu (Matej). |
 | Naslov nabavnika | ODPRTO. Naslov se vpiše v aplikacijo, ne v kodo. |
 
 ## Koraki
@@ -40,12 +40,13 @@ Skrito = ni gumba. Koda, podatki in naslovi strani ostanejo.
 - [x] Mateju poslana prošnja (20. 12. 2026).
 - [ ] Matej preklopi; preveri z `gh repo view --json visibility`. Do takrat v repozitorij ne gre nič o receptih in dostopih.
 
-### 1. Teže embalaže (podatki)
-Vzrok nesmiselnih količin: kjer teža vrečke ali kosa ni bila znana, je v predlogu embalaže vpisan 1 g. Polpet: batch 40.760 g : 1 g = 40.760 vrečk. Takih embalaž je 16. Izračun v kodi je pravilen.
-- [ ] Claude preveri živo bazo (samo branje) in pripravi tabelo: recept, embalaža, teža.
-- [ ] Jaka vpiše teže (stehta ali oceni).
+### 1. Embalaža in teže (podatki)
+Živa baza (branje, 20. 12. 2026): 61 od 65 receptov nima vpisane embalaže. Izdelek brez embalaže se ne šteje, nima ciljne zaloge in ga samodejni plan ne vidi. Zato je to prvi pogoj za plan.
+Nesmiselna količina polpetov ima isti izvor: vrečka ima namesto neznane teže vpisan 1 g (batch 40.760 g : 1 g = 40.760 vrečk). Izračun v kodi je pravilen.
+- [x] Claude prebere živo bazo in pripravi tabelo (`lokalni-podatki/teze-embalaze.xlsx`, ni v gitu): 16 tež ni znanih, 21 je ocen, 33 je znanih.
+- [ ] Jaka izpolni list »Izpolni« in preleti »Samo preleti«.
 - [ ] Varnostna kopija → Jakov OK → vnos kot nova verzija recepta.
-- [ ] Preveri: v planu ni nobene nesmiselne količine.
+- [ ] Preveri: vsak izdelek je v »Ciljna zaloga«, v planu ni nobene nesmiselne količine.
 
 ### 2. Skrij, česar ob startu ne rabimo (koda)
 - [ ] `src/app/(app)/navigacija.tsx`: brez Izdaje in Rezultatov. `src/app/(app)/admin/page.tsx`: brez Cenikov, Prometa, Opreme in Uvoza.
