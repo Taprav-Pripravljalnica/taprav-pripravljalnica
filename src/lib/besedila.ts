@@ -116,6 +116,7 @@ export const sl = {
     isci: "Išči recept …",
     niZadetkov: "Ni zadetkov.",
     neaktiven: "neaktiven",
+    ostalo: "Ostalo",
     nazaj: "Vsi recepti",
     kolicina: "Količina",
     nacini: { sarze: "Batch", kg: "Skupaj kg", embalaza: "Po embalaži" },
