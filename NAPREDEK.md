@@ -16,7 +16,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 ## Odprto
 
 - [ ] **Start v kuhinji (MVP):** načrt in vrstni red v `PLAN.md` (potrjen 20. 12. 2026). Skrivanje in mail nabavi sta objavljena na `main` (20. 12. 2026); čaka vpis naslova nabave in prvi preizkus s pravim mailom. Čaka Jakove podatke: `lokalni-podatki/teze-embalaze.xlsx` in `lokalni-podatki/plan-podatki.xlsx`.
-- [ ] **Ciljna zaloga in pakiranje** (3 javljene težave): načrt P1–P7 v `PLAN.md` je potrjen (20. 12. 2026); v delu je P1.
+- [ ] **Ciljna zaloga in pakiranje** (3 javljene težave): načrt P1–P7 v `PLAN.md` je potrjen (20. 12. 2026). P1 in P2 sta narejena; migracija 034 je zagnana na Supabase (20. 12. 2026, preverjeno: podatki enaki, RLS; kopija v shemi `kopija_20261220_pakiranje`). V delu je P4.
 - [ ] **Prevod receptov v angleščino:** koda je na `main` (20. 12. 2026), v pravi bazi pa še ni nobenega prevoda. Jaka v Chromu na računalniku pritisne »Prevedi v angleščino« (Recepti), nato preveri stanje v bazi in nekaj receptov.
 - [ ] Gumb »Javi težavo« (19. 12. 2026): objavljeno na `main`. Migracija 033 je zagnana na Supabase (19. 12. 2026, preverjeno: prazna tabela, RLS). Čaka prvi preizkus s telefona v živi aplikaciji (predogled zahteva prijavo v Matejev Vercel).
 - [ ] Jaka: obstoječim receptom razporedi sestavine po korakih (okno »Sestavine«, izbira »Korak«); dokler tega ne narediš, se vse pokaže pri pripravi kot doslej.
