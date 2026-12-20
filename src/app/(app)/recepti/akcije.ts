@@ -23,6 +23,10 @@ export async function shraniReceptAkcija(id: string | null, vsebina: unknown) {
   return izvedi((u) => r.shraniRecept(u, id, vsebina));
 }
 
+export async function podvojiReceptAkcija(id: string, ime: string): Promise<Rezultat<string>> {
+  return izvedi((u) => r.podvojiRecept(u, id, ime));
+}
+
 export async function besediloKorakaAkcija(id: string, korakSt: number, prejsnje: string, besedilo: string): Promise<Rezultat<null>> {
   return izvedi(async (u) => {
     await r.shraniBesediloKoraka(u, id, korakSt, prejsnje, besedilo);

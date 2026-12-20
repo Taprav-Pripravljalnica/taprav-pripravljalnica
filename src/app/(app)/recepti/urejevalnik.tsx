@@ -2,13 +2,13 @@
 
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { IskalnoPolje } from "@/components/iskalno-polje";
 import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import { enostavno, isci } from "@/lib/iskanje";
 import { DRUGI_IZDELKI, SKALIRANJA, SKLADISCA, TIPI_KORAKA, type DelovnaVloga, type Faza, type Oprema, type Recept, type ReceptVsebina, type Skaliranje, type TipKoraka, type Surovina } from "@/lib/podatki/tipi";
-import { besediloKoraka, fmt, preracunaj, razpolozljiveSpremenljivke } from "@/lib/preracun";
+import { fmt, razpolozljiveSpremenljivke } from "@/lib/preracun";
 import { uid, vVsebino, zacetnoStanje, type EmbalazaU, type KorakU, type MaterialU, type MejaU, type SestavinaU, type Stanje, type Vrsta } from "@/lib/recept-obrazec";
 import { NapakaRecepta, kljucIzImena, novKljucKoraka, preveriRecept } from "@/lib/recept-urejanje";
 import { dodajSurovinoAkcija, shraniReceptAkcija } from "./akcije";
@@ -75,10 +75,9 @@ function Polje({ oznaka, children, siroko }: { oznaka: string; children: React.R
   );
 }
 
-/** Redko rabljena polja koraka: v oknu zložena, v celem obrazcu (nov recept) odprta. */
-function RedkaPolja({ skrij, children }: { skrij: boolean; children: React.ReactNode }) {
+/** Redko rabljena polja koraka, zložena. */
+function RedkaPolja({ children }: { children: React.ReactNode }) {
   const B = useB();
-  if (!skrij) return <>{children}</>;
   return (
     <details>
       <summary className="cursor-pointer py-4 text-lg font-semibold">{B.urejevalnik.vecMoznosti}</summary>
@@ -88,17 +87,6 @@ function RedkaPolja({ skrij, children }: { skrij: boolean; children: React.React
 }
 
 const pokaziNapake = (el: HTMLElement | null) => el?.scrollIntoView({ block: "center" });
-
-/** Brez naslova: vsebina okna, ki ima svoj naslov. */
-function Razdelek({ naslov, children }: { naslov: string | null; children: React.ReactNode }) {
-  if (naslov === null) return <>{children}</>;
-  return (
-    <section className="flex flex-col gap-3 rounded-xl border border-gray-300 p-4">
-      <h2 className="text-2xl font-bold">{naslov}</h2>
-      {children}
-    </section>
-  );
-}
 
 function Premikanje({ i, n, premakni, odstrani }: { i: number; n: number; premakni: (d: -1 | 1) => void; odstrani: () => void }) {
   const B = useB();
@@ -188,7 +176,7 @@ export type PodatkiUrejanja = {
   predlogi: { kategorije: string[] };
 };
 
-/** Brez `sklop`: cel obrazec (nov recept). S `sklop`: samo ta del v oknu, z `vrstica` samo en korak ali sestavina (mesto v receptu); shrani se vedno cel recept, ostali deli nespremenjeni. */
+/** En sklop recepta v oknu, z `vrstica` samo en korak ali sestavina (mesto v receptu); shrani se vedno cel recept, ostali deli nespremenjeni. */
 export function Urejevalnik({
   recept,
   surovine: zacetneSurovine,
@@ -199,10 +187,10 @@ export function Urejevalnik({
   vrstica,
   zapri,
 }: PodatkiUrejanja & {
-  recept: Recept | null;
-  sklop?: Sklop;
+  recept: Recept;
+  sklop: Sklop;
   vrstica?: number;
-  zapri?: () => void;
+  zapri: () => void;
 }) {
   const B = useB();
   const router = useRouter();
@@ -229,7 +217,6 @@ export function Urejevalnik({
 
   const vsotaG = vsebina.sestavine.reduce((a, x) => a + (x.kolicinaG > 0 ? x.kolicinaG : 0), 0);
   const zaPreracun: ReceptVsebina = { ...vsebina, osnovnaSarzaG: vsotaG || 1, embalaza: vsebina.embalaza.map((e, i) => ({ ...e, vsebinaG: e.vsebinaG || 1, prioriteta: i + 1 })) } as ReceptVsebina;
-  const preracun = preracunaj(zaPreracun, { nacin: "sarze", sarze: 1, kosi: {} });
   const spremenljivke = razpolozljiveSpremenljivke(zaPreracun).filter((x) => /^[a-z]/.test(x));
 
   // Alergeni surovin, ki jih v receptu še ni
@@ -268,11 +255,10 @@ export function Urejevalnik({
   function shrani() {
     setPoskus((n) => n + 1);
     zacni(async () => {
-      const r = await shraniReceptAkcija(recept?.id ?? null, vsebina);
+      const r = await shraniReceptAkcija(recept.id, vsebina);
       if (!r.ok) return setNapake(r.napake);
       setNapake([]);
-      if (zapri) zapri();
-      else router.push(`/recepti/${r.vrednost}`);
+      zapri();
       router.refresh();
     });
   }
@@ -292,8 +278,8 @@ export function Urejevalnik({
   const kljuciKorakov = s.koraki.map((k) => k.kljuc);
   // Sestavina brez veljavnega koraka (tudi po izbrisu koraka) je »pred začetkom«.
   const vKoraku = (x: { korakKljuc: string }) => (kljuciKorakov.includes(x.korakKljuc) ? x.korakKljuc : "");
-  const dodajSestavino = (korakKljuc: string) =>
-    nastavi("sestavine", [...s.sestavine, { uid: uid(), kljuc: "", kljucAuto: true, surovinaId: "", kolicinaG: "", korakKljuc }]);
+  const dodajSestavino = () =>
+    nastavi("sestavine", [...s.sestavine, { uid: uid(), kljuc: "", kljucAuto: true, surovinaId: "", kolicinaG: "", korakKljuc: "" }]);
 
   const vrsticaSestavine = (x: SestavinaU) => {
     const i = s.sestavine.indexOf(x);
@@ -445,17 +431,15 @@ export function Urejevalnik({
             </div>
           );
   };
-  const dodajEmbalazo = (korakKljuc: string) =>
-    nastavi("embalaza", [...s.embalaza, { uid: uid(), kljuc: "", kljucAuto: true, ime: "", vsebinaG: "", kupec: "Taprav", nalepka: true, korakKljuc, material: [] }]);
+  const dodajEmbalazo = () =>
+    nastavi("embalaza", [...s.embalaza, { uid: uid(), kljuc: "", kljucAuto: true, ime: "", vsebinaG: "", kupec: "Taprav", nalepka: true, korakKljuc: "", material: [] }]);
 
-  const kaze = (x: Sklop) => !sklop || sklop === x;
   const prikazNapak = napake.length ? napake : poskus ? sprotneNapake : [];
 
   return (
-    <div className={`flex flex-col gap-4 ${sklop ? "" : "pb-28"}`}>
-      <div className={sklop ? "contents" : "flex flex-col gap-4 xl:grid xl:grid-cols-2 xl:items-start"}><div className={sklop ? "contents" : "flex flex-col gap-4"}>
-      {kaze("osnovno") && (
-      <Razdelek naslov={sklop ? null : B.urejevalnik.osnovno}>
+    <div className="flex flex-col gap-4">
+      {sklop === "osnovno" && (
+      <>
         <div className="grid gap-3 md:grid-cols-2">
           <Polje oznaka={B.urejevalnik.ime} siroko>
             <input value={s.ime} onChange={(e) => nastavi("ime", e.target.value)} className={polje} />
@@ -533,51 +517,49 @@ export function Urejevalnik({
           <input type="checkbox" checked={s.aktiven} onChange={(e) => nastavi("aktiven", e.target.checked)} className="h-7 w-7" />
           {B.urejevalnik.aktiven}
         </label>
-      </Razdelek>
+      </>
       )}
 
-      {kaze("sestavine") && (
-      <Razdelek naslov={sklop ? null : B.urejevalnik.sestavine}>
-        {!sklop && <p className="text-base text-gray-700">{B.urejevalnik.predZacetkomOpis}</p>}
-        {s.sestavine.filter((x) => (samo ? x.uid === samo : sklop || !vKoraku(x))).map(vrsticaSestavine)}
+      {sklop === "sestavine" && (
+      <>
+        {s.sestavine.filter((x) => !samo || x.uid === samo).map(vrsticaSestavine)}
         {!samo && (
-          <button type="button" onClick={() => dodajSestavino("")} className={dodajGumb}>
+          <button type="button" onClick={dodajSestavino} className={dodajGumb}>
             <Plus size={22} /> {B.urejevalnik.dodajSestavino}
           </button>
         )}
         <p className="text-xl font-semibold">{B.urejevalnik.osnovnaSarza(fmt(vsotaG / 1000, 3))}</p>
-      </Razdelek>
+      </>
       )}
 
-      {kaze("pripomocki") && (
-      <Razdelek naslov={sklop ? null : B.urejevalnik.pripomocki}>
+      {sklop === "pripomocki" && (
+      <>
         <SeznamBesedil vrednost={s.pripomocki} onChange={(v) => nastavi("pripomocki", v)} oznaka={B.urejevalnik.pripomocki} />
-      </Razdelek>
+      </>
       )}
 
-      {kaze("kktPred") && (
-      <Razdelek naslov={sklop ? null : B.urejevalnik.kktPred}>
+      {sklop === "kktPred" && (
+      <>
         <SeznamBesedil vrednost={s.kktPredZacetkom} onChange={(v) => nastavi("kktPredZacetkom", v)} oznaka={B.urejevalnik.kktPred} />
-      </Razdelek>
+      </>
       )}
 
-      {kaze("embalaza") && (
-      <Razdelek naslov={sklop ? null : B.urejevalnik.embalaza}>
-        {sklop && <p className="text-base text-gray-700">{B.urejevalnik.embalaza}</p>}
-        {s.embalaza.filter((e) => sklop || !vKoraku(e)).map(vrsticaEmbalaze)}
+      {sklop === "embalaza" && (
+      <>
+        <p className="text-base text-gray-700">{B.urejevalnik.embalaza}</p>
+        {s.embalaza.map(vrsticaEmbalaze)}
         <button
           type="button"
-          onClick={() => dodajEmbalazo("")}
+          onClick={dodajEmbalazo}
           className={dodajGumb}
         >
           <Plus size={22} /> {B.urejevalnik.dodajEmbalazo}
         </button>
-      </Razdelek>
+      </>
       )}
 
-      </div>
-      {kaze("koraki") && (
-      <Razdelek naslov={sklop ? null : B.urejevalnik.koraki}>
+      {sklop === "koraki" && (
+      <>
         {s.koraki.map((k, i) => {
           if (samo && k.uid !== samo) return null;
           const spremeni = (v: Partial<KorakU>) => nastavi("koraki", s.koraki.map((y) => (y.uid === k.uid ? { ...y, ...v } : y)));
@@ -625,18 +607,6 @@ export function Urejevalnik({
                 placeholder={B.urejevalnik.besedilo}
                 className="rounded-xl border border-gray-300 p-3 text-lg"
               />
-              {!sklop && (<>
-              <span className="text-base font-semibold text-gray-700">{B.urejevalnik.sestavineKoraka}</span>
-              {s.sestavine.filter((x) => vKoraku(x) === k.kljuc).map(vrsticaSestavine)}
-              <button type="button" onClick={() => dodajSestavino(k.kljuc)} className={dodajGumb}>
-                <Plus size={22} /> {B.urejevalnik.dodajSestavino}
-              </button>
-              <span className="text-base font-semibold text-gray-700">{B.urejevalnik.embalazaKoraka}</span>
-              {s.embalaza.filter((x) => vKoraku(x) === k.kljuc).map(vrsticaEmbalaze)}
-              <button type="button" onClick={() => dodajEmbalazo(k.kljuc)} className={dodajGumb}>
-                <Plus size={22} /> {B.urejevalnik.dodajEmbalazo}
-              </button>
-              </>)}
               <details>
                 <summary className="min-h-10 cursor-pointer text-base text-gray-700">{B.urejevalnik.vstavi}</summary>
               <div className="flex flex-wrap items-center gap-2">
@@ -647,13 +617,7 @@ export function Urejevalnik({
                 ))}
               </div>
               </details>
-              {!sklop && k.besedilo && (
-                <p className="rounded-lg bg-gray-50 p-2 text-lg">
-                  <span className="text-gray-600">{B.urejevalnik.predogled} </span>
-                  {besediloKoraka(k.besedilo, zaPreracun, preracun).map((d, j) => (d.tip === "vrednost" ? <b key={j}>{d.vsebina}</b> : <span key={j}>{d.vsebina}</span>))}
-                </p>
-              )}
-              <RedkaPolja skrij={!!sklop}>
+              <RedkaPolja>
               <div className="grid gap-3 md:grid-cols-4">
                 <Polje oznaka={B.korak.tip}>
                   <select value={k.tip} onChange={(e) => spremeni({ tip: e.target.value as TipKoraka })} className={polje}>
@@ -746,9 +710,8 @@ export function Urejevalnik({
           <Plus size={22} /> {B.urejevalnik.dodajKorak}
         </button>
         )}
-      </Razdelek>
+      </>
       )}
-      </div>
 
       {prikazNapak.length > 0 && (
         // ključ: ob vsakem poskusu shranjevanja se seznam znova pokaže na zaslonu
@@ -762,8 +725,7 @@ export function Urejevalnik({
         </div>
       )}
 
-      {zapri ? (
-        <SpodnjaVrstica vOknu>
+      <SpodnjaVrstica vOknu>
           <button type="button" onClick={zapri} disabled={shranjujem} className="min-h-14 flex-1 rounded-xl bg-gray-200 px-4 text-lg font-semibold">
             {B.splosno.preklici}
           </button>
@@ -771,18 +733,6 @@ export function Urejevalnik({
             {B.urejevalnik.shraniSklop}
           </button>
         </SpodnjaVrstica>
-      ) : (
-      <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-10 border-t border-gray-300 bg-white p-3 lg:bottom-0 lg:left-28">
-        <button
-          type="button"
-          onClick={shrani}
-          disabled={shranjujem}
-          className="flex min-h-11 w-full items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
-        >
-          <Save size={28} /> {B.urejevalnik.shrani}
-        </button>
-      </div>
-      )}
     </div>
   );
 }

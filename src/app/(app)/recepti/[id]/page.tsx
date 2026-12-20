@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, History, Languages, Play, Timer } from "lucide-react";
+import { ChevronLeft, Copy, History, Languages, Play, Timer } from "lucide-react";
 import { vJeziku } from "@/lib/prevod-streznik";
 import { besedila } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
@@ -42,9 +42,16 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
             >
               <Languages size={22} /> {B.prevodi.gumb}
             </Link>
+            <Link
+              href={`/recepti/nov?iz=${r.id}`}
+              className="flex min-h-14 items-center gap-2 rounded-xl bg-gray-200 px-4 text-lg font-bold"
+            >
+              <Copy size={22} /> {B.novRecept.podvoji}
+            </Link>
           </div>
         )}
       </div>
+      {!r.aktiven && <p className="rounded-xl bg-amber-100 p-3 text-lg text-amber-950">{B.novRecept.neaktiven}</p>}
       {r.aktiven && (
         <Link
           href={`/izvedba/nova/${r.id}`}

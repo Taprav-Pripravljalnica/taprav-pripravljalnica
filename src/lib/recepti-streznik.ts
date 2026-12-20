@@ -1,6 +1,7 @@
 import "server-only";
 import { podatki } from "@/lib/podatki";
 import { VRSTE_SUROVINE, type Jezik, type PodatkiSurovine, type Uporabnik, type VrstaSurovine } from "@/lib/podatki/tipi";
+import { enostavno } from "@/lib/iskanje";
 import { imaPravico } from "@/lib/pravice";
 import { NapakaRecepta, preveriRecept } from "@/lib/recept-urejanje";
 import { dopolniPrevod, manjkajociNizi, preveriPrevod, prenesiPrevode, varenPrevod } from "@/lib/prevod-recepta";
@@ -22,6 +23,22 @@ export async function shraniRecept(u: Uporabnik, id: string | null, vhod: unknow
     throw new NapakaRecepta(["Vloga lastnika ne obstaja."]);
   // Urejevalnik ureja slovensko vsebino; prevod ostane pri besedilih, ki se niso spremenila.
   return (await p.shraniRecept({ ...v, prevodi: obstojec ? prenesiPrevode(obstojec, v) : {} }, u.id, id ?? undefined)).id;
+}
+
+/** Nov recept kot kopija obstoječega. Neaktiven, dokler ga admin ne uredi in vklopi; izvirnik ostane nespremenjen. Vrne id kopije. */
+export async function podvojiRecept(u: Uporabnik, id: string, novoIme: unknown) {
+  samoAdmin(u);
+  const ime = typeof novoIme === "string" ? novoIme.trim().slice(0, 120) : "";
+  if (!ime) throw new NapakaRecepta(["Vpiši ime recepta."]);
+  const p = await podatki();
+  const r = await p.receptPoId(id);
+  if (!r) throw new NapakaRecepta(["Recept ne obstaja."]);
+  if ((await p.seznamReceptov()).some((x) => enostavno(x.ime) === enostavno(ime))) throw new NapakaRecepta([`Recept »${ime}« že obstaja.`]);
+  const { id: _id, trenutnaVerzija: _v, ...vsebina } = r;
+  void _id;
+  void _v;
+  const nova = { ...vsebina, ime, stevilka: null, aktiven: false };
+  return (await p.shraniRecept({ ...nova, prevodi: prenesiPrevode(r, nova) }, u.id)).id;
 }
 
 /** Standardni čas enega koraka (potrjena mediana ali lastna vrednost) – nova verzija. */

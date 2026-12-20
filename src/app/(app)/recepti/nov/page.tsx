@@ -1,15 +1,18 @@
 import { besedila } from "@/lib/jezik";
+import { podatki } from "@/lib/podatki";
 import { zahtevajAdmina } from "@/lib/seja";
-import { podatkiUrejanja } from "../podatki-urejanja";
-import { Urejevalnik } from "../urejevalnik";
+import { NovRecept } from "./nov-recept";
 
-export default async function NovRecept() {
+/** Nov recept nastane kot kopija obstoječega; `?iz=<id>` ga že izbere. */
+export default async function NovReceptStran({ searchParams }: PageProps<"/recepti/nov">) {
   const B = await besedila();
   await zahtevajAdmina();
+  const { iz } = await searchParams;
+  const recepti = (await (await podatki()).seznamReceptov()).map(({ id, ime, kategorija }) => ({ id, ime, kategorija }));
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-3xl font-bold">{B.urejevalnik.nov}</h1>
-      <Urejevalnik recept={null} {...(await podatkiUrejanja())} />
+      <NovRecept recepti={recepti} iz={typeof iz === "string" ? iz : null} />
     </section>
   );
 }

@@ -51,6 +51,23 @@ describe("urejanje receptov in surovin", () => {
     await expect(r.shraniRecept(jaka, id, { ...stari, koraki: [] })).rejects.toThrow(/vsaj en korak/);
   });
 
+  it("podvoji: kopija je neaktivna in ima enako vsebino, izvirnik ostane", async () => {
+    const p = await podatki();
+    const [{ id }] = await p.seznamReceptov();
+    const izvirnik = (await p.receptPoId(id))!;
+    await expect(r.podvojiRecept(ana, id, "Kopija")).rejects.toThrow(/admin/);
+    await expect(r.podvojiRecept(jaka, id, "  ")).rejects.toThrow(/ime recepta/);
+    await expect(r.podvojiRecept(jaka, id, izvirnik.ime.toUpperCase())).rejects.toThrow(/že obstaja/);
+    const novId = await r.podvojiRecept(jaka, id, " Kopija omake ");
+    expect(novId).not.toBe(id);
+    const brezId = (koraki: typeof izvirnik.koraki) => koraki.map(({ id: _id, ...k }) => (void _id, k));
+    const kopija = (await p.receptPoId(novId))!;
+    expect({ ...kopija, koraki: brezId(kopija.koraki), prevodi: null }).toEqual({
+      ...izvirnik, id: novId, ime: "Kopija omake", stevilka: null, aktiven: false, trenutnaVerzija: 1, koraki: brezId(izvirnik.koraki), prevodi: null,
+    });
+    expect(await p.receptPoId(id)).toEqual(izvirnik);
+  });
+
   it("prevodi: shranijo se kot nova verzija, urejanje slovenščine jih ohrani", async () => {
     const p = await podatki();
     const [{ id }] = await p.seznamReceptov();
