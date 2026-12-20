@@ -2,6 +2,7 @@
 
 import { useB } from "@/components/jezik";
 import type { ReceptVsebina } from "@/lib/podatki/tipi";
+import { vOklepaju } from "@/lib/pakiranje";
 import { fmt, ostanekKljuc, poPrioriteti, type Narocilo, type Preracun } from "@/lib/preracun";
 import { Stevec } from "./stevec";
 
@@ -77,8 +78,9 @@ export function IzbiraKolicine({
         const izracun = preracun.embalaza.find((x) => x.kljuc === e.kljuc)!;
         const jeOstanek = narocilo.nacin !== "embalaza" && e.kljuc === ostanek;
         const oznaka = `${e.kupec}: ${e.ime}`;
+        const skatle = vOklepaju(izracun.kosi, e.vSkatli, B.skatle).slice(2, -1);
         return (
-          <Vrstica key={e.kljuc} oznaka={oznaka}>
+          <Vrstica key={e.kljuc} oznaka={oznaka} dodatek={skatle && `= ${skatle}`}>
             {jeOstanek ? (
               <span className="text-2xl font-bold">
                 {fmt(izracun.kosi)} <span className="text-lg font-normal text-gray-600">({B.recepti.ostanek})</span>
@@ -107,10 +109,13 @@ export function IzbiraKolicine({
   );
 }
 
-function Vrstica({ oznaka, children }: { oznaka: string; children: React.ReactNode }) {
+function Vrstica({ oznaka, dodatek, children }: { oznaka: string; dodatek?: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <span className="min-w-0 text-lg font-semibold">{oznaka}</span>
+      <span className="min-w-0 text-lg font-semibold">
+        {oznaka}
+        {dodatek && <span className="block text-base font-normal text-gray-600">{dodatek}</span>}
+      </span>
       {children}
     </div>
   );

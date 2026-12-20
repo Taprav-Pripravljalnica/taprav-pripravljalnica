@@ -669,6 +669,15 @@ export const sl = {
     zaradiZaprtja: (n: number) => `+${n} zaradi zaprtja`,
   },
 
+  skatle: {
+    napis: "škatle",
+    posamezno: "posamezno",
+    stevilo: (n: number) => {
+      const z = n % 100;
+      return `${n} ${z === 1 ? "škatla" : z === 2 ? "škatli" : z === 3 || z === 4 ? "škatle" : "škatel"}`;
+    },
+  },
+
   zaloga: {
     naslov: "Zaloga",
     obhod: "Obhod skladišč",

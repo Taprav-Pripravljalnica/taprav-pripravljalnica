@@ -10,6 +10,7 @@ import { fmt } from "@/lib/preracun";
 import { DodajPredlog } from "./dodaj-predlog";
 import { vJeziku } from "@/lib/prevod-streznik";
 import { cilji, predlogiCikla, predlogiPlana } from "@/lib/zaloga-streznik";
+import { vOklepaju } from "@/lib/pakiranje";
 import { ObrazecObhoda } from "./obrazec";
 
 export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
@@ -46,7 +47,7 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
                 {s.izdelki.map((i) => (
                   <li key={i.kljuc} className="flex justify-between gap-3 rounded-xl border border-gray-300 p-3 text-lg">
                     <span>{i.recept} · {i.embalaza}</span>
-                    <b>{i.stanje}</b>
+                    <b>{i.stanje}{vOklepaju(i.stanje, i.vSkatli, B.skatle)}</b>
                   </li>
                 ))}
               </ul>
@@ -83,7 +84,7 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
                         .filter((i) => i.receptId === receptId)
                         .map((i) => (
                           <span key={i.kljuc} className="text-gray-700">
-                            {i.embalaza}: {i.stanje}
+                            {i.embalaza}: {i.stanje}{vOklepaju(i.stanje, i.vSkatli, B.skatle)}
                             {i.manjka > 0 && <b> · {B.cilji.manjka(i.manjka)}</b>}
                             {i.nujno && <b className="text-red-700"> · {B.cilji.nujno}</b>}
                           </span>

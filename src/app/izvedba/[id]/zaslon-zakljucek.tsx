@@ -4,6 +4,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
+import { vOklepaju } from "@/lib/pakiranje";
 import { fmt } from "@/lib/preracun";
 import { predolgCas, standardIzvedbe } from "@/lib/standard";
 import { Stevec } from "@/components/stevec";
@@ -77,6 +78,11 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
                   vrednost={kosi[e.kljuc] ?? 0}
                   onChange={(v) => setKosi((x) => ({ ...x, [e.kljuc]: Math.floor(v) }))}
                 />
+                {vOklepaju(kosi[e.kljuc] ?? 0, recept.embalaza.find((x) => x.kljuc === e.kljuc)?.vSkatli, B.skatle) && (
+                  <span className="w-full text-right text-lg text-gray-600">
+                    = {vOklepaju(kosi[e.kljuc] ?? 0, recept.embalaza.find((x) => x.kljuc === e.kljuc)?.vSkatli, B.skatle).slice(2, -1)}
+                  </span>
+                )}
               </div>
             ))
           ) : (

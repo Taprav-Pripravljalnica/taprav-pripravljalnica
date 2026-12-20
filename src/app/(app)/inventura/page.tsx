@@ -4,6 +4,7 @@ import { podatki } from "@/lib/podatki";
 import { vJeziku } from "@/lib/prevod-streznik";
 import { zalogaSurovinZdaj, zalogaZdaj } from "@/lib/zaloga-streznik";
 import { izpisKolicine } from "@/lib/seznam-surovin";
+import { vOklepaju } from "@/lib/pakiranje";
 import { ObrazecInventure, type Skupina } from "./obrazec";
 
 // Mesečna inventura: surovine, embalaža, nalepke in (po želji) izdelki.
@@ -35,7 +36,7 @@ export default async function Inventura() {
       <h1 className="text-3xl font-bold">{B.zaloga.inventura}</h1>
       <ObrazecInventure
         skupine={skupine.filter((s) => s.vrstice.length)}
-        izdelki={izdelki.map((i) => ({ id: i.kljuc, ime: `${i.recept} · ${i.embalaza}`, opis: B.zaloga.izracun(i.stanje), enota: "kos" }))}
+        izdelki={izdelki.map((i) => ({ id: i.kljuc, ime: `${i.recept} · ${i.embalaza}`, opis: B.zaloga.izracun(`${i.stanje}${vOklepaju(i.stanje, i.vSkatli, B.skatle)}`), enota: "kos", vSkatli: i.vSkatli, stanje: i.stanje }))}
       />
     </section>
   );

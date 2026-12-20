@@ -638,6 +638,12 @@ export const en: DelniPrevod = {
     zaradiZaprtja: (n: number) => `+${n} because of closure`,
   },
 
+  skatle: {
+    napis: "boxes",
+    posamezno: "single",
+    stevilo: (n: number) => `${n} ${n === 1 ? "box" : "boxes"}`,
+  },
+
   zaloga: {
     naslov: "Stock",
     obhod: "Stock round",

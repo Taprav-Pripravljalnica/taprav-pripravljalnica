@@ -41,7 +41,7 @@ export function IzberiKolicino({
       )}
       {opomba && <p className="rounded-xl bg-amber-100 p-3 text-lg font-semibold text-amber-950">{opomba}</p>}
       {izPlana ? (
-        <p className="rounded-xl border-2 border-green-900 p-4 text-2xl font-bold">{povzetekKolicine(recept, narocilo)}</p>
+        <p className="rounded-xl border-2 border-green-900 p-4 text-2xl font-bold">{povzetekKolicine(recept, narocilo, B.skatle)}</p>
       ) : (
         <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={p} />
       )}

@@ -72,7 +72,7 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
     const prikaz: NalogaPrikaz = {
       ...n,
       receptIme: r?.ime ?? n.receptIme,
-      kolicina: r && n.narocilo ? povzetekKolicine(r, n.narocilo) : null,
+      kolicina: r && n.narocilo ? povzetekKolicine(r, n.narocilo, B.skatle) : null,
       posebna: posebne.get(n.id),
     };
     const ime = n.vrsta === "obhod" ? B.zaloga.obhod : (prikaz.receptIme ?? n.besedilo ?? "");

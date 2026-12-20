@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useB } from "@/components/jezik";
 import type { IzdelekSCiljem } from "@/lib/zaloga-streznik";
+import { vOklepaju } from "@/lib/pakiranje";
 import { predlogAkcija, shraniCiljAkcija } from "./akcije";
 
 export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
@@ -30,10 +31,10 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
         {i.recept} · {i.embalaza}
       </b>
       <span className="flex flex-wrap gap-x-3">
-        <span>{B.zaloga.naZalogi(i.stanje)}</span>
+        <span>{B.zaloga.naZalogi(i.stanje)}{vOklepaju(i.stanje, i.vSkatli, B.skatle)}</span>
         {i.povprecje !== null && <span>{B.cilji.povprecje(i.povprecje)}</span>}
         {i.nujno && <b className="text-red-700">{B.cilji.nujno}</b>}
-        {i.manjka > 0 && <b>{B.cilji.manjka(i.manjka)}</b>}
+        {i.manjka > 0 && <b>{B.cilji.manjka(i.manjka)}{vOklepaju(i.manjka, i.vSkatli, B.skatle)}</b>}
       </span>
       <form
         className="flex flex-wrap items-end gap-2"

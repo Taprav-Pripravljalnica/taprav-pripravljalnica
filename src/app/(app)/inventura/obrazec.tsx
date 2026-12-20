@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useB } from "@/components/jezik";
+import { PoljeSkatle } from "@/components/polje-skatle";
+import { sestavi } from "@/lib/pakiranje";
 import { shraniInventuroAkcija } from "./akcije";
 
 export interface Vrstica {
@@ -10,6 +12,8 @@ export interface Vrstica {
   ime: string;
   opis: string;
   enota: string;
+  vSkatli?: number | null; // izdelek s škatlo: vnos »škatle + posamezno«
+  stanje?: number;
 }
 export interface Skupina {
   ime: string;
@@ -21,16 +25,29 @@ export function ObrazecInventure({ skupine, izdelki }: { skupine: Skupina[]; izd
   const router = useRouter();
   const [surovine, setSurovine] = useState<Record<string, string>>({});
   const [vpisaniIzdelki, setVpisaniIzdelki] = useState<Record<string, string>>({});
+  const [skatleIzdelki, setSkatleIzdelki] = useState<Record<string, string>>({});
   const [sporocilo, setSporocilo] = useState<{ ok: boolean; besedilo: string } | null>(null);
   const [poteka, zacni] = useTransition();
 
   const polja = (vrstice: Vrstica[], vpisano: Record<string, string>, set: (v: Record<string, string>) => void, mode: "decimal" | "numeric") =>
     vrstice.map((v) => (
-      <label key={v.id} className="flex items-center justify-between gap-3 rounded-xl border border-gray-300 p-3">
+      <label key={v.id} className={`flex justify-between gap-3 rounded-xl border border-gray-300 p-3 ${v.vSkatli ? "flex-col" : "items-center"}`}>
         <span className="flex flex-col">
           <b className="text-lg">{v.ime}</b>
           <span className="text-gray-700">{v.opis}</span>
         </span>
+        {v.vSkatli ? (
+          <PoljeSkatle
+            vSkatli={v.vSkatli}
+            stanje={v.stanje ?? 0}
+            skatle={skatleIzdelki[v.id] ?? ""}
+            ostanek={vpisano[v.id] ?? ""}
+            onChange={(s, o) => {
+              setSkatleIzdelki({ ...skatleIzdelki, [v.id]: s });
+              set({ ...vpisano, [v.id]: o });
+            }}
+          />
+        ) : (
         <span className="flex shrink-0 items-center gap-1">
           <input
             inputMode={mode}
@@ -41,8 +58,12 @@ export function ObrazecInventure({ skupine, izdelki }: { skupine: Skupina[]; izd
           />
           <span className="w-8 text-gray-600">{v.enota}</span>
         </span>
+        )}
       </label>
     ));
+
+  const skupnoIzdelki = () =>
+    Object.fromEntries(izdelki.map((i) => [i.id, i.vSkatli ? sestavi(skatleIzdelki[i.id] ?? "", vpisaniIzdelki[i.id] ?? "", i.vSkatli) : (vpisaniIzdelki[i.id] ?? "")]));
 
   return (
     // Enter (»naprej« na telefonu) skoči v naslednje polje namesto shranjevanja.
@@ -79,10 +100,11 @@ export function ObrazecInventure({ skupine, izdelki }: { skupine: Skupina[]; izd
         disabled={poteka}
         onClick={() =>
           zacni(async () => {
-            const r = await shraniInventuroAkcija(surovine, vpisaniIzdelki);
+            const r = await shraniInventuroAkcija(surovine, skupnoIzdelki());
             if (!r.ok) return setSporocilo({ ok: false, besedilo: r.napaka });
             setSurovine({});
             setVpisaniIzdelki({});
+            setSkatleIzdelki({});
             setSporocilo({ ok: true, besedilo: B.zaloga.inventuraShranjena });
             router.refresh();
           })
