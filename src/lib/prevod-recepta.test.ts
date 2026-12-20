@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SMETANOVA_OMAKA as R } from "./podatki/testni-podatki";
 import { besediloKoraka, preracunaj } from "./preracun";
-import { preveriPrevod, prevediRecept } from "./prevod-recepta";
+import { dopolniPrevod, manjkajociNizi, preveriPrevod, prenesiPrevode, prevediRecept, varenPrevod } from "./prevod-recepta";
 
 const r = { ...R, sestavine: R.sestavine.map((s, i) => ({ ...s, surovinaId: `s${i}` })) };
 const surovine = new Map([["s0", { en: "sour cream" }], ["s1", { en: "mayonnaise" }]]);
@@ -42,5 +42,35 @@ describe("prevod recepta", () => {
       "Korak 1: manjka {cesen}, {drobnjak}, {grski_jogurt}, {koper}, {persilj}, {poper}, {sol}.",
       "Korak 3: manjka {st_vrecka_kt}; odveč {st_vreck}.",
     ]);
+  });
+});
+
+describe("samodejni prevod", () => {
+  it("varenPrevod: spremenljivke in številke morajo ostati enake", () => {
+    expect(varenPrevod("Stehtaj {sol}.", "Weigh {sol}.")).toBe(true);
+    expect(varenPrevod("Stehtaj {sol}.", "Weigh {salt}.")).toBe(false);
+    expect(varenPrevod("Peci 20 min pri 180 °C.", "Bake at 180 °C for 20 min.")).toBe(true);
+    expect(varenPrevod("Peci 20 min.", "Bake for 30 min.")).toBe(false);
+    expect(varenPrevod("Dodaj 1,5 kg.", "Add 1.5 kg.")).toBe(true);
+    expect(varenPrevod("Dodaj.", "  ")).toBe(false);
+  });
+
+  it("manjkajociNizi in dopolniPrevod: zapolni samo prazno, ročni popravek ostane", () => {
+    const sKorakom = { ...r, prevodi: { en: { ime: "Moje ime" } } };
+    const nizi = manjkajociNizi(sKorakom, "en");
+    expect(nizi).not.toContain(r.ime);
+    expect(nizi).toContain(r.koraki[1].besedilo);
+    const slovar = new Map([[r.ime, "Tuje ime"], [r.koraki[1].besedilo, "Mix."], [r.koraki[2].besedilo, "Napačno {x}"]]);
+    const p = dopolniPrevod(sKorakom, "en", slovar);
+    expect(p.ime).toBe("Moje ime");
+    expect(p.koraki?.[1].besedilo).toBe("Mix.");
+    expect(p.koraki?.[2].besedilo).toBe(""); // nevaren prevod se ne vpiše
+  });
+
+  it("prenesiPrevode: po besedilu, ne po vrstnem redu; spremenjeno ostane prazno", () => {
+    const stari = { ...r, prevodi: { en: { koraki: [{ besedilo: "A" }, { besedilo: "B" }, { besedilo: "C" }] } } };
+    const novi = { ...r, koraki: [r.koraki[2], { ...r.koraki[0], besedilo: "Spremenjeno {sol}" }, r.koraki[1]] };
+    const p = prenesiPrevode(stari, novi).en!;
+    expect(p.koraki?.map((k) => k.besedilo)).toEqual(["C", "", "B"]);
   });
 });

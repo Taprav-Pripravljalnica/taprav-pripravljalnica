@@ -3,7 +3,7 @@ import { podatki } from "@/lib/podatki";
 import { VRSTE_SUROVINE, type Jezik, type PodatkiSurovine, type Uporabnik, type VrstaSurovine } from "@/lib/podatki/tipi";
 import { imaPravico } from "@/lib/pravice";
 import { NapakaRecepta, preveriRecept } from "@/lib/recept-urejanje";
-import { preveriPrevod } from "@/lib/prevod-recepta";
+import { dopolniPrevod, manjkajociNizi, preveriPrevod, prenesiPrevode, varenPrevod } from "@/lib/prevod-recepta";
 
 // Urejanje receptov in surovin – samo admin. Vse se preveri na strežniku.
 
@@ -20,8 +20,8 @@ export async function shraniRecept(u: Uporabnik, id: string | null, vhod: unknow
   const v = preveriRecept(vhod, await p.seznamSurovin());
   if (v.lastnikVlogaId && !(await p.seznamVlog()).some((x) => x.id === v.lastnikVlogaId))
     throw new NapakaRecepta(["Vloga lastnika ne obstaja."]);
-  // Urejevalnik ureja slovensko vsebino; prevodi ostanejo, kot so bili.
-  return (await p.shraniRecept({ ...v, prevodi: obstojec?.prevodi ?? {} }, u.id, id ?? undefined)).id;
+  // Urejevalnik ureja slovensko vsebino; prevod ostane pri besedilih, ki se niso spremenila.
+  return (await p.shraniRecept({ ...v, prevodi: obstojec ? prenesiPrevode(obstojec, v) : {} }, u.id, id ?? undefined)).id;
 }
 
 /** Standardni čas enega koraka (potrjena mediana ali lastna vrednost) – nova verzija. */
@@ -52,7 +52,8 @@ export async function shraniBesediloKoraka(u: Uporabnik, id: string, korakSt: nu
   const { id: _id, trenutnaVerzija: _v, ...vsebina } = r;
   void _id;
   void _v;
-  await p.shraniRecept({ ...vsebina, koraki: r.koraki.map((k, i) => (i === korakSt ? { ...k, besedilo: t } : k)) }, u.id, id);
+  const nova = { ...vsebina, koraki: r.koraki.map((k, i) => (i === korakSt ? { ...k, besedilo: t } : k)) };
+  await p.shraniRecept({ ...nova, prevodi: prenesiPrevode(r, nova) }, u.id, id);
 }
 
 /** Shrani prevod recepta v en jezik (nova verzija). */
@@ -68,6 +69,71 @@ export async function shraniPrevode(u: Uporabnik, id: string, jezik: Jezik, vhod
   void _id;
   void _v;
   await p.shraniRecept({ ...vsebina, prevodi: { ...(r.prevodi ?? {}), [jezik]: prevod } }, u.id, id);
+}
+
+const MAX_VNOSOV = 500;
+const MEJA_NIZA = 2000;
+
+/** Slovar »slovensko besedilo -> prevod«: navaden objekt, omejeno število in dolžina vnosov. */
+function preveriSlovar(vhod: unknown, maxVnosov = MAX_VNOSOV): Map<string, string> {
+  if (!vhod || typeof vhod !== "object" || Array.isArray(vhod) || Object.getPrototypeOf(vhod) !== Object.prototype)
+    throw new NapakaRecepta(["Neveljaven slovar prevodov."]);
+  const vnosi = Object.entries(vhod);
+  if (vnosi.length > maxVnosov) throw new NapakaRecepta(["Preveč prevodov naenkrat."]);
+  const m = new Map<string, string>();
+  for (const [k, v] of vnosi) {
+    if (typeof v !== "string" || k.length > MEJA_NIZA || v.length > MEJA_NIZA) throw new NapakaRecepta(["Neveljaven slovar prevodov."]);
+    m.set(k, v);
+  }
+  return m;
+}
+
+/** Kaj v angleščini še manjka: aktivni recepti z besedili brez prevoda in aktivne surovine brez imena. */
+export async function manjkajociPrevodi(u: Uporabnik) {
+  samoAdmin(u);
+  const p = await podatki();
+  const aktivni = (await p.seznamReceptov()).filter((r) => r.aktiven).map((r) => r.id);
+  const recepti = [...(await p.receptiPoIdih(aktivni)).values()].flatMap((r) => {
+    const nizi = manjkajociNizi(r, "en");
+    return nizi.length ? [{ id: r.id, verzija: r.trenutnaVerzija, nizi }] : [];
+  });
+  const surovine = (await p.seznamSurovin()).filter((s) => s.aktivna && !s.prevodi.en?.trim()).map((s) => ({ id: s.id, ime: s.ime }));
+  return { recepti, surovine };
+}
+
+/** Zapolni prazna polja angleškega prevoda; vrne število besedil, ki so ostala brez prevoda. */
+export async function dopolniPrevodRecepta(u: Uporabnik, id: string, verzija: number, slovar: unknown) {
+  samoAdmin(u);
+  const s = preveriSlovar(slovar);
+  const p = await podatki();
+  const r = await p.receptPoId(id);
+  if (!r) throw new NapakaRecepta(["Recept ne obstaja."]);
+  if (r.trenutnaVerzija !== verzija) throw new NapakaRecepta(["Recept je bil medtem spremenjen. Osveži stran."]);
+  const prej = manjkajociNizi(r, "en").length;
+  const prevodi = { ...(r.prevodi ?? {}), en: dopolniPrevod(r, "en", s) };
+  const ostalo = manjkajociNizi({ ...r, prevodi }, "en").length;
+  if (ostalo < prej) {
+    const { id: _id, trenutnaVerzija: _v, ...vsebina } = r;
+    void _id;
+    void _v;
+    await p.shraniRecept({ ...vsebina, prevodi }, u.id, id);
+  }
+  return ostalo;
+}
+
+/** Angleška imena surovin brez prevoda (id -> prevod); drugi jeziki in ročni prevodi ostanejo. Vrne število shranjenih. */
+export async function dopolniPrevodeSurovin(u: Uporabnik, prevodi: unknown) {
+  samoAdmin(u);
+  const vhod = preveriSlovar(prevodi, 2000);
+  const p = await podatki();
+  let n = 0;
+  for (const s of await p.seznamSurovin()) {
+    const en = vhod.get(s.id)?.trim();
+    if (!en || en.length > 120 || s.prevodi.en?.trim() || !varenPrevod(s.ime, en)) continue;
+    await p.posodobiSurovino(s.id, { prevodi: { ...s.prevodi, en } });
+    n++;
+  }
+  return n;
 }
 
 const ENOTE = ["g", "kos"] as const;

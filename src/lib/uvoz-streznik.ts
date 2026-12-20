@@ -2,6 +2,7 @@ import "server-only";
 import { podatki } from "@/lib/podatki";
 import type { Korak, Recept, ReceptVsebina, Sestavina, Uporabnik } from "@/lib/podatki/tipi";
 import { kljucIzImena, razlikeVerzij } from "@/lib/recept-urejanje";
+import { prenesiPrevode } from "@/lib/prevod-recepta";
 import { pripraviUvoz, type UvozIzdelek, type UvozPodatki } from "@/lib/uvoz";
 import type { Listi } from "@/lib/xlsx";
 
@@ -122,7 +123,7 @@ export async function uvozi(u: Uporabnik, listi: Listi, zapisi: boolean): Promis
       const a = i.koraki.filter((k) => k.faza === faza && k.tip === "aktivno");
       return a.length && a.every((k) => k.stdCasMin !== null) ? Math.round(a.reduce((x, k) => x + k.stdCasMin!, 0) * 10) / 10 : prej;
     };
-    return {
+    const nova: ReceptVsebina = {
       stevilka: stari?.stevilka ?? null,
       ime: i.ime,
       kategorija: i.kategorija ?? stari?.kategorija ?? null,
@@ -146,8 +147,10 @@ export async function uvozi(u: Uporabnik, listi: Listi, zapisi: boolean): Promis
       kktPredZacetkom: stari?.kktPredZacetkom ?? [],
       embalaza: stari?.embalaza ?? [],
       koraki,
-      prevodi: stari?.prevodi ?? {},
+      prevodi: {},
     };
+    // Prevodi se prenesejo po slovenskem besedilu, ne po vrstnem redu.
+    return stari ? { ...nova, prevodi: prenesiPrevode(stari, nova) } : nova;
   };
 
   const povezave = new Map((await p.uvozPovezave()).map((x) => [x.izdelekId, x.receptId]));

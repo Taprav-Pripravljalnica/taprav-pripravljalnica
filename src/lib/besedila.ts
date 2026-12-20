@@ -16,7 +16,7 @@ export const sl = {
     jezik: "Jezik prevoda",
     izvirnik: "Slovensko",
     namig:
-      "Spremenljivke v zavitih oklepajih, npr. {kisla_smetana}, pusti nespremenjene – vanje se vstavijo količine. Kar pustiš prazno, se prikaže v slovenščini.",
+      "Spremenljivke v zavitih oklepajih, npr. {kisla_smetana}, pusti nespremenjene – vanje se vstavijo količine. Kar pustiš prazno, se prikaže v slovenščini. V Chromu na računalniku se prevodi naredijo samodejno (Recepti → »Prevedi v angleščino«); tu jih popraviš ročno.",
     imeRecepta: "Ime recepta",
     kategorija: "Kategorija",
     shranjevanje: "Shranjevanje",
@@ -29,6 +29,13 @@ export const sl = {
     shrani: "Shrani prevode (nova verzija)",
     shranjeno: "Prevodi so shranjeni.",
     imeV: (jezik: string) => `Ime (${jezik})`,
+    brez: (n: number) => `Brez prevoda: ${n}`,
+    prevedi: "Prevedi v angleščino",
+    niZagnan: "Prevajalnika ni bilo mogoče zagnati. Preveri internet in poskusi znova.",
+    pripravljam: (odstotek: number) => `Pripravljam prevajalnik … ${odstotek} %`,
+    prevajam: (i: number, n: number) => `Prevajam ${i} od ${n}`,
+    konec: (prevedeno: number, ostalo: number) =>
+      ostalo ? `Prevedeno: ${prevedeno}. Ostalo: ${ostalo} (preveri ročno).` : `Prevedeno: ${prevedeno}.`,
   },
 
   zavihki: {

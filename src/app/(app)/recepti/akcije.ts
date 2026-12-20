@@ -55,3 +55,15 @@ export async function shraniPrevodeAkcija(id: string, jezik: "en", prevod: unkno
     return null;
   });
 }
+
+export async function manjkajociPrevodiAkcija() {
+  return izvedi((u) => r.manjkajociPrevodi(u));
+}
+
+export async function dopolniPrevodReceptaAkcija(id: string, verzija: number, slovar: Record<string, string>): Promise<Rezultat<number>> {
+  return izvedi((u) => r.dopolniPrevodRecepta(u, id, verzija, slovar));
+}
+
+export async function dopolniPrevodeSurovinAkcija(prevodi: Record<string, string>): Promise<Rezultat<number>> {
+  return izvedi((u) => r.dopolniPrevodeSurovin(u, prevodi));
+}

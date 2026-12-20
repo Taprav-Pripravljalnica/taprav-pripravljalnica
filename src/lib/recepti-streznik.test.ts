@@ -63,6 +63,13 @@ describe("urejanje receptov in surovin", () => {
     rec = (await p.receptPoId(id))!;
     expect(rec.trenutnaVerzija).toBe(v + 1);
     expect(rec.prevodi?.en?.koraki?.[1].besedilo).toBe("Mix.");
+    // zamenjan vrstni red: prevod gre za besedilom, ne za mestom; spremenjeno besedilo ostane brez prevoda
+    const [k0, k1, ...ostali] = rec.koraki;
+    await r.shraniRecept(jaka, id, { ...rec, koraki: [k1, k0, ...ostali] });
+    rec = (await p.receptPoId(id))!;
+    expect(rec.prevodi?.en?.koraki?.map((k) => k.besedilo).slice(0, 2)).toEqual(["Mix.", ""]);
+    await r.shraniRecept(jaka, id, { ...rec, koraki: [{ ...k1, besedilo: `${k1.besedilo} Dobro.` }, k0, ...ostali] });
+    expect((await p.receptPoId(id))!.prevodi?.en?.koraki?.[0].besedilo).toBe("");
 
     const sol = (await p.seznamSurovin()).find((x) => x.ime === "Sol")!;
     expect((await r.posodobiSurovino(jaka, sol.id, { ime: "Sol", enota: "g", prevodi: { en: "Salt", xx: "?" } })).prevodi).toEqual({ en: "Salt" });
@@ -93,5 +100,31 @@ describe("urejanje receptov in surovin", () => {
       koraki: [{ faza: "delo", besedilo: "Raztopi {sol}.", kkt: [] }],
     });
     expect((await p.receptPoId(id))).toMatchObject({ ime: "Slana voda", osnovnaSarzaG: 10, trenutnaVerzija: 1 });
+  });
+
+  it("samodejni prevod: seznam manjkajočega, zavrnitve, dopolnitev", async () => {
+    const p = await podatki();
+    const m = await r.manjkajociPrevodi(jaka);
+    expect(m.recepti.length).toBeGreaterThan(0);
+    await expect(r.manjkajociPrevodi(ana)).rejects.toThrow(/admin/);
+    await expect(r.dopolniPrevodRecepta(ana, "x", 1, {})).rejects.toThrow(/admin/);
+    await expect(r.dopolniPrevodeSurovin(ana, {})).rejects.toThrow(/admin/);
+
+    const { id, verzija, nizi } = m.recepti[0];
+    await expect(r.dopolniPrevodRecepta(jaka, id, verzija + 5, {})).rejects.toThrow(/medtem/);
+    await expect(r.dopolniPrevodRecepta(jaka, id, verzija, [])).rejects.toThrow(/slovar/);
+    // nič se ne zapolni: nova verzija se ne naredi
+    const ostalo0 = await r.dopolniPrevodRecepta(jaka, id, verzija, { neznano: "x" });
+    expect(ostalo0).toBe(nizi.length);
+    expect((await p.receptPoId(id))!.trenutnaVerzija).toBe(verzija);
+    // zapolni eno besedilo
+    const ostalo = await r.dopolniPrevodRecepta(jaka, id, verzija, { [nizi[0]]: nizi[0] });
+    expect(ostalo).toBe(nizi.length - 1);
+    expect((await p.receptPoId(id))!.trenutnaVerzija).toBe(verzija + 1);
+
+    const sur = m.surovine[0];
+    expect(await r.dopolniPrevodeSurovin(jaka, { [sur.id]: sur.ime + " en" })).toBe(1);
+    expect((await p.seznamSurovin()).find((x) => x.id === sur.id)!.prevodi.en).toBe(sur.ime + " en");
+    expect(await r.dopolniPrevodeSurovin(jaka, { [sur.id]: "Drugo" })).toBe(0); // obstoječi ostane
   });
 });

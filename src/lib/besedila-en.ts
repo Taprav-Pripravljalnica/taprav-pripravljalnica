@@ -15,7 +15,7 @@ export const en: DelniPrevod = {
     jezik: "Translation language",
     izvirnik: "Slovenian",
     namig:
-      "Keep variables in curly brackets, e.g. {kisla_smetana}, unchanged – quantities are inserted there. Anything left empty is shown in Slovenian.",
+      "Keep variables in curly brackets, e.g. {kisla_smetana}, unchanged – quantities are inserted there. Anything left empty is shown in Slovenian. In Chrome on a computer translations are made automatically (Recipes, button 'Translate to English'); correct them by hand here.",
     imeRecepta: "Recipe name",
     kategorija: "Category",
     shranjevanje: "Storage",
@@ -28,6 +28,13 @@ export const en: DelniPrevod = {
     shrani: "Save translations (new version)",
     shranjeno: "Translations saved.",
     imeV: (jezik: string) => `Name (${jezik})`,
+    brez: (n: number) => `Not translated: ${n}`,
+    prevedi: "Translate to English",
+    niZagnan: "The translator could not be started. Check the internet connection and try again.",
+    pripravljam: (odstotek: number) => `Preparing translator … ${odstotek} %`,
+    prevajam: (i: number, n: number) => `Translating ${i} of ${n}`,
+    konec: (prevedeno: number, ostalo: number) =>
+      ostalo ? `Translated: ${prevedeno}. Left: ${ostalo} (check by hand).` : `Translated: ${prevedeno}.`,
   },
 
   zavihki: {
