@@ -522,6 +522,13 @@ export const sl = {
     nabavaZadevaPojasnilo: "Teden se zadevi doda sam.",
     nabavaPozdrav: "Pozdrav",
     nabavaPodpis: "Podpis",
+    sklopPlan: "Plan dela",
+    sklopStroski: "Stroški",
+    sklopAplikacija: "Aplikacija",
+    brezNaslova: "naslov ni vpisan",
+    povzetekPlan: (dni: number, ure: string) => `${dni} ${dni === 1 ? "dan" : "dni"} v tednu, do ${ure} h na dan`,
+    povzetekStroski: (urna: string, rezija: string) => `${urna} € na uro, režija ${rezija} %`,
+    povzetekJavi: (vklopljeno: boolean) => (vklopljeno ? "Gumb »Javi težavo« je vklopljen" : "Gumb »Javi težavo« je izklopljen"),
   },
 
   tezave: {

@@ -363,7 +363,7 @@ Cilj: plan nastane skoraj avtomatsko, človek samo prešteje zalogo in potrdi. Z
 
 1. **Preštej zalogo:** odpre obhod tega tedna (če ga ni, ga doda v plan za danes). Opozori na izdelke brez ciljne zaloge.
 2. **Preglej in potrdi plan:** ko je ta teden prešteto, se osnutek za naslednji teden sestavi sam (če ga še ni). Potrditev je na zaslonu Osnutek plana. Po ponovnem štetju obstoječega osnutka ne spremeni sam (gumb »Sestavi znova«).
-3. **Pošlji nabavniku:** po potrditvi surovine za naročilo, gumb »Pošlji nabavi« (odpre pripravljen mail v slovenščini, pošlje ga človek) in »Kopiraj«. Naslov, zadevo, pozdrav in podpis vpiše admin v Admin → Nastavitve; teden se zadevi doda sam. Na Windows se predolg seznam kopira, v mail ga človek prilepi.
+3. **Pošlji nabavniku:** po potrditvi surovine za naročilo, gumb »Pošlji nabavi« (odpre pripravljen mail v slovenščini, pošlje ga človek) in »Kopiraj«. Naslov, zadevo, pozdrav in podpis vpiše admin v Admin → Nastavitve → »Mail nabavi«; teden se zadevi doda sam. Na Windows se predolg seznam kopira, v mail ga človek prilepi.
 
 **Uvoz plana:** Admin → Fiksne naloge → »Uvozi iz datoteke« vpiše stalna in ciklična opravila iz datoteke (`teden_cikla;dan;ime;kg`, prva vrstica `cikel_naslednji_teden;N`). Ime, enako receptu, postane naloga z receptom; obstoječih ne podvoji.
 
@@ -380,6 +380,7 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 
 ## Gumb »Javi težavo« (Jaka, 19. 12. 2026)
 
+- **Nastavitve** (Admin) so 4 zložljivi sklopi, odprt je največ eden (povezava `#nabava` odpre mail nabavi): Mail nabavi, Stroški (urna postavka, režija), Plan dela (opozorilo o roku, ure na dan, delovni dnevi), Aplikacija (gumb »Javi težavo«). Zaprt sklop kaže trenutno stanje. En gumb »Shrani nastavitve« shrani vse.
 - Majhen jeziček na desnem robu vidijo vsi prijavljeni; neprijavljeni ne (ogled brez prijave ne piše v bazo). Izklopi ga admin v Admin → Nastavitve; zapisi ostanejo.
 - Potek: jeziček → dotik dela, ki je narobe (ali »Ves zaslon«) → stavek → »Pošlji« → uporabnik ostane na istem mestu. Dotik med označevanjem ne sproži gumba pod prstom; označiti je mogoče tudi onemogočen gumb.
 - Zapiše se: kdo, kdaj (ura strežnika), zaslon, označeni del, naprava, velikost zaslona, jezik, različica aplikacije in zadnjih 5 napak v brskalniku. Vpisane vrednosti polj se nikoli ne shranijo, samo ime polja.

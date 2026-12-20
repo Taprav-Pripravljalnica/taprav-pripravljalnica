@@ -511,6 +511,13 @@ export const en: DelniPrevod = {
     nabavaZadevaPojasnilo: "The week is added to the subject automatically.",
     nabavaPozdrav: "Greeting",
     nabavaPodpis: "Signature",
+    sklopPlan: "Work plan",
+    sklopStroski: "Costs",
+    sklopAplikacija: "App",
+    brezNaslova: "no address entered",
+    povzetekPlan: (dni: number, ure: string) => `${dni} ${dni === 1 ? "day" : "days"} a week, up to ${ure} h a day`,
+    povzetekStroski: (urna: string, rezija: string) => `€${urna} per hour, overhead ${rezija}%`,
+    povzetekJavi: (vklopljeno: boolean) => (vklopljeno ? "“Report a problem” button is on" : "“Report a problem” button is off"),
   },
 
   tezave: {
