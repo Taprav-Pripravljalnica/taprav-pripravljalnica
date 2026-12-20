@@ -260,7 +260,7 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 
 ## Dopolnilo 3, del E (Jaka, 12. 12. 2026) – ciljna zaloga izdelkov
 
-- **Admin → Ciljna zaloga:** za vsak izdelek (recept in embalaža) ciljna zaloga po obhodu in minimalna zaloga v enotah embalaže, neobvezno tedenska poraba. Nič se ne briše, velja zadnji vnos. Gumb »Odstrani s seznama« (z vprašanjem) izklopi cel recept; vklopi se v pregledu recepta.
+- (20. 12. 2026: vnos, cilj in minimum so zamenjani, glej »Ciljna zaloga iz porabe«.) **Admin → Ciljna zaloga:** za vsak izdelek (recept in embalaža) ciljna zaloga po obhodu in minimalna zaloga v enotah embalaže, neobvezno tedenska poraba. Nič se ne briše, velja zadnji vnos. Gumb »Odstrani s seznama« (z vprašanjem) izklopi cel recept; vklopi se v pregledu recepta.
 - **Manjko:** na tej strani in pri »Pripravi plan dela« po obhodu piše, koliko manjka do cilja; pod minimumom »nujno«. Nalog ne dodaja sama.
 - **Predlog:** ko se povprečje izdaj zadnjih 4 tednov od vpisane porabe razlikuje za več kot 15 %, predlaga novo porabo in sorazmeren cilj. Admin potrdi ali zavrne; zavrnjen predlog se vrne šele, ko se povprečje spet opazno spremeni. Samo za izdelke, ki se izdajajo vsaj 4 tedne.
 - **Rok uporabe:** če je cilj večji od porabe v roku uporabe, je na kartici opozorilo (shraniti vseeno dovoli).
@@ -394,3 +394,15 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 - **Obhod in inventura:** pri izdelku s škatlo sta dve polji, »škatle« in »posamezno«; shrani se seštevek. Štejejo se polne škatle in ostanek v pakiranjih.
 - **Prikaz:** zraven števila je preračun, npr. »330 (2 škatli + 30)«, na Ciljni zalogi, obhodu, inventuri, v planu (kartice nalog, stalne in ciklične naloge), pri izbiri količine, pripravi, zaključku in na pregledu recepta. Manj kot ena škatla se ne preračuna. Na zaključku in pri izbiri količine se šteje kot doslej (+ in −), preračun je samo izpisan.
 - **Stalna naloga** ima v bazi oznako »po potrebi« (za izdelavo, ki v ponedeljek lahko odpade); zaslon za to še ni narejen.
+
+## Ciljna zaloga iz porabe (Jaka, 20. 12. 2026)
+
+- **Vnos (Admin → Ciljna zaloga):** poraba na teden (v pakiranjih) in največ na zalogi (prostor; pri izdelku s škatlo v škatlah in posamezno). Minimuma ni več na zaslonu (shranjene vrednosti ostanejo). Brez porabe velja največja zaloga kot cilj, kot doslej.
+- **Cilj** = poraba v roku uporabe, skrajšanem za 2 dni rezerve (nastavitev opozorila na rok), največ za 4 tedne, zaokroženo navzgor na polne škatle, a ne čez največjo zalogo.
+- **Kdaj delati:** aplikacija od zaloge dan za dnem odšteva porabo (tedenska / 7) in prišteva delo, ki je že v planu, do nedelje naslednjega tedna (čez zaprte dni dlje). Ko bi zmanjkalo, nastane okno izdelave: od prvega možnega delovnega dne do zadnjega dne pred koncem zaloge. Če cilj ne zdrži do konca, nastane več oken (večkrat na teden). Če zmanjka, preden se da narediti, je »nujno«. Kartica pokaže cilj, »zdrži do«, okna in stalne dneve.
+- **Osnutek plana:** za izdelke s porabo dan v oknu izbere razporeditev (najmanj zaseden dan, ljudje, stroji), količina je za izbrani dan (dopolni vsa pakiranja recepta do cilja). Recept, ki je že v planu, se ne preskoči, ampak se njegovo delo upošteva. Ciklični recept s porabo nima dodatnega rezervnega termina. Okno, ki se konča pred tednom, gre na prvi dan kot nujno.
+- **Po štetju (ponedeljek):** predlogi iz oken do konca tekočega tedna z gumbom »Dodaj v plan« (nič samodejno) in povezava na seznam surovin tega tedna.
+- **Ciklični recepti:** če bi zaloga in batch presegla največjo zalogo, predlog manjšega batcha.
+- **Stalna naloga »po potrebi«** (Admin → Fiksne naloge, kljukica): v planu ima oznako »po potrebi«. Na Ciljni zalogi se pri takem izdelku vpiše meja »Izpusti, če je ob štetju vsaj«. Po štetju, če je zaloga vsaj toliko, predlog »Izpusti« (Da/Ne); naloga se arhivira, nič se ne izbriše. Brez meje naloga ostane.
+- **Omejitev:** količina nad največjo šaržo recepta ostane ena naloga.
+
