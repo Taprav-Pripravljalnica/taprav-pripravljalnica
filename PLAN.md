@@ -162,12 +162,12 @@ Predlogi Clauda, potrjeni skupaj z načrtom: rok se skrajša za 2 dni rezerve (o
 Oznaki: **[BAZA]** = nova polja v bazi, obstoječi podatki ostanejo; **[PODATKI]** = vpis ali sprememba obstoječih podatkov. Oboje na Supabase šele po kopiji in Jakovem OK.
 
 #### P1. Polja za pakiranje in nalogo po potrebi **[BAZA]**
-- [ ] Ena migracija (034) za vse korake: `embalaza.kosov` (kosov v enem pakiranju), `embalaza.v_skatli` (pakiranj v škatli), `fiksne_naloge.po_potrebi`. Prazno = kot doslej.
-- [ ] Obe izvedbi podatkov, `lokalno/shema.ts`, skupni test v `pogodba.ts`; polji v oknu »Embalaža« pri receptu.
+- [x] Ena migracija (034) za vse korake: `embalaza.kosov` (kosov v enem pakiranju), `embalaza.v_skatli` (pakiranj v škatli), `fiksne_naloge.po_potrebi`. Prazno = kot doslej.
+- [x] Obe izvedbi podatkov, `lokalno/shema.ts`, skupni test v `pogodba.ts`; polji v oknu »Embalaža« pri receptu. (Lokalno preverjeno 20. 12. 2026: 375/768/1280 px, angleščina, shranjevanje. Na `main` šele po zagonu migracije 034 na Supabase, sicer shranjevanje recepta pade.)
 - Zaloga, stroški in prodaja ostanejo v istih enotah kot zdaj; škatla je samo preračun.
 
 #### P2. Škatle na zaslonih
-- [ ] Vnos »škatle + posamezno«: obhod, inventura, Ciljna zaloga, zaključek recepta, izbira količine.
+- [ ] Vnos »škatle + posamezno«: obhod in inventura. Na zaključku recepta in pri izbiri količine samo preračun (»= 2 škatli + 30«), ker se tam šteje s + in −. Ciljna zaloga v P4.
 - [ ] Prikaz »2 škatli + 30«: plan, osnutek, pregled recepta, stalne in ciklične naloge. Izdelek brez škatle ostane enak.
 
 #### P3. Vnos pakiranj **[PODATKI]**
