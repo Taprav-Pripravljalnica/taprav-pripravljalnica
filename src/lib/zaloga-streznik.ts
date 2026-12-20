@@ -2,7 +2,7 @@ import "server-only";
 import { podatki } from "@/lib/podatki";
 import type { CiljZaloge, PlanNaloga, Recept, Skladisce, Surovina, Uporabnik } from "@/lib/podatki/tipi";
 import { danes, danVTednu, dodajDni, zacetekTedna } from "@/lib/datum";
-import { izracunajCilj, type IzracunCilja, type OknoIzdelave } from "@/lib/cilj-izdelka";
+import { izracunajCilj, type IzracunCilja, type OknoIzdelave, type VhodCilja } from "@/lib/cilj-izdelka";
 import { preracunaj } from "@/lib/preracun";
 import { ciklicniPredlog, datumiTerminov, predlogSarz, type CiklicniPredlog, type SerijaPredloga } from "@/lib/vrste-nalog";
 import { preberiCikel, zagotoviFiksne } from "@/lib/plan-streznik";
@@ -96,6 +96,7 @@ export interface IzdelekSCiljem extends IzdelekZaloge {
   izracunanCilj: number | null; // iz porabe, roka in prostora; null brez vpisane porabe
   zdrziDo: string | null; // zadnji dan zaloge brez nove izdelave; null = zdrži do konca obdobja
   izdelave: OknoIzdelave[]; // okna izdelav recepta (enaka pri vseh embalažah recepta)
+  vhod: VhodCilja | null; // vhod izračuna recepta (za `kolicinaZaDan`); null brez vpisane porabe
   stalniDnevi: number[]; // dnevi v tednu (1 = ponedeljek) aktivnih tedenskih stalnih nalog recepta
 }
 
@@ -140,23 +141,23 @@ export async function cilji(prevedi?: (r: Recept) => Promise<Recept>): Promise<I
   }
 
   const izracuni = new Map<string, IzracunCilja>();
+  const vhodi = new Map<string, VhodCilja>();
   for (const receptId of receptiSPorabo) {
     const svoji = izdelki.filter((i) => i.receptId === receptId);
-    izracuni.set(
-      receptId,
-      izracunajCilj({
-        dan,
-        konec,
-        dnevi,
-        rokDni: svoji[0].rokDni,
-        rezervaDni: opozoriloRokDni,
-        planirano: planirano.get(receptId) ?? [],
-        embalaze: svoji.map((i) => {
-          const c = poKljucu.get(i.kljuc);
-          return { kljuc: i.embalazaKljuc, stanje: i.stanje, porabaTeden: c?.poraba ?? null, najvec: c?.cilj ?? 0, vSkatli: i.vSkatli };
-        }),
+    const vhod: VhodCilja = {
+      dan,
+      konec,
+      dnevi,
+      rokDni: svoji[0].rokDni,
+      rezervaDni: opozoriloRokDni,
+      planirano: planirano.get(receptId) ?? [],
+      embalaze: svoji.map((i) => {
+        const c = poKljucu.get(i.kljuc);
+        return { kljuc: i.embalazaKljuc, stanje: i.stanje, porabaTeden: c?.poraba ?? null, najvec: c?.cilj ?? 0, vSkatli: i.vSkatli };
       }),
-    );
+    };
+    vhodi.set(receptId, vhod);
+    izracuni.set(receptId, izracunajCilj(vhod));
   }
 
   return izdelki.map((i) => {
@@ -178,6 +179,7 @@ export async function cilji(prevedi?: (r: Recept) => Promise<Recept>): Promise<I
         izracunanCilj,
         zdrziDo: izracun.zdrziDo[i.embalazaKljuc],
         izdelave: izracun.izdelave,
+        vhod: vhodi.get(i.receptId)!,
         stalniDnevi,
       };
     }
@@ -197,6 +199,7 @@ export async function cilji(prevedi?: (r: Recept) => Promise<Recept>): Promise<I
       izracunanCilj: null,
       zdrziDo: null,
       izdelave: izracun?.izdelave ?? [],
+      vhod: null,
       stalniDnevi,
     };
   });
@@ -251,8 +254,19 @@ export async function predlogiPlana(): Promise<Map<string, PredlogNaloge>> {
   const zaprti = await zaprtiNaOknu(p, dan, dodajDni(dan, 60));
   const ciklicni = new Set((await p.seznamFiksnih()).filter((f) => f.aktivna && f.tedenCikla).map((f) => f.receptId));
   // ciklični recepti imajo svoj predlog (predlogiCikla)
-  const idji = [...new Set(izdelki.filter((i) => i.manjka > 0 && !ciklicni.has(i.receptId)).map((i) => i.receptId))];
-  const polni = await p.receptiPoIdih(idji);
+  const idji = [...new Set(izdelki.filter((i) => i.manjka > 0 && i.izracunanCilj === null && !ciklicni.has(i.receptId)).map((i) => i.receptId))];
+  // recepti s porabo: okna izdelav do nedelje; že planirano delo je v izračunu, zato »že v planu« zanje ne velja
+  // (dinamičen uvoz: osnutek-streznik uvaža ta modul)
+  const { predlogiIzOken } = await import("@/lib/osnutek-streznik");
+  const izOken = await predlogiIzOken(izdelki.filter((i) => !ciklicni.has(i.receptId)));
+  const polni = await p.receptiPoIdih([...idji, ...izOken.map((x) => x.receptId)]);
+  for (const x of izOken) {
+    const r = polni.get(x.receptId);
+    if (!r) continue;
+    const serija = { datum: x.datum, kg: preracunaj(r, x.narocilo).skupajG / 1000, narocilo: x.narocilo };
+    const prej = rezultat.get(x.receptId);
+    rezultat.set(x.receptId, { serije: [...(prej?.serije ?? []), serija], vPlanu: null });
+  }
   for (const receptId of idji) {
     const r = polni.get(receptId);
     if (!r) continue;
@@ -299,7 +313,7 @@ export async function predlogiCikla(u: Uporabnik): Promise<Map<string, CiklicniP
     const termin = naloge.find((n) => n.fiksnaNalogaId === vrstica.id && n.datum === termini[0]);
     const predlog = ciklicniPredlog(
       r,
-      izdelki.filter((i) => i.receptId === receptId).map((i) => ({ kljuc: i.embalazaKljuc, stanje: i.stanje, poraba: i.cilj?.poraba ?? 0 })),
+      izdelki.filter((i) => i.receptId === receptId).map((i) => ({ kljuc: i.embalazaKljuc, stanje: i.stanje, poraba: i.cilj?.poraba ?? 0, najvec: i.cilj?.cilj ?? 0, vSkatli: i.vSkatli })),
       termini,
       prosti,
       termin?.narocilo ?? vrstica.narocilo,

@@ -5,7 +5,7 @@ import { besedila } from "@/lib/jezik";
 import { zahtevajPravico } from "@/lib/seja";
 import { podatki } from "@/lib/podatki";
 import { SKLADISCA } from "@/lib/podatki/tipi";
-import { danes, dodajDni, imeDneva } from "@/lib/datum";
+import { danes, dodajDni, imeDneva, zacetekTedna } from "@/lib/datum";
 import { fmt } from "@/lib/preracun";
 import { DodajPredlog } from "./dodaj-predlog";
 import { vJeziku } from "@/lib/prevod-streznik";
@@ -107,6 +107,11 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
                   </li>
                 ))}
               </ul>
+              {[...(predlogi?.values() ?? [])].some((x) => !x.vPlanu && x.serije.some((s) => s.datum <= dodajDni(zacetekTedna(danes()), 6))) && (
+                <Link href={`/teden/surovine?od=${zacetekTedna(danes())}`} className="mt-3 flex min-h-14 items-center justify-center rounded-xl bg-gray-200 px-4 text-lg font-bold">
+                  {B.zaloga.surovineTedna}
+                </Link>
+              )}
             </details>
           )}
         </>

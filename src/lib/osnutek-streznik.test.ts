@@ -72,3 +72,57 @@ describe("osnutek plana (strežnik)", () => {
     expect(iskaniVec.mock.calls.flatMap(([ids]) => [...ids]).filter((id) => id.includes("#"))).toEqual([]);
   });
 });
+
+describe("okna izdelav: osnutek in predlogi po štetju", () => {
+  // četrtek 17. 12. 2026; osnutek za teden od 21. 12.; poraba 10 kosov na dan, cilj 120 (rok 14 dni − 2)
+  it("izdelava v oknu s količino za izbrani dan; planirano delo se upošteva; brez porabe kot prej", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-17T10:00:00+01:00"));
+    try {
+      const p = await podatki();
+      const jaka = (await p.seznamUporabnikov()).find((x) => x.vloga === "admin")!;
+      const prvi = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
+      const korak = { ...prvi.koraki[0], tip: "aktivno" as const, cakanjeDlje: false, predTem: [], vzporedno: [] };
+      const e0 = prvi.embalaza[0].kljuc;
+      let st = 900;
+      const nov = async (stanje: number, poraba: string) => {
+        const r = await p.shraniRecept({ ...prvi, ime: `Okno ${st}`, stevilka: st++, koraki: [korak], prevodi: {} }, jaka.id);
+        const kljuc = `${r.id}|${e0}`;
+        await zs.shraniInventuro(jaka, {}, { [kljuc]: String(stanje) });
+        await zs.shraniCilj(jaka, kljuc, poraba ? { cilj: "0", minimum: "0", poraba } : { cilj: "20", minimum: "5", poraba: "" });
+        return r;
+      };
+      const sredina = await nov(50, "70"); // zmanjka sredi tedna: okno 18.–22. 12.
+      const pred = await nov(0, "70"); // zmanjka že jutri: okno konča pred tednom
+      const planirano = await nov(50, "70"); // stalna/planirana naloga pokrije porabo
+      const brez = await nov(0, ""); // brez porabe: do cilja
+      await p.dodajPlanNalogo({ datum: "2026-12-18", receptId: planirano.id, besedilo: null, narocilo: { nacin: "embalaza", kosi: { [e0]: 200 } }, opomba: null });
+
+      await os.sestaviOsnutek(jaka, "2026-12-21");
+      const naloge = (await p.osnutek("2026-12-21"))!.naloge;
+      const za = (id: string) => naloge.filter((n) => n.receptId === id);
+      // okno 21.–22.: izbere razporeditev; količina je za izbrani dan (cilj 120 − zaloga zjutraj)
+      expect(za(sredina.id)).toHaveLength(1);
+      const [a] = za(sredina.id);
+      expect(["2026-12-21", "2026-12-22"]).toContain(a.datum);
+      expect(a.narocilo).toEqual({ nacin: "embalaza", kosi: { [e0]: a.datum === "2026-12-21" ? 100 : 110 } });
+      expect(a.razlog).toMatchObject({ vrsta: "obhod", zaporedna: 1, sarz: 1 });
+      // okno pred tednom: prvi dan, nujno; zaloga do ponedeljka že porabljena (−30), zato 150
+      expect(za(pred.id)).toMatchObject([{ datum: "2026-12-21", nujno: true, narocilo: { nacin: "embalaza", kosi: { [e0]: 150 } } }]);
+      expect(za(planirano.id)).toEqual([]);
+      // brez porabe: kot doslej (do cilja 20, nujno pod minimumom)
+      expect(za(brez.id)).toMatchObject([{ nujno: true, razlog: { vrsta: "obhod" } }]);
+
+      // po štetju: recept je že v planu (5 kosov), a zaloga ne zdrži: predlog za petek s količino za ta dan
+      const delno = await nov(50, "70");
+      await p.dodajPlanNalogo({ datum: "2026-12-18", receptId: delno.id, besedilo: null, narocilo: { nacin: "embalaza", kosi: { [e0]: 5 } }, opomba: null });
+      const predlogi = await zs.predlogiPlana();
+      expect(predlogi.get(delno.id)).toMatchObject({ vPlanu: null, serije: [{ datum: "2026-12-18", narocilo: { nacin: "embalaza", kosi: { [e0]: 65 } } }] });
+      expect(predlogi.has(planirano.id)).toBe(false); // zdrži
+      await zs.dodajPredlog(jaka, delno.id);
+      expect((await p.planNaloge("2026-12-18", "2026-12-18")).filter((n) => n.receptId === delno.id)).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

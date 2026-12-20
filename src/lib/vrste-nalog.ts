@@ -75,6 +75,8 @@ export interface ZalogaEmbalaze {
   kljuc: string;
   stanje: number;
   poraba: number; // na teden, v kosih
+  najvec?: number; // največja zaloga v kosih; 0 ali brez = brez omejitve
+  vSkatli?: number | null;
 }
 
 export type CiklicniPredlog =
@@ -105,11 +107,29 @@ export function ciklicniPredlog(
     const datum = vmes.filter((d) => d <= zmanjka).pop() ?? vmes[0] ?? jutri;
     return { vrsta: "zgodaj", datum, zmanjka };
   }
-  if (!zaNjim) return null;
-  const dni = (Date.parse(zaNjim) - Date.parse(dan)) / 86_400_000;
+  const dni = zaNjim ? (Date.parse(zaNjim) - Date.parse(dan)) / 86_400_000 : 0;
   const manjka = Object.fromEntries(porabljane.map((z) => [z.kljuc, Math.max(0, Math.ceil((z.poraba * dni) / 7) - z.stanje)]));
-  if (Object.values(manjka).every((n) => n === 0)) return { vrsta: "izpust", datum: naslednji };
+  if (zaNjim && Object.values(manjka).every((n) => n === 0)) return { vrsta: "izpust", datum: naslednji };
   if (!planirano) return null;
+  // planirana količina bi zalogo ob terminu dvignila čez največjo: toliko, da pride ravno do največje
+  const planKosi = Object.fromEntries(preracunaj(r, planirano).embalaza.map((e) => [e.kljuc, e.kosi]));
+  const doTermina = (Date.parse(naslednji) - Date.parse(dan)) / 86_400_000;
+  const kosi = { ...planKosi };
+  let prevec = false;
+  for (const z of zaloga) {
+    if (!(z.najvec && z.najvec > 0) || !planKosi[z.kljuc]) continue;
+    const obTerminu = Math.max(0, z.stanje - (z.poraba * doTermina) / 7);
+    if (obTerminu + planKosi[z.kljuc] <= z.najvec + 1e-9) continue;
+    prevec = true;
+    const prostor = Math.max(0, Math.floor(z.najvec - obTerminu + 1e-9));
+    kosi[z.kljuc] = z.vSkatli && z.vSkatli > 0 ? Math.floor(prostor / z.vSkatli) * z.vSkatli : prostor;
+  }
+  if (prevec) {
+    if (Object.values(kosi).every((n) => n === 0)) return { vrsta: "izpust", datum: naslednji };
+    const narocilo: NarociloKolicine = { nacin: "embalaza", kosi };
+    return { vrsta: "manj", datum: naslednji, kg: preracunaj(r, narocilo).skupajG / 1000, narocilo };
+  }
+  if (!zaNjim) return null;
   const potrebaKg = preracunaj(r, { nacin: "embalaza", kosi: manjka }).skupajG / 1000;
   const sarze = sarzeZaPotrebo(potrebaKg, r.sarzaMinKg ?? null, r.sarzaMaxKg ?? null);
   const planKg = preracunaj(r, planirano).skupajG / 1000;

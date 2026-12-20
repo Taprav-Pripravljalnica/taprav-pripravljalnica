@@ -53,6 +53,20 @@ describe("razporeditev osnutka", () => {
     expect([y.datum, y.osebaId]).toEqual(["2031-03-03", null]);
   });
 
+  it("okno izdelave: izbira samo med dovoljenimi dnevi, najmanj zaseden; brez okna kot prej", () => {
+    const dnevi = ["2031-03-03", "2031-03-04", "2031-03-05", "2031-03-06", "2031-03-07"];
+    const o = { ...okolje, dnevi, kandidati: () => ["ana"], obstojece: [{ datum: "2031-03-05", min: 60, osebe: ["ana"] }], obstojeceNaloge: [] };
+    const okno = (dovoljeni?: string[], nujno = false) => ({ ...n("a", nujno), dovoljeni });
+    // sreda je zasedena, torek in četrtek prosta: izbere prvega izmed prostih v oknu torek–četrtek
+    expect(razporedi([okno(dnevi.slice(1, 4))], o)[0].datum).toBe("2031-03-04");
+    // okno samo sreda–petek: ponedeljek in torek sta prosta, a nista dovoljena
+    expect(razporedi([okno(dnevi.slice(2))], o)[0].datum).toBe("2031-03-06");
+    // nujna gre na prvi dovoljeni dan
+    expect(razporedi([okno(dnevi.slice(3), true)], o)[0].datum).toBe("2031-03-06");
+    // brez polja: prvi najmanj zaseden dan, kot doslej
+    expect(razporedi([okno()], o)[0].datum).toBe("2031-03-03");
+  });
+
   it("delo na vlogi se v pregledu razdeli", () => {
     const m = obremenitev([{ datum: "d", min: 120, osebe: ["a", "b"] }, { datum: "d", min: 30, osebe: [] }]);
     expect([...m]).toEqual([["d|a", 60], ["d|b", 60], ["d|", 30]]);

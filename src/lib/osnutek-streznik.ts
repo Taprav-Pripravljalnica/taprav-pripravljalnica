@@ -1,15 +1,16 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { podatki } from "@/lib/podatki";
-import type { OsnutekNaloga, PlanNaloga, RazlogOsnutka, Recept, ReceptVsebina, Uporabnik } from "@/lib/podatki/tipi";
+import type { NarociloKolicine, OsnutekNaloga, PlanNaloga, RazlogOsnutka, Recept, ReceptVsebina, Uporabnik } from "@/lib/podatki/tipi";
 import { danes, danVTednu, dodajDni, polnocLjubljana, veljavenDatum, zacetekTedna } from "@/lib/datum";
 import { dodaj, zagotoviFiksne } from "@/lib/plan-streznik";
 import { stanjeUrnika, zabeleziPrivzetega } from "@/lib/vloge-streznik";
 import { jePrisoten, lastnikiVloge, type StanjeUrnika } from "@/lib/urnik";
-import { cilji, predlogiCikla } from "@/lib/zaloga-streznik";
+import { cilji, predlogiCikla, type IzdelekSCiljem } from "@/lib/zaloga-streznik";
+import { kolicinaZaDan } from "@/lib/cilj-izdelka";
 import { predlogSarz } from "@/lib/vrste-nalog";
 import { zasedenost } from "@/lib/oprema";
-import { minuteNaloge, obremenitev, poDnevih, razporedi, zDeli, type Opravilo, type ZaRazporeditev } from "@/lib/osnutek";
+import { minuteNaloge, obremenitev, poDnevih, razporedi, zDeli, type Okolje, type Opravilo, type ZaRazporeditev } from "@/lib/osnutek";
 import { potrdiTeden } from "@/lib/seznam-streznik";
 import { zaprtiNaOknu } from "@/lib/zaprtja-streznik";
 
@@ -63,6 +64,100 @@ async function okolje(od: string, ned: string, receptIds: Iterable<string> = [])
   return { p, naloge, kosi, polni: recepti, recepti: deli, delovniDnevi, zaprti, s, opravilo, oprema, maxMin: maxUrNaDan * 60 };
 }
 
+type NovaNaloga = ZaRazporeditev & { opomba: string | null; razlog: RazlogOsnutka; izOkna?: boolean };
+
+/**
+ * Okna izdelav (cilj iz porabe) kot nove naloge, kjer je dan še odprt (`dovoljeni`). Količina je ocena za zadnji dan okna;
+ * pravo (za izbrani dan) izračuna `koncajOkna`. Okno pred prvim dnem gre na prvi dan in je nujno; okno po `ned` se izpusti.
+ */
+async function oknaVNaloge(izdelki: readonly IzdelekSCiljem[], dnevi: readonly string[], ned: string): Promise<NovaNaloga[]> {
+  const receptIds = [...new Set(izdelki.filter((i) => i.vhod).map((i) => i.receptId))];
+  const polni = await (await podatki()).receptiPoIdih(receptIds);
+  const novi: NovaNaloga[] = [];
+  for (const receptId of receptIds) {
+    if (!polni.get(receptId)?.aktiven) continue;
+    const svoji = izdelki.filter((i) => i.receptId === receptId && i.izracunanCilj !== null);
+    const { vhod, izdelave } = svoji[0];
+    const rok = svoji.flatMap((i) => i.serije.map((s) => s.izteka)).filter((x): x is string => !!x).sort()[0] ?? null;
+    const zaloga = svoji.map((i) => ({ embalaza: i.embalaza, stanje: i.stanje, cilj: i.izracunanCilj! }));
+    for (const okno of izdelave) {
+      if (okno.od > ned) continue;
+      const pred = okno.do_ < dnevi[0];
+      const dovoljeni = pred ? [dnevi[0]] : dnevi.filter((d) => d >= okno.od && d <= okno.do_);
+      if (!dovoljeni.length) continue;
+      // shortcut: količina nad največjo šaržo recepta (sarzaMaxKg) ostane ena naloga; razdelitev na več, ko bo treba
+      novi.push({
+        receptId,
+        narocilo: { nacin: "embalaza", kosi: kolicinaZaDan(vhod!, okno.do_) },
+        dovoljeni,
+        nujno: okno.nujno || pred,
+        rok,
+        opomba: null,
+        izOkna: true,
+        razlog: { vrsta: "obhod", zaporedna: 0, sarz: 0, zaloga },
+      });
+    }
+  }
+  return novi;
+}
+
+/** Po izbiri dne: pravo količino za izbrani dan (s prejšnjimi izdelavami istega recepta); brez kosov naloge ni. */
+function koncajOkna<T extends NovaNaloga & { datum: string }>(naloge: readonly T[], izdelki: readonly IzdelekSCiljem[]): T[] {
+  const kosiPlana = new Map<string, { datum: string; kosi: Record<string, number> }[]>();
+  const obdrzane = new Set<T>();
+  for (const n of [...naloge].filter((x) => x.izOkna).sort((a, b) => a.datum.localeCompare(b.datum))) {
+    const vhod = izdelki.find((i) => i.receptId === n.receptId && i.vhod)!.vhod!;
+    const prej = kosiPlana.get(n.receptId) ?? [];
+    const kosi = kolicinaZaDan({ ...vhod, planirano: [...vhod.planirano, ...prej] }, n.datum);
+    if (!Object.values(kosi).some((k) => k > 0)) continue;
+    n.narocilo = { nacin: "embalaza", kosi };
+    kosiPlana.set(n.receptId, [...prej, { datum: n.datum, kosi }]);
+    obdrzane.add(n);
+  }
+  const stevilo = (id: string) => [...obdrzane].filter((x) => x.receptId === id).length;
+  const videno = new Map<string, number>();
+  return naloge.flatMap((n) => {
+    if (!n.izOkna) return [n];
+    if (!obdrzane.has(n)) return [];
+    const zap = (videno.get(n.receptId) ?? 0) + 1;
+    videno.set(n.receptId, zap);
+    return [n.razlog.vrsta === "obhod" ? { ...n, razlog: { ...n.razlog, zaporedna: zap, sarz: stevilo(n.receptId) } } : n];
+  });
+}
+
+/** Razporeditev novih nalog med dneve osnutka; obstoječe naloge tedna štejejo v ure in stroje. */
+function razporediNove<T extends ZaRazporeditev>(novi: readonly T[], o: Awaited<ReturnType<typeof okolje>>, dnevi: readonly string[], prihodnji: readonly string[]) {
+  const obstojece = o.kosi.filter((n) => prihodnji.includes(n.datum));
+  const okolica: Okolje = {
+    dnevi,
+    recepti: o.recepti,
+    oprema: o.oprema,
+    obstojece: obstojece.map(o.opravilo),
+    obstojeceNaloge: obstojece,
+    maxMin: o.maxMin,
+    delovniDnevi: o.delovniDnevi,
+    zaprti: o.zaprti,
+    kandidati: (id, datum) => kdoLahko(o.recepti.get(id)?.lastnikVlogaId, datum, o.s),
+  };
+  return razporedi(novi, okolica);
+}
+
+/** Predlogi za »Dodaj v plan« po štetju: okna izdelav, ki se začnejo do nedelje tekočega tedna; dan izbere razporeditev. */
+export async function predlogiIzOken(izdelki: readonly IzdelekSCiljem[]): Promise<{ receptId: string; datum: string; narocilo: NarociloKolicine }[]> {
+  const dan = danes();
+  const ned = dodajDni(zacetekTedna(dan), 6);
+  const p = await podatki();
+  const { delovniDnevi = [1, 2, 3, 4, 5] } = await p.nastavitve();
+  const zaprti = await zaprtiNaOknu(p, dan, dodajDni(ned, 31));
+  const prihodnji = Array.from({ length: 7 }, (_, i) => dodajDni(ned, i - 6)).filter((d) => d > dan);
+  const dnevi = prihodnji.filter((d) => delovniDnevi.includes(danVTednu(d)) && !zaprti.has(d));
+  if (!dnevi.length) return [];
+  const novi = await oknaVNaloge(izdelki, dnevi, ned);
+  if (!novi.length) return [];
+  const o = await okolje(zacetekTedna(dan), ned, novi.map((n) => n.receptId));
+  return koncajOkna(razporediNove(novi, o, dnevi, prihodnji), izdelki).map((n) => ({ receptId: n.receptId, datum: n.datum, narocilo: n.narocilo! }));
+}
+
 export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
   const { dan, pon, ned, dnevi: prihodnji } = preveri(u, teden);
   const p = await podatki();
@@ -77,11 +172,11 @@ export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
   );
   const fiksne = await p.seznamFiksnih();
   const ciklicni = new Set(fiksne.filter((f) => f.aktivna && f.tedenCikla).map((f) => f.receptId));
-  const novi: (ZaRazporeditev & { opomba: string | null; razlog: RazlogOsnutka })[] = [];
+  const novi: NovaNaloga[] = [];
 
-  // po potrebi: manjko do ciljne zaloge
+  // po potrebi: manjko do ciljne zaloge (recepti brez vpisane porabe)
   const izdelki = await cilji();
-  const zaPredlog = [...new Set(izdelki.filter((i) => i.manjka > 0).map((i) => i.receptId))].filter(
+  const zaPredlog = [...new Set(izdelki.filter((i) => i.manjka > 0 && i.izracunanCilj === null).map((i) => i.receptId))].filter(
     (id) => !ciklicni.has(id) && !vPlanu.has(id),
   );
   const polni = await p.receptiPoIdih(zaPredlog);
@@ -103,6 +198,8 @@ export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
       }),
     );
   }
+  // recepti s porabo: okna izdelav; delo, ki je že v planu, je upoštevano v izračunu (tudi stalne in ciklične naloge)
+  novi.push(...(await oknaVNaloge(izdelki, dnevi, ned)));
   // ciklični recepti: samo dodatni (rezervni) termin; manjša šarža in izpust ostaneta pri obhodu
   for (const [receptId, c] of await predlogiCikla(u)) {
     if (c.vrsta !== "zgodaj" || !prihodnji.includes(c.datum)) continue;
@@ -119,18 +216,7 @@ export async function sestaviOsnutek(u: Uporabnik, teden: unknown) {
   }
 
   const o = await okolje(pon, ned, novi.map((n) => n.receptId));
-  const obstojece = o.kosi.filter((n) => prihodnji.includes(n.datum));
-  const naloge: OsnutekNaloga[] = razporedi(novi, {
-    dnevi,
-    recepti: o.recepti,
-    oprema: o.oprema,
-    obstojece: obstojece.map(o.opravilo),
-    obstojeceNaloge: obstojece,
-    maxMin: o.maxMin,
-    delovniDnevi: o.delovniDnevi,
-    zaprti: o.zaprti,
-    kandidati: (id, datum) => kdoLahko(o.recepti.get(id)?.lastnikVlogaId, datum, o.s),
-  }).map((n) => ({
+  const naloge: OsnutekNaloga[] = koncajOkna(razporediNove(novi, o, dnevi, prihodnji), izdelki).map((n) => ({
     kljuc: randomUUID(),
     datum: n.datum,
     receptId: n.receptId,

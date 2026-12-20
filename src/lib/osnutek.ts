@@ -113,6 +113,7 @@ export interface ZaRazporeditev {
   receptId: string;
   narocilo: NarociloKolicine | null;
   datum?: string; // vnaprej določen dan (rezervni termin cikla)
+  dovoljeni?: string[]; // okno izdelave: dan se izbere samo med temi (sicer med vsemi dnevi osnutka)
   nujno: boolean;
   rok: string | null; // najzgodnejši rok serije na zalogi
 }
@@ -143,8 +144,9 @@ export function razporedi<T extends ZaRazporeditev>(novi: readonly T[], o: Okolj
   return vrsta.map((n) => {
     const r = recepti.get(n.receptId)!;
     const od = r.najzgodnejeDan ?? 1;
-    const primerni = o.dnevi.filter((d) => danVTednu(d) >= od);
-    let dnevi = n.datum ? [n.datum] : primerni.length ? primerni : o.dnevi;
+    const zbir = n.dovoljeni?.length ? o.dnevi.filter((d) => n.dovoljeni!.includes(d)) : o.dnevi;
+    const primerni = zbir.filter((d) => danVTednu(d) >= od);
+    let dnevi = n.datum ? [n.datum] : primerni.length ? primerni : zbir;
     const kosi = (datum: string) => poDnevih({ datum, receptId: n.receptId, narocilo: n.narocilo }, recepti, delovni, o.zaprti);
     // dvodnevni recept raje začne tako, da je še drugi dan v tem tednu
     const oba = dnevi.filter((d) => kosi(d).every((k) => o.dnevi.includes(k.datum)));

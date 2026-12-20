@@ -702,6 +702,7 @@ export const sl = {
     shraniKolicino: "Shrani količino",
     dodajVPlan: "Dodaj v plan",
     zeVPlanu: (d: string) => `že v planu: ${d}`,
+    surovineTedna: "Preveri surovine tega tedna",
     skladisca: { hladilnica: "Hladilnica", zamrzovalnik: "Zamrzovalnik", suho: "Suho skladišče", brez: "Brez skladišča" },
     opozorila: "Rok uporabe",
     pretekla: (d: string) => `rok je potekel: ${d}`,

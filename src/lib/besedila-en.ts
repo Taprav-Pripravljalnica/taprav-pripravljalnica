@@ -668,6 +668,7 @@ export const en: DelniPrevod = {
     shraniKolicino: "Save quantity",
     dodajVPlan: "Add to plan",
     zeVPlanu: (d: string) => `already planned: ${d}`,
+    surovineTedna: "Check this week's ingredients",
     skladisca: { hladilnica: "Fridge", zamrzovalnik: "Freezer", suho: "Dry storage", brez: "No storage set" },
     opozorila: "Use-by date",
     pretekla: (d: string) => `expired: ${d}`,

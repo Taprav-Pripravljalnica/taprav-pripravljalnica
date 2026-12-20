@@ -46,4 +46,15 @@ describe("cikel", () => {
       ciklicniPredlog(r, zaloga(10), ["2026-12-21", "2027-02-01"], [], { nacin: "kg", kg: 45, kosi: {} }, "2026-12-12"),
     ).toBeNull();
   });
+  it("največja zaloga: preveč za planirano količino → manj, do največje (na polne škatle)", () => {
+    const termini = ["2026-12-21", "2027-02-01"];
+    const z = (o: object) => [{ kljuc: "a", stanje: 20, poraba: 7, ...o }]; // ob terminu (9 dni) ostane 11
+    const plan = { nacin: "kg" as const, kg: 100, kosi: {} };
+    const p = (zal: ReturnType<typeof z>) => ciklicniPredlog(r, zal, termini, [], plan, "2026-12-12");
+    expect(p(z({ najvec: 50 }))).toMatchObject({ vrsta: "manj", datum: "2026-12-21", kg: 39, narocilo: { nacin: "embalaza", kosi: { a: 39 } } });
+    expect(p(z({ najvec: 50, vSkatli: 12 }))).toMatchObject({ vrsta: "manj", kg: 36 });
+    // brez največje ali če planirano ne preseže: kot prej
+    expect(p(z({ najvec: 0 }))).toMatchObject({ vrsta: "manj", kg: 31 });
+    expect(p(z({ najvec: 500 }))).toMatchObject({ vrsta: "manj", kg: 31 });
+  });
 });
