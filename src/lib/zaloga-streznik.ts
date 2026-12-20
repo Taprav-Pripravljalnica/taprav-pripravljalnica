@@ -195,7 +195,7 @@ export async function cilji(prevedi?: (r: Recept) => Promise<Recept>): Promise<I
       cilj,
       povprecje,
       manjka: cilj ? Math.max(0, cilj.cilj + zaradiZaprtja - i.stanje) : 0,
-      nujno: !!cilj && i.stanje < cilj.minimum,
+      nujno: !!cilj && !poPotrebi && i.stanje < cilj.minimum, // pri »po potrebi« je minimum meja za izpust
       predlog: cilj && predlogCilja(cilj, povprecje ?? undefined),
       najvec,
       zaradiZaprtja,

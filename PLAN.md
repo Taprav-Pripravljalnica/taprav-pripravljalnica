@@ -189,8 +189,9 @@ Opomba: do P5 osnutek še uporablja `manjka` (cilj − zaloga) brez okna, zato b
 - Lokalno preverjeno 20. 12. 2026: osnutek postavi izdelavo v okno (pon–čet) z razlogom »19, cilj 24«. Predlog med tednom in povezava do surovin samo s testi (na nedeljo tekočega tedna ni več). Znana omejitev: kar v četrtek zmanjka že pred ponedeljkom, gre v osnutku na ponedeljek kot nujno; po dodani petkovi izdelavi pomaga »Sestavi znova«. Količina nad največjo šaržo ostane ena naloga.
 
 #### P6. Izdelava po potrebi (ameriška solata)
-- [ ] Stalna naloga ima oznako »po potrebi«. V planu je od četrtka, zato so surovine že na nabavnem seznamu.
-- [ ] V ponedeljek: če je zaloge vsaj toliko, kot je vpisana meja, predlog »Izpusti«; sicer ostane. Meja uporabi obstoječe polje minimuma.
+- [x] Stalna naloga ima oznako »po potrebi«. V planu je od četrtka, zato so surovine že na nabavnem seznamu.
+- [x] V ponedeljek: če je zaloge vsaj toliko, kot je vpisana meja, predlog »Izpusti«; sicer ostane. Meja uporabi obstoječe polje minimuma.
+- Lokalno preverjeno 20. 12. 2026: kljukica pri stalni nalogi, oznaka v planu, meja na Ciljni zalogi (8 na zalogi, meja 5) → predlog »Izpusti« z Da/Ne → naloga arhivirana; 375/768/1280 px, angleščina. Znano: sprejet predlog iz povprečja izdaj (izdaje so ob startu skrite) lahko zniža mejo na največjo zalogo.
 
 #### P7. Porabe in največje zaloge **[PODATKI]**
 - [x] Poraba in največ na zalogi sta v isti tabeli kot pakiranje (P3); vnos skupaj s P3.
