@@ -176,11 +176,12 @@ Oznaki: **[BAZA]** = nova polja v bazi, obstoječi podatki ostanejo; **[PODATKI]
 - [ ] Kopija → OK → vnos kot nova verzija recepta. Brownie: vrečka ima 9 kosov (ne 16), 8 vrečk v škatli; ostanek se šteje v vrečkah (Jaka, 20. 12. 2026). Pri nekaterih izdelkih število kosov v imenu pakiranja ne drži več, popravi se tudi ime.
 
 #### P4. Izračun in zaslon Ciljna zaloga
-- [ ] Kartica: »Poraba na teden« in »Največ na zalogi« (dosedanje polje cilja), pod njima izračunan cilj in »zdrži do«. Minimum odpade z zaslona, shranjene vrednosti ostanejo.
-- [ ] Izdelek s stalno nalogo na kartici pokaže dneve (»stalno: tor, pet«).
-- [ ] Čista funkcija z testi: en termin, več terminov, kratek rok, omejen prostor, že planirano delo, zaprtje.
+- [x] Kartica: »Poraba na teden« in »Največ na zalogi« (dosedanje polje cilja), pod njima izračunan cilj in »zdrži do«. Minimum odpade z zaslona, shranjene vrednosti ostanejo.
+- [x] Izdelek s stalno nalogo na kartici pokaže dneve (»stalno: tor, pet«).
+- [x] (Lokalno preverjeno 20. 12. 2026: 19 na zalogi, poraba 14 → cilj 24 (3 škatle), zdrži čez obdobje; poraba 28 → zdrži do čet., izdelava pon–čet; 375/768/1280 px, angleščina.) Čista funkcija z testi: en termin, več terminov, kratek rok, omejen prostor, že planirano delo, zaprtje.
 
 #### P5. Četrtek in ponedeljek
+Opomba: do P5 osnutek še uporablja `manjka` (cilj − zaloga) brez okna, zato bi predlagal izdelavo, tudi ko zaloga zdrži. P4 zato ne gre na `main` brez P5.
 - [ ] Osnutek uporabi nov izračun. Recept, ki je že v planu, se ne preskoči več, ampak se njegovo delo upošteva.
 - [ ] Po ponedeljkovem štetju: česa bo zmanjkalo ta teden in gumb »Dodaj v plan«, s povezavo na seznam surovin tekočega tedna (nabava je za to že poslana).
 - [ ] Ciklični recepti: če bi zaloga in batch presegla največjo zalogo, predlog manjšega batcha.
