@@ -172,7 +172,8 @@ Oznaki: **[BAZA]** = nova polja v bazi, obstoječi podatki ostanejo; **[PODATKI]
 - [x] (Lokalno preverjeno 20. 12. 2026: inventura 2 + 3 = 19, Ciljna zaloga, 375/768/1280 px, angleščina.) Prikaz »2 škatli + 30«: plan, osnutek, pregled recepta, stalne in ciklične naloge. Izdelek brez škatle ostane enak.
 
 #### P3. Vnos pakiranj **[PODATKI]**
-- [ ] Claude tabeli s težami (korak 1 zgoraj) doda stolpca »kosov v pakiranju« in »pakiranj v škatli«; Jaka jo izpolni enkrat.
+- [x] Claude pripravi novo tabelo `lokalni-podatki/pakiranje-in-zaloga.xlsx` (ni v gitu, iz žive baze 20. 12. 2026): teža, kosov v pakiranju, pakiranj v škatli, poraba na teden in največ na zalogi v eni vrstici na izdelek. Nadomesti `teze-embalaze.xlsx` (ta ostane neizpolnjena) in stolpec »koliko hočeš imeti na zalogi« v `plan-podatki.xlsx`.
+- [ ] Jaka izpolni rumena polja.
 - [ ] Kopija → OK → vnos kot nova verzija recepta. Brownie: vrečka ima 9 kosov (ne 16), 8 vrečk v škatli; ostanek se šteje v vrečkah (Jaka, 20. 12. 2026). Pri nekaterih izdelkih število kosov v imenu pakiranja ne drži več, popravi se tudi ime.
 
 #### P4. Izračun in zaslon Ciljna zaloga
@@ -191,7 +192,7 @@ Opomba: do P5 osnutek še uporablja `manjka` (cilj − zaloga) brez okna, zato b
 - [ ] V ponedeljek: če je zaloge vsaj toliko, kot je vpisana meja, predlog »Izpusti«; sicer ostane. Meja uporabi obstoječe polje minimuma.
 
 #### P7. Porabe in največje zaloge **[PODATKI]**
-- [ ] Tabela `plan-podatki.xlsx`: namesto »koliko hočeš imeti na zalogi« stolpca »poraba na teden« in »največ na zalogi (škatle)«.
+- [x] Poraba in največ na zalogi sta v isti tabeli kot pakiranje (P3); vnos skupaj s P3.
 - [ ] Jaka potrdi, ali že vpisana cilja pomenita največjo zalogo. Kopija → OK → vnos.
 - [ ] Vaja: štetje → osnutek → Jaka primerja s svojim planom.
 
