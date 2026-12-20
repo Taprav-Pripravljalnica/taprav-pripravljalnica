@@ -173,3 +173,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 20. 12. 2026 | Recepti so v zložljivih skupinah po kategoriji; iskanje gre čez vse skupine. |
 | 20. 12. 2026 | Modeli: pomočniki dobijo samo velike korake; majhne naloge dela Sonnet sam v novem pogovoru; nova tema = nov pogovor. Dopolni odločitev z 19. 12. |
 | 20. 12. 2026 | Claude ne zaganja ločenih sej (Jaka, 17. 12.); nov pogovor za novo temo odpre Jaka sam. |
+| 20. 12. 2026 | `/tezave`: vedno ena težava naenkrat; težava se označi kot rešena takoj, ko je popravek objavljen na `main`, brez čakanja na Jakovo potrditev (če ne deluje, jo Jaka javi znova). |
