@@ -183,3 +183,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 20. 12. 2026 | Izdelkov se naredi toliko, kolikor dopuščajo poraba, rok uporabe in prostor; pri dolgem roku za približno mesec vnaprej. Večina ima največjo zalogo. |
 | 20. 12. 2026 | Ameriška solata: stalen batch, tretja izdelava v tednu je po potrebi in odpade, če se je porabilo malo. |
 | 20. 12. 2026 | Štejejo se polne škatle in kosi; škatla ima lahko vrečke, vrečka kose. Načrt je v `PLAN.md` (čaka potrditev). |
+| 20. 12. 2026 | Načrt »Ciljna zaloga in pakiranje« (P1–P7 v `PLAN.md`) je potrjen, z rezervo 2 dni pri roku in zaokroževanjem na polne škatle. Ostanek izven polne škatle se šteje v pakiranjih (pri browniju vrečke). |

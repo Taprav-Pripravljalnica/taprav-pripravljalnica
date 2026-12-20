@@ -134,7 +134,7 @@ Odločitev (Jaka, 20. 12. 2026): pregled recepta je edina stran, ureja se po skl
 
 ## Ciljna zaloga in pakiranje (20. 12. 2026, veja `claude/ciljna-zaloga-8f7969`)
 
-> Stanje: **predlog, čaka Jakov OK.** Do potrditve se koda in baza ne spremenita. Obsega tri težave z gumba »Javi težavo« na zaslonu Ciljna zaloga.
+> Stanje: **potrjen (Jaka, 20. 12. 2026).** Obsega tri težave z gumba »Javi težavo« na zaslonu Ciljna zaloga.
 
 **Namen:** Jaka vpiše samo, kar ve (koliko se porabi in koliko gre največ v hladilnico). Kdaj in koliko delati, izračuna aplikacija.
 
@@ -156,7 +156,7 @@ Odločitev (Jaka, 20. 12. 2026): pregled recepta je edina stran, ureja se po skl
 - Izdelek **brez vpisane porabe** deluje kot doslej (do cilja).
 - **Stalne naloge** ostanejo, kot so. Aplikacija njihovo količino samo upošteva v zalogi.
 
-Predlogi Clauda (Jaka jih še ni potrdil): rok se skrajša za 2 dni rezerve (obstoječa nastavitev opozorila na rok); količina se zaokroži navzgor na polne škatle, a ne čez največjo zalogo; v ponedeljek dodajanje potrdi admin z gumbom, nič se ne doda samo.
+Predlogi Clauda, potrjeni skupaj z načrtom: rok se skrajša za 2 dni rezerve (obstoječa nastavitev opozorila na rok); količina se zaokroži navzgor na polne škatle, a ne čez največjo zalogo; v ponedeljek dodajanje potrdi admin z gumbom, nič se ne doda samo.
 
 ### Koraki
 Oznaki: **[BAZA]** = nova polja v bazi, obstoječi podatki ostanejo; **[PODATKI]** = vpis ali sprememba obstoječih podatkov. Oboje na Supabase šele po kopiji in Jakovem OK.
@@ -172,7 +172,7 @@ Oznaki: **[BAZA]** = nova polja v bazi, obstoječi podatki ostanejo; **[PODATKI]
 
 #### P3. Vnos pakiranj **[PODATKI]**
 - [ ] Claude tabeli s težami (korak 1 zgoraj) doda stolpca »kosov v pakiranju« in »pakiranj v škatli«; Jaka jo izpolni enkrat.
-- [ ] Kopija → OK → vnos kot nova verzija recepta. Pri nekaterih izdelkih število kosov v imenu pakiranja ne drži več, popravi se tudi ime.
+- [ ] Kopija → OK → vnos kot nova verzija recepta. Brownie: vrečka ima 9 kosov (ne 16), 8 vrečk v škatli; ostanek se šteje v vrečkah (Jaka, 20. 12. 2026). Pri nekaterih izdelkih število kosov v imenu pakiranja ne drži več, popravi se tudi ime.
 
 #### P4. Izračun in zaslon Ciljna zaloga
 - [ ] Kartica: »Poraba na teden« in »Največ na zalogi« (dosedanje polje cilja), pod njima izračunan cilj in »zdrži do«. Minimum odpade z zaslona, shranjene vrednosti ostanejo.
@@ -196,8 +196,7 @@ Oznaki: **[BAZA]** = nova polja v bazi, obstoječi podatki ostanejo; **[PODATKI]
 Po P2 in P3 je rešena težava s pakiranjem, po P5 težava z minimumom, po P6 težava s pogostostjo. Vsaka se označi kot rešena po objavi na `main`.
 
 ### Še odprto (ne ustavlja P1 in P2)
-- Ostanek, ki ni v polni škatli: se pri sladicah štejejo vrečke ali posamezni kosi?
-- Ameriška solata: kateri dan je izdelava po potrebi in pri koliko vrečkah v ponedeljek odpade?
+- Ameriška solata: kateri dan je izdelava po potrebi in pri koliko vrečkah v ponedeljek odpade? Jaka še ne ve; brez meje naloga ostane v planu (predlog izpusta se ne pokaže).
 
 ### Ne zdaj
 Gumb za dvojni batch (nadomesti ga izdelava po potrebi), samodejni izračun porabe iz štetij, škatle na nabavnem seznamu, škatle na skritih zaslonih (Izdaja, Promet, Ceniki).
