@@ -260,7 +260,7 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 
 ## Dopolnilo 3, del E (Jaka, 12. 12. 2026) – ciljna zaloga izdelkov
 
-- **Admin → Ciljna zaloga:** za vsak izdelek (recept in embalaža) ciljna zaloga po obhodu in minimalna zaloga v enotah embalaže, neobvezno tedenska poraba. Nič se ne briše, velja zadnji vnos.
+- **Admin → Ciljna zaloga:** za vsak izdelek (recept in embalaža) ciljna zaloga po obhodu in minimalna zaloga v enotah embalaže, neobvezno tedenska poraba. Nič se ne briše, velja zadnji vnos. Gumb »Odstrani s seznama« (z vprašanjem) izklopi cel recept; vklopi se v pregledu recepta.
 - **Manjko:** na tej strani in pri »Pripravi plan dela« po obhodu piše, koliko manjka do cilja; pod minimumom »nujno«. Nalog ne dodaja sama.
 - **Predlog:** ko se povprečje izdaj zadnjih 4 tednov od vpisane porabe razlikuje za več kot 15 %, predlaga novo porabo in sorazmeren cilj. Admin potrdi ali zavrne; zavrnjen predlog se vrne šele, ko se povprečje spet opazno spremeni. Samo za izdelke, ki se izdajajo vsaj 4 tedne.
 - **Rok uporabe:** če je cilj večji od porabe v roku uporabe, je na kartici opozorilo (shraniti vseeno dovoli).

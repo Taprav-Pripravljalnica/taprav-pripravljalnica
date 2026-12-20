@@ -754,6 +754,11 @@ export const sl = {
       `Izdaje so se spremenile. Predlog: poraba ${poraba.toLocaleString("sl-SI")} / teden, cilj ${cilj}, minimum ${minimum}.`,
     potrdi: "Potrdi",
     zavrni: "Zavrni",
+    odstrani: "Odstrani s seznama",
+    odstraniVprasanje: (recept: string) =>
+      `Recept »${recept}« ne bo več aktiven: izgine iz Ciljne zaloge, plana in nabavnega seznama, zaposleni ga ne vidijo. Vklopiš ga lahko v pregledu recepta (Osnovni podatki).`,
+    odstraniDa: "Da, odstrani",
+    preklici: "Prekliči",
   },
 
   uporabniki: {

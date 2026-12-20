@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useB } from "@/components/jezik";
 import type { IzdelekSCiljem } from "@/lib/zaloga-streznik";
 import { vOklepaju } from "@/lib/pakiranje";
-import { predlogAkcija, shraniCiljAkcija } from "./akcije";
+import { odstraniReceptAkcija, predlogAkcija, shraniCiljAkcija } from "./akcije";
 
 export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
   const B = useB();
@@ -17,6 +17,7 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
   });
   const [napaka, setNapaka] = useState<string | null>(null);
   const [poteka, zacni] = useTransition();
+  const [potrdiOdstranitev, setPotrdiOdstranitev] = useState(false);
 
   const poslji = (dejanje: () => ReturnType<typeof shraniCiljAkcija>) =>
     zacni(async () => {
@@ -83,6 +84,36 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
             </button>
           </div>
         </div>
+      )}
+      {potrdiOdstranitev ? (
+        <div className="flex flex-col gap-2 rounded-lg bg-gray-100 p-2">
+          <p className="font-semibold">{B.cilji.odstraniVprasanje(i.recept)}</p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={poteka}
+              onClick={() => poslji(() => odstraniReceptAkcija(i.receptId))}
+              className="min-h-11 flex-1 rounded-xl bg-red-800 font-bold text-white disabled:opacity-40"
+            >
+              {B.cilji.odstraniDa}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPotrdiOdstranitev(false)}
+              className="min-h-11 flex-1 rounded-xl bg-gray-200 font-bold"
+            >
+              {B.cilji.preklici}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setPotrdiOdstranitev(true)}
+          className="min-h-11 self-start rounded-xl border border-gray-300 px-4 font-semibold text-gray-700"
+        >
+          {B.cilji.odstrani}
+        </button>
       )}
       {napaka && <p className="rounded-lg bg-red-100 p-2 font-semibold text-red-900">{napaka}</p>}
     </li>
