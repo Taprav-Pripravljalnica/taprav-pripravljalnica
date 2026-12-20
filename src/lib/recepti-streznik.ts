@@ -41,6 +41,19 @@ export async function podvojiRecept(u: Uporabnik, id: string, novoIme: unknown) 
   return (await p.shraniRecept({ ...nova, prevodi: prenesiPrevode(r, nova) }, u.id)).id;
 }
 
+/** Izklop ali vklop recepta (nova verzija); nič se ne izbriše. */
+export async function nastaviAktivnostRecepta(u: Uporabnik, id: string, aktiven: boolean) {
+  samoAdmin(u);
+  const p = await podatki();
+  const r = await p.receptPoId(id);
+  if (!r) throw new NapakaRecepta(["Recept ne obstaja."]);
+  if (r.aktiven === aktiven) return;
+  const { id: _id, trenutnaVerzija: _v, ...vsebina } = r;
+  void _id;
+  void _v;
+  await p.shraniRecept({ ...vsebina, aktiven }, u.id, id);
+}
+
 /** Standardni čas enega koraka (potrjena mediana ali lastna vrednost) – nova verzija. */
 export async function shraniStdCasKoraka(u: Uporabnik, id: string, korakId: string, min: unknown) {
   samoAdmin(u);

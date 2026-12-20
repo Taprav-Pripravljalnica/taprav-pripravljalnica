@@ -727,6 +727,11 @@ export const en: DelniPrevod = {
       `Issues have changed. Suggestion: use ${poraba} / week, target ${cilj}, minimum ${minimum}.`,
     potrdi: "Confirm",
     zavrni: "Reject",
+    odstrani: "Remove from list",
+    odstraniVprasanje: (recept: string) =>
+      `Recipe “${recept}” will no longer be active: it disappears from Target stock, the plan and the shopping list, and employees cannot see it. You can turn it back on in the recipe overview (Basic data).`,
+    odstraniDa: "Yes, remove",
+    preklici: "Cancel",
   },
 
   uporabniki: {

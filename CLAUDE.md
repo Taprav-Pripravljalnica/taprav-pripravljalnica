@@ -179,9 +179,10 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 20. 12. 2026 | Nastavitve so 4 zložljivi sklopi (Mail nabavi, Stroški, Plan dela, Aplikacija), odprt največ eden, en Shrani; svinčnik po sklopih kot pri receptih tu ni smiseln. Iz Admina se ne premakne nič (Cikel ostane skupaj s cikličnimi nalogami). |
 | 20. 12. 2026 | Pregled recepta je edina stran za recept: ureja se po sklopih (svinčnik), brez ločenega dolgega obrazca. Nov recept nastane s podvajanjem obstoječega. |
 | 20. 12. 2026 | Seznam receptov: neaktivni recepti so v lastnem sklopu »Neaktivno« (zadnji), vidi ga samo admin; iskanje išče čez vse. |
+| 20. 12. 2026 | Ciljna zaloga: gumb »Odstrani s seznama« (z vprašanjem) izklopi cel recept (»Recept je aktiven«), ne samo embalaže; nič se ne izbriše, vklopi se v pregledu recepta. |
 | 20. 12. 2026 | Zaloga se šteje v četrtek (iz nje nastane plan) in v ponedeljek (plan lahko dopolni z dodajanjem). |
 | 20. 12. 2026 | Izdelkov se naredi toliko, kolikor dopuščajo poraba, rok uporabe in prostor; pri dolgem roku za približno mesec vnaprej. Večina ima največjo zalogo. |
 | 20. 12. 2026 | Ameriška solata: stalen batch, tretja izdelava v tednu je po potrebi in odpade, če se je porabilo malo. |
-| 20. 12. 2026 | Štejejo se polne škatle in kosi; škatla ima lahko vrečke, vrečka kose. Načrt je v `PLAN.md` (čaka potrditev). |
+| 20. 12. 2026 | Štejejo se polne škatle in kosi; škatla ima lahko vrečke, vrečka kose. Načrt je v `PLAN.md`. |
 | 20. 12. 2026 | Načrt »Ciljna zaloga in pakiranje« (P1–P7 v `PLAN.md`) je potrjen, z rezervo 2 dni pri roku in zaokroževanjem na polne škatle. Ostanek izven polne škatle se šteje v pakiranjih (pri browniju vrečke). |
 | 20. 12. 2026 | Izdelava po zalogi: aplikacija določi okno (do dne pred koncem zaloge), dan v njem izbere najbolj ugoden plan dela, ne zadnji delovni dan. |
