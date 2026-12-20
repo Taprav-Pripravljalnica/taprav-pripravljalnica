@@ -9,9 +9,10 @@ import { danes, dodajDni, imeDneva, zacetekTedna } from "@/lib/datum";
 import { fmt } from "@/lib/preracun";
 import { DodajPredlog } from "./dodaj-predlog";
 import { vJeziku } from "@/lib/prevod-streznik";
-import { cilji, predlogiCikla, predlogiPlana } from "@/lib/zaloga-streznik";
+import { cilji, predlogiCikla, predlogiIzpusta, predlogiPlana } from "@/lib/zaloga-streznik";
 import { vOklepaju } from "@/lib/pakiranje";
 import { ObrazecObhoda } from "./obrazec";
+import { IzpustiNalogo } from "./izpusti-nalogo";
 
 export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
   const B = await besedila();
@@ -22,6 +23,7 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
   const izdelki = await cilji(vJeziku);
   const predlogi = n.stetje && u.vloga === "admin" ? await predlogiPlana() : null;
   const ciklus = predlogi ? await predlogiCikla(u) : null;
+  const izpusti = predlogi ? await predlogiIzpusta() : [];
   const skupine = [...SKLADISCA, null]
     .map((s) => ({ ime: s ? B.zaloga.skladisca[s] : B.zaloga.skladisca.brez, izdelki: izdelki.filter((i) => i.skladisce === s) }))
     .filter((s) => s.izdelki.length);
@@ -56,6 +58,19 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
           {u.vloga === "admin" && (
             <details className="rounded-xl border-2 border-green-800 p-3">
               <summary className="min-h-14 cursor-pointer text-xl font-bold text-green-900">{B.zaloga.pripraviPlan}</summary>
+              {izpusti.map((x) => {
+                const ime = izdelki.find((i) => i.receptId === x.receptId)?.recept ?? "";
+                const d = imeDneva(x.datum, true, B.locale);
+                return (
+                  <div key={x.nalogaId} className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-green-50 p-3">
+                    <span className="flex flex-col">
+                      <b className="text-lg">{ime}</b>
+                      <span className="font-semibold text-green-900">{B.fiksne.izpustiPredlog(d)}</span>
+                    </span>
+                    <IzpustiNalogo nalogaId={x.nalogaId} dan={d} ime={ime} />
+                  </div>
+                );
+              })}
               <ul className="mt-2 flex flex-col gap-2">
                 {[...new Map(izdelki.map((i) => [i.receptId, i.recept]))].map(([receptId, ime]) => (
                   <li key={receptId} className="flex flex-wrap items-center justify-between gap-2">

@@ -69,6 +69,7 @@ type VnosFiksne = {
   opomba: string;
   vrsta?: "obhod";
   tedenCikla?: number | null;
+  poPotrebi?: boolean;
 };
 export async function dodajFiksnoAkcija(v: VnosFiksne) {
   return izvedi((u) => plan.dodajFiksno(u, v));

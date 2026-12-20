@@ -197,7 +197,7 @@ export async function razporedi(u: Uporabnik, spremembe: unknown) {
   for (const d of preverjene) await p.razporediDan(d.datum, d.ids);
 }
 
-type VnosFiksne = { danVTednu: unknown; receptId: unknown; besedilo: unknown; narocilo: unknown; opomba: unknown; vrsta?: unknown; tedenCikla?: unknown };
+type VnosFiksne = { danVTednu: unknown; receptId: unknown; besedilo: unknown; narocilo: unknown; opomba: unknown; vrsta?: unknown; tedenCikla?: unknown; poPotrebi?: unknown };
 
 /** Preveri vnos in ga pripravi za shranjevanje (skupno za dodajanje in urejanje). */
 async function preveriFiksno(u: Uporabnik, v: VnosFiksne) {
@@ -227,6 +227,7 @@ async function preveriFiksno(u: Uporabnik, v: VnosFiksne) {
     besedilo: receptId ? null : besedilo,
     narocilo: receptId ? preveriNarocilo(v.narocilo) : null,
     opomba: opomba || null,
+    poPotrebi: !!receptId && v.poPotrebi === true,
   };
 }
 

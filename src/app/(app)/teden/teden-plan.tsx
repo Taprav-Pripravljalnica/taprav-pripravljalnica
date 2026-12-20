@@ -28,6 +28,8 @@ export interface NalogaVTednu {
   id: string;
   ime: string;
   recept: boolean;
+  /** Izvira iz stalne naloge »po potrebi«: lahko odpade. */
+  poPotrebi?: boolean;
   kolicina: string | null;
   status: StatusNaloge;
   oseba: string | null;
@@ -68,7 +70,7 @@ function Vrstica({ n, rocaj }: { n: NalogaVTednu; rocaj?: React.ReactNode }) {
         </span>
         <span className="text-base text-gray-600 sm:shrink-0 sm:text-right lg:text-left">
           {koncano && "✓ "}
-          {[n.kolicina, stanje].filter(Boolean).join(" · ")}
+          {[n.kolicina, n.poPotrebi && B.fiksne.poPotrebi.toLowerCase(), stanje].filter(Boolean).join(" · ")}
         </span>
       </span>
   );

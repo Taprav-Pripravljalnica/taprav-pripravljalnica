@@ -746,7 +746,7 @@ export const sl = {
     opis: "Koliko izdelkov želimo imeti po obhodu",
     pojasnilo:
       "Količine so v enotah embalaže. Vpiši, koliko se porabi na teden in koliko gre največ na zalogo. Cilj, kdaj in koliko delati izračuna aplikacija iz porabe, roka uporabe in prostora. Brez vpisane porabe velja največja zaloga kot cilj.",
-    polja: { najvec: "Največ na zalogi", poraba: "Poraba / teden" },
+    polja: { najvec: "Največ na zalogi", poraba: "Poraba / teden", izpusti: "Izpusti, če je ob štetju vsaj" },
     cilj: (n: number) => `Cilj: ${n.toLocaleString("sl-SI")}`,
     zdrziDo: (dan: string) => `zdrži do: ${dan}`,
     zdrziVse: "zdrži do konca naslednjega tedna",
@@ -818,6 +818,11 @@ export const sl = {
     obnovi: "Obnovi",
     vArhivu: "v arhivu (se ne dodaja več)",
     ni: "Ni fiksnih nalog.",
+    poPotrebi: "Po potrebi",
+    poPotrebiOpis: "Naloga lahko odpade, če je zaloge dovolj (mejo vpišeš v Ciljni zalogi).",
+    izpustiPredlog: (d: string) => `Zaloge je dovolj – izdelavo po potrebi (${d}) lahko izpustiš`,
+    izpustiVprasanje: (d: string) => `Izpustiti izdelavo ${d}? Naloga se arhivira, nič se ne izbriše.`,
+    izpusti: "Izpusti",
     pojasnilo: "Fiksne naloge se samodejno dodajo v plan za današnji in prihodnje dni. Odstranjena naloga se na isti dan ne doda ponovno.",
   },
 

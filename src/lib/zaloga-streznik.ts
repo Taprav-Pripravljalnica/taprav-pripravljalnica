@@ -98,6 +98,7 @@ export interface IzdelekSCiljem extends IzdelekZaloge {
   izdelave: OknoIzdelave[]; // okna izdelav recepta (enaka pri vseh embalažah recepta)
   vhod: VhodCilja | null; // vhod izračuna recepta (za `kolicinaZaDan`); null brez vpisane porabe
   stalniDnevi: number[]; // dnevi v tednu (1 = ponedeljek) aktivnih tedenskih stalnih nalog recepta
+  poPotrebi: boolean; // recept ima aktivno stalno nalogo »po potrebi«: `cilj.minimum` je meja za izpust
 }
 
 /** Zadnji dan, ki ga mora zaloga pokriti: nedelja naslednjega tedna, podaljšana do dneva pred prvim delovnim dnem. */
@@ -164,6 +165,7 @@ export async function cilji(prevedi?: (r: Recept) => Promise<Recept>): Promise<I
     const cilj = poKljucu.get(i.kljuc) ?? null;
     const povprecje = povprecja.get(i.kljuc) ?? null;
     const stalniDnevi = [...new Set(fiksne.filter((f) => f.aktivna && !f.tedenCikla && f.receptId === i.receptId).map((f) => f.danVTednu))].sort();
+    const poPotrebi = fiksne.some((f) => f.aktivna && f.poPotrebi && f.receptId === i.receptId);
     const izracun = izracuni.get(i.receptId);
     const izracunanCilj = izracun?.cilji[i.embalazaKljuc] ?? null;
     if (izracun && izracunanCilj !== null) {
@@ -181,6 +183,7 @@ export async function cilji(prevedi?: (r: Recept) => Promise<Recept>): Promise<I
         izdelave: izracun.izdelave,
         vhod: vhodi.get(i.receptId)!,
         stalniDnevi,
+        poPotrebi,
       };
     }
     const poraba = cilj?.poraba ?? povprecje;
@@ -201,6 +204,7 @@ export async function cilji(prevedi?: (r: Recept) => Promise<Recept>): Promise<I
       izdelave: izracun?.izdelave ?? [],
       vhod: null,
       stalniDnevi,
+      poPotrebi,
     };
   });
 }
@@ -220,7 +224,7 @@ export async function shraniCilj(u: Uporabnik, kljuc: string, vpisano: { cilj: s
   if (![cilj, minimum].every((n) => Number.isInteger(n) && n >= 0 && n <= 100_000)) {
     throw new NapakaZaloge("Vpiši cela števila od 0 do 100000.");
   }
-  if (cilj > 0 && minimum > cilj) throw new NapakaZaloge("Minimalna zaloga ne sme biti večja od največje zaloge.");
+  // `minimum` je meja za izpust izdelave po potrebi (glej `predlogiIzpusta`) in je lahko poljubna, tudi nad največjo zalogo.
   const poraba = String(vpisano.poraba ?? "").trim() ? stevilo(vpisano.poraba) : null;
   if (poraba !== null && !(poraba >= 0 && poraba <= 100_000)) throw new NapakaZaloge("Poraba mora biti število, npr. 12,5.");
   await (await podatki()).shraniCilj(
@@ -340,6 +344,34 @@ export async function potrdiCiklicniPredlog(u: Uporabnik, receptId: string) {
   const naloga = (await p.planNaloge(predlog.datum, predlog.datum)).find((n) => n.fiksnaNalogaId === predlog.fiksnaId)!;
   if (predlog.vrsta === "manj") await p.posodobiNalogo(naloga.id, { narocilo: predlog.narocilo });
   else await p.arhivirajPlanNalogo(naloga.id, u.id);
+}
+
+export interface PredlogIzpusta {
+  nalogaId: string;
+  datum: string;
+  receptId: string;
+}
+
+/** Po štetju: odprte naloge »po potrebi« tega tedna (od danes), za katere je zaloge dovolj (vse embalaže z mejo so na meji ali nad njo). */
+export async function predlogiIzpusta(): Promise<PredlogIzpusta[]> {
+  const p = await podatki();
+  const dan = danes();
+  const [fiksne, naloge, izdelki] = await Promise.all([p.seznamFiksnih(), p.planNaloge(dan, dodajDni(zacetekTedna(dan), 6)), cilji()]);
+  const poPotrebi = new Set(fiksne.filter((f) => f.aktivna && f.poPotrebi && f.receptId).map((f) => f.id));
+  return naloge
+    .filter((n) => !n.arhivirano && !n.vrsta && n.receptId && (n.status === "odprto" || n.status === "prevzeto") && n.fiksnaNalogaId && poPotrebi.has(n.fiksnaNalogaId))
+    .filter((n) => {
+      const z = izdelki.filter((i) => i.receptId === n.receptId && (i.cilj?.minimum ?? 0) > 0);
+      return z.length > 0 && z.every((i) => i.stanje >= i.cilj!.minimum);
+    })
+    .map((n) => ({ nalogaId: n.id, datum: n.datum, receptId: n.receptId! }));
+}
+
+/** Admin potrdi izpust: naloga se arhivira (nič se ne izbriše). Pogoj se na strežniku preveri znova. */
+export async function izpustiNalogo(u: Uporabnik, nalogaId: string) {
+  if (u.vloga !== "admin") throw new NapakaZaloge("Plan pripravi admin.");
+  if (!(await predlogiIzpusta()).some((x) => x.nalogaId === nalogaId)) throw new NapakaZaloge("Predloga ni več. Osveži stran.");
+  await (await podatki()).arhivirajPlanNalogo(nalogaId, u.id);
 }
 
 const VSE = { od: "1970-01-01T00:00:00.000Z", do_: "9999-01-01T00:00:00.000Z" };

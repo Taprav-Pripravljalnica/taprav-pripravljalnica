@@ -712,7 +712,7 @@ export const en: DelniPrevod = {
     opis: "How much of each product we want after a stock round",
     pojasnilo:
       "Quantities are in packaging units. Enter how much is used per week and the most that fits in storage. The app works out the target and when and how much to make from use, shelf life and space. Without use, the maximum stock is the target.",
-    polja: { najvec: "Most in stock", poraba: "Use / week" },
+    polja: { najvec: "Most in stock", poraba: "Use / week", izpusti: "Skip if the count is at least" },
     cilj: (n: number) => `Target: ${n.toLocaleString("en-GB")}`,
     zdrziDo: (dan: string) => `lasts until: ${dan}`,
     zdrziVse: "lasts until the end of next week",
@@ -784,6 +784,11 @@ export const en: DelniPrevod = {
     obnovi: "Restore",
     vArhivu: "archived (no longer added)",
     ni: "No recurring tasks.",
+    poPotrebi: "As needed",
+    poPotrebiOpis: "The task can be dropped when there is enough stock (set the limit in Target stock).",
+    izpustiPredlog: (d: string) => `Enough stock – you can skip the as-needed batch (${d})`,
+    izpustiVprasanje: (d: string) => `Skip the batch on ${d}? The task is archived, nothing is deleted.`,
+    izpusti: "Skip",
     pojasnilo: "Recurring tasks are added to the plan automatically for today and future days. A removed task is not added again on the same day.",
   },
 

@@ -68,6 +68,7 @@ export function FiksneNaloge({ fiksne: vse, recepti, tednov }: { tednov?: number
                   <span className="flex items-center gap-2 text-xl font-bold">
                     {f.receptId && <BookOpen size={20} className="text-green-900" />}
                     {f.receptIme ?? f.besedilo}
+                    {f.poPotrebi && <span className="rounded-lg bg-amber-100 px-2 text-base font-semibold text-amber-900">{B.fiksne.poPotrebi}</span>}
                   </span>
                   {f.kolicina && <span className="text-gray-700">{f.kolicina}</span>}
                   {f.opomba && <span className="italic text-gray-700">{f.opomba}</span>}
@@ -138,6 +139,7 @@ function ObrazecFiksne({
   const [iskanje, setIskanje] = useState("");
   const [narocilo, setNarocilo] = useState<Narocilo>(() => naloga?.narocilo ?? privzetoNarocilo(zacetniRecept));
   const [opomba, setOpomba] = useState(naloga?.opomba ?? "");
+  const [poPotrebi, setPoPotrebi] = useState(naloga?.poPotrebi ?? false);
   const [napaka, setNapaka] = useState<string | null>(null);
   const [poteka, zacni] = useTransition();
   const recept = recepti.find((r) => r.id === receptId);
@@ -152,6 +154,7 @@ function ObrazecFiksne({
         besedilo: vrsta === "prosta" ? besedilo : "",
         narocilo: vrsta === "recept" ? narocilo : null,
         opomba,
+        poPotrebi: vrsta === "recept" && poPotrebi,
         vrsta: vrsta === "obhod" ? ("obhod" as const) : undefined,
       };
       const r = naloga ? await urediFiksnoAkcija(naloga.id, vnos) : await dodajFiksnoAkcija(vnos);
@@ -217,6 +220,13 @@ function ObrazecFiksne({
             ))}
           </div>
           {recept && preracun && <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={preracun} />}
+          <label className="flex min-h-14 items-center gap-3 rounded-xl bg-gray-100 px-4 text-xl font-semibold">
+            <input type="checkbox" checked={poPotrebi} onChange={(e) => setPoPotrebi(e.target.checked)} className="size-7 shrink-0" />
+            <span className="flex flex-col">
+              {B.fiksne.poPotrebi}
+              <span className="text-base font-normal text-gray-700">{B.fiksne.poPotrebiOpis}</span>
+            </span>
+          </label>
         </>
       ) : vrsta === "obhod" ? null : (
         <input

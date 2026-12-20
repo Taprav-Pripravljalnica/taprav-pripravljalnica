@@ -8,7 +8,7 @@ const zs = await import("./zaloga-streznik");
 const iz = await import("./izdaje-streznik");
 const plan = await import("./plan-streznik");
 const sz = await import("./seznam-streznik");
-const { danes, dodajDni, zacetekTedna } = await import("./datum");
+const { danes, danVTednu, dodajDni, zacetekTedna } = await import("./datum");
 
 describe("obhod in naloga izdaje (strežnik)", () => {
   it("naročilo naredi nalogo, izdaja jo zapre; obhod popravi zalogo", async () => {
@@ -127,7 +127,8 @@ describe("ciljna zaloga (strežnik)", () => {
     const vnos = { cilj: String(stanje + 10), minimum: String(stanje + 1), poraba: "" };
 
     await expect(zs.shraniCilj(ana, kljuc, vnos)).rejects.toThrow(/admin/);
-    await expect(zs.shraniCilj(jaka, kljuc, { ...vnos, minimum: String(stanje + 20) })).rejects.toThrow(/večja/);
+    // meja za izpust (minimum) je lahko večja od največje zaloge
+    await zs.shraniCilj(jaka, kljuc, { ...vnos, minimum: String(stanje + 20) });
     await zs.shraniCilj(jaka, kljuc, { ...vnos, cilj: "0" }); // 0 = brez omejitve: minimum je lahko poljuben
     await zs.shraniCilj(jaka, kljuc, vnos);
     // brez porabe velja stari način: do cilja, nujno pod minimumom
@@ -199,6 +200,43 @@ describe("ciklične naloge (Dopolnilo 3 F)", () => {
     await zs.potrdiCiklicniPredlog(jaka, recept.id);
     expect(await vPlanu(cez1)).toHaveLength(0);
     expect((await zs.predlogiCikla(jaka)).has(recept.id)).toBe(false);
+  });
+});
+
+describe("izdelava po potrebi: predlog izpusta po štetju", () => {
+  it("predlog le ob zalogi na meji ali nad njo; izpust arhivira samo admin in samo, če pogoj velja", async () => {
+    const p = await podatki();
+    const u = await p.seznamUporabnikov();
+    const jaka = u.find((x) => x.vloga === "admin")!;
+    const ana = u.find((x) => x.ime === "Ana")!;
+    const recept = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
+    for (const n of await p.planNaloge("2000-01-01", "2100-01-01")) {
+      if (n.receptId === recept.id && n.status !== "koncano") await p.arhivirajPlanNalogo(n.id, jaka.id);
+    }
+    const dan = danes();
+    await plan.dodajFiksno(jaka, { danVTednu: danVTednu(dan), receptId: recept.id, besedilo: "", narocilo: null, opomba: "", poPotrebi: true });
+    await plan.zagotoviFiksne(jaka, dan, dan, dan);
+    const naloga = (await p.planNaloge(dan, dan)).find((n) => n.receptId === recept.id && n.fiksnaNalogaId)!;
+    expect(naloga).toBeTruthy();
+
+    const e = recept.embalaza[0];
+    const kljuc = `${recept.id}|${e.kljuc}`;
+    await zs.shraniInventuro(jaka, {}, { [kljuc]: "50" });
+    const cilj = (minimum: string) => zs.shraniCilj(jaka, kljuc, { cilj: "0", minimum, poraba: "" });
+    const predlogi = async () => (await zs.predlogiIzpusta()).filter((x) => x.nalogaId === naloga.id);
+
+    await cilj("0"); // brez meje predloga ni
+    expect(await predlogi()).toHaveLength(0);
+    await cilj("51"); // pod mejo
+    expect(await predlogi()).toHaveLength(0);
+    await expect(zs.izpustiNalogo(jaka, naloga.id)).rejects.toThrow(/Predloga ni/);
+    await cilj("50"); // na meji
+    expect(await predlogi()).toHaveLength(1);
+    await expect(zs.izpustiNalogo(ana, naloga.id)).rejects.toThrow(/admin/);
+    expect((await p.planNalogaPoId(naloga.id))!.arhivirano).toBeFalsy();
+    await zs.izpustiNalogo(jaka, naloga.id);
+    expect((await p.planNalogaPoId(naloga.id))!.arhivirano).toBeTruthy();
+    expect(await predlogi()).toHaveLength(0);
   });
 });
 

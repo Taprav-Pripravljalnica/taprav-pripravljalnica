@@ -20,6 +20,11 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
     poraba: String(i.cilj?.poraba ?? "").replace(".", ","),
   });
   const [skatle, setSkatle] = useState(delitev ? String(delitev.skatel || "") : "");
+  // meja za izpust izdelave po potrebi (shranjena kot `minimum`)
+  const meja0 = i.cilj?.minimum ?? 0;
+  const mejaDelitev = i.vSkatli && meja0 ? razdeli(meja0, i.vSkatli) : null;
+  const [meja, setMeja] = useState(String((mejaDelitev ? mejaDelitev.ostanek : meja0) || ""));
+  const [mejaSkatle, setMejaSkatle] = useState(mejaDelitev ? String(mejaDelitev.skatel || "") : "");
   const imeD = (d: number) => B.cilji.dnevi[d - 1];
   const [napaka, setNapaka] = useState<string | null>(null);
   const [poteka, zacni] = useTransition();
@@ -48,8 +53,8 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
         onSubmit={(e) => {
           e.preventDefault();
           const cilj = i.vSkatli ? sestavi(skatle, vpisano.najvec, i.vSkatli) : vpisano.najvec;
-          // minimum z zaslona izgine, shranjena vrednost ostane (ne višja od nove največje zaloge, da se da shraniti)
-          const minimum = String(Math.min(i.cilj?.minimum ?? 0, Number(cilj) > 0 ? Number(cilj) : Infinity));
+          // minimum = meja za izpust; pri izdelkih brez naloge »po potrebi« z zaslona izgine in shranjena vrednost ostane
+          const minimum = i.poPotrebi ? (i.vSkatli ? sestavi(mejaSkatle, meja, i.vSkatli) : meja) : String(meja0);
           poslji(() => shraniCiljAkcija(i.kljuc, { cilj, minimum, poraba: vpisano.poraba }));
         }}
       >
@@ -87,6 +92,32 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
             />
           </label>
         )}
+        {i.poPotrebi &&
+          (i.vSkatli ? (
+            <div className="flex min-w-48 basis-full flex-col">
+              <span className="text-base text-gray-700">{B.cilji.polja.izpusti}</span>
+              <PoljeSkatle
+                vSkatli={i.vSkatli}
+                stanje={meja0}
+                skatle={mejaSkatle}
+                ostanek={meja}
+                onChange={(s, o) => {
+                  setMejaSkatle(s);
+                  setMeja(o);
+                }}
+              />
+            </div>
+          ) : (
+            <label className="flex min-w-24 basis-full flex-col">
+              <span className="text-base text-gray-700">{B.cilji.polja.izpusti}</span>
+              <input
+                inputMode="numeric"
+                value={meja}
+                onChange={(e) => setMeja(e.target.value)}
+                className="h-12 w-full max-w-40 rounded-xl border-2 border-gray-300 text-center text-2xl font-bold"
+              />
+            </label>
+          ))}
         <button disabled={poteka} className="h-12 rounded-xl bg-green-800 px-4 font-bold text-white disabled:opacity-40">
           {B.cilji.shrani}
         </button>
