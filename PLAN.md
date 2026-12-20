@@ -168,8 +168,8 @@ Oznaki: **[BAZA]** = nova polja v bazi, obstoječi podatki ostanejo; **[PODATKI]
 - Zaloga, stroški in prodaja ostanejo v istih enotah kot zdaj; škatla je samo preračun.
 
 #### P2. Škatle na zaslonih
-- [ ] Vnos »škatle + posamezno«: obhod in inventura. Na zaključku recepta in pri izbiri količine samo preračun (»= 2 škatli + 30«), ker se tam šteje s + in −. Ciljna zaloga v P4.
-- [ ] Prikaz »2 škatli + 30«: plan, osnutek, pregled recepta, stalne in ciklične naloge. Izdelek brez škatle ostane enak.
+- [x] Vnos »škatle + posamezno«: obhod in inventura. Na zaključku recepta in pri izbiri količine samo preračun (»= 2 škatli + 30«), ker se tam šteje s + in −. Ciljna zaloga v P4.
+- [x] (Lokalno preverjeno 20. 12. 2026: inventura 2 + 3 = 19, Ciljna zaloga, 375/768/1280 px, angleščina.) Prikaz »2 škatli + 30«: plan, osnutek, pregled recepta, stalne in ciklične naloge. Izdelek brez škatle ostane enak.
 
 #### P3. Vnos pakiranj **[PODATKI]**
 - [ ] Claude tabeli s težami (korak 1 zgoraj) doda stolpca »kosov v pakiranju« in »pakiranj v škatli«; Jaka jo izpolni enkrat.
