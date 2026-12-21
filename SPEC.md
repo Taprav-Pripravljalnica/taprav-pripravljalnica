@@ -77,7 +77,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 #### Zaslon 1: Količina
 - **Predlagana šarža = zadnja narejena šarža** tega recepta (faktor in razdelitev). Če je količina vpisana v planu, uporabi to.
 - Možnost vpisa, koliko potrebuješ, v enotah, ki imajo smisel za recept: skupna teža (kg) ali po embalaži in kupcu (npr. »KT: 5 vrečk po 1 kg, Taprav: ostalo v omačnice« ali »Taprav: 200 omačnic«).
-- Količina, vpisana v planu, se ob začetku recepta samo pokaže in je ni mogoče spreminjati (velja tudi na strežniku; 16. 12. 2026). Izbira je le pri receptu, začetem brez plana, ali pri nalogi brez količine. Seznama sestavin na tem zaslonu ni (je na zaslonu Priprava).
+- Količina, vpisana v planu, se ob začetku recepta samo pokaže in je ni mogoče spreminjati (velja tudi na strežniku; 16. 12. 2026). Izbira je le pri receptu, začetem brez plana, ali pri nalogi brez količine. Kjer se količina izbira, so pod izbiro vidne sestavine za izbrano količino (21. 12. 2026, težava iz `/tezave`; kot na strani recepta); pri količini iz plana jih ni (so na zaslonu Priprava).
 - Količina se pri nalogi z receptom v planu izbere vedno. Privzeto je izbrano »Po embalaži« (prvi gumb) s kosi, preračunanimi iz 1 batcha; recept brez embalaže ima privzeto 1 batch. V vmesniku se šarža imenuje »batch«. Kartica naloge pokaže, kaj nastane (kosi, embalaža, kupec), brez skupne teže; teža se pokaže le, če ne nastane noben cel kos.
 - Vse količine sestavin, embalaže in nalepk se preračunajo samodejno (zaokroženo na cel gram). Recept ima polje »izgube %« (privzeto 0, admin nastavi), ki se prišteje pri preračunu iz embalaže v težo.
 

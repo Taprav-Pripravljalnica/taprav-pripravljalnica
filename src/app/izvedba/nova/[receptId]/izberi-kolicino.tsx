@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { Play } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { NarociloKolicine, Recept } from "@/lib/podatki/tipi";
-import { preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
+import { fmt, preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
 import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { SeSpodaj } from "@/components/se-spodaj";
@@ -43,7 +43,26 @@ export function IzberiKolicino({
       {izPlana ? (
         <p className="rounded-xl border-2 border-green-900 p-4 text-2xl font-bold">{povzetekKolicine(recept, narocilo, B.skatle)}</p>
       ) : (
-        <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={p} />
+        <>
+          <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={p} />
+          {/* Sestavine za izbrano količino: vidi se, kaj pomeni izbrana količina (kot na strani recepta). */}
+          <section className="rounded-xl border border-gray-300 px-3 py-2">
+            <h2 className="text-base font-bold text-gray-600">{B.recepti.sestavine}</h2>
+            <ul className="divide-y divide-gray-200 text-lg">
+              {p.sestavine.map((s, i) => (
+                <li key={s.kljuc}>
+                  {s.skupina && s.skupina !== p.sestavine[i - 1]?.skupina && (
+                    <span className="block pt-1 text-sm font-bold text-gray-600">{s.skupina}</span>
+                  )}
+                  <span className="flex justify-between gap-3 py-1">
+                    <span>{s.ime}</span>
+                    <b className="tabular-nums">{fmt(s.g)} g</b>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
       )}
 
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
