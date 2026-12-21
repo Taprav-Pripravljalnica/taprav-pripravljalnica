@@ -85,6 +85,27 @@ export function useIzvedba(izvedbaId: string, zacetek: number, streznikDnevnik: 
     };
   }, [poslji]);
 
+  // --- Odhod z zaslona: čas se ustavi (premor), naloga ostane v teku. Čakanje teče naprej. ---
+  const odlozenOdhod = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => {
+    clearTimeout(odlozenOdhod.current); // ponovni zagon učinka (npr. strogi način), ne pravi odhod
+    const premor = () => {
+      const s = ref.current;
+      const st = stanjeIzDnevnika(zacetek, s.dnevnik);
+      if (st.vPavzi || !["priprava", "delo", "zakljucek"].includes(st.status)) return;
+      const d = { vrsta: "pavza", tip: "pavza", id: novId(), zapSt: s.dnevnik.reduce((m, x) => Math.max(m, x.zapSt), 0) + 1, cas: Date.now() + zamik } as Dogodek;
+      ref.current = { ...s, dnevnik: [...s.dnevnik, d] };
+      // Komponente morda ni več, zato ročno shranimo in pošljemo (strežnik podvojene ID-je ignorira).
+      localStorage.setItem(kljuc, JSON.stringify(ref.current));
+      void poslji();
+    };
+    window.addEventListener("pagehide", premor);
+    return () => {
+      window.removeEventListener("pagehide", premor);
+      odlozenOdhod.current = setTimeout(premor, 0);
+    };
+  }, [kljuc, zacetek, zamik, poslji]);
+
   // --- Ura ----------------------------------------------------------------------
   const [zdaj, setZdaj] = useState(() => Date.now() + zamik);
   useEffect(() => {

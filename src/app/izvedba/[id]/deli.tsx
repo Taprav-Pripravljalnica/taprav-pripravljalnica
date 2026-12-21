@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Coffee, List, Pencil, Trash2, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Coffee, List, ListTodo, Pencil, Trash2, X } from "lucide-react";
 import { useB, useJezik } from "@/components/jezik";
 import { besediloKorakaAkcija } from "@/app/(app)/recepti/akcije";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
@@ -67,6 +68,7 @@ export function Glava({ s, faza, desno }: { s: Skupno; faza: string; desno?: Rea
 /** Odpis + glavni gumb (na telefonu v svoji vrstici); med delom še Sestavine in Premor. »Na čakanje« je samo v koraku. */
 export function SpodnjaVrstica({ s, vDelu = false, children }: { s: Skupno; vDelu?: boolean; children: React.ReactNode }) {
   const B = useB();
+  const router = useRouter();
   const [dialog, setDialog] = useState<"sestavine" | "odpis" | "uredi" | null>(null);
   const jezik = useJezik();
   // Urejanje je samo v slovenščini: prikazano besedilo je sicer prevod, shranilo bi se čez izvirnik.
@@ -89,6 +91,16 @@ export function SpodnjaVrstica({ s, vDelu = false, children }: { s: Skupno; vDel
             className="flex min-h-14 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
           >
             <Coffee size={28} /> {B.izvedba.pavza}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              s.iz.dodaj({ vrsta: "pavza", tip: "pavza" }); // čas se ustavi, naloga ostane v teku
+              router.push("/");
+            }}
+            className="flex min-h-14 flex-1 flex-col items-center justify-center rounded-2xl bg-gray-200 text-base font-semibold active:bg-gray-300 sm:w-24 sm:flex-none"
+          >
+            <ListTodo size={28} /> {B.izvedba.prekini}
           </button>
           {urejanyKorak && (
             <button

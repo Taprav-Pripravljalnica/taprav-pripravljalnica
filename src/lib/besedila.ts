@@ -174,6 +174,7 @@ export const sl = {
     naprej: "Naprej",
     zakljuci: "Na zaključek",
     pavza: "Premor",
+    prekini: "Prekini",
     uredi: "Uredi",
     urediKorak: "Uredi korak",
     shraniKorak: "Shrani",

@@ -164,6 +164,7 @@ export const en: DelniPrevod = {
     naprej: "Next",
     zakljuci: "To finish",
     pavza: "Break",
+    prekini: "Leave task",
     naDrugoNalogo: "Go to another task",
     jeKdoPomagal: "Did anyone help?",
     kolikoCasa: (ime: string) => `How long did ${ime} help?`,
