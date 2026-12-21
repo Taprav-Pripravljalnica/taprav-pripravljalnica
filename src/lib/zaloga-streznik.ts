@@ -24,7 +24,8 @@ export interface IzdelekZaloge {
   embalaza: string;
   skladisce: Skladisce | null;
   stanje: number;
-  vSkatli: number | null; // pakiranj v škatli (samo za vnos in prikaz)
+  vSkatli: number | null; // kosov v škatli (samo za vnos in prikaz)
+  vVrecki: number | null; // kosov v vrečki (samo za vnos in prikaz)
   serije: Serija[];
   rokDni: number | null;
 }
@@ -76,6 +77,7 @@ export async function zalogaZdaj(prevedi: (r: Recept) => Promise<Recept> = async
         skladisce: r.skladisce ?? null,
         stanje,
         vSkatli: e.vSkatli ?? null,
+        vVrecki: e.kosov ?? null,
         rokDni: r.rokUporabeDni,
         serije: serije(kljuc, stanje, proizvodnja, r.rokUporabeDni),
       });

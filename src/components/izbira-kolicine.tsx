@@ -2,7 +2,7 @@
 
 import { useB } from "@/components/jezik";
 import type { ReceptVsebina } from "@/lib/podatki/tipi";
-import { vOklepaju } from "@/lib/pakiranje";
+import { pakOd, vOklepaju } from "@/lib/pakiranje";
 import { fmt, ostanekKljuc, poPrioriteti, type Narocilo, type Preracun } from "@/lib/preracun";
 import { Stevec } from "./stevec";
 
@@ -78,7 +78,7 @@ export function IzbiraKolicine({
         const izracun = preracun.embalaza.find((x) => x.kljuc === e.kljuc)!;
         const jeOstanek = narocilo.nacin !== "embalaza" && e.kljuc === ostanek;
         const oznaka = `${e.kupec}: ${e.ime}`;
-        const skatle = vOklepaju(izracun.kosi, e.vSkatli, B.skatle).slice(2, -1);
+        const skatle = vOklepaju(izracun.kosi, pakOd(e), B.skatle).slice(2, -1);
         return (
           <Vrstica key={e.kljuc} oznaka={oznaka} dodatek={skatle && `= ${skatle}`}>
             {jeOstanek ? (

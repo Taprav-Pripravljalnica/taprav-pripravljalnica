@@ -672,10 +672,16 @@ export const sl = {
 
   skatle: {
     napis: "škatle",
+    napisVrecke: "vrečke",
     posamezno: "posamezno",
+    kosi: "kosi",
     stevilo: (n: number) => {
       const z = n % 100;
       return `${n} ${z === 1 ? "škatla" : z === 2 ? "škatli" : z === 3 || z === 4 ? "škatle" : "škatel"}`;
+    },
+    steviloVrecek: (n: number) => {
+      const z = n % 100;
+      return `${n} ${z === 1 ? "vrečka" : z === 2 ? "vrečki" : z === 3 || z === 4 ? "vrečke" : "vrečk"}`;
     },
   },
 
@@ -914,8 +920,8 @@ export const sl = {
     embIme: "Ime embalaže",
     embVsebina: "Vsebina (g)",
     embKupec: "Kupec",
-    embKosov: "Kosov v pakiranju",
-    embVSkatli: "Pakiranj v škatli",
+    embKosov: "Kosov v vrečki (prazno = brez vrečke)",
+    embVSkatli: "Kosov v škatli (prazno = brez škatle)",
     embNalepka: "Nalepka",
     embMaterial: "Material na 1 enoto (embalaža, nalepka …) – iz šifranta surovin",
     matKolicina: "Količina (kos)",

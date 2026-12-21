@@ -390,10 +390,10 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 
 ## Pakiranje in škatle (Jaka, 20. 12. 2026)
 
-- **Embalaža recepta** ima neobvezni polji: »Kosov v pakiranju« (npr. vrečka ima 9 kosov) in »Pakiranj v škatli« (npr. 8 vrečk ali 150 omačnic). Prazno = kot doslej.
-- **Zaloga** se še vedno šteje in računa v pakiranjih (omačnice, vrečke); škatla je samo vnos in prikaz.
-- **Obhod in inventura:** pri izdelku s škatlo sta dve polji, »škatle« in »posamezno«; shrani se seštevek. Štejejo se polne škatle in ostanek v pakiranjih.
-- **Prikaz:** zraven števila je preračun, npr. »330 (2 škatli + 30)«, na Ciljni zalogi, obhodu, inventuri, v planu (kartice nalog, stalne in ciklične naloge), pri izbiri količine, pripravi, zaključku in na pregledu recepta. Manj kot ena škatla se ne preračuna. Na zaključku in pri izbiri količine se šteje kot doslej (+ in −), preračun je samo izpisan.
+- **Embalaža recepta** ima neobvezni polji: »Kosov v vrečki« (npr. 16) in »Kosov v škatli« (npr. 112 = 7 vrečk po 16; škatla mora biti večkratnik vrečke). Prazno = ni te stopnje. Osnovna enota je vedno kos (npr. en ostrigar, 120 g); vrečka in škatla sta samo načina štetja (dopolnitev 21. 12. 2026).
+- **Zaloga** se šteje in računa v kosih (omačnice, ostrigarji); vrečka in škatla sta samo vnos in prikaz.
+- **Obhod in inventura:** pri izdelku s škatlo ali vrečko so polja po stopnjah (»škatle«, »vrečke«, »kosi«; samo tista, ki jih izdelek ima); shrani se seštevek v kosih. Na zaključku izvedbe se izplen vpiše enako (npr. 3 škatle + 2 vrečki + 3 kosi ali samo kosi).
+- **Prikaz:** zraven števila je preračun, npr. »330 (2 škatli + 30)« ali »371 (3 škatle + 2 vrečki + 3)«, na Ciljni zalogi, obhodu, inventuri, v planu (kartice nalog, stalne in ciklične naloge), pri izbiri količine, pripravi, zaključku in na pregledu recepta. Manj kot ena škatla se ne preračuna. Na zaključku in pri izbiri količine se šteje kot doslej (+ in −), preračun je samo izpisan.
 - **Stalna naloga** ima v bazi oznako »po potrebi« (za izdelavo, ki v ponedeljek lahko odpade); zaslon za to še ni narejen.
 
 ## Ciljna zaloga iz porabe (Jaka, 20. 12. 2026)

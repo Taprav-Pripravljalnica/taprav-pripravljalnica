@@ -36,7 +36,7 @@ export default async function Inventura() {
       <h1 className="text-3xl font-bold">{B.zaloga.inventura}</h1>
       <ObrazecInventure
         skupine={skupine.filter((s) => s.vrstice.length)}
-        izdelki={izdelki.map((i) => ({ id: i.kljuc, ime: `${i.recept} · ${i.embalaza}`, opis: B.zaloga.izracun(`${i.stanje}${vOklepaju(i.stanje, i.vSkatli, B.skatle)}`), enota: "kos", vSkatli: i.vSkatli, stanje: i.stanje }))}
+        izdelki={izdelki.map((i) => ({ id: i.kljuc, ime: `${i.recept} · ${i.embalaza}`, opis: B.zaloga.izracun(`${i.stanje}${vOklepaju(i.stanje, { vSkatli: i.vSkatli, vVrecki: i.vVrecki }, B.skatle)}`), enota: "kos", vSkatli: i.vSkatli, vVrecki: i.vVrecki, stanje: i.stanje }))}
       />
     </section>
   );

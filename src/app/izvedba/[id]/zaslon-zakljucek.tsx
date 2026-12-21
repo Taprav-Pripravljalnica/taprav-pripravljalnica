@@ -1,10 +1,11 @@
 "use client";
 
-import type { Dispatch, SetStateAction } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
-import { vOklepaju } from "@/lib/pakiranje";
+import { imaStopnje, pakOd, sestavi, vnosOd, type Vnos } from "@/lib/pakiranje";
+import { PoljeSkatle } from "@/components/polje-skatle";
 import { fmt } from "@/lib/preracun";
 import { predolgCas, standardIzvedbe } from "@/lib/standard";
 import { Stevec } from "@/components/stevec";
@@ -34,6 +35,10 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
     return [vnos[k] ?? privzeto, nastavi] as const;
   }
   const [kosi, setKosi] = polje("kosi", Object.fromEntries(preracun.embalaza.map((e) => [e.kljuc, e.kosi])));
+  // vnos po stopnjah (škatle, vrečke, kosi) za embalažo, ki jih ima; `kosi` ostane skupno število kosov
+  const [vnosiPak, setVnosiPak] = useState<Record<string, Vnos>>(() =>
+    Object.fromEntries(recept.embalaza.map((e) => [e.kljuc, vnosOd(kosi[e.kljuc] ?? 0, pakOd(e))])),
+  );
   const [teza, setTeza] = polje("teza", preracun.skupajG);
   const [komentar, setKomentar] = polje("komentar", "");
   const [pomocniki, setPomocniki] = polje("pomocniki", []);
@@ -68,23 +73,37 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
         <section className="flex flex-col gap-3 rounded-xl border-2 border-green-900 p-4">
           <h2 className="text-2xl font-bold">{B.izvedba.izplen}</h2>
           {imaEmbalazo ? (
-            preracun.embalaza.map((e) => (
-              <div key={e.kljuc} className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-lg font-semibold">
-                  {e.ime} <span className="font-normal text-gray-600">· {B.izvedba.plan} {fmt(e.kosi)}</span>
-                </span>
-                <Stevec
-                  oznaka={e.ime}
-                  vrednost={kosi[e.kljuc] ?? 0}
-                  onChange={(v) => setKosi((x) => ({ ...x, [e.kljuc]: Math.floor(v) }))}
-                />
-                {vOklepaju(kosi[e.kljuc] ?? 0, recept.embalaza.find((x) => x.kljuc === e.kljuc)?.vSkatli, B.skatle) && (
-                  <span className="w-full text-right text-lg text-gray-600">
-                    = {vOklepaju(kosi[e.kljuc] ?? 0, recept.embalaza.find((x) => x.kljuc === e.kljuc)?.vSkatli, B.skatle).slice(2, -1)}
+            preracun.embalaza.map((e) => {
+              const pak = pakOd(recept.embalaza.find((x) => x.kljuc === e.kljuc) ?? {});
+              return (
+                <div key={e.kljuc} className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-lg font-semibold">
+                    {e.ime} <span className="font-normal text-gray-600">· {B.izvedba.plan} {fmt(e.kosi)}</span>
                   </span>
-                )}
-              </div>
-            ))
+                  {imaStopnje(pak) ? (
+                    <>
+                      <PoljeSkatle
+                        pak={pak}
+                        stanje={e.kosi}
+                        vnos={vnosiPak[e.kljuc]}
+                        onChange={(n) => {
+                          setVnosiPak((x) => ({ ...x, [e.kljuc]: n }));
+                          const skupaj = Number(sestavi(n, pak) || 0);
+                          setKosi((x) => ({ ...x, [e.kljuc]: Number.isFinite(skupaj) ? skupaj : 0 }));
+                        }}
+                      />
+                      <span className="w-full text-right text-lg text-gray-600">= {fmt(kosi[e.kljuc] ?? 0)}</span>
+                    </>
+                  ) : (
+                    <Stevec
+                      oznaka={e.ime}
+                      vrednost={kosi[e.kljuc] ?? 0}
+                      onChange={(v) => setKosi((x) => ({ ...x, [e.kljuc]: Math.floor(v) }))}
+                    />
+                  )}
+                </div>
+              );
+            })
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-lg font-semibold">{B.izvedba.izplenTeza}</span>

@@ -94,8 +94,11 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
       }
       return n;
     };
-    const kosov = celo(e.kosov, "kosov v pakiranju");
-    const vSkatli = celo(e.vSkatli, "pakiranj v škatli");
+    const kosov = celo(e.kosov, "kosov v vrečki");
+    const vSkatli = celo(e.vSkatli, "kosov v škatli");
+    if (kosov && vSkatli && vSkatli % kosov !== 0) {
+      napake.push(`Embalaža ${imeE || i + 1}: kosov v škatli (${vSkatli}) mora biti večkratnik kosov v vrečki (${kosov}).`);
+    }
     const vhodMaterial = Array.isArray(e.material) ? e.material : [];
     const videne = new Set<string>();
     const material = vhodMaterial.map((m, j) => {
@@ -297,8 +300,8 @@ export function razlikeVerzij(stara: ReceptVsebina | null, nova: ReceptVsebina):
 
   const opisE = (e: ReceptVsebina["embalaza"][number]) =>
     `${e.ime} ${e.vsebinaG} g (${e.kupec})` +
-    (e.kosov ? `, ${e.kosov} kosov v pakiranju` : "") +
-    (e.vSkatli ? `, ${e.vSkatli} pakiranj v škatli` : "") +
+    (e.kosov ? `, ${e.kosov} kosov v vrečki` : "") +
+    (e.vSkatli ? `, ${e.vSkatli} kosov v škatli` : "") +
     (e.material?.length ? ` + material: ${e.material.map((m) => `${m.kolicina}× ${m.surovinaId.slice(0, 8)}`).join(", ")}` : "");
   seznam("Embalaža –", stara.embalaza.map(opisE), nova.embalaza.map(opisE));
 

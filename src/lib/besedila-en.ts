@@ -641,8 +641,11 @@ export const en: DelniPrevod = {
 
   skatle: {
     napis: "boxes",
+    napisVrecke: "bags",
     posamezno: "single",
+    kosi: "pieces",
     stevilo: (n: number) => `${n} ${n === 1 ? "box" : "boxes"}`,
+    steviloVrecek: (n: number) => `${n} ${n === 1 ? "bag" : "bags"}`,
   },
 
   zaloga: {
@@ -879,8 +882,8 @@ export const en: DelniPrevod = {
     embIme: "Packaging name",
     embVsebina: "Content (g)",
     embKupec: "Customer",
-    embKosov: "Pieces per pack",
-    embVSkatli: "Packs per box",
+    embKosov: "Pieces per bag (empty = no bag)",
+    embVSkatli: "Pieces per box (empty = no box)",
     embNalepka: "Label",
     embMaterial: "Material per 1 unit (packaging, label …) – from the raw materials list",
     matKolicina: "Quantity (pcs)",

@@ -110,8 +110,8 @@ export interface Embalaza {
   prioriteta: number; // vrstni red polnjenja: manjše = prej
   nalepka: boolean;
   korakKljuc?: string | null; // korak, pri katerem se embalaža vzame; brez = pri pripravi
-  kosov?: number | null; // kosov v enem pakiranju (npr. vrečka); brez = ni podatka
-  vSkatli?: number | null; // pakiranj v eni škatli; brez = ni podatka
+  kosov?: number | null; // kosov v vrečki; brez = ni vrečke
+  vSkatli?: number | null; // kosov v škatli; brez = ni škatle
   /** Material na 1 enoto te embalaže (npr. omačnica + nalepka), povezan s šifrantom surovin. */
   material?: MaterialEmbalaze[];
 }

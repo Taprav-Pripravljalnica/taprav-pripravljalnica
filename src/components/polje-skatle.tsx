@@ -1,35 +1,41 @@
 "use client";
 
 import { useB } from "@/components/jezik";
-import { razdeli } from "@/lib/pakiranje";
+import { razdeli, type Pak, type Vnos } from "@/lib/pakiranje";
 
-/** Vnos »škatle + posamezno« (dve polji); skupno število sestavi `sestavi` iz pakiranje.ts. */
+/** Vnos po stopnjah »škatle + vrečke + kosi« (polja so samo za stopnje, ki jih izdelek ima); skupno število sestavi `sestavi` iz pakiranje.ts. */
 export function PoljeSkatle({
-  vSkatli,
+  pak,
   stanje,
-  skatle,
-  ostanek,
+  vnos,
   onChange,
 }: {
-  vSkatli: number;
+  pak: Pak;
   stanje: number;
-  skatle: string;
-  ostanek: string;
-  onChange: (skatle: string, ostanek: string) => void;
+  vnos: Vnos;
+  onChange: (vnos: Vnos) => void;
 }) {
   const B = useB();
-  const { skatel, ostanek: ost } = razdeli(stanje, vSkatli);
+  const { skatel, vrecek, ostanek } = razdeli(stanje, pak);
   const polje = "h-14 w-full min-w-0 rounded-xl border-2 border-gray-300 text-center text-2xl font-bold";
+  const stopnja = (oznaka: string, kljuc: keyof Vnos, namig: number) => (
+    <span className="flex min-w-0 flex-1 flex-col text-base text-gray-700">
+      {oznaka}
+      <input
+        inputMode="numeric"
+        enterKeyHint="next"
+        value={vnos[kljuc]}
+        placeholder={String(namig)}
+        onChange={(e) => onChange({ ...vnos, [kljuc]: e.target.value })}
+        className={polje}
+      />
+    </span>
+  );
   return (
-    <span className="flex w-full max-w-72 gap-2">
-      <span className="flex min-w-0 flex-1 flex-col text-base text-gray-700">
-        {B.skatle.napis}
-        <input inputMode="numeric" enterKeyHint="next" value={skatle} placeholder={String(skatel)} onChange={(e) => onChange(e.target.value, ostanek)} className={polje} />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col text-base text-gray-700">
-        {B.skatle.posamezno}
-        <input inputMode="numeric" enterKeyHint="next" value={ostanek} placeholder={String(ost)} onChange={(e) => onChange(skatle, e.target.value)} className={polje} />
-      </span>
+    <span className="flex w-full max-w-96 gap-2">
+      {pak.vSkatli ? stopnja(B.skatle.napis, "skatle", skatel) : null}
+      {pak.vVrecki ? stopnja(B.skatle.napisVrecke, "vrecke", vrecek) : null}
+      {stopnja(pak.vVrecki ? B.skatle.kosi : B.skatle.posamezno, "ostanek", ostanek)}
     </span>
   );
 }

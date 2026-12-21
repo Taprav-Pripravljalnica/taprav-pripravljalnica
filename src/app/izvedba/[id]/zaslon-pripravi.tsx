@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Play } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { SeSpodaj } from "@/components/se-spodaj";
-import { vOklepaju } from "@/lib/pakiranje";
+import { pakOd, vOklepaju } from "@/lib/pakiranje";
 import { embalazaKoraka, fmt, sestavineKoraka } from "@/lib/preracun";
 import type { Skupno } from "./izvedba-zaslon";
 import { Dialog, GlavniGumb, Glava, SeznamSestavin, SpodnjaVrstica } from "./deli";
@@ -25,7 +25,7 @@ export function ZaslonPripravi(s: Skupno) {
   // Sledljivost: v zapis gre vsa embalaža, na zaslonu priprave pa samo tista brez koraka.
   const vsaEmbalaza = preracun.embalaza.filter((e) => e.kosi > 0);
   const embalazaBesedilo = [
-    ...embalaza.map((e) => `${fmt(e.kosi)}${vOklepaju(e.kosi, recept.embalaza.find((x) => x.kljuc === e.kljuc)?.vSkatli, B.skatle)} × ${e.ime}`),
+    ...embalaza.map((e) => `${fmt(e.kosi)}${vOklepaju(e.kosi, pakOd(recept.embalaza.find((x) => x.kljuc === e.kljuc) ?? {}), B.skatle)} × ${e.ime}`),
     `${fmt(preracun.nalepke)} ${B.splosno.nalepk}`,
   ].join(", ");
   const kktPred: Kkt[] = recept.kktPredZacetkom.map((besedilo, kktSt) => ({ korakSt: null, kktSt, besedilo, meja: null }));
