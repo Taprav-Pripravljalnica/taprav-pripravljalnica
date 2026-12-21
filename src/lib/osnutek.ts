@@ -184,3 +184,112 @@ export function razporedi<T extends ZaRazporeditev>(novi: readonly T[], o: Okolj
     return { ...n, datum, osebaId };
   });
 }
+
+/** Ključ skupine receptov: obrezano, brez razlike v velikosti črk; prazno = brez skupine. */
+export function kljucSkupine(s: string | null | undefined): string | null {
+  return s?.trim().toLowerCase() || null;
+}
+
+export interface Sprozilec {
+  receptId: string;
+  datum: string;
+  osebaId: string | null;
+}
+
+export interface VhodSkupin<T> {
+  skupine: ReadonlyMap<string, string>; // receptId → ključ skupine (samo aktivni recepti s skupino)
+  obstojece: readonly Sprozilec[]; // nedokončane naloge plana (sprožilci, ki jih v osnutku ni)
+  vPlanu: ReadonlySet<string | null>; // recepti, ki so ta teden že v planu
+  ciklicni: ReadonlySet<string | null>;
+  dnevi: readonly string[];
+  meja: number; // dni zaloge, pod katerimi se recept s porabo doda
+  /** Dni zaloge zjutraj na dan (null = recept nima vpisane porabe); `naloge` so trenutne naloge osnutka. */
+  dniZaloge: (receptId: string, datum: string, naloge: readonly T[]) => number | null;
+  /** Nova naloga recepta s porabo na dan (količino izračuna `koncajOkna`). */
+  nova: (receptId: string, datum: string, osebaId: string | null) => T;
+}
+
+/**
+ * Samodejni plan: ko je na dan izdelava recepta iz skupine, se istega dne naredijo tudi drugi recepti skupine,
+ * ki so pod mejo zaloge (s porabo) ali pod ciljno zalogo (brez porabe: osnutek jih že ima, a pozneje, zato se premaknejo).
+ * Dodane/premaknjene naloge so v seznamu takoj za sprožilno nalogo (pri obstoječem sprožilcu na koncu) in imajo osebo sprožilca.
+ */
+export function dodajSkupine<T extends { receptId: string; datum: string; osebaId: string | null }>(
+  naloge: readonly T[],
+  v: VhodSkupin<T>,
+): T[] {
+  const res = [...naloge];
+  const sprozilci = [
+    ...naloge.map((n) => ({ receptId: n.receptId, datum: n.datum, osebaId: n.osebaId, naloga: n as T | null })),
+    ...v.obstojece.filter((o) => v.dnevi.includes(o.datum)).map((o) => ({ ...o, naloga: null as T | null })),
+  ]
+    .filter((s) => v.skupine.has(s.receptId))
+    .sort((a, b) => a.datum.localeCompare(b.datum));
+  // shortcut: recept se v skupino doda največ enkrat na osnutek (dobi ga najzgodnejši sprožilec), ker bi ga sicer ob vsakem sprožilcu podvajali; ko bo treba, dodaj omejitev na en dan
+  const uporabljeni = new Set<string>();
+  for (const s of sprozilci) {
+    if (uporabljeni.has(s.receptId)) continue; // recept je bil sam dodan ali premaknjen
+    let dodanih = 0;
+    for (const [id, k] of v.skupine) {
+      if (k !== v.skupine.get(s.receptId) || id === s.receptId || uporabljeni.has(id) || v.vPlanu.has(id) || v.ciklicni.has(id)) continue;
+      const njegove = res.filter((n) => n.receptId === id);
+      if (njegove.some((n) => n.datum === s.datum)) continue;
+      const dni = v.dniZaloge(id, s.datum, res);
+      let kos: T;
+      if (dni !== null) {
+        if (!(dni < v.meja)) continue;
+        kos = v.nova(id, s.datum, s.osebaId);
+      } else {
+        // brez porabe: premakne se samo, če je njegova prva naloga pozneje (sicer je že na vrsti prej)
+        const prvi = njegove.reduce<T | null>((a, n) => (!a || n.datum < a.datum ? n : a), null);
+        if (!prvi || prvi.datum < s.datum) continue;
+        res.splice(res.indexOf(prvi), 1);
+        kos = { ...prvi, datum: s.datum, osebaId: s.osebaId };
+      }
+      // oseba sprožilca ostane, tudi če za ta recept ta dan ni med kdoLahko: admin jo lahko spremeni
+      res.splice(s.naloga ? res.indexOf(s.naloga) + 1 + dodanih : res.length, 0, kos);
+      dodanih++;
+      uporabljeni.add(id);
+    }
+  }
+  return res;
+}
+
+export interface KosZaCas {
+  datum: string;
+  osebaId: string | null;
+  receptId: string | null;
+  narocilo: NarociloKolicine | null;
+}
+
+/**
+ * Minute dela (osebo-minute) po kosih; kosi istega dne, iste osebe in iste skupine so skupina:
+ * priprava (najdaljša) šteje samo na prvem kosu, pospravljanje (najdaljše) samo na zadnjem, vmes samo delo.
+ * Dvodnevni deli ("id#1") in recepti brez skupine ostanejo nespremenjeni.
+ */
+export function minuteSkupin(
+  kosi: readonly KosZaCas[],
+  recepti: ReadonlyMap<string, ReceptVsebina>,
+  skupine: ReadonlyMap<string, string>,
+  oprema: readonly Oprema[] = [],
+): number[] {
+  const st = kosi.map((k) => {
+    const r = k.receptId ? recepti.get(k.receptId) : undefined;
+    return r ? standardIzvedbe(r, k.narocilo, oprema) : null;
+  });
+  const min = st.map((s) => s?.osebaMin ?? 0);
+  const poSkupinah = new Map<string, number[]>();
+  kosi.forEach((k, i) => {
+    const s = k.receptId && !k.receptId.includes("#") && st[i] ? skupine.get(k.receptId) : undefined;
+    if (s) poSkupinah.set(`${k.datum}|${k.osebaId ?? ""}|${s}`, [...(poSkupinah.get(`${k.datum}|${k.osebaId ?? ""}|${s}`) ?? []), i]);
+  });
+  for (const idx of poSkupinah.values()) {
+    // shortcut: priprava in pospravljanje se odštejeta po uri, ne po osebah (minOseb); ko bo treba, računaj osebo-minute po korakih
+    const prip = idx.map((i) => st[i]!.faze.priprava ?? 0);
+    const pos = idx.map((i) => st[i]!.faze.pospravljanje ?? 0);
+    idx.forEach((i, j) => {
+      min[i] += (j === 0 ? Math.max(...prip) : 0) - prip[j] + (j === idx.length - 1 ? Math.max(...pos) : 0) - pos[j];
+    });
+  }
+  return min;
+}

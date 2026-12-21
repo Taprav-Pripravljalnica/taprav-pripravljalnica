@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { zasedenost } from "./oprema";
 import { SMETANOVA_OMAKA } from "./podatki/testni-podatki";
-import { razporedi, obremenitev, deliRecept, minuteNaloge, naslednjiDelovniDan, naDrugiDan, type Okolje } from "./osnutek";
+import { razporedi, obremenitev, deliRecept, minuteNaloge, naslednjiDelovniDan, naDrugiDan, dodajSkupine, minuteSkupin, kljucSkupine, type Okolje, type VhodSkupin } from "./osnutek";
+import { dniZaloge, type VhodCilja } from "./cilj-izdelka";
 import type { Oprema, ReceptVsebina } from "./podatki/tipi";
 
 const recept = (najzgodnejeDan: number | null = null) =>
@@ -150,5 +151,82 @@ describe("testni tedni", () => {
     const r = razporedi([n("a"), n("a", true), n("a")], o);
     expect(r[0]).toMatchObject({ nujno: true, datum: "2031-03-03" });
     expect(r.slice(1).map((x) => x.datum)).toEqual(["2031-03-04", "2031-03-05"]);
+  });
+});
+
+describe("skupine receptov", () => {
+  const dnevi = ["2031-03-03", "2031-03-04", "2031-03-05"];
+  type N = { receptId: string; datum: string; osebaId: string | null };
+  const kos = (receptId: string, datum: string, osebaId: string | null = "ana"): N => ({ receptId, datum, osebaId });
+  // dni zaloge po receptih; null = brez porabe
+  const vhod = (zaloga: Record<string, number | null>, over: Partial<VhodSkupin<N>> = {}): VhodSkupin<N> => ({
+    skupine: new Map([["a", "ribez"], ["b", "ribez"], ["c", "ribez"], ["x", "druga"]]),
+    obstojece: [],
+    vPlanu: new Set(),
+    ciklicni: new Set(),
+    dnevi,
+    meja: 5,
+    dniZaloge: (id) => zaloga[id] ?? null,
+    nova: (id, datum, osebaId) => ({ receptId: id, datum, osebaId }),
+    ...over,
+  });
+
+  it("dniZaloge: najslabša embalaža; brez porabe Infinity", () => {
+    const v: VhodCilja = {
+      dan: "2031-03-03",
+      konec: "2031-03-17",
+      dnevi: [],
+      rokDni: null,
+      rezervaDni: 2,
+      embalaze: [
+        { kljuc: "e1", stanje: 14, porabaTeden: 7, najvec: 0, vSkatli: null },
+        { kljuc: "e2", stanje: 10, porabaTeden: 14, najvec: 0, vSkatli: null },
+        { kljuc: "e3", stanje: 1, porabaTeden: null, najvec: 0, vSkatli: null },
+      ],
+      planirano: [],
+    };
+    // zjutraj 5. 3.: e1 14 − 1 = 13 dni; e2 10 − 2 = 8 kosov / 2 na dan = 4 dni
+    expect(dniZaloge(v, "2031-03-05")).toBe(4);
+    expect(dniZaloge({ ...v, embalaze: [v.embalaze[2]] }, "2031-03-05")).toBe(Infinity);
+  });
+
+  it("recept s porabo pod mejo se doda sprožilcu na dan in z njegovo osebo; nad mejo ne; ključ skupine je obrezan", () => {
+    expect(kljucSkupine("  Ribež ")).toBe(kljucSkupine("ribež"));
+    const r = dodajSkupine([kos("a", "2031-03-04", "bor"), kos("x", "2031-03-04")], vhod({ b: 3, c: 9 }));
+    // b takoj za sprožilcem a (pred x); c je nad mejo; x je v drugi skupini
+    expect(r.map((n) => [n.receptId, n.datum, n.osebaId])).toEqual([["a", "2031-03-04", "bor"], ["b", "2031-03-04", "bor"], ["x", "2031-03-04", "ana"]]);
+  });
+
+  it("obstoječa naloga plana sproži; dodana je na koncu seznama", () => {
+    const r = dodajSkupine([kos("x", "2031-03-03")], vhod({ b: 1 }, { obstojece: [{ receptId: "a", datum: "2031-03-05", osebaId: null }] }));
+    expect(r.map((n) => [n.receptId, n.datum, n.osebaId])).toEqual([["x", "2031-03-03", "ana"], ["b", "2031-03-05", null]]);
+  });
+
+  it("brez porabe: poznejšo nalogo premakne na dan sprožilca, prejšnje ne premakne (sproži jo)", () => {
+    const poznejsa = dodajSkupine([kos("a", "2031-03-04", "bor"), kos("b", "2031-03-05")], vhod({}));
+    expect(poznejsa.map((n) => [n.receptId, n.datum, n.osebaId])).toEqual([["a", "2031-03-04", "bor"], ["b", "2031-03-04", "bor"]]);
+    const prejsnja = dodajSkupine([kos("a", "2031-03-04", "bor"), kos("b", "2031-03-03")], vhod({}));
+    // prejšnji recept skupine ima svojo nalogo prej, zato on sproži: poznejši se premakne k njemu, ne obratno
+    expect(prejsnja.map((n) => [n.receptId, n.datum, n.osebaId])).toEqual([["b", "2031-03-03", "ana"], ["a", "2031-03-03", "ana"]]);
+    expect(dodajSkupine([kos("a", "2031-03-04")], vhod({}))).toHaveLength(1); // je ni v osnutku: nič
+  });
+
+  it("ciklični, že v planu ali že na ta dan se ne doda; recept se doda samo enkrat", () => {
+    const sprozilca = [kos("a", "2031-03-03"), kos("a", "2031-03-04")];
+    expect(dodajSkupine(sprozilca, vhod({ b: 1, c: 1 }, { ciklicni: new Set(["b"]), vPlanu: new Set(["c"]) }))).toHaveLength(2);
+    expect(dodajSkupine([kos("a", "2031-03-03"), kos("b", "2031-03-03")], vhod({ c: 9 }))).toHaveLength(2);
+    const dvakrat = dodajSkupine(sprozilca, vhod({ b: 1 }));
+    expect(dvakrat.filter((n) => n.receptId === "b").map((n) => n.datum)).toEqual(["2031-03-03"]);
+  });
+
+  it("čas skupine: priprava samo na prvem, pospravljanje samo na zadnjem kosu; druga oseba ali brez skupine nespremenjeno", () => {
+    const r = (priprava: number, delo: number, pospravljanje: number) =>
+      ({ ...recept(), stdCasPripravaMin: priprava, stdCasDeloMin: delo, stdCasPospravljanjeMin: pospravljanje }) as ReceptVsebina;
+    const recepti = new Map([["a", r(10, 60, 20)], ["b", r(30, 40, 5)], ["c", r(5, 5, 5)]]);
+    const skupine = new Map([["a", "s"], ["b", "s"]]);
+    const k = (receptId: string, osebaId: string | null, datum = "2031-03-03") => ({ datum, osebaId, receptId, narocilo: null });
+    expect(minuteSkupin([k("a", "ana"), k("b", "ana"), k("c", "ana")], recepti, skupine)).toEqual([90, 60, 15]); // 60 + 40 + 30 + 20 = 150
+    expect(minuteSkupin([k("a", "ana"), k("b", "bor")], recepti, skupine)).toEqual([90, 75]);
+    expect(minuteSkupin([k("a", "ana"), k("b", "ana", "2031-03-04")], recepti, skupine)).toEqual([90, 75]);
   });
 });

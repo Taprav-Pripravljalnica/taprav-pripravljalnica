@@ -64,6 +64,11 @@ function zalogaZjutraj(v: VhodCilja, e: EmbalazaVhod & { porabaTeden: number }, 
   return e.stanje + dodano - (e.porabaTeden / 7) * dniPorabe;
 }
 
+/** Dni zaloge zjutraj `datum` (najslabša embalaža s porabo > 0); Infinity, če nobena embalaža nima porabe. */
+export function dniZaloge(v: VhodCilja, datum: string): number {
+  return Math.min(Infinity, ...v.embalaze.filter(sPorabo).filter((e) => e.porabaTeden > 0).map((e) => zalogaZjutraj(v, e, datum) / (e.porabaTeden / 7)));
+}
+
 /** Kosi po embalaži za izbrani dan: cilj − zaloga zjutraj (z vsem planiranim do takrat), na škatle, zaloga ne čez največ. */
 export function kolicinaZaDan(v: VhodCilja, datum: string): Record<string, number> {
   return Object.fromEntries(
