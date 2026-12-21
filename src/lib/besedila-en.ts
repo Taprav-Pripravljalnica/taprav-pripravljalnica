@@ -486,6 +486,7 @@ export const en: DelniPrevod = {
     oseba: "Person",
     stroji: "Machines",
     maxUr: "Max. working hours per person per day (draft plan)",
+    mejaSkupine: "Recipe groups: add when stock lasts less than … days",
     delovniDnevi: "Working days (for new tasks in the draft and suggestions)",
     razlogObhod: (zaloga: string, i: number, n: number) => `stock round: ${zaloga} → ${n > 1 ? `batch ${i}/${n}` : "1 batch"}`,
     zaloga: (embalaza: string, stanje: number, cilj: number, zaprtje?: number) =>
@@ -851,6 +852,8 @@ export const en: DelniPrevod = {
     ime: "Recipe name",
     kategorija: "Category",
     izgube: "Losses % (when entering by packaging)",
+    skupina: "Group",
+    skupinaPomoc: "Recipes in the same group (e.g. Grater) are made on the same day.",
     rok: "Shelf life (days)",
     shranjevanje: "Storage",
     alergeni: "Allergens (comma separated)",

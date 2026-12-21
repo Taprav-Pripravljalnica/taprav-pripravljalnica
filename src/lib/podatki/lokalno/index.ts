@@ -469,13 +469,14 @@ export class LokalniPodatki implements Podatki {
   async seznamReceptov(): Promise<ReceptPovzetek[]> {
     return (
       this.db
-        .prepare("select id, stevilka, ime, kategorija, shranjevanje, aktiven, prevodi from recepti order by stevilka, ime")
+        .prepare("select id, stevilka, ime, kategorija, skupina, shranjevanje, aktiven, prevodi from recepti order by stevilka, ime")
         .all() as Vrstica[]
     ).map((v) => ({
       id: v.id as string,
       stevilka: (v.stevilka as number | null) ?? null,
       ime: v.ime as string,
       kategorija: (v.kategorija as string | null) ?? null,
+      skupina: (v.skupina as string | null) ?? null,
       shranjevanje: (v.shranjevanje as string | null) ?? null,
       aktiven: v.aktiven === 1,
       prevodi: JSON.parse((v.prevodi as string) || "{}"),
@@ -529,6 +530,7 @@ export class LokalniPodatki implements Podatki {
       sarzaMinKg: (r.sarza_min_kg as number | null) ?? null,
       sarzaMaxKg: (r.sarza_max_kg as number | null) ?? null,
       najzgodnejeDan: (r.najzgodneje_dan as number | null) ?? null,
+      skupina: (r.skupina as string | null) ?? null,
       sestavine: vse("sestavine").map((s) => ({
         ...(s.skupina ? { skupina: s.skupina as string } : {}),
         ...(s.korak_kljuc ? { korakKljuc: s.korak_kljuc as string } : {}),
@@ -632,11 +634,11 @@ export class LokalniPodatki implements Podatki {
       this.db
         .prepare(
           `update recepti set lastnik_vloga_id = ?, skladisce = ?, vrsta_naloge = ?, sarza_min_kg = ?,
-           sarza_max_kg = ?, najzgodneje_dan = ? where id = ?`,
+           sarza_max_kg = ?, najzgodneje_dan = ?, skupina = ? where id = ?`,
         )
         .run(
           v.lastnikVlogaId ?? null, v.skladisce ?? null, v.vrstaNaloge ?? null, v.sarzaMinKg ?? null,
-          v.sarzaMaxKg ?? null, v.najzgodnejeDan ?? null, r,
+          v.sarzaMaxKg ?? null, v.najzgodnejeDan ?? null, v.skupina ?? null, r,
         );
       v.sestavine.forEach((s, i) =>
         this.db
@@ -1079,6 +1081,7 @@ export class LokalniPodatki implements Podatki {
       rezijaPct: Number(v.get("rezija_pct") ?? 0),
       opozoriloRokDni: Number(v.get("opozorilo_rok_dni") ?? 2),
       maxUrNaDan: Number(v.get("max_ur_na_dan") ?? 6),
+      mejaSkupineDni: Number(v.get("meja_skupine_dni") ?? 5),
       delovniDnevi: JSON.parse((v.get("delovni_dnevi") as string) ?? "[1,2,3,4,5]"),
       javiTezavo: v.get("javi_tezavo") !== "ne",
       cikel: v.get("cikel") ? JSON.parse(v.get("cikel") as string) : null,
@@ -1095,6 +1098,7 @@ export class LokalniPodatki implements Podatki {
     q.run("rezija_pct", String(n.rezijaPct), uporabnikId, zdaj);
     if (n.opozoriloRokDni !== undefined) q.run("opozorilo_rok_dni", String(n.opozoriloRokDni), uporabnikId, zdaj);
     if (n.maxUrNaDan !== undefined) q.run("max_ur_na_dan", String(n.maxUrNaDan), uporabnikId, zdaj);
+    if (n.mejaSkupineDni !== undefined) q.run("meja_skupine_dni", String(n.mejaSkupineDni), uporabnikId, zdaj);
     if (n.delovniDnevi !== undefined) q.run("delovni_dnevi", JSON.stringify(n.delovniDnevi), uporabnikId, zdaj);
     if (n.javiTezavo !== undefined) q.run("javi_tezavo", n.javiTezavo ? "da" : "ne", uporabnikId, zdaj);
     if (n.cikel !== undefined) q.run("cikel", JSON.stringify(n.cikel), uporabnikId, zdaj);

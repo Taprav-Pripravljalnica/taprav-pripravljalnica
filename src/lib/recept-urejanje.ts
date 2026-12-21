@@ -128,6 +128,7 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
     sarzaMinKg,
     sarzaMaxKg,
     najzgodnejeDan: Number.isInteger(dan) && dan >= 1 && dan <= 7 ? dan : null,
+    skupina: besedilo(v.skupina, 40) || null,
     stevilka: Number.isInteger(stevilo(v.stevilka)) && stevilo(v.stevilka) > 0 ? stevilo(v.stevilka) : null,
     ime,
     kategorija: besedilo(v.kategorija, 60) || null,
@@ -275,8 +276,8 @@ export function razlikeVerzij(stara: ReceptVsebina | null, nova: ReceptVsebina):
   }
   if ((stara.skladisce ?? null) !== (nova.skladisce ?? null)) r.push("Spremenjeno skladišče.");
   if ((stara.lastnikVlogaId ?? null) !== (nova.lastnikVlogaId ?? null)) r.push("Spremenjena vloga lastnika naloge.");
-  const nalogaR = (x: ReceptVsebina) => [x.vrstaNaloge, x.sarzaMinKg, x.sarzaMaxKg, x.najzgodnejeDan].map((y) => y ?? "").join();
-  if (nalogaR(stara) !== nalogaR(nova)) r.push("Spremenjene nastavitve naloge (vrsta, batch, dan).");
+  const nalogaR = (x: ReceptVsebina) => [x.vrstaNaloge, x.sarzaMinKg, x.sarzaMaxKg, x.najzgodnejeDan, x.skupina].map((y) => y ?? "").join();
+  if (nalogaR(stara) !== nalogaR(nova)) r.push("Spremenjene nastavitve naloge (vrsta, batch, dan, skupina).");
   const stareS = new Map(stara.sestavine.map((s) => [s.kljuc, s]));
   const noveS = new Map(nova.sestavine.map((s) => [s.kljuc, s]));
   for (const [k, s] of noveS) {

@@ -312,6 +312,7 @@ export const SQLITE_DOPOLNITVE: [tabela: string, stolpec: string, definicija: st
   ["recepti", "sarza_min_kg", "real check (sarza_min_kg > 0)"],
   ["recepti", "sarza_max_kg", "real check (sarza_max_kg > 0)"],
   ["recepti", "najzgodneje_dan", "integer check (najzgodneje_dan between 1 and 7)"],
+  ["recepti", "skupina", "text"],
   ["fiksne_naloge", "teden_cikla", "integer check (teden_cikla between 1 and 52)"],
   ["koraki", "oprema_id", "text references oprema(id)"],
   ["koraki", "oprema_min", "real check (oprema_min > 0)"],

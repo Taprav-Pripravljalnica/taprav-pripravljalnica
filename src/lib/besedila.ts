@@ -497,6 +497,7 @@ export const sl = {
     oseba: "Oseba",
     stroji: "Stroji",
     maxUr: "Največ ur dela na osebo na dan (osnutek plana)",
+    mejaSkupine: "Skupine receptov: dodaj, če je manj kot … dni zaloge",
     delovniDnevi: "Delovni dnevi (za nove naloge v osnutku in predlogih)",
     razlogObhod: (zaloga: string, i: number, n: number) => `obhod: ${zaloga} → ${n > 1 ? `batch ${i}/${n}` : "1 batch"}`,
     zaloga: (embalaza: string, stanje: number, cilj: number, zaprtje?: number) =>
@@ -885,6 +886,8 @@ export const sl = {
     ime: "Ime recepta",
     kategorija: "Kategorija",
     izgube: "Izgube % (pri vpisu po embalaži)",
+    skupina: "Skupina",
+    skupinaPomoc: "Recepti z isto skupino (npr. Ribež) se v planu delajo isti dan.",
     rok: "Rok uporabe (dni)",
     shranjevanje: "Shranjevanje",
     alergeni: "Alergeni (ločeni z vejico)",

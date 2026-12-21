@@ -15,7 +15,7 @@ export async function preberiNastavitve(u: Uporabnik): Promise<Nastavitve | null
 
 export async function shraniNastavitve(
   u: Uporabnik,
-  vhod: { urnaPostavkaEur: unknown; rezijaPct: unknown; opozoriloRokDni?: unknown; maxUrNaDan?: unknown; delovniDnevi?: unknown; javiTezavo?: unknown; nabava?: unknown },
+  vhod: { urnaPostavkaEur: unknown; rezijaPct: unknown; opozoriloRokDni?: unknown; maxUrNaDan?: unknown; mejaSkupineDni?: unknown; delovniDnevi?: unknown; javiTezavo?: unknown; nabava?: unknown },
 ) {
   if (u.vloga !== "admin") throw new NapakaNastavitev("To lahko naredi samo admin.");
   const urna = preberiCeno(vhod.urnaPostavkaEur);
@@ -28,6 +28,8 @@ export async function shraniNastavitve(
   }
   const ure = vhod.maxUrNaDan === undefined ? undefined : preberiCeno(vhod.maxUrNaDan);
   if (ure === null || (ure !== undefined && !(ure > 0 && ure <= 24))) throw new NapakaNastavitev("Ure na osebo morajo biti število nad 0 in največ 24.");
+  const meja = vhod.mejaSkupineDni === undefined ? undefined : preberiCeno(vhod.mejaSkupineDni);
+  if (meja === null || (meja !== undefined && (!Number.isInteger(meja) || meja < 1 || meja > 60))) throw new NapakaNastavitev("Meja za skupine mora biti celo število od 1 do 60 dni.");
   let delovni: number[] | undefined;
   if (vhod.delovniDnevi !== undefined) {
     const x = Array.isArray(vhod.delovniDnevi) ? vhod.delovniDnevi : [];
@@ -37,7 +39,7 @@ export async function shraniNastavitve(
   const { javiTezavo } = vhod;
   if (javiTezavo !== undefined && typeof javiTezavo !== "boolean") throw new NapakaNastavitev("Nastavitev gumba »Javi težavo« ni veljavna.");
   const nabava = vhod.nabava === undefined ? undefined : preveriMail(vhod.nabava);
-  return (await podatki()).shraniNastavitve({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure, delovniDnevi: delovni, javiTezavo, nabava }, u.id);
+  return (await podatki()).shraniNastavitve({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure, mejaSkupineDni: meja, delovniDnevi: delovni, javiTezavo, nabava }, u.id);
 }
 
 function preveriMail(x: unknown): MailNabave {

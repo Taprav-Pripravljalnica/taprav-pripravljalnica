@@ -173,7 +173,7 @@ export type PodatkiUrejanja = {
   surovine: Surovina[];
   vloge: DelovnaVloga[];
   oprema: Oprema[];
-  predlogi: { kategorije: string[] };
+  predlogi: { kategorije: string[]; skupine: string[] };
 };
 
 /** En sklop recepta v oknu, z `vrstica` samo en korak ali sestavina (mesto v receptu); shrani se vedno cel recept, ostali deli nespremenjeni. */
@@ -483,6 +483,11 @@ export function Urejevalnik({
                 <option key={ime} value={i + 1}>{ime}</option>
               ))}
             </select>
+          </Polje>
+          <Polje oznaka={B.urejevalnik.skupina} siroko>
+            <input list="predlogi-skupina" maxLength={40} value={s.skupina} onChange={(e) => nastavi("skupina", e.target.value)} className={polje} />
+            <datalist id="predlogi-skupina">{predlogi.skupine.map((x) => <option key={x} value={x} />)}</datalist>
+            <span className="text-sm text-gray-600">{B.urejevalnik.skupinaPomoc}</span>
           </Polje>
           <Polje oznaka={B.urejevalnik.izgube}>
             <input inputMode="decimal" value={s.izgubePct} onChange={(e) => nastavi("izgubePct", e.target.value)} className={polje} />

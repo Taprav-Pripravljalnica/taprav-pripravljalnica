@@ -513,12 +513,13 @@ export class PostgresPodatki implements Podatki {
 
   async seznamReceptov(): Promise<ReceptPovzetek[]> {
     return (
-      await this.db.q("select id, stevilka, ime, kategorija, shranjevanje, aktiven, prevodi from recepti order by stevilka nulls last, ime")
+      await this.db.q("select id, stevilka, ime, kategorija, skupina, shranjevanje, aktiven, prevodi from recepti order by stevilka nulls last, ime")
     ).map((v) => ({
       id: v.id as string,
       stevilka: st(v.stevilka),
       ime: v.ime as string,
       kategorija: (v.kategorija as string | null) ?? null,
+      skupina: (v.skupina as string | null) ?? null,
       shranjevanje: (v.shranjevanje as string | null) ?? null,
       aktiven: v.aktiven === true,
       prevodi: (v.prevodi as ReceptPovzetek["prevodi"]) ?? {},
@@ -607,6 +608,7 @@ export class PostgresPodatki implements Podatki {
       sarzaMinKg: st(r.sarza_min_kg),
       sarzaMaxKg: st(r.sarza_max_kg),
       najzgodnejeDan: st(r.najzgodneje_dan),
+      skupina: (r.skupina as string | null) ?? null,
       sestavine: sestavine.map((s) => ({
         ...(s.skupina ? { skupina: s.skupina as string } : {}),
         ...(s.korak_kljuc ? { korakKljuc: s.korak_kljuc as string } : {}),
@@ -693,10 +695,10 @@ export class PostgresPodatki implements Podatki {
       }
       await t.q(
         `update recepti set lastnik_vloga_id = $1, skladisce = $2, vrsta_naloge = $3, sarza_min_kg = $4,
-         sarza_max_kg = $5, najzgodneje_dan = $6 where id = $7`,
+         sarza_max_kg = $5, najzgodneje_dan = $6, skupina = $7 where id = $8`,
         [
           v.lastnikVlogaId ?? null, v.skladisce ?? null, v.vrstaNaloge ?? null, v.sarzaMinKg ?? null,
-          v.sarzaMaxKg ?? null, v.najzgodnejeDan ?? null, rid,
+          v.sarzaMaxKg ?? null, v.najzgodnejeDan ?? null, v.skupina ?? null, rid,
         ],
       );
       for (const [i, s] of v.sestavine.entries())
@@ -1119,6 +1121,7 @@ export class PostgresPodatki implements Podatki {
       rezijaPct: Number(v.get("rezija_pct") ?? 0),
       opozoriloRokDni: Number(v.get("opozorilo_rok_dni") ?? 2),
       maxUrNaDan: Number(v.get("max_ur_na_dan") ?? 6),
+      mejaSkupineDni: Number(v.get("meja_skupine_dni") ?? 5),
       delovniDnevi: JSON.parse((v.get("delovni_dnevi") as string) ?? "[1,2,3,4,5]"),
       javiTezavo: v.get("javi_tezavo") !== "ne",
       cikel: v.get("cikel") ? JSON.parse(v.get("cikel") as string) : null,
@@ -1132,6 +1135,7 @@ export class PostgresPodatki implements Podatki {
       ["rezija_pct", String(n.rezijaPct)],
       ...(n.opozoriloRokDni === undefined ? [] : [["opozorilo_rok_dni", String(n.opozoriloRokDni)]]),
       ...(n.maxUrNaDan === undefined ? [] : [["max_ur_na_dan", String(n.maxUrNaDan)]]),
+      ...(n.mejaSkupineDni === undefined ? [] : [["meja_skupine_dni", String(n.mejaSkupineDni)]]),
       ...(n.delovniDnevi === undefined ? [] : [["delovni_dnevi", JSON.stringify(n.delovniDnevi)]]),
       ...(n.javiTezavo === undefined ? [] : [["javi_tezavo", n.javiTezavo ? "da" : "ne"]]),
       ...(n.cikel === undefined ? [] : [["cikel", JSON.stringify(n.cikel)]]),

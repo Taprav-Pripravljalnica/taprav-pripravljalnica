@@ -7,5 +7,6 @@ export async function podatkiUrejanja(lastnikVlogaId?: string | null): Promise<P
   const p = await podatki();
   const [surovine, vloge, oprema, recepti] = await Promise.all([p.seznamSurovin(), p.seznamVlog(), p.seznamOpreme(), p.seznamReceptov()]);
   const kategorije = [...new Set(recepti.map((r) => r.kategorija?.trim()).filter((x): x is string => !!x))].sort((a, b) => a.localeCompare(b, "sl"));
-  return { surovine, vloge: vloge.filter((v) => v.aktivna || v.id === lastnikVlogaId), oprema, predlogi: { kategorije } };
+  const skupine = [...new Set(recepti.map((r) => r.skupina?.trim()).filter((x): x is string => !!x))].sort((a, b) => a.localeCompare(b, "sl"));
+  return { surovine, vloge: vloge.filter((v) => v.aktivna || v.id === lastnikVlogaId), oprema, predlogi: { kategorije, skupine } };
 }

@@ -49,6 +49,7 @@ export type Stanje = {
   sarzaMinKg: string;
   sarzaMaxKg: string;
   najzgodnejeDan: string;
+  skupina: string;
   sestavine: SestavinaU[];
   pripomocki: Vrsta[];
   kktPredZacetkom: Vrsta[];
@@ -78,6 +79,7 @@ export function zacetnoStanje(r: Recept | null): Stanje {
     sarzaMinKg: s2(r?.sarzaMinKg),
     sarzaMaxKg: s2(r?.sarzaMaxKg),
     najzgodnejeDan: s2(r?.najzgodnejeDan),
+    skupina: r?.skupina ?? "",
     sestavine: (r?.sestavine ?? []).map((s) => ({
       uid: uid(),
       kljuc: s.kljuc,
@@ -151,6 +153,7 @@ export function vVsebino(s: Stanje, surovine: Surovina[]) {
     sarzaMinKg: st(s.sarzaMinKg),
     sarzaMaxKg: st(s.sarzaMaxKg),
     najzgodnejeDan: st(s.najzgodnejeDan),
+    skupina: s.skupina,
     sestavine: s.sestavine.map((x) => ({
       kljuc: x.kljuc,
       surovinaId: x.surovinaId || null,

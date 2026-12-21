@@ -67,6 +67,11 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
             </span>
           )}
           {r.rokUporabeDni !== null && <span>{B.recepti.rok(r.rokUporabeDni)}</span>}
+          {r.skupina && (
+            <span>
+              <b>{B.urejevalnik.skupina}:</b> {r.skupina}
+            </span>
+          )}
           {r.shranjevanje && (
             <span>
               <b>{B.recepti.shranjevanje}:</b> {r.shranjevanje}

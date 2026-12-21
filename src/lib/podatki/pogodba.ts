@@ -209,10 +209,10 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
     it("nastavitve stroškov: privzeto 0, shrani in prebere; material pri embalaži se shrani v recept", async () => {
       const p = await nova();
       const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
-      expect(await p.nastavitve()).toEqual({ urnaPostavkaEur: 0, rezijaPct: 0, opozoriloRokDni: 2, maxUrNaDan: 6, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null });
-      expect(await p.shraniNastavitve({ urnaPostavkaEur: 12.5, rezijaPct: 15 }, jaka.id)).toEqual({ urnaPostavkaEur: 12.5, rezijaPct: 15, opozoriloRokDni: 2, maxUrNaDan: 6, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null });
+      expect(await p.nastavitve()).toEqual({ urnaPostavkaEur: 0, rezijaPct: 0, opozoriloRokDni: 2, maxUrNaDan: 6, mejaSkupineDni: 5, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null });
+      expect(await p.shraniNastavitve({ urnaPostavkaEur: 12.5, rezijaPct: 15 }, jaka.id)).toEqual({ urnaPostavkaEur: 12.5, rezijaPct: 15, opozoriloRokDni: 2, maxUrNaDan: 6, mejaSkupineDni: 5, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null });
       await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10 }, jaka.id); // prepis, ne podvojitev
-      expect(await p.nastavitve()).toEqual({ urnaPostavkaEur: 14, rezijaPct: 10, opozoriloRokDni: 2, maxUrNaDan: 6, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null });
+      expect(await p.nastavitve()).toEqual({ urnaPostavkaEur: 14, rezijaPct: 10, opozoriloRokDni: 2, maxUrNaDan: 6, mejaSkupineDni: 5, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null });
       await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10, opozoriloRokDni: 5 }, jaka.id);
       expect((await p.nastavitve()).opozoriloRokDni).toBe(5);
       await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10, javiTezavo: false }, jaka.id);
@@ -324,6 +324,8 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect((await p.osnutek("2031-03-03"))!.naloge).toEqual([]);
       await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10, maxUrNaDan: 7.5 }, jaka.id);
       expect((await p.nastavitve()).maxUrNaDan).toBe(7.5);
+      await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10, mejaSkupineDni: 8 }, jaka.id);
+      expect((await p.nastavitve()).mejaSkupineDni).toBe(8);
     });
 
     it("zaloga: inventura in prejem, vsaka potrditev tedna se prejme enkrat", async () => {
@@ -824,8 +826,8 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       const p = await nova();
       const u = (await p.seznamUporabnikov())[0];
       const r = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
-      expect(r).toMatchObject({ vrstaNaloge: null, sarzaMinKg: null, sarzaMaxKg: null, najzgodnejeDan: null });
-      const dodatki = { vrstaNaloge: "ciklicna" as const, sarzaMinKg: 2.5, sarzaMaxKg: 12.5, najzgodnejeDan: 3 };
+      expect(r).toMatchObject({ vrstaNaloge: null, sarzaMinKg: null, sarzaMaxKg: null, najzgodnejeDan: null, skupina: null });
+      const dodatki = { vrstaNaloge: "ciklicna" as const, sarzaMinKg: 2.5, sarzaMaxKg: 12.5, najzgodnejeDan: 3, skupina: "Ribež" };
       await p.shraniRecept({ ...r, ...dodatki }, u.id, r.id);
       expect(await p.receptPoId(r.id)).toMatchObject(dodatki);
       expect((await p.receptVerzija(r.id, r.trenutnaVerzija + 1))!).toMatchObject(dodatki);

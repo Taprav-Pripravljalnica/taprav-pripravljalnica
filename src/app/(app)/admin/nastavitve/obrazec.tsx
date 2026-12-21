@@ -39,6 +39,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
   const [shranjeno, setShranjeno] = useState(false);
   const [dni, setDni] = useState(sv(zacetne.opozoriloRokDni ?? 2));
   const [ure, setUre] = useState(sv(zacetne.maxUrNaDan ?? 6));
+  const [meja, setMeja] = useState(sv(zacetne.mejaSkupineDni ?? 5));
   const [delovni, setDelovni] = useState(zacetne.delovniDnevi ?? [1, 2, 3, 4, 5]);
   const [javi, setJavi] = useState(zacetne.javiTezavo !== false);
   const [mail, setMail] = useState<MailNabave>(zacetne.nabava ?? PRIVZETI_MAIL);
@@ -90,6 +91,10 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
         {B.osnutek.maxUr}
         <input inputMode="decimal" value={ure} onChange={(e) => { setUre(e.target.value); setShranjeno(false); }} className={`${polje} font-normal`} />
       </label>
+      <label className="flex flex-col gap-1 text-lg font-semibold">
+        {B.osnutek.mejaSkupine}
+        <input inputMode="numeric" value={meja} onChange={(e) => { setMeja(e.target.value); setShranjeno(false); }} className={`${polje} font-normal`} />
+      </label>
       <fieldset className="flex flex-col gap-1">
         <legend className="text-lg font-semibold">{B.osnutek.delovniDnevi}</legend>
         <div className="flex flex-wrap gap-x-4">
@@ -126,7 +131,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
             disabled={poteka}
             onClick={() =>
               zacni(async () => {
-                const r = await shraniNastavitveAkcija({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure, delovniDnevi: delovni, javiTezavo: javi, nabava: mail });
+                const r = await shraniNastavitveAkcija({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure, mejaSkupineDni: meja, delovniDnevi: delovni, javiTezavo: javi, nabava: mail });
                 if (!r.ok) return setNapaka(r.napaka);
                 setNapaka(null);
                 setShranjeno(true);

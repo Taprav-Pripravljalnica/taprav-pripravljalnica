@@ -136,6 +136,7 @@ export interface Nastavitve {
   opozoriloRokDni?: number; // koliko dni pred iztekom serije opozorimo (privzeto 2)
   cikel?: Cikel | null; // null = cikel ni nastavljen
   maxUrNaDan?: number; // največ aktivnega dela na osebo v osnutku plana (privzeto 6)
+  mejaSkupineDni?: number; // v osnutek dodaj recept iz skupine, če ima manj dni zaloge (privzeto 5)
   delovniDnevi?: number[]; // dnevi za nove naloge, 1 = pon … 7 = ned (privzeto pon–pet)
   nabava?: MailNabave; // mail nabavniku (brez: še ni nastavljen)
   javiTezavo?: boolean; // gumb »Javi težavo« je viden prijavljenim (privzeto da)
@@ -295,6 +296,7 @@ export interface ReceptVsebina {
   sarzaMinKg?: number | null; // kg, > 0
   sarzaMaxKg?: number | null; // kg, > 0
   najzgodnejeDan?: number | null; // 1 = ponedeljek … 7 = nedelja
+  skupina?: string | null; // recepti z isto skupino plan dela isti dan (npr. "Ribež")
 }
 
 export const VRSTE_NALOG = ["fiksna", "ciklicna", "po_potrebi"] as const;
@@ -310,6 +312,7 @@ export interface ReceptPovzetek {
   stevilka: number | null;
   ime: string;
   kategorija: string | null;
+  skupina?: string | null;
   shranjevanje: string | null;
   aktiven: boolean;
   prevodi: Recept["prevodi"];

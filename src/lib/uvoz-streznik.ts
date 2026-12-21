@@ -142,6 +142,7 @@ export async function uvozi(u: Uporabnik, listi: Listi, zapisi: boolean): Promis
       sarzaMinKg: stari?.sarzaMinKg ?? null,
       sarzaMaxKg: stari?.sarzaMaxKg ?? null,
       najzgodnejeDan: stari?.najzgodnejeDan ?? null,
+      skupina: stari?.skupina ?? null,
       sestavine,
       pripomocki: [...new Set([...i.pripomocki, ...(stari?.pripomocki ?? [])])],
       kktPredZacetkom: stari?.kktPredZacetkom ?? [],
