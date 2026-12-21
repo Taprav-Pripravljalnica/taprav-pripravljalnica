@@ -38,3 +38,23 @@ describe("javi težavo (strežnik)", () => {
     expect(await p.odprteTezave()).toHaveLength(2);
   });
 });
+
+describe("samodejno poročilo o zrušitvi (strežnik)", () => {
+  it("shrani skrajšano, zavrne neveljavno, ne zapiše vpisanih vrednosti", async () => {
+    const p = await podatki();
+    const ana = (await p.seznamUporabnikov()).find((x) => x.ime === "Ana")!;
+
+    for (const v of [null, "x", {}, { sporocilo: "" }, { sporocilo: "  \n " }, { sporocilo: 5 }]) expect(await s.zapisiNapako(ana, v)).toBe(false);
+    expect(await p.odprteNapake()).toEqual([]);
+
+    expect(await s.zapisiNapako(ana, { sporocilo: " Error: Sesuto [abc] ", zaslon: "/recepti?x=1", naprava: "Brskalnik", velikost: "390x844", pin: "1234" })).toBe(true);
+    expect(await s.zapisiNapako(ana, { sporocilo: "a".repeat(5000), zaslon: "https://drugje.si", naprava: "b".repeat(5000), velikost: "c".repeat(100) })).toBe(true);
+    const [a, b] = await p.odprteNapake();
+    expect(a).toMatchObject({ uporabnikId: ana.id, sporocilo: "Error: Sesuto [abc]", zaslon: "/recepti?x=1", razlicica: "lokalno" });
+    expect(JSON.stringify(a)).not.toContain("1234");
+    expect(b.sporocilo).toHaveLength(300);
+    expect(b.zaslon).toBe("/");
+    expect(b.naprava).toHaveLength(300);
+    expect(b.velikost).toHaveLength(20);
+  });
+});

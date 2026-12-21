@@ -157,6 +157,17 @@ export interface NovaTezava {
 }
 export type Tezava = NovaTezava & { id: string; cas: string };
 
+/** Zrušitev zaslona, ki jo aplikacija zabeleži sama. Vpisane vrednosti polj se nikoli ne shranijo. */
+export interface NovaNapaka {
+  uporabnikId: string;
+  zaslon: string; // pot z iskalnim delom
+  sporocilo: string; // besedilo napake in digest, največ 300 znakov
+  naprava: string; // user agent
+  velikost: string; // "390x844"
+  razlicica: string;
+}
+export type Napaka = NovaNapaka & { id: string; cas: string };
+
 /** Zakaj je osnutek nalogo predlagal (besedilo sestavi vmesnik). */
 export type RazlogOsnutka =
   | { vrsta: "obhod"; zaporedna: number; sarz: number; zaloga: { embalaza: string; stanje: number; cilj: number; zaprtje?: number }[] }

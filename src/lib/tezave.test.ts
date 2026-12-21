@@ -88,5 +88,7 @@ describe("zadnje napake", () => {
     zabeleziNapako(Object.assign(new Error("Sesuto"), { digest: "abc123" }));
     expect(zadnjeNapake().at(-1)).toMatch(/Sesuto.*abc123/);
     expect(zadnjeNapake().at(-2)).toHaveLength(300);
+    // vrne isto besedilo, ki gre v samodejno poročilo o zrušitvi
+    expect(zabeleziNapako(new Error("Sesuto"))).toBe(zadnjeNapake().at(-1));
   });
 });

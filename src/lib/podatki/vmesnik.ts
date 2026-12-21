@@ -43,7 +43,9 @@ import type {
   Urnik,
   Odsotnost,
   Zaprtje,
+  NovaNapaka,
   NovaTezava,
+  Napaka,
   Tezava,
   ZalogaVnos,
   CiljZaloge,
@@ -108,6 +110,12 @@ export interface Podatki {
   dodajTezavo(v: NovaTezava): Promise<string>;
   /** Nerešene, najstarejše prve. */
   odprteTezave(): Promise<Tezava[]>;
+
+  // --- Samodejno zabeležene zrušitve zaslona --------------------------------
+  /** Vrne id; čas določi strežnik. */
+  dodajNapako(v: NovaNapaka): Promise<string>;
+  /** Neobravnavane, najstarejše prve. */
+  odprteNapake(): Promise<Napaka[]>;
 
   // --- Omejitev poskusov prijave -------------------------------------------
   /** Vrne čas (ISO), do kdaj je prijava zaklenjena, ali null. */

@@ -387,6 +387,7 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 - Zapiše se: kdo, kdaj (ura strežnika), zaslon, označeni del, naprava, velikost zaslona, jezik, različica aplikacije in zadnjih 5 napak v brskalniku. Vpisane vrednosti polj se nikoli ne shranijo, samo ime polja.
 - Če pošiljanje ne uspe, besedilo ostane v oknu (»Ni poslano, poskusi znova«).
 - Težave prebere Claude z ukazom `/tezave`; po objavljenem popravku in Jakovem OK dobijo čas in opombo. Nič se ne briše.
+- Samodejne zrušitve (21. 12. 2026): ko se zaslon zruši (stran »Nekaj je šlo narobe«), aplikacija sama zapiše v tabelo `napake`: kdo, kdaj (ura strežnika), zaslon, skrajšano besedilo napake z digestom, naprava, velikost zaslona in različica. Uporabnik ničesar ne pritisne. Brez prijave se ne zapiše nič (ogled brez prijave ne piše v bazo); brez povezave se zrušitev ne zapiše. `/tezave` te zapise prebere skupaj s težavami, enake združi (zaslon + besedilo, s številom in številom oseb) in po popravku označi kot obravnavane. Vpisane vrednosti polj se ne shranijo.
 
 ## Pakiranje in škatle (Jaka, 20. 12. 2026)
 

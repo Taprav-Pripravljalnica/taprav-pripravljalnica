@@ -64,7 +64,9 @@ import type { PushNarocnina,
   VrstaOdsotnosti,
   VrstaZaprtja,
   Zaprtje,
+  NovaNapaka,
   NovaTezava,
+  Napaka,
   Tezava,
 } from "../tipi";
 
@@ -406,6 +408,27 @@ export class LokalniPodatki implements Podatki {
       )
       .run(id, new Date().toISOString(), v.uporabnikId, v.opis, v.zaslon, v.element, v.elementPot, v.naprava, v.velikost, v.jezik, v.razlicica, JSON.stringify(v.napake));
     return id;
+  }
+
+  async dodajNapako(v: NovaNapaka) {
+    const id = randomUUID();
+    this.db
+      .prepare("insert into napake (id, cas, uporabnik_id, zaslon, sporocilo, naprava, velikost, razlicica) values (?,?,?,?,?,?,?,?)")
+      .run(id, new Date().toISOString(), v.uporabnikId, v.zaslon, v.sporocilo, v.naprava, v.velikost, v.razlicica);
+    return id;
+  }
+
+  async odprteNapake(): Promise<Napaka[]> {
+    return (this.db.prepare("select * from napake where reseno is null order by cas, rowid").all() as Vrstica[]).map((v) => ({
+      id: v.id as string,
+      cas: v.cas as string,
+      uporabnikId: v.uporabnik_id as string,
+      zaslon: v.zaslon as string,
+      sporocilo: v.sporocilo as string,
+      naprava: v.naprava as string,
+      velikost: v.velikost as string,
+      razlicica: v.razlicica as string,
+    }));
   }
 
   async odprteTezave(): Promise<Tezava[]> {

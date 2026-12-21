@@ -66,6 +66,7 @@ Pomembna načela iz speca (prosim upoštevaj):
    33. `20261219000033_tezave.sql` (gumb »Javi težavo«; samo nova prazna tabela, obstoječih podatkov ne spreminja)
    34. `20261220000034_pakiranje.sql` (kosov v pakiranju, pakiranj v škatli, stalna naloga »po potrebi«; samo nova prazna polja)
    35. `20261221000035_skupina_recepta.sql` (skupina recepta; samo novo prazno polje)
+   36. `20261221000036_napake.sql` (samodejno zabeležene zrušitve zaslona; samo nova prazna tabela, obstoječih podatkov ne spreminja)
 3. RLS je vklopljen na vseh tabelah **brez politik** → dostop ima samo povezava z vlogo `postgres` (strežnik). Ne dodajaj politik za `anon`/`authenticated`, razen če se kasneje odločimo za Realtime v brskalniku.
 4. Povezava: **Project Settings → Database → Connection string → Transaction pooler (vrata 6543)**. To gre v `DATABASE_URL`. (Gonilnik uporablja `prepare: false`, kar transaction pooler zahteva.)
 5. Varnostne kopije: preveri, kaj ima izbrani paket (dnevne kopije / PITR). Podatki so HACCP evidenca – priporočam vsaj dnevne kopije.

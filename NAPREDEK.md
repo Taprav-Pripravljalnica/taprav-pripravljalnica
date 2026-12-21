@@ -15,6 +15,8 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Odprto
 
+- [ ] **Povratna zanka: samodejne zrušitve zaslona** (veja `povratna-zanka`, 21. 12. 2026): koda in preizkusi so narejeni (test, lint, tsc, gradnja). Čaka Jakov OK za migracijo 036 (nova prazna tabela `napake`; pred zagonom kopija), nato preizkus na spletu (zrušitev zaslona → vrstica v tabeli) in objava na `main`. Poslovni pregled `/pregled` je v `PLAN.md` pod KASNEJE.
+
 - [ ] Jaka: v pregledu recepta (svinčnik pri glavi) vpiši skupine receptov, npr. Ribež (parmezan, kozji sir, tolminec), Omake GN, Omačnice. Meja dni je v Admin → Nastavitve → Plan dela.
 - [ ] **Start v kuhinji (MVP):** načrt in vrstni red v `PLAN.md` (potrjen 20. 12. 2026). Skrivanje in mail nabavi sta objavljena na `main` (20. 12. 2026); čaka vpis naslova nabave in prvi preizkus s pravim mailom. Čaka Jakove podatke: `lokalni-podatki/teze-embalaze.xlsx` in `lokalni-podatki/plan-podatki.xlsx`.
 - [ ] **Ciljna zaloga in pakiranje** (3 javljene težave): načrt P1–P7 v `PLAN.md` je potrjen (20. 12. 2026). P1, P2 in P4–P6 so na `main` (P4–P6: 21. 12. 2026, Jakov OK); težave označene kot rešene 21. 12. 2026; P3 in P7: Jaka podatke vpiše sam v aplikaciji (21. 12. 2026), tabela ni potrebna. Migracija 034 je zagnana na Supabase (20. 12. 2026, preverjeno: podatki enaki, RLS; kopija v shemi `kopija_20261220_pakiranje`). 

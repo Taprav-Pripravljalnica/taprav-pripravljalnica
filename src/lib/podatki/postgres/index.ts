@@ -61,7 +61,9 @@ import type { PushNarocnina,
   VrstaOdsotnosti,
   VrstaZaprtja,
   Zaprtje,
+  NovaNapaka,
   NovaTezava,
+  Napaka,
   Tezava,
 } from "../tipi";
 
@@ -460,6 +462,27 @@ export class PostgresPodatki implements Podatki {
       [v.uporabnikId, v.opis, v.zaslon, v.element, v.elementPot, v.naprava, v.velikost, v.jezik, v.razlicica, JSON.stringify(v.napake)],
     );
     return r.id as string;
+  }
+
+  async dodajNapako(v: NovaNapaka) {
+    const [r] = await this.db.q(
+      "insert into napake (uporabnik_id, zaslon, sporocilo, naprava, velikost, razlicica) values ($1,$2,$3,$4,$5,$6) returning id",
+      [v.uporabnikId, v.zaslon, v.sporocilo, v.naprava, v.velikost, v.razlicica],
+    );
+    return r.id as string;
+  }
+
+  async odprteNapake(): Promise<Napaka[]> {
+    return (await this.db.q("select * from napake where reseno is null order by cas")).map((v) => ({
+      id: v.id as string,
+      cas: new Date(v.cas as string | Date).toISOString(),
+      uporabnikId: v.uporabnik_id as string,
+      zaslon: v.zaslon as string,
+      sporocilo: v.sporocilo as string,
+      naprava: v.naprava as string,
+      velikost: v.velikost as string,
+      razlicica: v.razlicica as string,
+    }));
   }
 
   async odprteTezave(): Promise<Tezava[]> {

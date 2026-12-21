@@ -254,6 +254,13 @@ create table if not exists tezave (
   razlicica text not null default '', napake text not null default '[]', reseno text, resitev text
 );
 
+create table if not exists napake (
+  id text primary key, cas text not null, uporabnik_id text not null references uporabniki(id),
+  zaslon text not null, sporocilo text not null check (length(sporocilo) between 1 and 300),
+  naprava text not null default '', velikost text not null default '', razlicica text not null default '',
+  reseno text, resitev text
+);
+
 create table if not exists uvoz_recepti (
   izdelek_id text primary key,
   recept_id text not null references recepti(id)

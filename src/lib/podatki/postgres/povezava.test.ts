@@ -47,6 +47,8 @@ describe("povezava na Postgres (postgres.js)", () => {
     expect((await p.planNaloge("2026-12-14", "2026-12-14"))[0].narocilo).toEqual({ nacin: "sarze", sarze: 1, kosi: {} });
     await p.dodajTezavo({ uporabnikId: u[0].id, opis: "Ne dela", zaslon: "/", element: null, elementPot: null, naprava: "", velikost: "", jezik: "sl", razlicica: "", napake: ["a", 'b "c"'] });
     expect((await p.odprteTezave())[0].napake).toEqual(["a", 'b "c"']);
+    await p.dodajNapako({ uporabnikId: u[0].id, zaslon: "/", sporocilo: "Error: Sesuto [abc]", naprava: "", velikost: "", razlicica: "" });
+    expect((await p.odprteNapake())[0].sporocilo).toBe("Error: Sesuto [abc]");
 
     // štetje zaloge (obhod, inventura) se mora vrniti kot seznam, ne kot besedilo
     const vrstica = { receptId: id, embalazaKljuc: r.embalaza[0].kljuc, kolicina: 4 };

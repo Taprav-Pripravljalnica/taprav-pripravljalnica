@@ -231,6 +231,9 @@ Gumb za dvojni batch (nadomesti ga izdelava po potrebi), samodejni izračun pora
 
 ## KASNEJE
 
+- Poslovni pregled (`/pregled`): Claude ročno prebere odstopanja časov, odpise »Drugo« in zalogo ter predlaga popravke receptov in plana; samo bere. Smiselno šele, ko je v aplikaciji nekaj tednov podatkov po resetu 18. 12. 2026 (zapisano 21. 12. 2026, Jaka je pri povratni zanki izbral obe smeri).
+- Samodejno zapisovanje še napak strežniških akcij in neujetih napak v brskalniku (zdaj samo zrušitve zaslona); omejitev števila zapisov na uro, če jih bo preveč.
+
 - Mail brez pritiska, če se po nekaj tednih izkaže, da seznama ni treba popravljati.
 - Izdaja, Rezultati, Ceniki, Promet, Uvoz cen.
 - Pakiranja surovin (brez njih je naročilo v točnih gramih, ne v škatlah).

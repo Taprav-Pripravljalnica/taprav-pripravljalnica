@@ -475,6 +475,24 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
     });
   });
 
+  describe(`${ime}: samodejne napake`, () => {
+    it("napake: dodaj in preberi neobravnavane, najstarejše prve", async () => {
+      const p = await nova();
+      const ana = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[2].pin))!;
+      expect(await p.odprteNapake()).toEqual([]);
+      const prva = { uporabnikId: ana.id, zaslon: "/recepti?x=1", sporocilo: "Error: Sesuto [abc123]", naprava: "Testni brskalnik", velikost: "390x844", razlicica: "lokalno" };
+      const druga = { ...prva, zaslon: "/", sporocilo: "napaka 'z' \"narekovaji\"" };
+      const a = await p.dodajNapako(prva);
+      const [zapis] = await p.odprteNapake();
+      expect(new Date(zapis.cas).toISOString()).toBe(zapis.cas);
+      const b = await p.dodajNapako(druga);
+      expect(await p.odprteNapake()).toEqual([
+        { ...prva, id: a, cas: zapis.cas },
+        { ...druga, id: b, cas: expect.any(String) },
+      ]);
+    });
+  });
+
   describe(`${ime}: delovne vloge in urnik`, () => {
     it("vloge, urniki, odsotnosti; naloga dobi vlogo recepta ob nastanku", async () => {
       const p = await nova();

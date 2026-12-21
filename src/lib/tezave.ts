@@ -55,10 +55,12 @@ export function opisElementa(zadet: Element, t: Besedila["tezave"]["vrste"]): { 
 
 let napake: string[] = [];
 
-/** V pomnilniku strani; pošljejo se samo skupaj s prijavljeno težavo. */
-export function zabeleziNapako(e: unknown): void {
+/** V pomnilniku strani; pošljejo se skupaj s prijavljeno težavo. Vrne zapisano besedilo (za samodejno poročilo o zrušitvi). */
+export function zabeleziNapako(e: unknown): string {
   const digest = e instanceof Error && "digest" in e ? ` [${e.digest}]` : "";
-  napake = [...napake, `${String(e)}${digest}`.slice(0, 300)].slice(-5);
+  const opis = `${String(e)}${digest}`.slice(0, 300);
+  napake = [...napake, opis].slice(-5);
+  return opis;
 }
 
 export const zadnjeNapake = (): string[] => napake;
