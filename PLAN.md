@@ -200,6 +200,29 @@ Opomba: do P5 osnutek še uporablja `manjka` (cilj − zaloga) brez okna, zato b
 
 Po P2 in P3 je rešena težava s pakiranjem, po P5 težava z minimumom, po P6 težava s pogostostjo. Vsaka se označi kot rešena po objavi na `main`.
 
+### Skupine receptov (težava »Ribanje sirov«, 21. 12. 2026)
+Odločitve (Jaka): sirovi so trije ločeni recepti (parmezan, kozji sir, tolminec), ne en. Isti princip imajo še omake GN, polnjenje omačnic in podobno: delo z isto opremo enkrat, več stvari hkrati.
+- Recept dobi polje **»Skupina«** (npr. Ribež, Omake GN, Omačnice); nastavi ga admin v pregledu recepta.
+- Če plan določi izdelavo enega recepta iz skupine na dan X, v isti dan doda tudi vsak drug recept skupine, ki ima **manj kot 5 dni zaloge** (meja je nastavitev skupine, privzeto 5). Ostali ostanejo, kjer so.
+- V planu vsak recept ostane **svoja kartica**, kartice skupine so zaporedoma. Priprava in pospravljanje se štejeta **samo enkrat** na skupino (pospravljanje na zadnji kartici). Za omake velja enako.
+- Sprememba baze (nova migracija: polje skupine + meja) in izračuna plana: vodi Opus (načrt, baza), korake izvaja Sonnet. Težava se zapre po objavi na `main`.
+- Odprto za načrt: kateri recepti so v skupinah omak; kako skupina vpliva na čas (osebo-minute) in ozka grla.
+
+Odločitve (Jaka, 21. 12. 2026, 2. krog):
+- Recept brez vpisane porabe se doda, če je pod ciljno zalogo. Recept s porabo se doda, če ima zjutraj na dan X manj kot mejo dni zaloge (najslabša embalaža).
+- Dodani recept se naredi **do ciljne zaloge** (s porabo: `kolicinaZaDan` za dan X; poznejša okna istega recepta se zato zmanjšajo ali odpadejo).
+- Meja je **ena nastavitev** za vse skupine (Admin → Nastavitve → Plan dela, privzeto 5 dni). V bazi je skupina samo besedilo na receptu.
+- Čas: priprava (najdaljša v skupini) šteje samo na prvi kartici, pospravljanje (najdaljše) samo na zadnji, vmes samo delo. Stroji se štejejo kot do zdaj.
+- Vse kartice skupine na isti dan dobi **ista oseba** (oseba sprožilne naloge).
+- Velja samo za samodejni plan (osnutek »Naslednji teden« in predlogi po štetju), ne za ročno dodajanje.
+
+Načrt (vodi Opus, koraka izvede `izvajalec`):
+- [ ] **S1 Baza in vnos.** Migracija 035: `recepti.skupina text` (prazno = brez skupine), isto v `lokalno/shema.ts`. Polje po isti poti kot `najzgodnejeDan` (tipi, lokalno, postgres, `pogodba.ts`, obrazec, urejanje, pregled recepta). Nastavitev `mejaSkupineDni` (JSON v `nastavitve`, brez migracije) v sklopu Plan dela. Besedila sl in en.
+- [ ] **S2 Osnutek.** Po razporeditvi: za vsak dan, kjer je (nova ali obstoječa nedokončana) naloga recepta iz skupine, dodaj druge recepte skupine po pravilu zgoraj. Preskoči recept, ki je ta teden že v planu ali je na ta dan že v osnutku. Kartice skupine so v osnutku zaporedoma. Čas skupine v pregledu osnutka (ure oseb) po pravilu zgoraj. Test v `osnutek.test.ts`.
+- [ ] Preizkusi, ogled (375/768/1024, sl in en), migracija na Supabase po kopiji in OK, objava, težava rešena.
+
+Ne zdaj: popust skupine pri strošku dela in maržah (tam ostane čas vsakega recepta posebej); kartice skupine za že obstoječo nalogo dneva niso nujno takoj za njo (gredo na konec dneva).
+
 ### Še odprto (ne ustavlja P1 in P2)
 - Ameriška solata: kateri dan je izdelava po potrebi in pri koliko vrečkah v ponedeljek odpade? Jaka še ne ve; brez meje naloga ostane v planu (predlog izpusta se ne pokaže).
 
