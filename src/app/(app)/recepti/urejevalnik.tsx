@@ -618,6 +618,15 @@ export function Urejevalnik({
                 placeholder={B.urejevalnik.besedilo}
                 className="rounded-xl border border-gray-300 p-3 text-lg"
               />
+              {k.kljuc && s.sestavine.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => nastavi("sestavine", s.sestavine.map((x) => ({ ...x, korakKljuc: k.kljuc })))}
+                  className="min-h-10 self-start rounded-lg bg-gray-200 px-3 text-base font-semibold active:bg-gray-300"
+                >
+                  {B.urejevalnik.dodeliVse}
+                </button>
+              )}
               <details>
                 <summary className="min-h-10 cursor-pointer text-base text-gray-700">{B.urejevalnik.vstavi}</summary>
               <div className="flex flex-wrap items-center gap-2">

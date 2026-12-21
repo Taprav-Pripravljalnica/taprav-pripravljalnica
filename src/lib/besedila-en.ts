@@ -869,6 +869,7 @@ export const en: DelniPrevod = {
     dodajSestavino: "Add ingredient",
     korakSestavine: "Step",
     predZacetkom: "Before starting",
+    dodeliVse: "Assign all ingredients to this step",
     iskanjeSurovine: "Search raw material …",
     dodajNovoSurovino: (q: string) => `Add “${q}” as a new raw material`,
     prekliciIzbiro: "Cancel",

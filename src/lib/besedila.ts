@@ -904,6 +904,7 @@ export const sl = {
     dodajSestavino: "Dodaj sestavino",
     korakSestavine: "Korak",
     predZacetkom: "Pred začetkom",
+    dodeliVse: "Dodeli vse sestavine temu koraku",
     iskanjeSurovine: "Išči surovino …",
     dodajNovoSurovino: (q: string) => `Dodaj »${q}« kot novo surovino`,
     prekliciIzbiro: "Prekliči",
