@@ -335,6 +335,11 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 - Obhoda in izdaje se tako ne razveljavlja: štetje popravi nov obhod ali inventura, izdajo storno.
 - Če so bile surovine res porabljene, se ne razveljavlja, ampak vpiše odpis.
 
+## Popravek izplena po koncu (Jaka, 21. 12. 2026)
+
+- Pri končani nalogi z receptom (plan dela, odprta vrstica) je gumb »Popravi izplen«: odpre vnos izplena kot ob zaključku (škatle, vrečke, kosi ali teža), začne pri zadnjem vpisanem izplenu. Sme ga oseba, ki je nalogo naredila, in admin; brez časovne omejitve. Velja tudi za »Narejeno« brez aplikacije.
+- V dnevnik izvedbe pride nov vnos »popravi_izplen« (stari »koncaj« ostane viden). Izplen, izplen v % in zaloga se preberejo iz izvedbe, zato se spremenijo; strošek serije dobi nov posnetek (stari ostane), enako kot pri odpisu po zaključku. Čas, koraki in komentar se ne spremenijo.
+
 ## Narejeno brez aplikacije (Jaka, 16. 12. 2026)
 
 - Na nalogi z receptom je gumb **✓** »Narejeno« (s potrditvijo): za delo, ki je bilo opravljeno brez aplikacije. Svojo ali prosto nalogo potrdi vsak prijavljen, admin vse.

@@ -1,14 +1,12 @@
 "use client";
 
-import { useState, type Dispatch, type SetStateAction } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
-import { imaStopnje, pakOd, sestavi, vnosOd, type Vnos } from "@/lib/pakiranje";
-import { PoljeSkatle } from "@/components/polje-skatle";
 import { fmt } from "@/lib/preracun";
 import { predolgCas, standardIzvedbe } from "@/lib/standard";
-import { Stevec } from "@/components/stevec";
+import { VnosIzplena } from "@/components/vnos-izplena";
 import type { Pomocnik } from "@/lib/izvedba";
 import type { Skupno } from "./izvedba-zaslon";
 import { GlavniGumb, Glava, SpodnjaVrstica } from "./deli";
@@ -35,16 +33,9 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
     return [vnos[k] ?? privzeto, nastavi] as const;
   }
   const [kosi, setKosi] = polje("kosi", Object.fromEntries(preracun.embalaza.map((e) => [e.kljuc, e.kosi])));
-  // vnos po stopnjah (škatle, vrečke, kosi) za embalažo, ki jih ima; `kosi` ostane skupno število kosov
-  const [vnosiPak, setVnosiPak] = useState<Record<string, Vnos>>(() =>
-    Object.fromEntries(recept.embalaza.map((e) => [e.kljuc, vnosOd(kosi[e.kljuc] ?? 0, pakOd(e))])),
-  );
   const [teza, setTeza] = polje("teza", preracun.skupajG);
   const [komentar, setKomentar] = polje("komentar", "");
   const [pomocniki, setPomocniki] = polje("pomocniki", []);
-
-  const izplenG = imaEmbalazo ? preracun.embalaza.reduce((v, e) => v + (kosi[e.kljuc] ?? 0) * e.vsebinaG, 0) : teza;
-  const pct = s.izvedba.planiranoG > 0 ? (izplenG / s.izvedba.planiranoG) * 100 : 0;
 
   const casi = casiPoFazah(iz.stanje, iz.zdaj, recept.koraki);
   const std = standardIzvedbe(recept, s.izvedba.narocilo, s.oprema);
@@ -70,54 +61,15 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
       <Glava s={s} faza={B.izvedba.zakljucek} />
       <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
         {s.koraki.length > 0 && <Nazaj s={s} korak={s.koraki[s.koraki.length - 1]} />}
-        <section className="flex flex-col gap-3 rounded-xl border-2 border-green-900 p-4">
-          <h2 className="text-2xl font-bold">{B.izvedba.izplen}</h2>
-          {imaEmbalazo ? (
-            preracun.embalaza.map((e) => {
-              const pak = pakOd(recept.embalaza.find((x) => x.kljuc === e.kljuc) ?? {});
-              return (
-                <div key={e.kljuc} className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-lg font-semibold">
-                    {e.ime} <span className="font-normal text-gray-600">· {B.izvedba.plan} {fmt(e.kosi)}</span>
-                  </span>
-                  {imaStopnje(pak) ? (
-                    <>
-                      <PoljeSkatle
-                        pak={pak}
-                        stanje={e.kosi}
-                        vnos={vnosiPak[e.kljuc]}
-                        onChange={(n) => {
-                          setVnosiPak((x) => ({ ...x, [e.kljuc]: n }));
-                          const skupaj = Number(sestavi(n, pak) || 0);
-                          setKosi((x) => ({ ...x, [e.kljuc]: Number.isFinite(skupaj) ? skupaj : 0 }));
-                        }}
-                      />
-                      <span className="w-full text-right text-lg text-gray-600">= {fmt(kosi[e.kljuc] ?? 0)}</span>
-                    </>
-                  ) : (
-                    <Stevec
-                      oznaka={e.ime}
-                      vrednost={kosi[e.kljuc] ?? 0}
-                      onChange={(v) => setKosi((x) => ({ ...x, [e.kljuc]: Math.floor(v) }))}
-                    />
-                  )}
-                </div>
-              );
-            })
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-lg font-semibold">{B.izvedba.izplenTeza}</span>
-              <Stevec oznaka={B.izvedba.izplenTeza} korak={100} vrednost={teza} onChange={setTeza} />
-            </div>
-          )}
-          <p className="text-2xl font-bold">
-            {fmt(izplenG / 1000, 2)} kg ·{" "}
-            <span className={pct < 95 ? "text-red-700" : "text-green-800"}>{fmt(pct, 1)} %</span>
-            <span className="ml-2 text-lg font-normal text-gray-600">
-              ({B.izvedba.plan} {fmt(s.izvedba.planiranoG / 1000, 2)} kg)
-            </span>
-          </p>
-        </section>
+        <VnosIzplena
+          recept={recept}
+          preracun={preracun}
+          planiranoG={s.izvedba.planiranoG}
+          kosi={kosi}
+          setKosi={setKosi}
+          teza={teza}
+          setTeza={setTeza}
+        />
 
         {s.sodelavci.length > 0 && (
           <section className="flex flex-col gap-3 rounded-xl border border-gray-300 p-4">

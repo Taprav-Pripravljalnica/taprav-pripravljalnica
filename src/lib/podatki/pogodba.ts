@@ -662,6 +662,27 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
   });
 
   describe(`${ime}: izvedbe in odpisi`, () => {
+    it("končana izvedba naloge: najde samo končano, razveljavljena ne šteje", async () => {
+      const p = await nova();
+      const [{ id: receptId }] = await p.seznamReceptov();
+      const [u] = await p.seznamUporabnikov();
+      const nalogaId = await p.dodajPlanNalogo({ datum: "2026-12-09", receptId, besedilo: null, narocilo: null, opomba: null });
+      const zacetek = Date.UTC(2026, 11, 9, 8, 0, 0);
+      const id = await p.ustvariIzvedbo({
+        uporabnikId: u.id, receptId, receptVerzija: 1, planNalogaId: nalogaId, faktor: 1,
+        narocilo: { nacin: "sarze", sarze: 1, kosi: {} }, planiranoG: 1000, zacetek,
+      });
+      expect(await p.koncanaIzvedbaNaloge(nalogaId)).toBeNull();
+      await p.shraniIzracunIzvedbe(id, {
+        uporabnikId: u.id, status: "koncano", konec: zacetek + 600_000, izplenKosi: null, izplenG: 900, izplenPct: 90,
+        komentar: null, koraki: [], pavze: [], odstopanja: [],
+      });
+      expect((await p.koncanaIzvedbaNaloge(nalogaId))?.id).toBe(id);
+      expect(await p.koncanaIzvedbaNaloge("4f1b2c3d-0000-4000-8000-0000000000ff")).toBeNull();
+      await p.razveljaviIzvedbeNaloge(nalogaId, u.id);
+      expect(await p.koncanaIzvedbaNaloge(nalogaId)).toBeNull();
+    });
+
     it("shrani izvedbo, dogodke (brez podvajanja), izračun in odpis", async () => {
       const p = await nova();
       const [{ id: receptId }] = await p.seznamReceptov();

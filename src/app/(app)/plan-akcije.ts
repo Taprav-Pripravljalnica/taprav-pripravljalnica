@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { trenutniUporabnik } from "@/lib/seja";
 import * as plan from "@/lib/plan-streznik";
 import { koncajIzdajo, NapakaIzdaj } from "@/lib/izdaje-streznik";
-import { narejenoBrezAplikacije, NapakaIzvedbe } from "@/lib/izvedbe-streznik";
+import { narejenoBrezAplikacije, NapakaIzvedbe, popraviIzplen } from "@/lib/izvedbe-streznik";
 
 export type RezultatPlana = { ok: true } | { ok: false; napaka: string };
 
@@ -32,6 +32,9 @@ export async function koncajNalogo(id: string) {
 }
 export async function narejenoNalogo(id: string) {
   return izvedi((u) => narejenoBrezAplikacije(u, id));
+}
+export async function popraviIzplenAkcija(id: string, vnos: unknown) {
+  return izvedi((u) => popraviIzplen(u, id, vnos));
 }
 export async function dodeliNalogo(id: string, komu: string) {
   return izvedi((u) => plan.dodeli(u, id, komu));

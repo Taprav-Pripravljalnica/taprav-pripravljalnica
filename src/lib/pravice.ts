@@ -10,6 +10,15 @@ export function ocistiPravice(vhod: unknown): Pravica[] {
   return PRAVICE.filter((p) => seznam.includes(p));
 }
 
+/** Izplen končane naloge z receptom lahko popravi, kdor jo je naredil, in admin (strežnik še enkrat preveri). */
+export function smePopravitiIzplen(
+  n: { status: string; receptId: string | null; vrsta?: string | null; prevzelId: string | null; koncalId: string | null },
+  u: Pick<Uporabnik, "id" | "vloga"> | null | undefined,
+): boolean {
+  if (!u || n.status !== "koncano" || !n.receptId || n.vrsta) return false;
+  return u.vloga === "admin" || n.prevzelId === u.id || n.koncalId === u.id;
+}
+
 export function imaPravico(u: Pick<Uporabnik, "vloga" | "pravice"> | null | undefined, pravica: Pravica): boolean {
   if (!u) return false;
   return u.vloga === "admin" || u.pravice.includes(pravica);

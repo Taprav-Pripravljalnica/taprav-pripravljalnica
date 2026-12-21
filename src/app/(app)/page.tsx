@@ -11,7 +11,7 @@ import { trenutniUporabnik } from "@/lib/seja";
 import { zagotoviFiksne } from "@/lib/plan-streznik";
 import { zLastniki } from "@/lib/vloge-streznik";
 import { opozorilaRoka, posebneNaloge } from "@/lib/zaloga-streznik";
-import { imaPravico } from "@/lib/pravice";
+import { imaPravico, smePopravitiIzplen } from "@/lib/pravice";
 import { HitriGumbi, NalogaKartica, type NalogaPrikaz } from "./naloga-kartica";
 import { Osvezevalec } from "./osvezevalec";
 import { VTeku } from "./v-teku";
@@ -83,6 +83,7 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
     const imaKaj =
       !!n.opomba ||
       !!prikaz.posebna?.smeObhod ||
+      smePopravitiIzplen(n, u) ||
       (!!u &&
         (u.vloga === "admin" ||
           (n.status !== "koncano" &&

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Check, Pencil, Play, Trash2, Undo2 } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { Dialog } from "@/app/izvedba/[id]/deli";
+import { smePopravitiIzplen } from "@/lib/pravice";
 import type { NalogaZLastnikom } from "@/lib/urnik";
 import type { PosebnaNaloga } from "@/lib/zaloga-streznik";
 import {
@@ -148,6 +149,12 @@ export function NalogaKartica({
             <Undo2 size={22} /> {brisem ? B.plan.razveljaviVprasanje : B.plan.razveljavi}
           </button>
         )}
+
+      {smePopravitiIzplen(n, jaz) && (
+        <Link href={`/plan/${n.id}/izplen`} className={`${gumb} self-start bg-gray-200`}>
+          <Pencil size={22} /> {B.plan.popraviIzplen}
+        </Link>
+      )}
     </div>
   );
 }
