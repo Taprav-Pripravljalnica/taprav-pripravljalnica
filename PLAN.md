@@ -217,8 +217,8 @@ Odločitve (Jaka, 21. 12. 2026, 2. krog):
 - Velja samo za samodejni plan (osnutek »Naslednji teden« in predlogi po štetju), ne za ročno dodajanje.
 
 Načrt (vodi Opus, koraka izvede `izvajalec`):
-- [ ] **S1 Baza in vnos.** Migracija 035: `recepti.skupina text` (prazno = brez skupine), isto v `lokalno/shema.ts`. Polje po isti poti kot `najzgodnejeDan` (tipi, lokalno, postgres, `pogodba.ts`, obrazec, urejanje, pregled recepta). Nastavitev `mejaSkupineDni` (JSON v `nastavitve`, brez migracije) v sklopu Plan dela. Besedila sl in en.
-- [ ] **S2 Osnutek.** Po razporeditvi: za vsak dan, kjer je (nova ali obstoječa nedokončana) naloga recepta iz skupine, dodaj druge recepte skupine po pravilu zgoraj. Preskoči recept, ki je ta teden že v planu ali je na ta dan že v osnutku. Kartice skupine so v osnutku zaporedoma. Čas skupine v pregledu osnutka (ure oseb) po pravilu zgoraj. Test v `osnutek.test.ts`.
+- [x] **S1 Baza in vnos.** Migracija 035: `recepti.skupina text` (prazno = brez skupine), isto v `lokalno/shema.ts`. Polje po isti poti kot `najzgodnejeDan` (tipi, lokalno, postgres, `pogodba.ts`, obrazec, urejanje, pregled recepta). Nastavitev `mejaSkupineDni` (JSON v `nastavitve`, brez migracije) v sklopu Plan dela. Besedila sl in en.
+- [x] **S2 Osnutek.** Po razporeditvi: za vsak dan, kjer je (nova ali obstoječa nedokončana) naloga recepta iz skupine, dodaj druge recepte skupine po pravilu zgoraj. Preskoči recept, ki je ta teden že v planu ali je na ta dan že v osnutku. Kartice skupine so v osnutku zaporedoma. Čas skupine v pregledu osnutka (ure oseb) po pravilu zgoraj. Test v `osnutek.test.ts`.
 - [ ] Preizkusi, ogled (375/768/1024, sl in en), migracija na Supabase po kopiji in OK, objava, težava rešena.
 
 Ne zdaj: popust skupine pri strošku dela in maržah (tam ostane čas vsakega recepta posebej); kartice skupine za že obstoječo nalogo dneva niso nujno takoj za njo (gredo na konec dneva).
