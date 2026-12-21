@@ -236,6 +236,8 @@ export interface Podatki {
   shraniIzracunIzvedbe(izvedbaId: string, v: IzracunIzvedbe): Promise<void>;
   /** Zadnja končana izvedba recepta (za predlog količine). */
   zadnjaIzvedbaRecepta(receptId: string): Promise<IzvedbaPodatki | null>;
+  /** Končana izvedba naloge v planu (najnovejša; razveljavljena ne šteje). */
+  koncanaIzvedbaNaloge(nalogaId: string): Promise<IzvedbaPodatki | null>;
   /** Izvedbe uporabnika, ki še niso končane ali preklicane. */
   odprteIzvedbeUporabnika(uporabnikId: string): Promise<IzvedbaPodatki[]>;
   /** Končane izvedbe (po času konca, najnovejše prve) s koraki, pavzami in odpisi. */

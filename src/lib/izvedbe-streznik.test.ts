@@ -197,6 +197,43 @@ describe("izvedba na strežniku (lokalna baza)", () => {
     expect(r.vrstice.map((v) => v.id)).not.toContain(id);
     await expect(s.narejenoBrezAplikacije(marko!, nalogaId)).rejects.toThrow("končana");
   });
+
+  it("popravek izplena po koncu: nov vnos v dnevniku, izplen in strošek se preračunata; tuj ne sme, admin sme", async () => {
+    const p = await podatki();
+    const vodja = (await p.seznamUporabnikov()).find((x) => x.ime === "Vodja izmene")!;
+    const nalogaId = await p.dodajPlanNalogo({
+      vrsta: null, datum: "2026-01-07", receptId, besedilo: null, opomba: null,
+      narocilo: { nacin: "sarze", sarze: 1, kosi: { vrecka_kt: 5 } },
+    });
+    const id = await s.narejenoBrezAplikacije(ana!, nalogaId);
+    const prej = (await p.izvedbaPoId(id))!;
+    const strosekPrej = (await p.posnetkiStroskov([id]))[id];
+
+    await expect(s.popraviIzplen(marko!, nalogaId, { izplenKosi: { vrecka_kt: 5 } })).rejects.toThrow(/ne obstaja/);
+    await expect(s.popraviIzplen(ana!, nalogaId, {})).rejects.toThrow(/Vpiši izplen/);
+
+    await s.popraviIzplen(ana!, nalogaId, { izplenKosi: { vrecka_kt: 5, omacnica: 240, smet: 7 } });
+    const potem = (await p.izvedbaPoId(id))!;
+    expect(potem).toMatchObject({ status: "koncano", izplenG: 17000, izplenPct: 98.7 });
+    expect(potem.izplenG).not.toBe(prej.izplenG);
+    expect(potem.izplenKosi).toEqual({ vrecka_kt: 5, omacnica: 240 }); // samo embalaža iz recepta
+    // dnevnik: stari »koncaj« ostane, popravek je nov vnos
+    expect((await p.dogodkiIzvedbe(id)).map((d) => d.vrsta)).toEqual(["koncaj", "popravi_izplen"]);
+    // strošek: nov posnetek z novim izplenom
+    expect((await p.posnetkiStroskov([id]))[id]).not.toEqual(strosekPrej);
+    // »Narejeno« ostane brez korakov: v Rezultatih še vedno ni
+    const r = await rezultati(ana!, preberiFilter({ od: "2026-01-01", do: "2026-01-31" }));
+    expect(r.vrstice.map((v) => v.id)).not.toContain(id);
+
+    // admin popravi tuj izplen; nov izplen se dvakrat zapored ne podvoji
+    await s.popraviIzplen(vodja, nalogaId, { izplenKosi: { vrecka_kt: 4, omacnica: 200 } });
+    expect((await p.dogodkiIzvedbe(id)).map((d) => d.zapSt)).toEqual([1, 2, 3]);
+    expect((await p.izvedbaPoId(id))!.izplenKosi).toEqual({ vrecka_kt: 4, omacnica: 200 });
+
+    // razveljavljene izvedbe ni več mogoče popraviti
+    await p.razveljaviIzvedbeNaloge(nalogaId, vodja.id);
+    await expect(s.popraviIzplen(ana!, nalogaId, { izplenKosi: { vrecka_kt: 1 } })).rejects.toThrow(/ne obstaja/);
+  });
 });
 
 describe("premor in zaključek", () => {

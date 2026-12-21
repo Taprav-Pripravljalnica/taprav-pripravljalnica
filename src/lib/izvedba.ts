@@ -40,7 +40,13 @@ export type DogodekVsebina =
       casNeStej?: boolean;
     }
   | { vrsta: "preklici" }
-  | { vrsta: "razveljavi" }; // zapiše samo strežnik, velja tudi po koncu
+  | { vrsta: "razveljavi" } // zapiše samo strežnik, velja tudi po koncu
+  | {
+      vrsta: "popravi_izplen"; // popravek izplena po koncu; zapiše samo strežnik, velja samo za končano izvedbo
+      izplenKosi: Record<string, number> | null;
+      izplenG: number | null;
+      kdo?: string;
+    };
 
 export interface Pomocnik {
   id: string;
@@ -101,6 +107,9 @@ export function stanjeIzDnevnika(zacetek: number, dnevnik: Dogodek[]): StanjeIzv
 
   for (const d of [...dnevnik].sort((a, b) => a.zapSt - b.zapSt)) {
     if (d.vrsta === "razveljavi") s.status = "preklicano";
+    // popravek izplena po koncu: velja zadnji (dnevnik je trajen, stari vnos ostane viden)
+    if (d.vrsta === "popravi_izplen" && s.status === "koncano" && s.zakljucek)
+      s.zakljucek = { ...s.zakljucek, izplenKosi: d.izplenKosi, izplenG: d.izplenG };
     if (s.status === "koncano" || s.status === "preklicano") continue;
     switch (d.vrsta) {
       case "zacni_delo": {

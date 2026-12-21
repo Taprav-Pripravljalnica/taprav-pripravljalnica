@@ -1256,6 +1256,13 @@ export class LokalniPodatki implements Podatki {
     return v ? vIzvedbo(v) : null;
   }
 
+  async koncanaIzvedbaNaloge(nalogaId: string) {
+    const v = this.db
+      .prepare("select * from izvedbe where plan_naloga_id = ? and status = 'koncano' order by zacetek desc limit 1")
+      .get(nalogaId) as Vrstica | undefined;
+    return v ? vIzvedbo(v) : null;
+  }
+
   async odprteIzvedbeUporabnika(uporabnikId: string) {
     return (
       this.db

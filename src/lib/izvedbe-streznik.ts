@@ -42,6 +42,19 @@ function preveriOdsotnost(x: unknown) {
   return { odsoten: { min: o.min, korakSt: o.korakSt as number | null } };
 }
 
+/** Izplen iz vnosa: kosi po embalaži (cela števila ≥ 0) in/ali teža. */
+function preveriIzplen(d: Record<string, unknown>) {
+  const kosi =
+    d.izplenKosi && typeof d.izplenKosi === "object"
+      ? Object.fromEntries(
+          Object.entries(d.izplenKosi as Record<string, unknown>)
+            .filter(([, n]) => stevilo(n) && n >= 0)
+            .map(([k, n]) => [k, Math.floor(n as number)]),
+        )
+      : null;
+  return { izplenKosi: kosi, izplenG: stevilo(d.izplenG) && d.izplenG >= 0 ? d.izplenG : null };
+}
+
 /** Preveri obliko dogodka, ki ga je poslala naprava. */
 export function preveriDogodek(x: unknown): Dogodek | null {
   if (!x || typeof x !== "object") return null;
@@ -97,18 +110,9 @@ export function preveriDogodek(x: unknown): Dogodek | null {
       if (PAVZE.includes(d.tip as string)) v = { vrsta: "pavza", tip: d.tip as "malica" };
       break;
     case "koncaj": {
-      const kosi =
-        d.izplenKosi && typeof d.izplenKosi === "object"
-          ? Object.fromEntries(
-              Object.entries(d.izplenKosi as Record<string, unknown>)
-                .filter(([, n]) => stevilo(n) && n >= 0)
-                .map(([k, n]) => [k, Math.floor(n as number)]),
-            )
-          : null;
       v = {
         vrsta: "koncaj",
-        izplenKosi: kosi,
-        izplenG: stevilo(d.izplenG) && d.izplenG >= 0 ? d.izplenG : null,
+        ...preveriIzplen(d),
         komentar: typeof d.komentar === "string" ? d.komentar.slice(0, 2000) : "",
         ...(Array.isArray(d.pomocniki) ? { pomocniki: d.pomocniki.slice(0, 10).flatMap(preveriPomocnika) } : {}),
         ...preveriOdsotnost(d.odsoten),
@@ -271,6 +275,54 @@ export async function naloziIzvedbo(u: Uporabnik, izvedbaId: string) {
   return { izvedba, recept, dnevnik, odpisi, oprema: await p.seznamOpreme(), casStreznika: Date.now() };
 }
 
+/** Iz dnevnika izračuna in shrani status, izplen, korake, pavze in odstopanja izvedbe. */
+async function shraniStanje(p: Awaited<ReturnType<typeof podatki>>, izvedba: IzvedbaPodatki, dnevnik: Dogodek[]) {
+  const s = stanjeIzDnevnika(izvedba.zacetek, dnevnik);
+
+  let izplenG: number | null = null;
+  let izplenKosi: Record<string, number> | null = null;
+  const recept =
+    s.zakljucek || s.odstopanja.length ? await p.receptVerzija(izvedba.receptId, izvedba.receptVerzija) : null;
+  if (s.zakljucek) {
+    izplenKosi = s.zakljucek.izplenKosi;
+    if (izplenKosi && recept?.embalaza.length) {
+      izplenG = recept.embalaza.reduce((v, e) => v + (izplenKosi![e.kljuc] ?? 0) * e.vsebinaG, 0);
+    } else {
+      izplenG = s.zakljucek.izplenG;
+    }
+  }
+
+  const cakanje = naCakanju(s);
+  await p.shraniIzracunIzvedbe(izvedba.id, {
+    uporabnikId: izvedba.uporabnikId,
+    status: cakanje ? "na_cakanju" : s.status,
+    konec: s.konec,
+    izplenKosi,
+    izplenG,
+    izplenPct: izplenG !== null && izvedba.planiranoG > 0 ? Math.round((izplenG / izvedba.planiranoG) * 1000) / 10 : null,
+    komentar: s.zakljucek?.komentar || null,
+    // Čas, ki ne šteje, se ne shrani (kot »Narejeno«); v dnevniku dogodkov ostane.
+    koraki: s.zakljucek?.casNeStej || s.zakljucek?.brezAplikacije ? [] : s.koraki,
+    pavze: s.pavze,
+    // Besedilo in meje KKT iz verzije recepta, po kateri se dela (evidenca je v slovenščini)
+    odstopanja: s.odstopanja.map((o) => {
+      const korak = o.korakSt === null ? null : recept?.koraki[o.korakSt];
+      const seznam = o.korakSt === null ? recept?.kktPredZacetkom : korak?.kkt;
+      return {
+        id: o.id,
+        korakSt: o.korakSt,
+        kkt: seznam?.[o.kktSt] ?? `KKT ${o.kktSt + 1}`,
+        vrednost: o.vrednost,
+        meja: korak?.kktMeje?.[o.kktSt] ?? null,
+        narobe: o.narobe,
+        ukrep: o.ukrep,
+        cas: o.cas,
+      };
+    }),
+  });
+  return { s, cakanje };
+}
+
 /** Zapiše nove dogodke in ponovno izračuna izvedbo. */
 export async function zapisiDogodke(u: Uporabnik, izvedbaId: string, prejeti: unknown[]) {
   const { p, izvedba } = await mojaIzvedba(u, izvedbaId);
@@ -298,50 +350,7 @@ export async function zapisiDogodke(u: Uporabnik, izvedbaId: string, prejeti: un
   }
   if (novi.length) await p.dodajDogodke(izvedbaId, novi);
 
-  const dnevnik = (await p.dogodkiIzvedbe(izvedbaId)).map(vDogodek);
-  const s = stanjeIzDnevnika(izvedba.zacetek, dnevnik);
-
-  let izplenG: number | null = null;
-  let izplenKosi: Record<string, number> | null = null;
-  const recept =
-    s.zakljucek || s.odstopanja.length ? await p.receptVerzija(izvedba.receptId, izvedba.receptVerzija) : null;
-  if (s.zakljucek) {
-    izplenKosi = s.zakljucek.izplenKosi;
-    if (izplenKosi && recept?.embalaza.length) {
-      izplenG = recept.embalaza.reduce((v, e) => v + (izplenKosi![e.kljuc] ?? 0) * e.vsebinaG, 0);
-    } else {
-      izplenG = s.zakljucek.izplenG;
-    }
-  }
-
-  const cakanje = naCakanju(s);
-  await p.shraniIzracunIzvedbe(izvedbaId, {
-    uporabnikId: u.id,
-    status: cakanje ? "na_cakanju" : s.status,
-    konec: s.konec,
-    izplenKosi,
-    izplenG,
-    izplenPct: izplenG !== null && izvedba.planiranoG > 0 ? Math.round((izplenG / izvedba.planiranoG) * 1000) / 10 : null,
-    komentar: s.zakljucek?.komentar || null,
-    // Čas, ki ne šteje, se ne shrani (kot »Narejeno«); v dnevniku dogodkov ostane.
-    koraki: s.zakljucek?.casNeStej ? [] : s.koraki,
-    pavze: s.pavze,
-    // Besedilo in meje KKT iz verzije recepta, po kateri se dela (evidenca je v slovenščini)
-    odstopanja: s.odstopanja.map((o) => {
-      const korak = o.korakSt === null ? null : recept?.koraki[o.korakSt];
-      const seznam = o.korakSt === null ? recept?.kktPredZacetkom : korak?.kkt;
-      return {
-        id: o.id,
-        korakSt: o.korakSt,
-        kkt: seznam?.[o.kktSt] ?? `KKT ${o.kktSt + 1}`,
-        vrednost: o.vrednost,
-        meja: korak?.kktMeje?.[o.kktSt] ?? null,
-        narobe: o.narobe,
-        ukrep: o.ukrep,
-        cas: o.cas,
-      };
-    }),
-  });
+  const { s, cakanje } = await shraniStanje(p, izvedba, (await p.dogodkiIzvedbe(izvedbaId)).map(vDogodek));
   if (s.status === "koncano") await posnemiStrosekVarno(izvedbaId, u.id);
   // Naloga v planu sledi izvedbi (v delu / na čakanju / končano / nazaj na prevzeto)
   if (izvedba.planNalogaId) {
@@ -356,6 +365,50 @@ export async function zapisiDogodke(u: Uporabnik, izvedbaId: string, prejeti: un
     }
   }
   return { stanje: s.status };
+}
+
+/** Končana izvedba naloge: izplen lahko popravi, kdor jo je naredil, in admin. */
+async function izvedbaZaPopravek(u: Uporabnik, nalogaId: string) {
+  const p = await podatki();
+  const izvedba = await p.koncanaIzvedbaNaloge(nalogaId);
+  if (!izvedba || (izvedba.uporabnikId !== u.id && u.vloga !== "admin")) throw new NapakaIzvedbe("Izvedba ne obstaja.");
+  const recept = await p.receptVerzija(izvedba.receptId, izvedba.receptVerzija);
+  if (!recept) throw new NapakaIzvedbe("Verzija recepta ne obstaja.");
+  return { p, izvedba, recept };
+}
+
+/** Za zaslon »Popravi izplen«. */
+export async function naloziIzplen(u: Uporabnik, nalogaId: string) {
+  const { izvedba, recept } = await izvedbaZaPopravek(u, nalogaId);
+  return { izvedba, recept };
+}
+
+/**
+ * Popravek izplena končane izvedbe: v dnevnik pride nov vnos (stari ostane), izplen in strošek serije
+ * se preračunata (nov posnetek stroška, stari ostane). Zaloga in Rezultati ga berejo iz izvedbe.
+ */
+export async function popraviIzplen(u: Uporabnik, nalogaId: string, vnos: unknown) {
+  const { p, izvedba, recept } = await izvedbaZaPopravek(u, nalogaId);
+  const { izplenKosi, izplenG } = preveriIzplen((vnos ?? {}) as Record<string, unknown>);
+  const imaEmbalazo = recept.embalaza.length > 0;
+  if (imaEmbalazo ? !izplenKosi : izplenG === null) throw new NapakaIzvedbe("Vpiši izplen.");
+
+  const dnevnik = await p.dogodkiIzvedbe(izvedba.id);
+  await p.dodajDogodke(izvedba.id, [
+    {
+      id: randomUUID(),
+      zapSt: Math.max(0, ...dnevnik.map((d) => d.zapSt)) + 1,
+      vrsta: "popravi_izplen",
+      podatki: {
+        izplenKosi: imaEmbalazo ? Object.fromEntries(recept.embalaza.map((e) => [e.kljuc, izplenKosi?.[e.kljuc] ?? 0])) : null,
+        izplenG: imaEmbalazo ? null : izplenG,
+        kdo: u.id,
+      },
+      cas: Date.now(),
+    },
+  ]);
+  await shraniStanje(p, izvedba, (await p.dogodkiIzvedbe(izvedba.id)).map(vDogodek));
+  await posnemiStrosekVarno(izvedba.id, u.id);
 }
 
 export interface VnosOdpisa {

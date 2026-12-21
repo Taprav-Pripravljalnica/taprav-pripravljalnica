@@ -88,6 +88,9 @@ export const sl = {
     odstraniVprasanje: "Res odstranim? (ostane v arhivu)",
     razveljavi: "Razveljavi",
     razveljaviVprasanje: "Res razveljavim? Ne bo nikjer štelo.",
+    popraviIzplen: "Popravi izplen",
+    popraviIzplenOpomba: "Popravek se zapiše v dnevnik (stari vnos ostane viden). Zaloga, strošek in Rezultati se preračunajo.",
+    shraniIzplen: "Shrani popravek",
     dodeli: "Dodeli …",
     status: {
       odprto: "Odprto",
