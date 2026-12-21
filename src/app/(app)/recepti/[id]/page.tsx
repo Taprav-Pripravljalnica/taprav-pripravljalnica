@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Copy, History, Languages, Play, Timer } from "lucide-react";
+import { ChevronLeft, Copy, History, Languages, Timer } from "lucide-react";
 import { vJeziku } from "@/lib/prevod-streznik";
 import { besedila } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
@@ -52,14 +52,6 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
         )}
       </div>
       {!r.aktiven && <p className="rounded-xl bg-amber-100 p-3 text-lg text-amber-950">{B.novRecept.neaktiven}</p>}
-      {r.aktiven && (
-        <Link
-          href={`/izvedba/nova/${r.id}`}
-          className="flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900"
-        >
-          <Play size={30} /> {B.izvedba.zacniIzvedbo}
-        </Link>
-      )}
       {/* ključ: po shranjevanju (nova verzija) se izbrana količina nastavi na novo, ker se embalaža lahko spremeni */}
       <PregledRecepta
         key={r.trenutnaVerzija}

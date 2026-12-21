@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CheckCircle2, Clock, Pencil, PlayCircle, X } from "lucide-react";
+import { CheckCircle2, Clock, Pencil, Play, PlayCircle, X } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { Recept } from "@/lib/podatki/tipi";
 import { vOklepaju } from "@/lib/pakiranje";
@@ -52,6 +53,14 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
 
   return (
     <div className="flex flex-col gap-4">
+      {r.aktiven && (
+        <Link
+          href={`/izvedba/nova/${r.id}?k=${encodeURIComponent(JSON.stringify(narocilo))}`}
+          className="flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900"
+        >
+          <Play size={30} /> {B.izvedba.zacniIzvedbo}
+        </Link>
+      )}
       <header>
         <div className="flex items-start justify-between gap-2">
           <h1 className="text-3xl font-bold">
