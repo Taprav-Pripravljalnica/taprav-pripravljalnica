@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { CheckCircle2, MessageSquareWarning } from "lucide-react";
 import { javiTezavoAkcija } from "@/app/tezave-akcije";
 import { useB } from "@/components/jezik";
@@ -14,11 +15,25 @@ interface Oznaceno {
 
 const drugotni = "min-h-14 rounded-xl bg-gray-200 px-4 text-lg font-semibold";
 
+/** Odprto okno (<dialog>) leži nad vsem in zunaj njega se ne da pritisniti, zato mora jeziček vanj. */
+function useOdprtoOkno() {
+  const [okno, setOkno] = useState<Element | null>(null);
+  useEffect(() => {
+    const najdi = () => setOkno([...document.querySelectorAll("dialog[open]")].filter((d) => !d.closest("[data-javi-tezavo]")).at(-1) ?? null);
+    najdi();
+    const opazovalec = new MutationObserver(najdi);
+    opazovalec.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
+    return () => opazovalec.disconnect();
+  }, []);
+  return okno;
+}
+
 /** Jeziček na robu → dotik dela, ki je narobe → stavek → pošlji; uporabnik ostane na istem mestu. */
 export function JaviTezavo() {
   const B = useB();
   const [korak, setKorak] = useState<"mirno" | "kaze" | "hvala">("mirno");
   const [oznaceno, setOznaceno] = useState<Oznaceno | null>(null);
+  const okno = useOdprtoOkno();
 
   useEffect(() => {
     const napaka = (e: ErrorEvent) => zabeleziNapako(e.error ?? e.message);
@@ -46,7 +61,7 @@ export function JaviTezavo() {
     setKorak("mirno");
   }
 
-  return (
+  const vsebina = (
     <div data-javi-tezavo>
       {korak === "mirno" && !oznaceno && (
         <button
@@ -107,6 +122,7 @@ export function JaviTezavo() {
       )}
     </div>
   );
+  return okno ? createPortal(vsebina, okno) : vsebina;
 }
 
 function Okno({ oznaceno, zapri }: { oznaceno: Oznaceno; zapri: (poslano: boolean) => void }) {
