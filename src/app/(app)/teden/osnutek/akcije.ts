@@ -13,6 +13,7 @@ async function izvedi(dejanje: (u: NonNullable<Awaited<ReturnType<typeof trenutn
   try {
     await dejanje(u);
     revalidatePath("/teden/osnutek");
+    revalidatePath("/teden/naslednji");
     return { ok: true };
   } catch (e) {
     if (e instanceof NapakaOsnutka) return { ok: false, napaka: e.message };

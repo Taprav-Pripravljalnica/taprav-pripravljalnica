@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { podatki } from "@/lib/podatki";
-import type { NarociloKolicine, OsnutekNaloga, PlanNaloga, RazlogOsnutka, Recept, ReceptVsebina, Uporabnik } from "@/lib/podatki/tipi";
+import { podatki, vTransakciji } from "@/lib/podatki";
+import type { NarociloKolicine, Osnutek, OsnutekNaloga, PlanNaloga, RazlogOsnutka, Recept, ReceptVsebina, Uporabnik } from "@/lib/podatki/tipi";
 import { danes, danVTednu, dodajDni, polnocLjubljana, veljavenDatum, zacetekTedna } from "@/lib/datum";
 import { dodaj, zagotoviFiksne } from "@/lib/plan-streznik";
 import { stanjeUrnika, zabeleziPrivzetega } from "@/lib/vloge-streznik";
@@ -353,29 +353,42 @@ export async function urediOsnutek(u: Uporabnik, teden: unknown, ukaz: UkazOsnut
 /** Naloge gredo v plan, predlagane osebe jih dobijo, plan tedna se potrdi (seznam surovin). */
 export async function potrdiOsnutek(u: Uporabnik, teden: unknown) {
   const { dan, pon } = preveri(u, teden);
-  const osnutek = await odprtOsnutek(pon);
-  const p = await podatki();
-  const polni = await p.receptiPoIdih(osnutek.naloge.map((n) => n.receptId));
-  for (const n of osnutek.naloge) {
-    if (!polni.get(n.receptId)?.aktiven) throw new NapakaOsnutka("Recept iz osnutka ne obstaja več. Sestavi osnutek znova.");
-  }
-  // najprej zakleni, da dvojni klik ne doda nalog dvakrat
-  if (!(await p.potrdiOsnutek(osnutek.id, u.id))) throw new NapakaOsnutka("Osnutek je že potrjen.");
-  for (const n of osnutek.naloge) {
-    const id = await p.dodajPlanNalogo({
-      datum: n.datum < dan ? dan : n.datum,
-      receptId: n.receptId,
-      besedilo: null,
-      narocilo: n.narocilo,
-      opomba: n.opomba,
-    });
-    if (n.osebaId && (await p.uporabnikPoId(n.osebaId))?.aktiven) {
-      const naloga = (await p.planNalogaPoId(id))!;
-      await zabeleziPrivzetega(p, naloga);
-      await p.posodobiNalogo(id, { status: "prevzeto", prevzelId: n.osebaId });
+  // vse skupaj ali nič; znotraj podatki() vrne plast iz transakcije (tudi v klicanih funkcijah)
+  await vTransakciji(async () => {
+    const osnutek = await odprtOsnutek(pon);
+    const p = await podatki();
+    const polni = await p.receptiPoIdih(osnutek.naloge.map((n) => n.receptId));
+    for (const n of osnutek.naloge) {
+      if (!polni.get(n.receptId)?.aktiven) throw new NapakaOsnutka("Recept iz osnutka ne obstaja več. Sestavi osnutek znova.");
     }
-  }
-  await potrdiTeden(u, pon);
+    // najprej zakleni, da dvojni klik ne doda nalog dvakrat (drugi počaka na prvega)
+    if (!(await p.potrdiOsnutek(osnutek.id, u.id))) throw new NapakaOsnutka("Osnutek je že potrjen.");
+    for (const n of osnutek.naloge) {
+      const id = await p.dodajPlanNalogo({
+        datum: n.datum < dan ? dan : n.datum,
+        receptId: n.receptId,
+        besedilo: null,
+        narocilo: n.narocilo,
+        opomba: n.opomba,
+      });
+      if (n.osebaId && (await p.uporabnikPoId(n.osebaId))?.aktiven) {
+        const naloga = (await p.planNalogaPoId(id))!;
+        await zabeleziPrivzetega(p, naloga);
+        await p.posodobiNalogo(id, { status: "prevzeto", prevzelId: n.osebaId });
+      }
+    }
+    await potrdiTeden(u, pon);
+  });
+}
+
+/** Štetje, iz katerega je nastal osnutek (zadnje do njegovega nastanka), in novejše štetje, če je osnutek odprt. */
+function stetjaOsnutka(stetja: { cas: number }[], osnutek: Osnutek | null) {
+  const ob = osnutek ? Date.parse(osnutek.ustvarjeno) : Infinity;
+  const casi = stetja.map((s) => s.cas).sort((a, b) => a - b);
+  return {
+    iz: casi.filter((c) => c <= ob).at(-1) ?? null,
+    novo: osnutek && !osnutek.potrjeno ? (casi.filter((c) => c > ob).at(-1) ?? null) : null,
+  };
 }
 
 export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: ReceptVsebina & { id: string; trenutnaVerzija: number }) => Promise<ReceptVsebina>) {
@@ -434,12 +447,13 @@ export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: R
       })
     : [];
   const zePlanirani = new Set(o.naloge.map((n) => n.receptId));
-  const obhod = (await p.stetja()).at(-1)?.cas ?? null;
+  const { iz: obhod, novo: novoStetje } = stetjaOsnutka(await p.stetja(), osnutek);
 
   return {
     teden: pon,
     stanje: !osnutek ? ("ni" as const) : osnutek.potrjeno ? ("potrjen" as const) : ("odprt" as const),
     obhod,
+    novoStetje,
     maxMin: o.maxMin,
     izbiraDni: dnevi,
     predlogi: predlogi.slice(0, 5),
@@ -511,7 +525,8 @@ export async function naslednjiTeden(u: Uporabnik) {
   const pon = dodajDni(ta, 7);
   const p = await podatki();
   const odPonedeljka = Date.parse(polnocLjubljana(ta));
-  const presteto = Math.max(0, ...(await p.stetja()).map((s) => s.cas).filter((c) => c >= odPonedeljka)) || null;
+  const stetja = await p.stetja();
+  const presteto = Math.max(0, ...stetja.map((s) => s.cas).filter((c) => c >= odPonedeljka)) || null;
   const potrjen = (await p.potrditveTedna(pon)).length > 0;
   let osnutek = await p.osnutek(pon);
   if (presteto && !osnutek && !potrjen) {
@@ -522,6 +537,8 @@ export async function naslednjiTeden(u: Uporabnik) {
   return {
     teden: pon,
     presteto,
+    // osnutek je starejši od zadnjega štetja; ponovno ga sestavi samo admin (ročni popravki bi izginili)
+    novoStetje: potrjen ? null : stetjaOsnutka(stetja, osnutek).novo,
     stanje: potrjen || osnutek?.potrjeno ? ("potrjen" as const) : osnutek ? ("odprt" as const) : ("ni" as const),
     stNovih: osnutek?.naloge.length ?? 0,
     stIzdelkov: izdelki.length,

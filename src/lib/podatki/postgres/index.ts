@@ -921,6 +921,7 @@ export class PostgresPodatki implements Podatki {
           id: v.id as string,
           teden: PostgresPodatki.datum(v.teden)!,
           naloge: v.vsebina as OsnutekNaloga[],
+          ustvarjeno: new Date(v.ustvarjeno as string | Date).toISOString(),
           potrjeno: v.potrjeno ? new Date(v.potrjeno as string | Date).toISOString() : null,
         }
       : null;
@@ -1420,7 +1421,7 @@ export class PostgresPodatki implements Podatki {
   }
 
   async stetja(): Promise<Stetje[]> {
-    return (await this.db.q("select stetje from plan_naloge where stetje is not null")).map((v) => v.stetje as Stetje);
+    return (await this.db.q("select stetje from plan_naloge where stetje is not null order by (stetje->>'cas')::numeric")).map((v) => v.stetje as Stetje);
   }
 
   async shraniStetje(nalogaId: string, stetje: Stetje) {
