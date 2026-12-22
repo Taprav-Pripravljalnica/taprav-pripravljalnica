@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { trenutniUporabnik } from "@/lib/seja";
 import {
@@ -35,6 +36,8 @@ export async function zacniPripravo(receptId: string, narocilo: Narocilo, planNa
   const u = await uporabnik();
   const r = await varno(() => zacniIzvedbo(u, receptId, narocilo, planNalogaId));
   if (!r.ok) return r;
+  // »Nazaj« na telefonu naj ne pokaže stare strani brez povezave na začeto delo.
+  revalidatePath(`/izvedba/nova/${receptId}`);
   redirect(`/izvedba/${r.vrednost}`);
 }
 

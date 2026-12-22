@@ -84,6 +84,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 #### Zaslon 2: Pripravi (štoparica že teče)
 - Kljukice in odklepanje spodaj ne veljajo več (spremenjeno 14. 12. 2026, glej »Poenostavitev«).
 - Gumb **»Začni pripravo«** zažene štoparico (faza PRIPRAVA).
+- **Že začet recept** (22. 12. 2026): če oseba ta recept (ali to nalogo iz plana) že ima v teku, je na vrhu zaslona povezava »V teku · čas · Nadaljuj«. Priprava, ki jo je zapustila pred »Začni delo« (premor), se ob novem »Začni pripravo« prekliče, da recept ni v teku večkrat; vnos ostane v dnevniku. Začeto delo in recept na čakanju ostaneta.
 - **Seznam sestavin s pravimi težami** za izbrano šaržo, vsaka s kljukico. Brez lokacij.
 - **Seznam pripomočkov**, potrjen z **eno kljukico** »Postaja pripravljena«.
 - Posebej s svojo kljukico samo: **KKT pred začetkom** (npr. »posoda, metlica, polnilka čiste«, »smetana in jogurt iz hladilnice«) in **embalaža z izračunano količino** (npr. »290 omačnic, 5 vrečk, 295 nalepk«).
@@ -121,7 +122,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 - Čakajočo nalogo lahko nadaljuje šele, ko je druga aktivna na čakanju ali zaključena.
 
 ### 7. Recepti in urejanje (samo admin)
-- Urejanje je na pregledu recepta po sklopih (20. 12. 2026): svinčnik ob sklopu odpre okno samo s tem sklopom, pritisk na korak ali sestavino pa samo to vrstico (redka polja koraka so pod »Več možnosti«); dodajanje, brisanje in vrstni red so v oknu sklopa. Shrani se nova verzija celega recepta. Nov recept nastane kot kopija obstoječega (»Nov recept« ali »Podvoji«): vpiše se ime, kopija je brez številke in neaktivna, dokler je admin ne vklopi v »Osnovni podatki«. Sklopi: osnovni podatki, sestavine, pripomočki, KKT pred začetkom, embalaža, koraki (dodaj, briši, premakni z drag and drop), standardni časi po fazah. Na seznamu receptov so neaktivni recepti v sklopu »Neaktivno« (samo admin).
+- Urejanje je na pregledu recepta po sklopih (20. 12. 2026): svinčnik ob sklopu odpre okno samo s tem sklopom, pritisk na korak ali sestavino pa samo to vrstico (redka polja koraka so pod »Več možnosti«); dodajanje, brisanje in vrstni red so v oknu sklopa, korak je mogoče odstraniti tudi v njegovem oknu (»Odstrani korak« s potrditvijo; njegove sestavine gredo med »pred začetkom«). Shrani se nova verzija celega recepta. Nov recept nastane kot kopija obstoječega (»Nov recept« ali »Podvoji«): vpiše se ime, kopija je brez številke in neaktivna, dokler je admin ne vklopi v »Osnovni podatki«. Sklopi: osnovni podatki, sestavine, pripomočki, KKT pred začetkom, embalaža, koraki (dodaj, briši, premakni z drag and drop), standardni časi po fazah. Na seznamu receptov so neaktivni recepti v sklopu »Neaktivno« (samo admin).
 - Besedilo koraka uporablja **spremenljivke**, ki se preračunajo: npr. `Zmešaj {kisla_smetana} in {majoneza} z metlico.` → »Zmešaj 10.000 g kisle smetane in 5.000 g majoneze z metlico.« Plus izračunane vrednosti: `{st_omacnic}`, `{st_vreck_kt}`, `{st_nalepk}`, `{skupaj_kg}`.
 - **Zgodovina sprememb**: vsaka shranjena sprememba je nova verzija recepta (kdo, kdaj, kaj). Izvedba si zapomni verzijo, po kateri je bila narejena (HACCP sledljivost).
 - **Iskanje po receptih** (13. 12. 2026): polje na vrhu seznama, zadetki se filtrirajo med tipkanjem po imenu in kategoriji. Šumniki in vrstni red besed niso pomembni, v daljših besedah oprosti tipkarsko napako.
@@ -397,6 +398,7 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 ## Pakiranje in škatle (Jaka, 20. 12. 2026)
 
 - **Embalaža recepta** ima neobvezni polji: »Kosov v vrečki« (npr. 16) in »Kosov v škatli« (npr. 112 = 7 vrečk po 16; škatla mora biti večkratnik vrečke). Prazno = ni te stopnje. Osnovna enota je vedno kos (npr. en ostrigar, 120 g); vrečka in škatla sta samo načina štetja (dopolnitev 21. 12. 2026).
+- **Okno »Embalaža« v receptu** (22. 12. 2026): vidna so samo polja za zalogo in plan dela (ime, vsebina, kosov v vrečki, kosov v škatli); nalepka, korak in material so pod »Več možnosti«. Kupec in spremenljivka sta zaenkrat skrita: obstoječe vrednosti ostanejo, nova embalaža dobi kupca Taprav in spremenljivko iz imena.
 - **Zaloga** se šteje in računa v kosih (omačnice, ostrigarji); vrečka in škatla sta samo vnos in prikaz.
 - **Obhod in inventura:** pri izdelku s škatlo ali vrečko so polja po stopnjah (»škatle«, »vrečke«, »kosi«; samo tista, ki jih izdelek ima); shrani se seštevek v kosih. Na zaključku izvedbe se izplen vpiše enako (npr. 3 škatle + 2 vrečki + 3 kosi ali samo kosi).
 - **Prikaz:** zraven števila je preračun, npr. »330 (2 škatli + 30)« ali »371 (3 škatle + 2 vrečki + 3)«, na Ciljni zalogi, obhodu, inventuri, v planu (kartice nalog, stalne in ciklične naloge), pri izbiri količine, pripravi, zaključku in na pregledu recepta. Manj kot ena škatla se ne preračuna. Na zaključku in pri izbiri količine se šteje kot doslej (+ in −), preračun je samo izpisan.

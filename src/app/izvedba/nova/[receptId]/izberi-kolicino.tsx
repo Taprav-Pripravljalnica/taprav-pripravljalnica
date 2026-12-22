@@ -65,10 +65,10 @@ export function IzberiKolicino({
         </>
       )}
 
-      {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
-      <SeSpodaj odmik={84} />
+      {!napaka && <SeSpodaj odmik={84} />}
 
       <div className="fixed inset-x-0 bottom-0 border-t border-gray-300 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {napaka && <p role="alert" className="mb-2 rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
         <button
           type="button"
           disabled={poteka || p.skupajG <= 0}
