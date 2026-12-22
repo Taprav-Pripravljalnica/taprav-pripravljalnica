@@ -251,6 +251,10 @@ export interface Podatki {
   odprteIzvedbeUporabnika(uporabnikId: string): Promise<IzvedbaPodatki[]>;
   /** Končane izvedbe (po času konca, najnovejše prve) s koraki, pavzami in odpisi. */
   koncaneIzvedbe(f: FilterRezultatov): Promise<IzvedbaZaRezultate[]>;
+  /** Samo to, kar rabi zaloga izdelkov: vse končane izvedbe (najnovejše prve), brez korakov, pavz in odpisov. */
+  izvedbeZaZalogo(): Promise<{ id: string; konec: number; receptId: string; izplenKosi: Record<string, number> | null }[]>;
+  /** Kratek podpis stanja, ki ga plan dela prikaže (en niz): če se ne spremeni, osveževanje ni potrebno. `od` = datum v prikazanem tednu. */
+  podpisPlana(od: string): Promise<string>;
 
   // --- Plan dela -----------------------------------------------------------
   /** Nearhivirane naloge od datuma do datuma (vključno), urejene po dnevu in vrstnem redu. */

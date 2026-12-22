@@ -36,18 +36,13 @@ export async function gibanjaIzdelkov() {
   const [obhodi, vnosi, izvedbe, izdaje] = await Promise.all([
     p.stetja(),
     p.zalogaVnosi(),
-    p.koncaneIzvedbe({ ...VSE, uporabnikId: null, receptId: null }),
+    p.izvedbeZaZalogo(),
     p.seznamIzdaj(),
   ]);
   return {
     // izdelki, prešteti ob inventuri, veljajo enako kot štetje obhoda
     stetja: [...obhodi, ...vnosi.filter((v) => v.izdelki.length).map((v) => ({ cas: v.cas, vrstice: v.izdelki }))],
-    proizvodnja: izvedbe.map(({ izvedba: i }) => ({
-      id: i.id,
-      cas: i.konec ?? i.zacetek,
-      receptId: i.receptId,
-      kosi: i.izplenKosi ?? {},
-    })),
+    proizvodnja: izvedbe.map((i) => ({ id: i.id, cas: i.konec, receptId: i.receptId, kosi: i.izplenKosi ?? {} })),
     izdaje: izdaje.map((i) => ({ ...i, cas: Date.parse(i.vneseno) })),
   };
 }
