@@ -24,6 +24,7 @@ describe("ključi spremenljivk", () => {
     expect(kljucIzImena("Grški jogurt 10%")).toBe("grski_jogurt_10");
     expect(kljucIzImena("Sol", ["sol"])).toBe("sol_2");
     expect(kljucIzImena("50 g omačnica")).toBe("x_50_g_omacnica");
+    expect(kljucIzImena("50 g omačnica", ["x_50_g_omacnica"])).toBe("x_50_g_omacnica_2");
   });
 });
 

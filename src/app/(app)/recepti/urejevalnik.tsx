@@ -75,12 +75,11 @@ function Polje({ oznaka, children, siroko }: { oznaka: string; children: React.R
   );
 }
 
-/** Redko rabljena polja koraka, zložena. */
-function RedkaPolja({ children }: { children: React.ReactNode }) {
-  const B = useB();
+/** Redko rabljena polja koraka ali embalaže, zložena. */
+function RedkaPolja({ naslov, children }: { naslov: string; children: React.ReactNode }) {
   return (
-    <details>
-      <summary className="cursor-pointer py-4 text-lg font-semibold">{B.urejevalnik.vecMoznosti}</summary>
+    <details className="w-full">
+      <summary className="cursor-pointer py-4 text-lg font-semibold">{naslov}</summary>
       <div className="flex flex-col gap-3">{children}</div>
     </details>
   );
@@ -232,7 +231,7 @@ export function Urejevalnik({
 
   function izberiSurovino(u: string, surovinaId: string) {
     setS((x) => {
-      const drugi = x.sestavine.filter((y) => y.uid !== u).map((y) => y.kljuc);
+      const drugi = [...x.sestavine.filter((y) => y.uid !== u), ...x.embalaza].map((y) => y.kljuc);
       return {
         ...x,
         sestavine: x.sestavine.map((y) => {
@@ -354,18 +353,14 @@ export function Urejevalnik({
               <Polje oznaka={B.urejevalnik.embVsebina}>
                 <input inputMode="decimal" value={e.vsebinaG} onChange={(ev) => spremeni({ vsebinaG: ev.target.value })} className={`${polje} md:w-28`} />
               </Polje>
-              <Polje oznaka={B.urejevalnik.embKupec}>
-                <input value={e.kupec} onChange={(ev) => spremeni({ kupec: ev.target.value })} className={`${polje} md:w-32`} />
-              </Polje>
+              {/* »kupec« in »spremenljivka« sta skrita; vrednosti ostaneta v stanju in se shranita (nova embalaža: Taprav, ključ iz imena) */}
               <Polje oznaka={B.urejevalnik.embKosov}>
                 <input inputMode="numeric" value={e.kosov} onChange={(ev) => spremeni({ kosov: ev.target.value })} className={`${polje} md:w-28`} />
               </Polje>
               <Polje oznaka={B.urejevalnik.embVSkatli}>
                 <input inputMode="numeric" value={e.vSkatli} onChange={(ev) => spremeni({ vSkatli: ev.target.value })} className={`${polje} md:w-28`} />
               </Polje>
-              <Polje oznaka={B.urejevalnik.spremenljivka}>
-                <input value={e.kljuc} onChange={(ev) => spremeni({ kljuc: ev.target.value, kljucAuto: false })} className={`${polje} font-mono md:w-40`} />
-              </Polje>
+              <RedkaPolja naslov={B.urejevalnik.embVecMoznosti}>
               <label className="flex min-h-10 items-center gap-2 text-lg">
                 <input type="checkbox" checked={e.nalepka} onChange={(ev) => spremeni({ nalepka: ev.target.checked })} className="h-7 w-7" />
                 {B.urejevalnik.embNalepka}
@@ -429,6 +424,7 @@ export function Urejevalnik({
                   <Plus size={22} /> {B.urejevalnik.dodajMaterial}
                 </button>
               </div>
+              </RedkaPolja>
               <Premikanje
                 i={i}
                 n={s.embalaza.length}
@@ -638,7 +634,7 @@ export function Urejevalnik({
                 ))}
               </div>
               </details>
-              <RedkaPolja>
+              <RedkaPolja naslov={B.urejevalnik.vecMoznosti}>
               <div className="grid gap-3 md:grid-cols-4">
                 <Polje oznaka={B.korak.tip}>
                   <select value={k.tip} onChange={(e) => spremeni({ tip: e.target.value as TipKoraka })} className={polje}>

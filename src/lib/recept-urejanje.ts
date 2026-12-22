@@ -16,8 +16,9 @@ export function kljucIzImena(ime: string, zasedeni: string[] = []): string {
       .replace(/[^a-z0-9]+/g, "_")
       .replace(/^_+|_+$/g, "")
       .slice(0, 30) || "x";
-  let kljuc = /^[0-9]/.test(osnova) ? `x_${osnova}` : osnova;
-  for (let i = 2; zasedeni.includes(kljuc); i++) kljuc = `${osnova}_${i}`;
+  const zacetni = /^[0-9]/.test(osnova) ? `x_${osnova}` : osnova;
+  let kljuc = zacetni;
+  for (let i = 2; zasedeni.includes(kljuc); i++) kljuc = `${zacetni}_${i}`;
   return kljuc;
 }
 
