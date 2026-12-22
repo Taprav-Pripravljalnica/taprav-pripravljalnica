@@ -47,7 +47,7 @@ Ena aplikacija, ki v pripravljalnici nadomesti liste na papirju: knjigo receptur
 ### 2. Uporabniki in prijava
 
 - Vsak dela na **svoji napravi** (telefon ali tablica), več ljudi dela več stvari hkrati.
-- Prijava **samo s PIN kodo** (4 števke), brez uporabniškega imena in gesla. PIN je unikaten na uporabnika, shranjen kot hash (bcrypt/argon2). Seja ostane prijavljena na napravi (npr. 30 dni), odjava z enim gumbom. Omeji poskuse (npr. 5 napačnih → 1 minuta čakanja).
+- Prijava **samo s PIN kodo** (4 števke), brez uporabniškega imena in gesla. PIN je unikaten na uporabnika, shranjen kot hash (bcrypt/argon2). Seja ostane prijavljena na napravi (npr. 30 dni), odjava z enim gumbom. Poskus se rezervira, preden se PIN preveri (hkratni poskusi ne mimoidejo zaklepa): peti zaporedni napačen poskus zaklene prijavo za 1 minuto, vsak naslednji napačen za dvakrat dlje (2, 4, 8), največ 15 minut; uspešna prijava števec počisti, po več kot 12 urah od zaklepa se začne znova. Žeton seje vsebuje odtis PIN-a, zato po menjavi PIN-a stare prijave na drugih napravah prenehajo veljati (kdor si PIN zamenja sam, ostane prijavljen na tej napravi).
 - Vlogi:
   - **Admin** (Jaka, vodja izmene): ureja recepte, postopke, plan dela, uporabnike, fiksne naloge; vidi rezultate vseh.
   - **Uporabnik**: vidi plan, recepte, prevzame in izvaja naloge, vpisuje odpis; Rezultatov ne vidi (spremenjeno 14. 12. 2026, glej »Poenostavitev«).

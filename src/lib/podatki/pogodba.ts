@@ -174,16 +174,37 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect((await p.uporabnikPoId(ana.id))?.aktiven).toBe(false);
     });
 
-    it("po 5 napačnih poskusih zaklene prijavo", async () => {
+    it("zaklep prijave se daljša: 1, 2, 4, 8 in največ 15 minut", async () => {
       const p = await nova();
-      for (let i = 0; i < MAKS_NAPACNIH_PRIJAV - 1; i++) await p.zabeleziNapacnoPrijavo("naprava-1");
-      expect(await p.prijavaZaklenjenaDo("naprava-1")).toBeNull();
-      expect(await p.steviloNapacnihPrijav("naprava-1")).toBe(MAKS_NAPACNIH_PRIJAV - 1);
-      await p.zabeleziNapacnoPrijavo("naprava-1");
-      expect(await p.prijavaZaklenjenaDo("naprava-1")).not.toBeNull();
-      expect(await p.prijavaZaklenjenaDo("naprava-2")).toBeNull();
-      await p.pocistiPoskusePrijave("naprava-1");
-      expect(await p.prijavaZaklenjenaDo("naprava-1")).toBeNull();
+      const MIN = 60_000;
+      let t = Date.UTC(2026, 11, 22, 8, 0, 0);
+      for (let i = 1; i < MAKS_NAPACNIH_PRIJAV; i++) {
+        const r = await p.rezervirajPoskusPrijave("naprava-1", t);
+        expect(r).toEqual({ napacni: i, zaklenjenoDo: null });
+      }
+      expect(await p.prijavaZaklenjenaDo("naprava-1", t)).toBeNull();
+      for (const minute of [1, 2, 4, 8, 15, 15]) {
+        const r = await p.rezervirajPoskusPrijave("naprava-1", t);
+        expect(r?.zaklenjenoDo).toBe(new Date(t + minute * MIN).toISOString());
+        expect(await p.prijavaZaklenjenaDo("naprava-1", t)).toBe(r?.zaklenjenoDo);
+        // med zaklepom poskus ni rezerviran
+        expect(await p.rezervirajPoskusPrijave("naprava-1", t + minute * MIN - 1000)).toBeNull();
+        expect(await p.prijavaZaklenjenaDo("naprava-2", t)).toBeNull();
+        t += minute * MIN + 1;
+      }
+    });
+
+    it("po več kot 12 urah od zaklepa se štetje začne znova, uspeh ga počisti", async () => {
+      const p = await nova();
+      const t = Date.UTC(2026, 11, 22, 8, 0, 0);
+      for (let i = 0; i < MAKS_NAPACNIH_PRIJAV; i++) await p.rezervirajPoskusPrijave("n", t);
+      const konec = new Date((await p.prijavaZaklenjenaDo("n", t))!).getTime();
+      expect((await p.rezervirajPoskusPrijave("n", konec + 11 * 3600_000))?.zaklenjenoDo).not.toBeNull();
+      const spet = (await p.prijavaZaklenjenaDo("n", konec + 11 * 3600_000))!;
+      const r = await p.rezervirajPoskusPrijave("n", new Date(spet).getTime() + 12 * 3600_000 + 1000);
+      expect(r).toEqual({ napacni: 1, zaklenjenoDo: null });
+      await p.pocistiPoskusePrijave("n");
+      expect(await p.steviloNapacnihPrijav("n")).toBe(0);
     });
   });
 

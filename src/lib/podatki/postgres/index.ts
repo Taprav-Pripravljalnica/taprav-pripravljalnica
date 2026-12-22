@@ -7,7 +7,8 @@ import { mejeIzVrstic } from "@/lib/kkt";
 import { ocistiPravice } from "@/lib/pravice";
 import {
   MAKS_NAPACNIH_PRIJAV,
-  ZAKLEP_PRIJAVE_MS,
+  NAJDALJSI_ZAKLEP_PRIJAVE_MIN,
+  POZABI_ZAKLEP_PRIJAVE_UR,
   type IzracunIzvedbe,
   type NovaIzvedba,
   type Podatki,
@@ -232,6 +233,12 @@ export class PostgresPodatki implements Podatki {
 
   async seznamUporabnikov() {
     return (await this.db.q("select * from uporabniki order by ime")).map(vUporabnika);
+  }
+
+  async uporabnikZaSejo(id: string) {
+    if (!jeUuid(id)) return null;
+    const [v] = await this.db.q("select * from uporabniki where id = $1", [id]);
+    return v ? { uporabnik: vUporabnika(v), pinHash: v.pin_hash as string } : null;
   }
 
   async uporabnikPoId(id: string) {
@@ -511,23 +518,32 @@ export class PostgresPodatki implements Podatki {
 
   // --- Omejitev poskusov prijave -------------------------------------------
 
-  async prijavaZaklenjenaDo(kljuc: string) {
+  async prijavaZaklenjenaDo(kljuc: string, zdaj = Date.now()) {
     const [v] = await this.db.q<{ zaklenjeno_do: string | Date | null }>(
       "select zaklenjeno_do from prijava_poskusi where kljuc = $1",
       [kljuc],
     );
     const do_ = ms(v?.zaklenjeno_do);
-    return do_ !== null && do_ > Date.now() ? new Date(do_).toISOString() : null;
+    return do_ !== null && do_ > zdaj ? new Date(do_).toISOString() : null;
   }
 
-  async zabeleziNapacnoPrijavo(kljuc: string) {
-    const napacni = (await this.steviloNapacnihPrijav(kljuc)) + 1;
-    const zaklep = napacni >= MAKS_NAPACNIH_PRIJAV;
-    await this.db.q(
-      `insert into prijava_poskusi (kljuc, napacni, zaklenjeno_do) values ($1, $2, $3::timestamptz)
-       on conflict (kljuc) do update set napacni = excluded.napacni, zaklenjeno_do = excluded.zaklenjeno_do`,
-      [kljuc, zaklep ? 0 : napacni, zaklep ? iso(Date.now() + ZAKLEP_PRIJAVE_MS) : null],
+  async rezervirajPoskusPrijave(kljuc: string, zdaj = Date.now()) {
+    // Eno samo stavek: ob sočasnih poskusih vrstico zaklene baza, zato jih je največ 5 pred zaklepom.
+    const n = `(case when t.zaklenjeno_do < $2::timestamptz - make_interval(hours => $4::int) then 1 else t.napacni + 1 end)`;
+    const [v] = await this.db.q<{ napacni: number; zaklenjeno_do: string | Date | null }>(
+      `insert into prijava_poskusi as t (kljuc, napacni, zaklenjeno_do) values ($1, 1, null)
+       on conflict (kljuc) do update set
+         napacni = ${n},
+         zaklenjeno_do = case when ${n} >= ${MAKS_NAPACNIH_PRIJAV}
+           then $2::timestamptz + make_interval(mins => least($3::int, power(2, least(${n} - ${MAKS_NAPACNIH_PRIJAV}, 10))::int))
+           else null end
+       where t.zaklenjeno_do is null or t.zaklenjeno_do <= $2::timestamptz
+       returning napacni, zaklenjeno_do`,
+      [kljuc, iso(zdaj), NAJDALJSI_ZAKLEP_PRIJAVE_MIN, POZABI_ZAKLEP_PRIJAVE_UR],
     );
+    if (!v) return null;
+    const do_ = ms(v.zaklenjeno_do);
+    return { napacni: Number(v.napacni), zaklenjenoDo: do_ === null ? null : new Date(do_).toISOString() };
   }
 
   async steviloNapacnihPrijav(kljuc: string) {

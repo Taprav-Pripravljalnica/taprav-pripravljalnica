@@ -56,7 +56,8 @@ export const sl = {
     nazaj: "Nazaj na plan",
     napacenPin: (preostalo: number) =>
       `Napačen PIN. Še ${preostalo} ${preostalo === 1 ? "poskus" : preostalo === 2 ? "poskusa" : "poskusi"}.`,
-    zaklenjeno: (sekund: number) => `Preveč napačnih poskusov. Poskusi znova čez ${sekund} s.`,
+    zaklenjeno: (sekund: number) =>
+      `Preveč napačnih poskusov. Poskusi znova čez ${sekund > 90 ? `${Math.ceil(sekund / 60)} min` : `${sekund} s`}.`,
     preverjam: "Preverjam …",
     prijavljen: (ime: string) => `Prijavljen: ${ime}`,
   },

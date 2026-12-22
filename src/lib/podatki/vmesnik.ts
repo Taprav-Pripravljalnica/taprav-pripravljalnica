@@ -61,6 +61,8 @@ export interface Podatki {
 
   // --- Uporabniki -----------------------------------------------------------
   seznamUporabnikov(): Promise<Uporabnik[]>;
+  /** Za preverjanje seje: uporabnik in hash njegovega PIN-a (hash ne sme v `Uporabnik`). Samo za `seja.ts`. */
+  uporabnikZaSejo(id: string): Promise<{ uporabnik: Uporabnik; pinHash: string } | null>;
   uporabnikPoId(id: string): Promise<Uporabnik | null>;
   /** Poišče aktivnega uporabnika s tem PIN-om (primerja s hashi). */
   uporabnikPoPinu(pin: string): Promise<Uporabnik | null>;
@@ -121,9 +123,14 @@ export interface Podatki {
 
   // --- Omejitev poskusov prijave -------------------------------------------
   /** Vrne čas (ISO), do kdaj je prijava zaklenjena, ali null. */
-  prijavaZaklenjenaDo(kljuc: string): Promise<string | null>;
-  zabeleziNapacnoPrijavo(kljuc: string): Promise<void>;
-  /** Število napačnih poskusov od zadnjega zaklepa ali uspešne prijave. */
+  prijavaZaklenjenaDo(kljuc: string, zdaj?: number): Promise<string | null>;
+  /**
+   * Rezervira poskus (z enim stavkom, PREDEN se PIN preveri): vrne null, če je zaklenjeno.
+   * Peti zaporedni poskus zaklene za 1 minuto, vsak naslednji za dvakrat dlje (največ 15 minut);
+   * `zaklenjenoDo` je nastavljen, če je zaklep nastal s tem poskusom.
+   */
+  rezervirajPoskusPrijave(kljuc: string, zdaj?: number): Promise<{ napacni: number; zaklenjenoDo: string | null } | null>;
+  /** Število zaporednih poskusov od zadnje uspešne prijave. */
   steviloNapacnihPrijav(kljuc: string): Promise<number>;
   pocistiPoskusePrijave(kljuc: string): Promise<void>;
 
@@ -323,4 +330,5 @@ export interface IzracunIzvedbe {
 }
 
 export const MAKS_NAPACNIH_PRIJAV = 5;
-export const ZAKLEP_PRIJAVE_MS = 60_000;
+export const NAJDALJSI_ZAKLEP_PRIJAVE_MIN = 15;
+export const POZABI_ZAKLEP_PRIJAVE_UR = 12;
