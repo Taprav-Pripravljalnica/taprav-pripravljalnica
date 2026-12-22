@@ -284,6 +284,10 @@ export function razlikeVerzij(stara: ReceptVsebina | null, nova: ReceptVsebina):
   if ((stara.lastnikVlogaId ?? null) !== (nova.lastnikVlogaId ?? null)) r.push("Spremenjena vloga lastnika naloge.");
   const nalogaR = (x: ReceptVsebina) => [x.vrstaNaloge, x.sarzaMinKg, x.sarzaMaxKg, x.najzgodnejeDan, x.skupina].map((y) => y ?? "").join();
   if (nalogaR(stara) !== nalogaR(nova)) r.push("Spremenjene nastavitve naloge (vrsta, batch, dan, skupina).");
+  const lbl = (x: ReceptVsebina, kljuc?: string | null) => {
+    const i = kljuc ? x.koraki.findIndex((k) => k.kljuc === kljuc) : -1;
+    return i >= 0 ? `korak ${i + 1}` : "pred začetkom";
+  };
   const stareS = new Map(stara.sestavine.map((s) => [s.kljuc, s]));
   const noveS = new Map(nova.sestavine.map((s) => [s.kljuc, s]));
   for (const [k, s] of noveS) {
@@ -291,6 +295,8 @@ export function razlikeVerzij(stara: ReceptVsebina | null, nova: ReceptVsebina):
     if (!o) r.push(`Dodana sestavina: ${s.ime} ${s.kolicinaG} g`);
     else if (o.kolicinaG !== s.kolicinaG || o.ime !== s.ime || (o.skupina ?? null) !== (s.skupina ?? null))
       r.push(`Sestavina ${s.ime}: ${o.kolicinaG} g → ${s.kolicinaG} g`);
+    if (o && lbl(stara, o.korakKljuc) !== lbl(nova, s.korakKljuc))
+      r.push(`Sestavina ${s.ime}: vzame se pri: ${lbl(stara, o.korakKljuc)} → ${lbl(nova, s.korakKljuc)}`);
   }
   for (const [k, s] of stareS) if (!noveS.has(k)) r.push(`Odstranjena sestavina: ${s.ime}`);
 
@@ -301,12 +307,13 @@ export function razlikeVerzij(stara: ReceptVsebina | null, nova: ReceptVsebina):
   seznam("Pripomočki –", stara.pripomocki, nova.pripomocki);
   seznam("KKT pred začetkom –", stara.kktPredZacetkom, nova.kktPredZacetkom);
 
-  const opisE = (e: ReceptVsebina["embalaza"][number]) =>
+  const opisE = (x: ReceptVsebina) => (e: ReceptVsebina["embalaza"][number]) =>
     `${e.ime} ${e.vsebinaG} g (${e.kupec})` +
+    (e.korakKljuc && lbl(x, e.korakKljuc) !== "pred začetkom" ? `, pri koraku ${lbl(x, e.korakKljuc).slice(6)}` : "") +
     (e.kosov ? `, ${e.kosov} kosov v vrečki` : "") +
     (e.vSkatli ? `, ${e.vSkatli} kosov v škatli` : "") +
     (e.material?.length ? ` + material: ${e.material.map((m) => `${m.kolicina}× ${m.surovinaId.slice(0, 8)}`).join(", ")}` : "");
-  seznam("Embalaža –", stara.embalaza.map(opisE), nova.embalaza.map(opisE));
+  seznam("Embalaža –", stara.embalaza.map(opisE(stara)), nova.embalaza.map(opisE(nova)));
 
   const opisK = (k: ReceptVsebina["koraki"][number]) =>
     JSON.stringify([

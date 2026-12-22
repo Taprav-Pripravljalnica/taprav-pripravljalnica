@@ -131,4 +131,55 @@ describe("uvoz iz MERITVE", () => {
     const m = povzetekKoraka(korak, await p.verzijeRecepta(id), [], await p.seznamOpreme(), await p.uvozeneMeritve(id));
     expect([m.n, m.mediana]).toEqual([1, 12]); // 6 min pri pol šarže
   });
+
+  it("ponovni uvoz ohrani delo iz aplikacije: povezave na korake, besedilo koraka, prevode", async () => {
+    process.env.LOKALNA_BAZA = ":memory:";
+    const { podatki } = await import("./podatki");
+    const { uvozi } = await import("./uvoz-streznik");
+    const p = await podatki();
+    const [admin] = (await p.seznamUporabnikov()).filter((u) => u.vloga === "admin");
+    const kopija = (L: Listi): Listi => JSON.parse(JSON.stringify(L).replaceAll("ABC", "XYZ").replaceAll("Testna omaka", "Druga omaka"));
+    const L = kopija(LISTI);
+    await uvozi(admin, L, true);
+    const id = (await p.uvozPovezave()).find((x) => x.izdelekId === "XYZ")!.receptId;
+    const r = (await p.receptPoId(id))!;
+
+    // Admin v aplikaciji: sestavine in embalaža na koraku, popravljeno besedilo, angleški prevod.
+    const sl = "Popravljeno pakiranje";
+    const noviKoraki = r.koraki.map((k) => (k.kljuc === "XYZ-02" ? { ...k, besedilo: sl } : k));
+    await p.shraniRecept(
+      {
+        ...r,
+        koraki: noviKoraki,
+        sestavine: r.sestavine.map((s, i) => (i === 0 ? { ...s, korakKljuc: "XYZ-02" } : i === 1 ? { ...s, korakKljuc: "XYZ-03" } : s)),
+        embalaza: [
+          { kljuc: "v", ime: "Vrečka", vsebinaG: 1000, kupec: "KT", prioriteta: 1, nalepka: true, korakKljuc: "XYZ-02", kosov: 5, vSkatli: 20 },
+          { kljuc: "w", ime: "Škatla", vsebinaG: 2000, kupec: "KT", prioriteta: 2, nalepka: false, korakKljuc: "XYZ-03" },
+        ],
+        prevodi: { en: { koraki: noviKoraki.map((k) => ({ besedilo: k.kljuc === "XYZ-02" ? "Fixed packing" : "", kkt: [] })) } },
+      },
+      admin.id,
+      id,
+    );
+
+    const enaka = await uvozi(admin, L, true);
+    expect([enaka.posodobljeni, enaka.nespremenjeni]).toEqual([[], 1]);
+    expect(enaka.opozorila.join(" ")).toContain("Druga omaka");
+    expect(enaka.opozorila.join(" ")).toContain("besedilo koraka");
+    const po = (await p.receptPoId(id))!;
+    const i2 = po.koraki.findIndex((k) => k.kljuc === "XYZ-02");
+    expect(po.koraki[i2].besedilo).toBe(sl);
+    expect(po.sestavine.map((s) => s.korakKljuc ?? null)).toEqual(["XYZ-02", "XYZ-03", null]);
+    expect(po.embalaza.map((e) => [e.korakKljuc, e.kosov ?? null, e.vSkatli ?? null])).toEqual([["XYZ-02", 5, 20], ["XYZ-03", null, null]]);
+    expect(po.prevodi?.en?.koraki?.[i2]?.besedilo).toBe("Fixed packing");
+
+    // Korak je v tabeli izginil: povezava odpade, drugo ostane.
+    const manj = kopija(LISTI);
+    manj.Koraki = manj.Koraki.filter((v) => v[0] !== "XYZ-03");
+    await uvozi(admin, manj, true);
+    const brez = (await p.receptPoId(id))!;
+    expect(brez.sestavine.map((s) => s.korakKljuc ?? null)).toEqual(["XYZ-02", null, null]);
+    expect(brez.embalaza.map((e) => e.korakKljuc ?? null)).toEqual(["XYZ-02", null]);
+    expect(brez.embalaza[0].vSkatli).toBe(20);
+  });
 });

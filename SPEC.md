@@ -311,7 +311,7 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 ## Dopolnilo 3, del U (12. 12. 2026) – uvoz receptov iz tabele MERITVE
 
 - Admin → Uvoz receptov: naložiš XLSX izvoz tabele MERITVE PRIPRAVLJALNICE. »Preveri« pokaže povzetek in ničesar ne zapiše, »Uvozi« zapiše.
-- Uvozijo se vsi izdelki (tudi »v merjenju«). Ponovni uvoz posodobi po Izdelek ID in Korak ID, doda nove, ničesar ne briše (vsaka sprememba recepta je nova verzija).
+- Uvozijo se vsi izdelki (tudi »v merjenju«). Ponovni uvoz posodobi po Izdelek ID in Korak ID, doda nove, ničesar ne briše (vsaka sprememba recepta je nova verzija). Delo iz aplikacije se ohrani: povezave sestavin in embalaže na korake (če korak še obstaja), embalaža, prevodi nespremenjenih besedil in besedilo obstoječega koraka (če se tabela razlikuje, uvoz v povzetku opozori, pri katerem receptu in koraku); nov korak dobi besedilo iz tabele.
 - Recept z istim imenom, ki je že v aplikaciji, se posodobi. Tabela določa sestavine in korake; embalaža, prevodi, vloga, vrsta naloge in ročno dodani koraki ostanejo.
 - Sestavine: g in kg v grame; »kos« z opombo »cca N g« se vpiše v gramih; ostalo v kosih (tortilje, embalaža) gre med pripomočke. Manjkajoča količina je 0 g in je navedena v povzetku.
 - Koraki: »OPUŠČENO« in »Združeno (…)« se ne uvozijo. Vrstni red po »#«, a nikoli pred korakom iz »pred tem končano«. Privzeto čakanje = fiksno, aktivno = sorazmerno.

@@ -81,10 +81,15 @@ export async function uvozi(u: Uporabnik, listi: Listi, zapisi: boolean): Promis
     for (const s of i.sestavine) {
       const su = await surovina(s.ime, s.alergeni);
       const j = stareSestavine.findIndex((x) => mala(x.ime) === mala(su.ime) && !zasedeni.includes(x.kljuc));
-      const kljuc =
-        j >= 0 ? stareSestavine.splice(j, 1)[0].kljuc : kljucIzImena(s.ime, [...zasedeni, ...stareSestavine.map((x) => x.kljuc)]);
+      const stara = j >= 0 ? stareSestavine.splice(j, 1)[0] : null;
+      const kljuc = stara ? stara.kljuc : kljucIzImena(s.ime, [...zasedeni, ...stareSestavine.map((x) => x.kljuc)]);
       zasedeni.push(kljuc);
-      sestavine.push({ kljuc, surovinaId: su.id, ime: su.ime, kolicinaG: s.g, ...(s.skupina ? { skupina: s.skupina } : {}) });
+      const skupina = s.skupina ?? stara?.skupina;
+      sestavine.push({
+        kljuc, surovinaId: su.id, ime: su.ime, kolicinaG: s.g,
+        ...(skupina ? { skupina } : {}),
+        ...(stara?.korakKljuc ? { korakKljuc: stara.korakKljuc } : {}), // povezavo na korak ureja admin v aplikaciji
+      });
     }
 
     const stariKoraki = new Map((stari?.koraki ?? []).map((k) => [k.kljuc, k]));
@@ -93,11 +98,13 @@ export async function uvozi(u: Uporabnik, listi: Listi, zapisi: boolean): Promis
       const s = stariKoraki.get(k.kljuc);
       const minStroja = k.stdCasMin ?? k.cakanjeMin;
       const opremaId = s?.opremaId ?? (k.stroj && minStroja ? await stroj(k.stroj) : null);
+      if (s && s.besedilo !== k.besedilo)
+        povzetek.opozorila.push(`${i.ime}: besedilo koraka ${k.kljuc} se v tabeli razlikuje od aplikacije; ostane besedilo iz aplikacije.`);
       const kktEnaki = s && JSON.stringify(s.kkt) === JSON.stringify(k.kkt);
       koraki.push({
         kljuc: k.kljuc,
         faza: k.faza,
-        besedilo: k.besedilo,
+        besedilo: s ? s.besedilo : k.besedilo, // obstoječi korak: besedilo iz aplikacije (dogovor 20. 12.)
         pogoj: s?.pogoj ?? null,
         timerMin: k.cakanjeMin ?? s?.timerMin ?? null,
         videoUrl: s?.videoUrl ?? null,
@@ -117,6 +124,12 @@ export async function uvozi(u: Uporabnik, listi: Listi, zapisi: boolean): Promis
     }
     // Koraki, ki jih je admin dodal v aplikaciji (nimajo Korak ID), ostanejo na koncu.
     if (zeUvozen) koraki.push(...(stari?.koraki ?? []).filter((k) => !/^[A-Z]{3}-/.test(k.kljuc ?? "")));
+
+    // Povezave na korake veljajo samo, če korak po uvozu še obstaja.
+    const obstaja = new Set(koraki.map((k) => k.kljuc));
+    const veljavna = (k?: string | null) => (k && obstaja.has(k) ? k : null);
+    for (const s of sestavine) if (s.korakKljuc && !veljavna(s.korakKljuc)) delete s.korakKljuc;
+    const embalaza = (stari?.embalaza ?? []).map(({ korakKljuc, ...e }) => ({ ...e, ...(veljavna(korakKljuc) ? { korakKljuc } : {}) }));
 
     // Standardni čas faze samo, če imajo čas vsi aktivni koraki te faze.
     const cas = (faza: Korak["faza"], prej: number) => {
@@ -146,7 +159,7 @@ export async function uvozi(u: Uporabnik, listi: Listi, zapisi: boolean): Promis
       sestavine,
       pripomocki: [...new Set([...i.pripomocki, ...(stari?.pripomocki ?? [])])],
       kktPredZacetkom: stari?.kktPredZacetkom ?? [],
-      embalaza: stari?.embalaza ?? [],
+      embalaza,
       koraki,
       prevodi: {},
     };
