@@ -250,6 +250,37 @@ describe("premor in zaključek", () => {
     expect(await s.aktivnaIzvedba(u, druga)).toBeNull();
   });
 
+  it("zapuščena priprava istega recepta se ob novem začetku prekliče; začeto delo in druga naloga ostaneta", async () => {
+    const p = await podatki();
+    const u = (await p.seznamUporabnikov()).find((x) => x.ime === "Sara")!;
+    const receptId = (await p.seznamReceptov())[0].id;
+    const n = { nacin: "sarze", sarze: 1, kosi: {} } as const;
+    const premor = () => dog(Date.now(), { vrsta: "pavza", tip: "pavza" });
+    const status = async (id: string) => (await p.izvedbaPoId(id))!.status;
+    for (const i of await p.odprteIzvedbeUporabnika(u.id)) await s.zapisiDogodke(u, i.id, [dog(Date.now(), { vrsta: "preklici" })]);
+
+    const ogled = await s.zacniIzvedbo(u, receptId, n);
+    await s.zapisiDogodke(u, ogled, [premor()]);
+    const delo = await s.zacniIzvedbo(u, receptId, n);
+    expect(await status(ogled)).toBe("preklicano");
+    expect((await p.dogodkiIzvedbe(ogled)).map((d) => d.vrsta)).toEqual(["pavza", "preklici"]);
+
+    await s.zapisiDogodke(u, delo, [dog(Date.now(), { vrsta: "zacni_delo" }), premor()]);
+    const nova = await s.zacniIzvedbo(u, receptId, n);
+    expect(await status(delo)).toBe("delo");
+
+    // ista naloga iz plana: po vrnitvi nazaj se začne znova, naloga ostane moja
+    await s.zapisiDogodke(u, nova, [premor()]);
+    const nalogaId = await p.dodajPlanNalogo({ datum: "2031-04-04", receptId, besedilo: null, narocilo: null, opomba: null });
+    const prva = await s.zacniIzvedbo(u, receptId, n, nalogaId);
+    expect(await status(nova)).toBe("priprava");
+    await s.zapisiDogodke(u, prva, [premor()]);
+    const druga = await s.zacniIzvedbo(u, receptId, n, nalogaId);
+    expect(await status(prva)).toBe("preklicano");
+    expect(await status(druga)).toBe("priprava");
+    expect((await p.planNalogaPoId(nalogaId))!.status).toBe("v_delu");
+  });
+
   it("preveri pomočnike in odsotnost v zaključku", () => {
     const v = s.preveriDogodek(dog(1, {
       vrsta: "koncaj", izplenKosi: null, izplenG: 1, komentar: "",

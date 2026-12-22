@@ -136,6 +136,20 @@ export async function aktivnaIzvedba(u: Uporabnik, razenId?: string) {
   return null;
 }
 
+/**
+ * Priprava, zapuščena pred »Začni delo« (odhod z zaslona = premor), se ob novem začetku istega recepta
+ * oziroma iste naloge prekliče; sicer je recept v teku večkrat. Začeto delo in čakanje ostaneta.
+ */
+async function prekliciZapuscenoPripravo(p: Awaited<ReturnType<typeof podatki>>, u: Uporabnik, receptId: string, planNalogaId: string | null) {
+  for (const i of await p.odprteIzvedbeUporabnika(u.id)) {
+    if (i.status !== "priprava" || i.receptId !== receptId || i.planNalogaId !== planNalogaId) continue;
+    const dnevnik = (await p.dogodkiIzvedbe(i.id)).map(vDogodek);
+    if (!stanjeIzDnevnika(i.zacetek, dnevnik).vPavzi) continue;
+    const zapSt = Math.max(...dnevnik.map((d) => d.zapSt)) + 1;
+    await zapisiDogodke(u, i.id, [{ id: randomUUID(), zapSt, vrsta: "preklici", cas: Date.now() }]);
+  }
+}
+
 export async function zacniIzvedbo(
   u: Uporabnik,
   receptId: string,
@@ -148,6 +162,7 @@ export async function zacniIzvedbo(
 
   const aktivna = await aktivnaIzvedba(u);
   if (aktivna) throw new NapakaIzvedbe(B.izvedba.zeAktivna(aktivna.recept?.ime ?? "recept"));
+  await prekliciZapuscenoPripravo(p, u, receptId, planNalogaId);
 
   // Količina, vpisana v planu, velja (naprava je ne more spremeniti).
   const n = planNalogaId ? await p.planNalogaPoId(planNalogaId) : null;

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { besedila } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
 import { zahtevajPrijavo } from "@/lib/seja";
 import { vJeziku } from "@/lib/prevod-streznik";
@@ -12,7 +13,8 @@ import { IzberiKolicino } from "./izberi-kolicino";
 export default async function NovaIzvedba({ params, searchParams }: PageProps<"/izvedba/nova/[receptId]">) {
   const { receptId } = await params;
   const { naloga: nalogaId, k } = await searchParams;
-  await zahtevajPrijavo(`/izvedba/nova/${receptId}`);
+  const u = await zahtevajPrijavo(`/izvedba/nova/${receptId}`);
+  const B = await besedila();
   const p = await podatki();
   const izvirnik = await p.receptPoId(receptId);
   if (!izvirnik || !izvirnik.aktiven) notFound();
@@ -22,6 +24,9 @@ export default async function NovaIzvedba({ params, searchParams }: PageProps<"/
     typeof nalogaId === "string" ? await p.planNalogaPoId(nalogaId) : null;
   const izPlana = naloga && naloga.receptId === receptId ? naloga : null;
   const zadnja = await p.zadnjaIzvedbaRecepta(receptId);
+  // Ta recept (ta naloga) že teče: ponudi nadaljevanje, da se ne začne še enkrat.
+  const vTeku = (await p.odprteIzvedbeUporabnika(u.id)).filter((i) => i.receptId === receptId && i.planNalogaId === (izPlana?.id ?? null));
+  const ura = new Intl.DateTimeFormat("sl-SI", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "numeric", timeZone: "Europe/Ljubljana" });
   // Količina, izbrana na strani recepta; neveljavna se prezre (izberi-kolicino.tsx jo preveri).
   let izbrana: NarociloKolicine | null = null;
   try {
@@ -41,6 +46,20 @@ export default async function NovaIzvedba({ params, searchParams }: PageProps<"/
         </Link>
         <h1 className="text-2xl font-bold">{recept.ime}</h1>
       </header>
+      {vTeku.map((i) => (
+        <Link
+          key={i.id}
+          href={`/izvedba/${i.id}`}
+          className="flex min-h-14 items-center justify-between gap-3 rounded-xl border-2 border-green-800 bg-green-50 px-4 text-lg active:bg-green-100"
+        >
+          <span>
+            {B.plan.vTeku} · {ura.format(i.zacetek)}
+          </span>
+          <span className="flex items-center gap-1 font-bold text-green-900">
+            {B.izvedba.nadaljujIzvedbo} <ChevronRight size={24} aria-hidden />
+          </span>
+        </Link>
+      ))}
       <IzberiKolicino
         recept={recept}
         predlog={izPlana?.narocilo ?? izbrana ?? zadnja?.narocilo ?? null}
