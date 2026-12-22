@@ -26,13 +26,11 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 
 ## Kateri model
 
-- **Večja naloga** (nova funkcija, več korakov, sprememba baze): glavni pogovor je Opus. Naredi `PLAN.md`, odloči o bazi in strukturi, korake da pomočniku `izvajalec` (Sonnet; če ga ni, orodje Agent z `model: "sonnet"`) in pred naslednjim korakom pregleda njegove spremembe in teste.
-- **Manjši popravek**: glavni pogovor je Sonnet, medium (`.claude/settings.json`), brez pomočnikov. Če se zatakne (isti preizkus ali napaka dvakrat ne uspe), pokliče pomočnika Opus (orodje Agent, `model: "opus"`, `effort: "medium"`).
+- **Večja naloga** (nova funkcija, več korakov, sprememba baze): glavni pogovor je Opus. Naredi `PLAN.md`, odloči o bazi in strukturi, korake izvede sam in po vsakem preveri teste.
+- **Manjši popravek**: glavni pogovor je Sonnet, medium (`.claude/settings.json`). Če se zatakne (isti preizkus ali napaka dvakrat ne uspe), to pove Jaku in predlaga nov pogovor z Opusom.
 - Če teče Sonnet, naloga pa je večja, to povej Jaku, preden začneš (model pogovora izbere on).
-- Pomočnik dobi samo **velik korak** (več datotek ali več kot približno 15 klicev orodij); večjo nalogo razdeli na 2–3 take korake, ne na več majhnih. Korak v eni ali dveh datotekah naredi glavni pogovor sam (vsak pomočnik najprej prebere približno 90.000 tokenov navodil).
 - Nova tema = nov pogovor. Ko Jaka sredi pogovora odpre drugo temo, mu predlagaj nov pogovor in povej, ali naj bo Sonnet (privzeto) ali Opus.
-- Za zagon pomočnikov ni treba spraševati: to je Jakova izrecna zahteva. Pomočniki ne objavljajo in ne spreminjajo prave baze.
-- Pomočniku napiši vse, kar mora vedeti (naloga, datoteke, pravila kode, kaj je že poskušeno); njegovo delo preveri sam.
+- **Brez pomočnikov**: ne zaganjaj podagentov (`izvajalec`, Agent z drugim modelom), razen če Jaka to izrecno zahteva. Samo zagon pomočnika stane približno 100.000 žetonov (meritev 21. 12. 2026), vse delo opravi glavni pogovor sam.
 
 ## Kaj sproti beležiš
 
@@ -52,8 +50,8 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 
 ## Pravila kode
 
-- Do baze samo prek `src/lib/podatki/` in samo na strežniku (pravice se preverijo na enem mestu). Vsaka sprememba gre v obe izvedbi: `lokalno/` (SQLite) in `postgres/`, s skupnim testom v `pogodba.ts` (lokalno in na spletu mora delati enako).
-- Sprememba baze = **nova** datoteka v `supabase/migrations/` in ista sprememba v `lokalno/shema.ts`. Obstoječih migracij ne spreminjaj (na Supabase so že zagnane).
+- Do baze samo prek `src/lib/podatki/` in samo na strežniku (pravice se preverijo na enem mestu). Izvedba je ena: `postgres/`. Lokalno in v testih teče na PGlite (Postgres v pomnilniku), na spletu na Supabase; skupen test je v `pogodba.ts`. Več vpisov, ki sodijo skupaj, gre v `vTransakciji`.
+- Sprememba baze = samo **nova** datoteka v `supabase/migrations/` (lokalna baza jo zažene sama). Obstoječih migracij ne spreminjaj (na Supabase so že zagnane).
 - Nevarne spremembe baze (brisanje, preimenovanje ali spreminjanje obstoječih podatkov) samo po Jakovem izrecnem OK in po varnostni kopiji.
 - Besedila vmesnika v `src/lib/besedila.ts` (sl) in `src/lib/besedila-en.ts` (en), ne neposredno v zaslone.
 - Vsako iskanje po seznamu uporablja `IskalnoPolje` in `isci` iz `src/lib/iskanje.ts`; svojega filtriranja z `includes` ne piši.
@@ -165,13 +163,13 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 18. 12. 2026 | Vse do zdaj v živi aplikaciji je bilo testiranje: reset na svežo. Izbrisani plan, osnutki, zaloge, izvedbe (z meritvami iz aplikacije), cilji, zaprtja; ostanejo recepti, surovine, kupci, oprema, vloge, uporabniki, nastavitve, fiksne naloge in uvožene meritve (`uvoz_meritve`). Kopija v shemah `kopija_20261218` in `kopija_20261218b` na Supabase (Free nima varnostnih kopij). |
 | 19. 12. 2026 | Gumb »Javi težavo« vidijo vsi prijavljeni, neprijavljeni ne. Svoj gumb v aplikaciji; komentarji na Vercelu in zunanja storitev so zavrnjeni. Claude težave bere z `/tezave`. |
 | 19. 12. 2026 | »Javi težavo«: jeziček na sredini desnega roba, izklop v Admin → Nastavitve (zapisi ostanejo). Migracije se na Supabase zaganjajo z `supabase db query --file`, nikoli z `db push`. |
-| 19. 12. 2026 | Modeli: večje naloge vodi Opus (načrt, baza, pregled), korake izvaja Sonnet kot pomočnik. Manjše popravke še naprej dela Sonnet sam. |
+| 19. 12. 2026 | Modeli: večje naloge vodi Opus (načrt, baza, pregled), korake izvaja Sonnet kot pomočnik. Manjše popravke še naprej dela Sonnet sam. (zamenjano, 21. 12. 2026) |
 | 20. 12. 2026 | Ob startu so v aplikaciji samo funkcije, ki jih res rabimo (MVP); ostalo se skrije, koda in podatki ostanejo. Obseg je v `PLAN.md`. |
 | 20. 12. 2026 | Nabavni seznam in vse, kar potrebuje samodejni plan dela, je v MVP. Seznam gre po mailu takoj, ko je plan za naslednji teden narejen. |
 | 20. 12. 2026 | Oprema ostane vidna v Adminu: plan iz nje računa ozka grla. Naslov, zadeva, pozdrav in podpis maila nabavi se urejajo v Admin → Nastavitve. |
 | 20. 12. 2026 | Prevod receptov v angleščino naredi vgrajeni prevajalnik Chroma na računalniku admina in se shrani; brez AI storitve in brez ključa. |
 | 20. 12. 2026 | Recepti so v zložljivih skupinah po kategoriji; iskanje gre čez vse skupine. |
-| 20. 12. 2026 | Modeli: pomočniki dobijo samo velike korake; majhne naloge dela Sonnet sam v novem pogovoru; nova tema = nov pogovor. Dopolni odločitev z 19. 12. |
+| 20. 12. 2026 | Modeli: pomočniki dobijo samo velike korake; majhne naloge dela Sonnet sam v novem pogovoru; nova tema = nov pogovor. Dopolni odločitev z 19. 12. (pomočniki zamenjani, 21. 12. 2026) |
 | 20. 12. 2026 | Claude ne zaganja ločenih sej (Jaka, 17. 12.); nov pogovor za novo temo odpre Jaka sam. |
 | 20. 12. 2026 | `/tezave`: najprej se pregledajo vse odprte težave in Claude sam presodi vrstni red (nekatere se rešijo že z drugo); popravlja se po eno, po vsakem popravku se preostale ponovno presodijo. Zamenja »ena težava naenkrat« spodaj. |
 | 20. 12. 2026 | `/tezave`: vedno ena težava naenkrat (zamenjano, 20. 12. 2026); težava se označi kot rešena takoj, ko je popravek objavljen na `main`, brez čakanja na Jakovo potrditev (če ne deluje, jo Jaka javi znova). |
@@ -192,4 +190,14 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 21. 12. 2026 | `/tezave` dela samostojno: vrstni red, manjše popravke brez baze, objavo na `main` in označitev rešenih naredi brez vprašanja; spremembe baze, podatkov, večje funkcije in nejasne težave zbere v končni povzetek. Težave, ki po presoji ni napaka, ne zapre sam (zapre jo Jaka). Dopolni odločitve z 20. 12. |
 | 21. 12. 2026 | Zaslon »Začetek priprave«: kjer se količina izbira, so pod izbiro vidne sestavine za izbrano količino (kot na strani recepta); pri količini iz plana jih ni. Zamenja stavek v `SPEC.md`, da seznama sestavin na tem zaslonu ni. Tanja ima pravico »ureja recepte« (za popravke besedila med delom). |
 | 21. 12. 2026 | Izplen končane naloge se lahko popravi za nazaj (gumb »Popravi izplen« v planu dela): sme oseba, ki je nalogo naredila, in admin, brez časovne omejitve. Popravek je nov vnos v dnevniku izvedbe (stari ostane); izplen, zaloga in strošek serije (nov posnetek) se preračunajo; čas in koraki ostanejo. Zamenja »končana naloga: samo admin« samo pri izplenu; »Razveljavi« ostane samo admin. |
-| 21. 12. 2026 | Povratna zanka: aplikacija sama zapiše zrušitve zaslona v tabelo `napake` (brez prijave nič), `/tezave` jih bere skupaj z javljenimi težavami; bere ga Jaka ročno (ukaz), ne samodejno po urniku. Poslovni pregled podatkov (časi, odpisi, zaloga) šele po nekaj tednih podatkov (`PLAN.md`, KASNEJE). |
+| 21. 12. 2026 | Povratna zanka: aplikacija sama zapiše zrušitve zaslona v tabelo `napake` (brez prijave nič), `/tezave` jih bere skupaj z javljenimi težavami; bere ga Jaka ročno (ukaz), ne samodejno po urniku (zamenjano, 22. 12. 2026). Poslovni pregled podatkov (časi, odpisi, zaloga) šele po nekaj tednih podatkov (`PLAN.md`, KASNEJE). |
+| 21. 12. 2026 | Brez pomočnikov (podagentov): zagon enega stane približno 100.000 žetonov, razlika med stopnjami učinka pa je pri majhni nalogi pod 1 % (meritev 21. 12.). Večje naloge vodi in izvede Opus sam, manjše Sonnet medium; ko se Sonnet zatakne, predlaga nov pogovor z Opusom. Zamenja pomočnike iz odločitev z 12., 19. in 20. 12. |
+| 22. 12. 2026 | `/tezave` se zažene samodejno: opravilo po urniku v Claude aplikaciji, pon–pet ob 15:00 (po izmeni), Sonnet. Najprej samo prešteje težave in zrušitve, nove od zadnjega pregleda; če jih ni, se konča. Zamujen zagon teče samo še isti dan, sicer se preskoči (popravki ne gredo v živo med izmeno). Obvestilo ob vsaki težavi in GitHub so zavrnjeni. Zamenja »ročno« iz 21. 12. |
+| 22. 12. 2026 | Ena podatkovna plast: SQLite je odstranjen, lokalno teče isti Postgres (PGlite) kot na spletu. |
+| 22. 12. 2026 | Prijava: po 5 napačnih poskusih zaklep 1 minuto, nato dvakrat dlje do 15 minut; nov PIN odjavi druge naprave. Testna PIN-a ostaneta za testiranje. |
+| 22. 12. 2026 | Plan se osveži samo, ko se kaj spremeni (kratek podpis stanja vsakih 10 s), in vsakih 5 minut. |
+| 22. 12. 2026 | Po novem štetju se osnutek plana ne sestavi sam; zaslon opozori in ponudi »Sestavi znova«. |
+| 22. 12. 2026 | Ponovni uvoz receptov: besedilo in povezave iz aplikacije imajo prednost pred tabelo. |
+| 22. 12. 2026 | Varnostna kopija žive baze je skripta na Jakovem računalniku (`npm run kopija`), dnevno ob 14.30; plačljivega paketa Supabase zaenkrat ne kupimo. |
+| 22. 12. 2026 | Testi tečejo na GitHubu ob vsakem push; `/tezave` pred objavo počaka nanje. |
+| 22. 12. 2026 | Popravke po pregledu celega projekta je po Jakovem naročilu delal vsak nov Sonnet v svojem pogovoru, vodil jih je en pogovor; to velja za to nalogo, splošno pravilo o ločenih sejah ostane. |

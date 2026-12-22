@@ -1,7 +1,7 @@
 # Načrt: start v kuhinji (MVP)
 
 > Prejšnji načrt (gumb »Javi težavo«) je končan; ostane v zgodovini gita.
-> En korak = ena naloga. Opus vodi in pregleda, korake s kodo izvede pomočnik `izvajalec`. Stanje: potrjen (Jaka, 20. 12. 2026); koraka 1 in 4 čakata na Jakove podatke.
+> En korak = ena naloga. Opus vodi in izvede korake sam (pomočnik `izvajalec` je opuščen od 21. 12. 2026, glej `CLAUDE.md`). Stanje: potrjen (Jaka, 20. 12. 2026); koraka 1 in 4 čakata na Jakove podatke.
 
 **Kaj je ta app:** zaposlenemu v pripravljalnici pokaže, kaj mora danes narediti in kako, vodja pa iz zaloge dobi plan za naslednji teden in nabavni seznam.
 
@@ -37,17 +37,18 @@ Skrito = ni gumba. Koda, podatki in naslovi strani ostanejo.
 
 ## Koraki
 
-### 0. Zasebni repozitorij
+### 0. Zasebni repozitorij (opuščeno 21. 12. 2026)
+Jaka je odločil, da repozitorij ostane javen (`CLAUDE.md`, dnevnik odločitev). V repozitoriju je samo koda; vsebina receptov in normativov vanj ne spada.
 - [x] Mateju poslana prošnja (20. 12. 2026).
-- [ ] Matej preklopi; preveri z `gh repo view --json visibility`. Do takrat v repozitorij ne gre nič o receptih in dostopih.
+- [~] Opuščeno (Matej ne preklaplja). Prvotno: Matej preklopi; preveri z `gh repo view --json visibility`. Do takrat v repozitorij ne gre nič o receptih in dostopih.
 
 ### 1. Embalaža in teže (podatki)
-Živa baza (branje, 20. 12. 2026): 61 od 65 receptov nima vpisane embalaže. Izdelek brez embalaže se ne šteje, nima ciljne zaloge in ga samodejni plan ne vidi. Zato je to prvi pogoj za plan.
+Živa baza (branje, 20. 12. 2026): 61 od 65 receptov ni imelo vpisane embalaže; stanje 22. 12. 2026: embalažo imajo vsi aktivni recepti (61), vendar ima 13 receptov še vedno težo embalaže 1 g. Izdelek brez embalaže se ne šteje, nima ciljne zaloge in ga samodejni plan ne vidi. Zato je to prvi pogoj za plan.
 Nesmiselna količina polpetov ima isti izvor: vrečka ima namesto neznane teže vpisan 1 g (batch 40.760 g : 1 g = 40.760 vrečk). Izračun v kodi je pravilen.
 - [x] Claude prebere živo bazo in pripravi tabelo (`lokalni-podatki/teze-embalaze.xlsx`, ni v gitu): 16 tež ni znanih, 21 je ocen, 33 je znanih.
-- [ ] Jaka izpolni list »Izpolni« in preleti »Samo preleti«.
-- [ ] Varnostna kopija → Jakov OK → vnos kot nova verzija recepta.
-- [ ] Preveri: vsak izdelek je v »Ciljna zaloga«, v planu ni nobene nesmiselne količine.
+- [x] Embalaža je vpisana pri vseh aktivnih receptih (22. 12. 2026, branje žive baze).
+- [ ] Jaka popravi težo embalaže pri 13 receptih, ki imajo še 1 g (pregled recepta, okno »Embalaža«; po potrebi iz `teze-embalaze.xlsx`).
+- [ ] Preveri: vsak izdelek je v »Ciljna zaloga« (zdaj samo 5 ciljnih zalog), v planu ni nobene nesmiselne količine.
 
 ### 2. Skrij, česar ob startu ne rabimo (koda)
 - [x] `src/app/(app)/navigacija.tsx`: brez Izdaje in Rezultatov. `src/app/(app)/admin/page.tsx`: brez Cenikov, Prometa in Uvoza.
@@ -216,7 +217,7 @@ Odločitve (Jaka, 21. 12. 2026, 2. krog):
 - Vse kartice skupine na isti dan dobi **ista oseba** (oseba sprožilne naloge).
 - Velja samo za samodejni plan (osnutek »Naslednji teden« in predlogi po štetju), ne za ročno dodajanje.
 
-Načrt (vodi Opus, koraka izvede `izvajalec`):
+Načrt (vodi in izvede Opus; pomočnik `izvajalec` opuščen 21. 12. 2026):
 - [x] **S1 Baza in vnos.** Migracija 035: `recepti.skupina text` (prazno = brez skupine), isto v `lokalno/shema.ts`. Polje po isti poti kot `najzgodnejeDan` (tipi, lokalno, postgres, `pogodba.ts`, obrazec, urejanje, pregled recepta). Nastavitev `mejaSkupineDni` (JSON v `nastavitve`, brez migracije) v sklopu Plan dela. Besedila sl in en.
 - [x] **S2 Osnutek.** Po razporeditvi: za vsak dan, kjer je (nova ali obstoječa nedokončana) naloga recepta iz skupine, dodaj druge recepte skupine po pravilu zgoraj. Preskoči recept, ki je ta teden že v planu ali je na ta dan že v osnutku. Kartice skupine so v osnutku zaporedoma. Čas skupine v pregledu osnutka (ure oseb) po pravilu zgoraj. Test v `osnutek.test.ts`.
 - [ ] Preizkusi, ogled (375/768/1024, sl in en), migracija na Supabase po kopiji in OK, objava, težava rešena.
