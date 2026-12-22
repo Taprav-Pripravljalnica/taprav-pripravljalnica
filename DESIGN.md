@@ -82,6 +82,7 @@ Uporabi Tailwind `text-lg` za besedilo, `text-xl` za podnaslov, `text-2xl` za na
 ## Vedno
 
 - Vzorci iz znanih aplikacij da, če so vidni: trak »V teku« (Spotify), okno od spodaj, iskanje, ki odpusti napako. Ne: poteg s prstom ali dolg pritisk za dejanje (z mokro roko se sproži po nesreči, skritega nihče ne najde), dotik kamorkoli za »naprej«, točke, lestvice in všečki (pokvarijo meritve časov).
+- Dejanje, ki se ga da preprosto vrniti, se naredi takoj in ponudi »Razveljavi« v temnem traku nad spodnjo vrstico (`TrakRazveljavi`, 8 s); okno »Da/Ne« samo, kjer razveljavitev ni preprosta (začetek recepta, izdaja).
 - Glavni gumb med delom (`GlavniGumb`) in potrditev v planu ob pritisku kratko zavibrirata (`odziv` v `src/lib/alarm.ts`); iPhone vibracije ne podpira.
 
 - Obrobe ob fokusu nikoli ne odstrani brez nadomestne.
