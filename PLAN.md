@@ -230,6 +230,27 @@ Ne zdaj: popust skupine pri strošku dela in maržah (tam ostane čas vsakega re
 ### Ne zdaj
 Gumb za dvojni batch (nadomesti ga izdelava po potrebi), samodejni izračun porabe iz štetij, škatle na nabavnem seznamu, škatle na skritih zaslonih (Izdaja, Promet, Ceniki).
 
+## UI/UX po uporabi (22. 12. 2026)
+
+> Stanje: vrstni red potrjen (Jaka, 22. 12. 2026). Vsak predlog teče v svojem pogovoru in na svoji veji; naslednji se začne, ko je prejšnji na `main`.
+
+**Zakaj (branje žive baze, 22. 12. 2026):** večina zaključenih izvedb ima izplen točno enak planu, ker je izplen ob zaključku vnaprej izpolnjen; iz izplena nastane zaloga in iz nje samodejni plan. Preklicane izvedbe so bile odprte po več ur. Do začetka dela vodijo trije skoraj enaki zasloni.
+
+### 1. Izplen se vpiše, ne prepiše plana (Sonnet)
+- [ ] Ob zaključku je izplen prazen, plan je samo siv namig; »Končaj« se odklene šele, ko je izplen vpisan (preveri tudi strežnik).
+- [ ] ✓ pri nalogi z receptom v planu odpre okno za izplen.
+- [ ] V polje izplena se lahko vpiše račun (npr. 17*5 = 85), brez kalkulatorja.
+- [ ] Preveri vzrok izvedb z izplenom 0 %.
+
+### 2. Iz recepta v delo z enim pritiskom (čaka odgovor)
+Količina se izbere na receptu, »Začni« odpre pripravo, priprava je prvi korak z »Naprej«. Odprto: ali se čas priprave še meri posebej (spremeni odločitev s 16. 12.: »dva zaslona ostaneta«).
+
+### 3. Pozabljen odprt recept (čaka odgovor)
+Odprto: ali se čas ustavi takoj ob odhodu iz aplikacije ali aplikacija vpraša ob vrnitvi (»Si ves čas delal?«, čas se ustavi ob zadnjem pritisku, ki ga zabeleži strežnik).
+
+### Ne zdaj (odločitev Jaka, posebej)
+Sestavine v kosih (sprememba baze), označen predlagan batch, čiščenje kot pavšal (izračun stroškov).
+
 ## KASNEJE
 
 - Poslovni pregled (`/pregled`): Claude ročno prebere odstopanja časov, odpise »Drugo« in zalogo ter predlaga popravke receptov in plana; samo bere. Smiselno šele, ko je v aplikaciji nekaj tednov podatkov po resetu 18. 12. 2026 (zapisano 21. 12. 2026, Jaka je pri povratni zanki izbral obe smeri).

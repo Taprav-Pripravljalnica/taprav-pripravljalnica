@@ -19,7 +19,7 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 2. Pred spremembo kode povej v 3–5 alinejah, kaj boš spremenil (**tudi v bazi**), in počakaj na Jakov »OK«. Izjema: `/tezave` manjše popravke brez baze naredi in objavi sam (glej skill).
 3. En korak naenkrat. Nič obstoječega ne podiraj.
 4. Jaka ni programer: piši slovensko, kratko, brez žargona. Kar lahko narediš sam, naredi sam. To velja tudi za Supabase in Vercel (migracije, urniki, ponovna objava): naredi v brskalniku (Claude in Chrome, tam je Jaka prijavljen), ne daj mu navodil. Nevarne spremembe baze še vedno samo z OK in kopijo. Gesel, ključev in skrivnosti Claude ne vpisuje: za to pripravi skripto, ki jih da v odložišče, da Jaka samo prilepi. Preden napišeš, da dostopa ni, preveri (ekipe v Vercelu, vabila v Gmailu). Če je potreben programer, sporočilo sam pripravi in ga po Jakovem OK pošlji iz Outlooka; ne daj mu besedila, da ga posreduje.
-5. Naloga teče v pogovoru, v katerem jo je Jaka dal; Claude sam ne zaganja ločenih sej (nov pogovor za novo temo odpre Jaka). Vsaka naloga dobi svojo vejo in ločeno delovno kopijo (nikoli ne delaj naravnost na `main`). Po preizkusih (glej »Preverjanje pred 'narejeno'«) vejo sam pošlji na GitHub in Jaku daj povezavo do predogleda; če predogled ni dostopen, spremembo pokaži lokalno. Na `main` (Vercel objavi v živo) gre šele po Jakovem »OK«. Če kakšen preizkus ne uspe, ne objavi. Predogled uporablja isto bazo kot prava aplikacija. Če je v spremembi nova migracija, mora biti zagnana na Supabase **pred** preizkusom in objavo; dokler je spletna verzija samo testna, povej, katero je treba zagnati, ko gre v pravo uporabo, pa počakaj na potrditev.
+5. Vsako novo delo Claude sam zažene v novem pogovoru (seji) z najprimernejšim modelom (glej »Kateri model«). Vsaka naloga dobi svojo vejo in ločeno delovno kopijo (nikoli ne delaj naravnost na `main`). Po preizkusih (glej »Preverjanje pred 'narejeno'«) vejo sam pošlji na GitHub in Jaku daj povezavo do predogleda; če predogled ni dostopen, spremembo pokaži lokalno. Na `main` (Vercel objavi v živo) gre šele po Jakovem »OK«. Če kakšen preizkus ne uspe, ne objavi. Predogled uporablja isto bazo kot prava aplikacija. Če je v spremembi nova migracija, mora biti zagnana na Supabase **pred** preizkusom in objavo; dokler je spletna verzija samo testna, povej, katero je treba zagnati, ko gre v pravo uporabo, pa počakaj na potrditev.
 6. Na koncu povej, kako Jaka spremembo preizkusi, in kaj ni bilo preverjeno.
 7. Če navodilo v teh datotekah nasprotuje nalogi, se ustavi in vprašaj (ne izbiraj sam).
 8. Brez nove knjižnice brez vprašanja (vsaka je nekaj, kar je treba vzdrževati).
@@ -29,7 +29,7 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 - **Večja naloga** (nova funkcija, več korakov, sprememba baze): glavni pogovor je Opus. Naredi `PLAN.md`, odloči o bazi in strukturi, korake izvede sam in po vsakem preveri teste.
 - **Manjši popravek**: glavni pogovor je Sonnet, medium (`.claude/settings.json`). Če se zatakne (isti preizkus ali napaka dvakrat ne uspe), to pove Jaku in predlaga nov pogovor z Opusom.
 - Če teče Sonnet, naloga pa je večja, to povej Jaku, preden začneš (model pogovora izbere on).
-- Nova tema = nov pogovor. Ko Jaka sredi pogovora odpre drugo temo, mu predlagaj nov pogovor in povej, ali naj bo Sonnet (privzeto) ali Opus.
+- Nova tema = nov pogovor: Claude ga zažene sam, z modelom po pravilih zgoraj (manjši popravek Sonnet medium, večja naloga Opus).
 - **Brez pomočnikov**: ne zaganjaj podagentov (`izvajalec`, Agent z drugim modelom), razen če Jaka to izrecno zahteva. Samo zagon pomočnika stane približno 100.000 žetonov (meritev 21. 12. 2026), vse delo opravi glavni pogovor sam.
 
 ## Kaj sproti beležiš
@@ -170,7 +170,7 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 20. 12. 2026 | Prevod receptov v angleščino naredi vgrajeni prevajalnik Chroma na računalniku admina in se shrani; brez AI storitve in brez ključa. |
 | 20. 12. 2026 | Recepti so v zložljivih skupinah po kategoriji; iskanje gre čez vse skupine. |
 | 20. 12. 2026 | Modeli: pomočniki dobijo samo velike korake; majhne naloge dela Sonnet sam v novem pogovoru; nova tema = nov pogovor. Dopolni odločitev z 19. 12. (pomočniki zamenjani, 21. 12. 2026) |
-| 20. 12. 2026 | Claude ne zaganja ločenih sej (Jaka, 17. 12.); nov pogovor za novo temo odpre Jaka sam. |
+| 20. 12. 2026 | Claude ne zaganja ločenih sej (Jaka, 17. 12.); nov pogovor za novo temo odpre Jaka sam. (zamenjano, 22. 12. 2026) |
 | 20. 12. 2026 | `/tezave`: najprej se pregledajo vse odprte težave in Claude sam presodi vrstni red (nekatere se rešijo že z drugo); popravlja se po eno, po vsakem popravku se preostale ponovno presodijo. Zamenja »ena težava naenkrat« spodaj. |
 | 20. 12. 2026 | `/tezave`: vedno ena težava naenkrat (zamenjano, 20. 12. 2026); težava se označi kot rešena takoj, ko je popravek objavljen na `main`, brez čakanja na Jakovo potrditev (če ne deluje, jo Jaka javi znova). |
 | 20. 12. 2026 | Manjše spremembe zaslona brez baze (npr. popravki iz `/tezave`) gredo po preizkusih takoj na `main`, brez Jakove potrditve. Sprememba baze, večja nova funkcija in nevarne spremembe še vedno samo po OK. Dopolni odločitev z 16. 12. |
@@ -200,4 +200,6 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 22. 12. 2026 | Ponovni uvoz receptov: besedilo in povezave iz aplikacije imajo prednost pred tabelo. |
 | 22. 12. 2026 | Varnostna kopija žive baze je skripta na Jakovem računalniku (`npm run kopija`), dnevno ob 14.30; plačljivega paketa Supabase zaenkrat ne kupimo. |
 | 22. 12. 2026 | Testi tečejo na GitHubu ob vsakem push; `/tezave` pred objavo počaka nanje. |
-| 22. 12. 2026 | Popravke po pregledu celega projekta je po Jakovem naročilu delal vsak nov Sonnet v svojem pogovoru, vodil jih je en pogovor; to velja za to nalogo, splošno pravilo o ločenih sejah ostane. |
+| 22. 12. 2026 | Popravke po pregledu celega projekta je po Jakovem naročilu delal vsak nov Sonnet v svojem pogovoru, vodil jih je en pogovor; to velja za to nalogo, splošno pravilo o ločenih sejah ostane. (splošno pravilo zamenjano, 22. 12. 2026) |
+| 22. 12. 2026 | Vsako novo delo Claude sam zažene v novem pogovoru (seji) z najprimernejšim modelom: manjši popravek Sonnet medium, večja naloga Opus. Zamenja odločitev z 20. 12. (»Claude ne zaganja ločenih sej«). |
+| 22. 12. 2026 | UI/UX po uporabi: vrstni red izplen → začetek dela z enim pritiskom → pozabljen odprt recept (`PLAN.md`). |
