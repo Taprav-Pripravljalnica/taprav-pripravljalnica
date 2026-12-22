@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 
 const CELA_MS = 5 * 60_000;
@@ -8,12 +8,17 @@ const CELA_MS = 5 * 60_000;
 /**
  * Vsakih nekaj sekund vpraša za kratek podpis stanja plana in osveži zaslon samo, če se je spremenil
  * (da vsi takoj vidijo, kdo je kaj prevzel). Cela stran se osveži tudi vsakih 5 minut in ob spremembi
- * datuma (opozorila so odvisna od ure). Skrit zavihek ne sprašuje; ob vrnitvi takoj preveri.
+ * datuma (opozorila so odvisna od ure). Primerja s podpisom, s katerim je bila stran izrisana, zato stara
+ * stran (npr. po »nazaj«) ne ostane. Skrit zavihek ne sprašuje; ob vrnitvi takoj preveri.
  */
-export function Osvezevalec({ sekund = 10 }: { sekund?: number }) {
+export function Osvezevalec({ podpis: izris, sekund = 10 }: { podpis: string; sekund?: number }) {
   const router = useRouter();
+  // podpis stanja, ki ga kaže trenutni zaslon (pride s strežnika skupaj s stranjo)
+  const kazano = useRef(izris);
   useEffect(() => {
-    let podpis: string | null = null;
+    kazano.current = izris;
+  }, [izris]);
+  useEffect(() => {
     let zadnja = Date.now();
     let dan = new Date().toDateString();
     let tece = false;
@@ -30,8 +35,8 @@ export function Osvezevalec({ sekund = 10 }: { sekund?: number }) {
         const odg = await fetch(`/api/plan-podpis${od ? `?od=${encodeURIComponent(od)}` : ""}`, { cache: "no-store" });
         if (!odg.ok) return;
         const novi = await odg.text();
-        const spremenjen = podpis !== null && novi !== podpis;
-        podpis = novi;
+        // 5 s zadržek: dokler osvežitev teče, se ne sproži še ena
+        const spremenjen = novi !== kazano.current && Date.now() - zadnja > 5000;
         if (spremenjen || Date.now() - zadnja > CELA_MS || new Date().toDateString() !== dan) osvezi();
       } catch {
         // brez povezave: poskusi naslednjič

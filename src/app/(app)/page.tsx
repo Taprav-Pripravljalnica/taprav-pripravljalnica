@@ -29,6 +29,8 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
   const ned = dodajDni(pon, 6);
   const jeTaTeden = pon === zacetekTedna(dan);
   await zagotoviFiksne(u, pon, ned, dan);
+  // Podpis stanja PRED branjem podatkov: če se kaj spremeni med branjem, bo osvežitev kvečjemu odvečna, zaslon pa nikoli star.
+  const podpis = await p.podpisPlana(veljavenDatum(od) ? od : dan);
   // Neodvisna branja hkrati. Neopravljene naloge iz prejšnjih dni (zadnjih 30) so v tem tednu na vrhu kot »nujno«.
   const [naloge, zamujeneVse, uporabnikiVsi, nastavitve, zaprtja, opozorila, fiksne] = await Promise.all([
     p.planNaloge(pon, ned).then((x) => zLastniki(x)),
@@ -126,7 +128,7 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
 
   return (
     <section className="mx-auto flex w-full max-w-3xl flex-col gap-4 lg:max-w-none">
-      <Osvezevalec />
+      <Osvezevalec podpis={podpis} />
       {!u && (
         <p className="flex items-center gap-3 rounded-xl bg-amber-100 p-4 text-lg font-semibold text-amber-900">
           <Eye size={28} className="shrink-0" /> {B.ogled.pasica}
