@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { stanjeIzDnevnika, type Dogodek, type DogodekVsebina } from "@/lib/izvedba";
+import { kajPoslati, lahkoPocistim } from "@/lib/izvedba-posiljanje";
 import { posljiDogodke } from "../akcije";
 
 // Stanje izvedbe na napravi. Vsak dogodek se najprej shrani v napravo
@@ -21,6 +22,16 @@ function novId(): string {
   b[8] = (b[8] & 0x3f) | 0x80;
   const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+/** Poln prostor ali zasebni način ne smeta ustaviti dela: dogodki so tudi v pomnilniku in na strežniku. */
+function shrani(kljuc: string, s: Shranjeno) {
+  try {
+    if (lahkoPocistim(s.dnevnik, s.poslani)) localStorage.removeItem(kljuc);
+    else localStorage.setItem(kljuc, JSON.stringify(s));
+  } catch {
+    /* naprej brez shranjevanja na napravo */
+  }
 }
 
 function preberi(kljuc: string): Shranjeno | null {
@@ -51,37 +62,64 @@ export function useIzvedba(izvedbaId: string, zacetek: number, streznikDnevnik: 
   const ref = useRef(shranjeno);
   useEffect(() => {
     ref.current = shranjeno;
-    localStorage.setItem(kljuc, JSON.stringify(shranjeno));
+    shrani(kljuc, shranjeno);
   }, [kljuc, shranjeno]);
+
+  // Stare končane ali preklicane izvedbe, ki jih ima strežnik v celoti, se počistijo.
+  useEffect(() => {
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (!k?.startsWith("izvedba:") || k === kljuc) continue;
+        const o = preberi(k);
+        if (o && Array.isArray(o.dnevnik) && Array.isArray(o.poslani) && lahkoPocistim(o.dnevnik, o.poslani)) localStorage.removeItem(k);
+      }
+    } catch {
+      /* ni dostopa do shrambe */
+    }
+  }, [kljuc]);
 
   // --- Pošiljanje -------------------------------------------------------------
   const [povezava, setPovezava] = useState(true);
   const posiljam = useRef(false);
+  // Pošiljka, ki jo je strežnik zavrnil: sporočilo in podpis (seznam id-jev); ne ponavlja se do pritiska ali novega dogodka.
+  const [zavrnjeno, setZavrnjeno] = useState<{ napaka: string; podpis: string } | null>(null);
+  const zavrnjenoRef = useRef<string | null>(null);
 
-  const poslji = useCallback(async () => {
-    if (posiljam.current) return;
-    const neposlani = ref.current.dnevnik.filter((d) => !ref.current.poslani.includes(d.id));
-    if (!neposlani.length) return;
-    posiljam.current = true;
-    try {
-      const r = await posljiDogodke(izvedbaId, neposlani);
-      if (r.ok) {
-        setShranjeno((s) => ({ ...s, poslani: [...s.poslani, ...neposlani.map((d) => d.id)] }));
+  const poslji = useCallback(
+    async (naSilo = false) => {
+      if (posiljam.current) return;
+      const { neposlani, podpis } = kajPoslati(ref.current.dnevnik, ref.current.poslani, zavrnjenoRef.current, naSilo === true);
+      if (!neposlani.length) return;
+      posiljam.current = true;
+      try {
+        const r = await posljiDogodke(izvedbaId, neposlani);
         setPovezava(true);
+        if (r.ok) {
+          zavrnjenoRef.current = null;
+          setZavrnjeno(null);
+          setShranjeno((s) => ({ ...s, poslani: [...s.poslani, ...neposlani.map((d) => d.id)] }));
+        } else {
+          zavrnjenoRef.current = podpis;
+          setZavrnjeno({ napaka: r.napaka, podpis });
+        }
+      } catch {
+        setPovezava(false);
+      } finally {
+        posiljam.current = false;
       }
-    } catch {
-      setPovezava(false);
-    } finally {
-      posiljam.current = false;
-    }
-  }, [izvedbaId]);
+    },
+    [izvedbaId],
+  );
+  const poskusiZnova = useCallback(() => void poslji(true), [poslji]);
 
   useEffect(() => {
-    const t = setInterval(poslji, 5000);
-    window.addEventListener("online", poslji);
+    const naCasu = () => void poslji();
+    const t = setInterval(naCasu, 5000);
+    window.addEventListener("online", naCasu);
     return () => {
       clearInterval(t);
-      window.removeEventListener("online", poslji);
+      window.removeEventListener("online", naCasu);
     };
   }, [poslji]);
 
@@ -96,7 +134,7 @@ export function useIzvedba(izvedbaId: string, zacetek: number, streznikDnevnik: 
       const d = { vrsta: "pavza", tip: "pavza", id: novId(), zapSt: s.dnevnik.reduce((m, x) => Math.max(m, x.zapSt), 0) + 1, cas: Date.now() + zamik } as Dogodek;
       ref.current = { ...s, dnevnik: [...s.dnevnik, d] };
       // Komponente morda ni več, zato ročno shranimo in pošljemo (strežnik podvojene ID-je ignorira).
-      localStorage.setItem(kljuc, JSON.stringify(ref.current));
+      shrani(kljuc, ref.current);
       void poslji();
     };
     window.addEventListener("pagehide", premor);
@@ -125,7 +163,7 @@ export function useIzvedba(izvedbaId: string, zacetek: number, streznikDnevnik: 
         return nov;
       });
       setZdaj(Date.now() + zamik);
-      setTimeout(poslji, 0);
+      setTimeout(() => void poslji(), 0);
     },
     [poslji, zamik],
   );
@@ -154,6 +192,8 @@ export function useIzvedba(izvedbaId: string, zacetek: number, streznikDnevnik: 
     nastaviTimer,
     povezava,
     neposlanih,
+    zavrnjeno: zavrnjeno?.napaka ?? null,
+    poskusiZnova,
   };
 }
 

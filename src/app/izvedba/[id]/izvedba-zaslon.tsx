@@ -72,6 +72,14 @@ function Izvedba({ izvedba, recept: izvirniRecept, dnevnik, odpisi: zacetniOdpis
 
   return (
     <>
+      {iz.zavrnjeno ? (
+        <div role="alert" className="flex flex-wrap items-center gap-3 bg-red-100 px-4 py-2 text-lg font-semibold text-red-900">
+          <span className="flex-1">{B.izvedba.zavrnjeno(iz.zavrnjeno)}</span>
+          <button type="button" onClick={iz.poskusiZnova} className="min-h-14 rounded-xl bg-red-800 px-6 text-lg font-bold text-white">
+            {B.izvedba.poskusiZnova}
+          </button>
+        </div>
+      ) : null}
       {!iz.povezava || iz.neposlanih > 3 ? (
         <p className="flex items-center gap-2 bg-amber-200 px-4 py-2 text-lg font-semibold text-amber-950">
           <WifiOff size={22} /> {B.izvedba.brezPovezave(iz.neposlanih)}

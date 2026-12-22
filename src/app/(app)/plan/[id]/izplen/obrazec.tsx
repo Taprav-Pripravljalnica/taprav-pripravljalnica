@@ -7,6 +7,7 @@ import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import { VnosIzplena } from "@/components/vnos-izplena";
 import type { ReceptVsebina } from "@/lib/podatki/tipi";
 import { preracunaj, type Narocilo } from "@/lib/preracun";
+import { brezRusenja } from "@/lib/omrezje";
 import { popraviIzplenAkcija } from "../../../plan-akcije";
 
 export function ObrazecIzplena({
@@ -54,7 +55,8 @@ export function ObrazecIzplena({
           disabled={poteka}
           onClick={() =>
             zacni(async () => {
-              const r = await popraviIzplenAkcija(nalogaId, imaEmbalazo ? { izplenKosi: kosi } : { izplenG: teza });
+              const r = await brezRusenja(() => popraviIzplenAkcija(nalogaId, imaEmbalazo ? { izplenKosi: kosi } : { izplenG: teza }));
+              if (!r) return setNapaka(B.splosno.brezPovezave);
               if (!r.ok) return setNapaka(r.napaka);
               router.back();
               router.refresh();

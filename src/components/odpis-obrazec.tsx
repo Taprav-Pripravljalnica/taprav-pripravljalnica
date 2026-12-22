@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useB } from "@/components/jezik";
+import { brezRusenja } from "@/lib/omrezje";
 import { isci } from "@/lib/iskanje";
 import { IskalnoPolje } from "@/components/iskalno-polje";
 import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
@@ -54,26 +55,25 @@ export function OdpisObrazec({
       if (!izbran) return setNapaka(B.odpis.izberi);
       // »1.000« bi se prebralo kot 1
       if (/^\s*[1-9]\d{0,2}(\.\d{3})+\s*$/.test(kolicina)) return setNapaka(B.odpis.brezPike);
-      try {
-        const r = await shrani({
+      const r = await brezRusenja(() =>
+        shrani({
           ...izbran,
           ime: drugo,
           kolicina: Number(kolicina.replace(",", ".")),
           enota: velja,
           razlog: razlog ?? "",
           opomba,
-        });
-        if (!r.ok) return setNapaka(r.napaka);
-        setIzbran(null);
-        setIskanje("");
-        setDrugo("");
-        setKolicina("");
-        setRazlog(null);
-        setOpomba("");
-        poShranjevanju(r.vrednost);
-      } catch {
-        setNapaka("Ni povezave. Poskusi znova, ko bo povezava nazaj.");
-      }
+        }),
+      );
+      if (!r) return setNapaka(B.splosno.brezPovezave);
+      if (!r.ok) return setNapaka(r.napaka);
+      setIzbran(null);
+      setIskanje("");
+      setDrugo("");
+      setKolicina("");
+      setRazlog(null);
+      setOpomba("");
+      poShranjevanju(r.vrednost);
     });
 
   const izbira = (aktivna: boolean) =>

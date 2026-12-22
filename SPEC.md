@@ -167,7 +167,7 @@ Varnost: Row Level Security v Supabase ali vsi dostopi prek strežniških funkci
 - Gostovanje na Vercelu, koda na GitHubu (zasebni repozitorij). Supabase in Vercel nastavi in poveže programer Taprava; do takrat aplikacija teče lokalno s testnimi podatki.
 - Velik, kontrasten vmesnik za kuhinjo: gumbi vsaj 56 px, pisava trenutnega koraka 24 px na telefonu, 40 px od 768 px naprej (14. 12. 2026), deluje tudi z rokavicami (veliki dotiki, brez drobnih elementov).
 - Deluje na telefonu in tablici (pokončno in ležeče).
-- Čas se beleži na strežniku (ne zanašaj se samo na uro naprave); če povezava pade, naj izvedba teče naprej in se sinhronizira, ko se povezava vrne (vsaj za tekočo izvedbo).
+- Čas se beleži na strežniku (ne zanašaj se samo na uro naprave); če povezava pade, naj izvedba teče naprej in se sinhronizira, ko se povezava vrne (vsaj za tekočo izvedbo). Če strežnik pošiljko zavrne, se na vrhu pokaže sporočilo z gumbom »Poskusi znova« (brez samodejnega ponavljanja, dogodki se ne zavržejo). Zapis na napravi se po končani ali preklicani izvedbi, ko ima strežnik vse dogodke, odstrani. Obrazci z vpisanimi podatki (štetje, inventura, izplen, odpis) ob izpadu povezave obdržijo vpisano in pokažejo »Ni povezave«.
 
 ### 12. Vrstni red gradnje
 1. Prijava s PIN-om, vloge, spodnja navigacija z vsemi 6 zavihki (prazni zasloni z naslovom).

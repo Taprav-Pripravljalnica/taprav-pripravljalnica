@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useB } from "@/components/jezik";
 import { PoljeSkatle } from "@/components/polje-skatle";
 import { imaStopnje, PRAZEN_VNOS, sestavi, type Pak, type Vnos } from "@/lib/pakiranje";
+import { brezRusenja } from "@/lib/omrezje";
 import { shraniInventuroAkcija } from "./akcije";
 
 export interface Vrstica {
@@ -93,7 +94,8 @@ export function ObrazecInventure({ skupine, izdelki }: { skupine: Skupina[]; izd
         disabled={poteka}
         onClick={() =>
           zacni(async () => {
-            const r = await shraniInventuroAkcija(surovine, skupnoIzdelki());
+            const r = await brezRusenja(() => shraniInventuroAkcija(surovine, skupnoIzdelki()));
+            if (!r) return setSporocilo({ ok: false, besedilo: B.splosno.brezPovezave });
             if (!r.ok) return setSporocilo({ ok: false, besedilo: r.napaka });
             setSurovine({});
             setVpisaniIzdelki({});
