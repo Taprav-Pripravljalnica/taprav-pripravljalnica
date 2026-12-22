@@ -222,6 +222,10 @@ function vOdpis(v: Vrstica): Odpis {
 export class PostgresPodatki implements Podatki {
   constructor(private db: SqlOdjemalec) {}
 
+  transakcija<T>(fn: (p: Podatki) => Promise<T>) {
+    return this.db.transakcija((o) => fn(new PostgresPodatki(o)));
+  }
+
   // --- Uporabniki -----------------------------------------------------------
 
   async seznamUporabnikov() {

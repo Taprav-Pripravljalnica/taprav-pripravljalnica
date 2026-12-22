@@ -52,11 +52,13 @@ import type {
 } from "./tipi";
 
 /**
- * Ena podatkovna plast za celo aplikacijo.
- * Izvedbi: lokalna (SQLite na računalniku) in kasneje Supabase.
+ * Ena podatkovna plast za celo aplikacijo (Postgres: na spletu Supabase, lokalno in v testih PGlite).
  * Vse funkcije tečejo samo na strežniku.
  */
 export interface Podatki {
+  /** Vpisi prek podane plasti uspejo vsi skupaj ali nobeden. V storitvah uporabi vTransakciji() iz index.ts. */
+  transakcija<T>(fn: (p: Podatki) => Promise<T>): Promise<T>;
+
   // --- Uporabniki -----------------------------------------------------------
   seznamUporabnikov(): Promise<Uporabnik[]>;
   uporabnikPoId(id: string): Promise<Uporabnik | null>;

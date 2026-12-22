@@ -1,8 +1,9 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { PGlite, type Transaction } from "@electric-sql/pglite";
+import { PGlite } from "@electric-sql/pglite";
 import { describe, expect, it } from "vitest";
-import { PostgresPodatki, type SqlOdjemalec } from "./index";
+import { PostgresPodatki } from "./index";
+import { lokalniOdjemalec } from "../lokalno";
 import { pogodbaPodatkov } from "../pogodba";
 import { pripraviProdukcijo, vnesiTestnePodatke } from "../zacetni-podatki";
 
@@ -14,20 +15,9 @@ const migracije = readdirSync(mapa)
   .sort()
   .map((f) => readFileSync(join(mapa, f), "utf8"));
 
-function ovij(db: PGlite | Transaction): SqlOdjemalec {
-  return {
-    q: async (sql, params = []) => (await db.query(sql, params)).rows as never,
-    transakcija: async (fn) => ("transaction" in db ? db.transaction((tx) => fn(ovij(tx))) : fn(ovij(db))),
-  };
-}
+const prazna = async () => new PostgresPodatki(await lokalniOdjemalec(":memory:"));
 
-async function prazna() {
-  const db = new PGlite();
-  for (const m of migracije) await db.exec(m);
-  return new PostgresPodatki(ovij(db));
-}
-
-pogodbaPodatkov("supabase (Postgres)", async () => {
+pogodbaPodatkov("Postgres", async () => {
   const p = await prazna();
   await vnesiTestnePodatke(p);
   return p;
@@ -35,10 +25,8 @@ pogodbaPodatkov("supabase (Postgres)", async () => {
 
 describe("število poizvedb", () => {
   it("receptiPoIdih porabi enako poizvedb za 1 in za več receptov", async () => {
-    const db = new PGlite();
-    for (const m of migracije) await db.exec(m);
     let stevilo = 0;
-    const odjemalec = ovij(db);
+    const odjemalec = await lokalniOdjemalec(":memory:");
     const p = new PostgresPodatki({ ...odjemalec, q: (sql, params) => (stevilo++, odjemalec.q(sql, params)) });
     await vnesiTestnePodatke(p);
     const u = (await p.seznamUporabnikov())[0];
