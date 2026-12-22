@@ -1,7 +1,7 @@
 // Dokaz, da se iz kopije da obnoviti: naloži kopijo v Postgres v pomnilniku (PGlite) z migracijami
 // in primerja število vrstic in vsebino. Uporaba: npm run preveri-kopijo [pot.json.gz] [--v-lokalno]
 // --v-lokalno: isto naloži v lokalni-podatki/baza (samo če ta mapa še ne obstaja).
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { PGlite } from "@electric-sql/pglite";
@@ -88,6 +88,7 @@ pomnilnik.težave.forEach((v) => console.log(`  - ${v}`));
 const ujema = pomnilnik.težave.length === 0;
 console.log(`${ujema ? "OBNOVA SE UJEMA" : "OBNOVA SE NE UJEMA"}: ${pomnilnik.tabel} tabel, ${pomnilnik.vrstic} vrstic (${pot})`);
 if (vLokalno && ujema) {
+  mkdirSync(resolve("lokalni-podatki"), { recursive: true });
   const r = await nalozi(new PGlite(lokalnaMapa), true);
   console.log(`Naloženo v lokalni-podatki/baza: ${r.tabel} tabel, ${r.vrstic} vrstic.`);
 }
