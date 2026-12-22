@@ -3,8 +3,7 @@
 Aplikacija za pripravljalnico Taprav (plan dela, recepti po korakih, merilni listi, odpisi, rezultati).
 Lastnik: Jaka (vodja pripravljalnice). Celoten opis: [`SPEC.md`](SPEC.md), stanje: [`NAPREDEK.md`](NAPREDEK.md).
 
-Aplikacija je do zdaj tekla samo lokalno (lokalni Postgres, PGlite, s testnimi podatki). Za splet rabi **Supabase (Postgres, EU)** in **Vercel**.
-Koda za Supabase je napisana in testirana – preklop je samo nastavitev.
+Aplikacija je v živo na Vercelu s podatki na Supabase (od 13. 12. 2026); lokalno (razvoj in testi) teče isti Postgres v obliki PGlite s testnimi podatki. Spodnja navodila so za postavitev od začetka in za vzdrževanje: **Supabase (Postgres, EU)** in **Vercel**.
 
 ---
 
@@ -16,9 +15,9 @@ Koda za Supabase je napisana in testirana – preklop je samo nastavitev.
 | Podatki | ena podatkovna plast `src/lib/podatki/` z vmesnikom `Podatki` (`vmesnik.ts`) in eno izvedbo `postgres/`: na spletu prek `postgres.js` (Supabase), lokalno in v testih prek PGlite (`lokalno.ts`, mapa baze `lokalni-podatki/baza/`) |
 | Izbira | okoljska spremenljivka `PODATKI=lokalno` (privzeto) ali `PODATKI=supabase` (`src/lib/podatki/index.ts`) |
 | Dostop do baze | **samo strežnik** (server components, server actions, route handlers). Brskalnik nikoli ne kliče Supabase neposredno; anon ključ se ne uporablja. |
-| Prijava | 4-mestni PIN (bcrypt), seja = podpisan piškotek (HMAC, 30 dni) – `src/lib/seja.ts`. 5 napačnih PIN-ov → 1 min zaklepa (po IP). |
+| Prijava | 4-mestni PIN (bcrypt), seja = podpisan piškotek (HMAC, 30 dni) – `src/lib/seja.ts`. 5 napačnih PIN-ov → zaklep 1 min, nato dvakrat dlje do 15 min (po IP); nov PIN odjavi druge naprave. |
 | Jezik | slovenščina + angleščina (vmesnik `src/lib/besedila*.ts`, prevodi receptov v `recepti.prevodi`, imena surovin v `surovine.prevodi`) |
-| Testi | `npm test` (Vitest) – 138+ testov; isti »pogodbeni« testi (`src/lib/podatki/pogodba.ts`) tečejo na pravem Postgresu (PGlite) z migracijami iz `supabase/migrations`, plus test gonilnika `postgres.js` prek omrežja |
+| Testi | `npm test` (Vitest); testi tečejo tudi na GitHubu ob vsakem `push`; isti »pogodbeni« testi (`src/lib/podatki/pogodba.ts`) tečejo na pravem Postgresu (PGlite) z migracijami iz `supabase/migrations`, plus test gonilnika `postgres.js` prek omrežja |
 
 Pomembna načela iz speca (prosim upoštevaj):
 - **Nič se ne briše** (Dopolnilo 1) – »odstrani« = arhiv (`arhivirano`, `aktivna/aktiven = false`). Recepti imajo verzije (`recept_verzije`), izvedbe imajo trajni dnevnik dogodkov (`izvedbe_dogodki`), iz katerega se izračunajo `izvedbe_koraki` in `pavze`.
@@ -145,10 +144,9 @@ Nove spremembe sheme: dodaj novo datoteko v `supabase/migrations/` (ne spreminja
 ## 6. Znano, a še ni narejeno (za kasneje)
 
 - **Samodejni prevod receptov** naredi Chrome na adminovem računalniku (vgrajeni `Translator`, brez ključa; `recepti/prevajanje.tsx`) in ga shrani v `recepti.prevodi` in `surovine.prevodi`. Na strežniku ni treba nastaviti ničesar. Drugi brskalniki in telefon prevajanja ne ponudijo, prevode samo prikažejo.
-- **Realtime**: zdaj se plan osveži vsakih 10 s (`osvezevalec.tsx`). Supabase Realtime bi zahteval politike RLS za branje – premisliti.
+- **Realtime**: zdaj plan vsakih 10 s vpraša za kratek podpis stanja in se osveži samo ob spremembi, cela stran vsakih 5 minut (`osvezevalec.tsx`). Supabase Realtime bi zahteval politike RLS za branje – premisliti.
 - Sporočila o napakah s strežnika so samo v slovenščini; izvozi CSV so v slovenščini.
-- Cene surovin: tabela `surovine_cene` obstaja, uporabniškega vmesnika še ni.
-- Omejitev poskusov prijave je po IP – v kuhinji ima lahko več telefonov isti javni IP (isti Wi-Fi), zato bi 5 napačnih poskusov na enem telefonu zaklenilo vse za 1 minuto. Če bo težava: ključ po napravi (piškotek) + IP.
+- Omejitev poskusov prijave je po IP – v kuhinji ima lahko več telefonov isti javni IP (isti Wi-Fi), zato bi 5 napačnih poskusov na enem telefonu zaklenilo vse (od 1 minute do 15 minut). Če bo težava: ključ po napravi (piškotek) + IP.
 - Sočasnost na Supabase poolerju v testih ni bila preizkušena pod obremenitvijo (testi tečejo prek ene povezave).
 
 ---

@@ -5,6 +5,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 ## Stanje
 
 - Narejeno: vseh 9 korakov gradnje iz `SPEC.md`, Dopolnilo 1, večjezičnost (sl/en), stroški–ceniki–promet–seznam surovin, Dopolnilo 3 (deli A–H, G2, U), razdelitev recepta na dva dni.
+- Stanje 22. 12. 2026: aplikacija je v živo (Vercel + Supabase, od 13. 12. 2026) in je v fazi priprave na start v kuhinji (`PLAN.md`). Pregled celega projekta (22. 12. 2026) je popravljen (devet popravkov, glej arhiv): ena podatkovna plast, varnejša prijava, osveževanje plana, varnostna kopija, testi na GitHubu.
 - Navodila za Dopolnilo 3: Google Drive, mapa »Dopolnilo 3 – prompti za Claude Code«, en dokument na del. Starejši skupni dokument »2026-12-11_pripravljalnica_app-dopolnilo-3« ima zastarele dele D, E, F in H.
 - Popravek (12. 12. 2026): ogled plana brez prijave ne zapiše ničesar več v bazo. Fiksne naloge se ustvarijo ob prijavi (ta in naslednji teden) in ko prijavljeni odpre plan, največ 8 tednov naprej. Brez nove migracije.
 - Popravki (12. 12. 2026): gumbi med delom vsaj 56 px; »vidi cene« odpre Cenike in Promet za ogled (gumba na zaslonu Rezultati); »vrsta naloge« je skrita. Brez nove migracije.
@@ -15,13 +16,13 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Odprto
 
-- [ ] **Povratna zanka: samodejne zrušitve zaslona** (veja `povratna-zanka`, 21. 12. 2026): koda in preizkusi so narejeni (test, lint, tsc, gradnja). Migracija 036 je zagnana na Supabase (21. 12. 2026, preverjeno: tabela `napake` prazna, RLS vklopljen, ostali podatki enaki; kopija vseh 41 tabel v shemi `kopija_20261221_napake`). Objavljeno na `main` 21. 12. 2026 (Jakov OK; po spojitvi 350 testov, lint, tsc in gradnja brez napak). Odprto: na spletu še ni bilo preizkusa prave zrušitve (predogled Vercela je za Jako zaprt); prvi pravi zapis v `napake` pokaže, da deluje. Poslovni pregled `/pregled` je v `PLAN.md` pod KASNEJE.
+- [ ] **Podatki v živi bazi** (branje 22. 12. 2026): 61 aktivnih receptov: 40 brez časa dela, vsi brez vloge, 22 brez roka uporabe, 13 s težo embalaže 1 g, 9 s sestavino 0 g, 0 prevodov; 5 ciljnih zalog, 0 štetij, 0 surovin s ceno ali pakiranjem. Brez teh podatkov samodejni plan in nabavni seznam ne dasta pravih rezultatov; vpisuje Jaka (spodaj).
+- [ ] **Odpis ob izgubljenem odgovoru strežnika:** če odgovor ne pride nazaj in oseba odpis pritisne znova, se lahko podvoji (pri izvedbi in nalogi je to že preprečeno). Odpis je treba popraviti ročno (»Razveljavi«, admin).
+- [ ] **Pot štetje → plan → nabava v živo še ni preizkušena** (v bazi ni nobenega štetja). Prvi teden: Jaka prešteje, pregleda osnutek, pošlje mail nabavi.
 
 - [ ] Jaka: v pregledu recepta (svinčnik pri glavi) vpiši skupine receptov, npr. Ribež (parmezan, kozji sir, tolminec), Omake GN, Omačnice. Meja dni je v Admin → Nastavitve → Plan dela.
 - [ ] **Start v kuhinji (MVP):** načrt in vrstni red v `PLAN.md` (potrjen 20. 12. 2026). Skrivanje in mail nabavi sta objavljena na `main` (20. 12. 2026); čaka vpis naslova nabave in prvi preizkus s pravim mailom. Čaka Jakove podatke: `lokalni-podatki/teze-embalaze.xlsx` in `lokalni-podatki/plan-podatki.xlsx`.
-- [ ] **Ciljna zaloga in pakiranje** (3 javljene težave): načrt P1–P7 v `PLAN.md` je potrjen (20. 12. 2026). P1, P2 in P4–P6 so na `main` (P4–P6: 21. 12. 2026, Jakov OK); težave označene kot rešene 21. 12. 2026; P3 in P7: Jaka podatke vpiše sam v aplikaciji (21. 12. 2026), tabela ni potrebna. Migracija 034 je zagnana na Supabase (20. 12. 2026, preverjeno: podatki enaki, RLS; kopija v shemi `kopija_20261220_pakiranje`). 
 - [ ] **Prevod receptov v angleščino:** koda je na `main` (20. 12. 2026), v pravi bazi pa še ni nobenega prevoda. Jaka v Chromu na računalniku pritisne »Prevedi v angleščino« (Recepti), nato preveri stanje v bazi in nekaj receptov.
-- [ ] Gumb »Javi težavo« (19. 12. 2026): objavljeno na `main`. Migracija 033 je zagnana na Supabase (19. 12. 2026, preverjeno: prazna tabela, RLS). Čaka prvi preizkus s telefona v živi aplikaciji (predogled zahteva prijavo v Matejev Vercel).
 - [ ] Jaka: obstoječim receptom razporedi sestavine po korakih (okno »Sestavine«, izbira »Korak«); dokler tega ne narediš, se vse pokaže pri pripravi kot doslej.
 - [ ] Jaka: obstoječim receptom razporedi embalažo po korakih (okno »Embalaža«, izbira »Korak«); do takrat delujejo kot prej.
 - [ ] Jaka: preveri, ali se ob zaprtju zaloga poveča toliko, kot pričakuješ (Admin → Ciljna zaloga mora imeti porabo ali dovolj izdaj).
@@ -51,4 +52,5 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 - `npm run dev` – zaženi aplikacijo za razvoj
 - `npm test` – zaženi teste
-- `npm run ponastavi` – izbriši lokalne testne podatke (ob naslednjem zagonu se vnesejo znova)
+- `npm run ponastavi` – izbriše samo lokalno testno bazo `lokalni-podatki/baza` (ob naslednjem zagonu se testni podatki vnesejo znova); žive baze se ne dotakne
+- `npm run kopija` – posnetek žive baze na računalnik (samo branje); `npm run preveri-kopijo` preveri, da se iz njega da obnoviti (`PREDAJA.md`)

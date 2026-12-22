@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Taprav Pripravljalnica
 
-## Getting Started
+Aplikacija za pripravljalnico: plan dela, recepti po korakih (čas se meri v ozadju), odpisi, zaloga, ciljna zaloga, nabavni seznam, stroški in izdaje. Najprej za telefon (delo v kuhinji), deluje tudi na tablici in računalniku. Slovensko in angleško.
 
-First, run the development server:
+Next.js 16, React 19, TypeScript; podatki v Postgresu (na spletu Supabase, lokalno PGlite).
+
+## Lokalni zagon
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000, lokalna baza s testnimi podatki
+npm test           # testi
+npm run lint && npx tsc --noEmit && npm run build
+npm run ponastavi  # izbriše lokalno testno bazo
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Testni PIN-i so v `src/lib/podatki/testni-podatki.ts`. Skrivnosti so samo v `.env` (primer: `.env.example`), nikoli v repozitoriju.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Dokumenti
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Datoteka | Kaj je v njej |
+|---|---|
+| `CLAUDE.md` | pravila dela in dnevnik odločitev |
+| `NAPREDEK.md` / `NAPREDEK-arhiv.md` | stanje in odprto delo / končano delo |
+| `PLAN.md` | načrt trenutne naloge |
+| `SPEC.md` | kaj aplikacija dela |
+| `DESIGN.md` | oblikovna pravila |
+| `PREDAJA.md` | Supabase, Vercel, varnostna kopija (za programerja) |

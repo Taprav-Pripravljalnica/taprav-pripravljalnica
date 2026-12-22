@@ -11,7 +11,7 @@ Novo končano delo se dodaja na konec, z datumom. Odprto delo je v `NAPREDEK.md`
 - [x] 4. Ogrodje aplikacije (Next.js 16 + TypeScript + Tailwind, PWA: manifest in ikone)
 - [x] 5. Podatki lokalno:
   - shema baze za Supabase: `supabase/migrations/`
-  - podatkovna plast: `src/lib/podatki/` (lokalno: SQLite baza v mapi `lokalni-podatki/`)
+  - podatkovna plast: `src/lib/podatki/` (takrat lokalno SQLite; od 22. 12. 2026 lokalno PGlite)
   - testni podatki: 2 admina, 3 uporabniki, recept Smetanova omaka z zelišči
   - testni PIN-i so v `src/lib/podatki/testni-podatki.ts`
 - [x] 6. Test na računalniku in telefonu v istem Wi-Fi (Jaka, 9. 12. 2026: deluje)
@@ -229,3 +229,15 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] Skupine receptov (težava »Ribanje sirov«, 21. 12. 2026): polje Skupina na receptu, meja dni v Nastavitvah, samodejni plan doda recepte skupine na isti dan, čas skupine v osnutku. Migracija 035 zagnana na Supabase (kopija v shemi `kopija_20261221_skupina`, preverjeno: 65 receptov, RLS), objavljeno na `main`, težava označena kot rešena.
 - [x] 22. 12. 2026 – Iz »Javi težavo«: recept se ob ponovnem začetku ne podvoji več in ponudi nadaljevanje že začetega; gumb »Odstrani korak« v oknu koraka; okno »Embalaža« ima samo polja za zalogo in plan (kupec in spremenljivka skrita, ostalo pod »Več možnosti«). Brez nove migracije.
 - [x] 22. 12. 2026 – Iz »Javi težavo« (Jakov OK): ime embalaže ni več obvezno (brez imena velja vsebina, npr. »120 g«); pavšal za embalažo in nalepko v Nastavitve → Stroški. Brez nove migracije. Trije odprti Falafli z 21. 12. so v živi bazi preklicani (kopija v shemi `kopija_20261222_falafel`).
+- [x] 22. 12. 2026 – Povratna zanka: aplikacija sama zapiše zrušitve zaslona v tabelo `napake` (brez prijave nič), `/tezave` jih bere skupaj z javljenimi težavami. Migracija 036 zagnana (21. 12. 2026), na `main` 21. 12. 2026. Poslovni pregled `/pregled` je v `PLAN.md` pod KASNEJE.
+- [x] 22. 12. 2026 – Gumb »Javi težavo« (19. 12. 2026): deluje v živi aplikaciji, javljenih je že 34 težav. Migracija 033 zagnana. Podrobnosti v dnevniku odločitev v `CLAUDE.md`.
+- [x] 22. 12. 2026 – Ciljna zaloga in pakiranje: načrt P1–P7 (`PLAN.md`) je na `main` (P1, P2, P4–P6 do 21. 12. 2026), težave rešene; migracija 034 zagnana (20. 12. 2026). Ciljne zaloge in pakiranja vpiše Jaka sam v aplikaciji (odprta postavka spodaj).
+- [x] 22. 12. 2026 – Pregled projekta, popravek 1/9: Ena podatkovna plast: SQLite je odstranjen, lokalno in v testih teče isti Postgres (PGlite) kot na spletu, nova migracija se lokalno zažene sama. Za uporabnika brez spremembe; razvoj je preprostejši in testi preverjajo isto kot živa baza.
+- [x] 22. 12. 2026 – Pregled projekta, popravek 2/9: Varovala: `npm run ponastavi` izbriše samo lokalno testno bazo; testi tečejo na GitHubu ob vsakem push in `/tezave` pred objavo počaka nanje.
+- [x] 22. 12. 2026 – Pregled projekta, popravek 3/9: Delo brez signala: obrazci ob izpadu povezave obdržijo vpisano, zavrnjena pošiljka izvedbe je vidna, shramba v napravi se čisti.
+- [x] 22. 12. 2026 – Pregled projekta, popravek 4/9: Ponovni uvoz receptov: besedilo, povezave na korake in embalaža iz aplikacije imajo prednost pred tabelo; zgodovina opazi premik na drug korak.
+- [x] 22. 12. 2026 – Pregled projekta, popravek 5/9: Zaključek naloge: izvedba in naloga v planu se zapišeta skupaj (transakcija in zaklep vrstice), tudi pri začetku, »Narejeno« in popravku izplena; dvojen pritisk ne ustvari dvojnega zapisa.
+- [x] 22. 12. 2026 – Pregled projekta, popravek 6/9: Prijava: po 5 napačnih poskusih zaklep 1 minuto, nato dvakrat dlje do 15 minut; poskus se rezervira pred preverjanjem PIN-a, nov PIN odjavi druge naprave.
+- [x] 22. 12. 2026 – Pregled projekta, popravek 7/9: Osnutek plana: po novem štetju se osnutek ne sestavi sam, zaslon opozori in ponudi »Sestavi znova«; potrditev osnutka je ena transakcija; ko osnutka še ni, piše »Zadnje štetje«.
+- [x] 22. 12. 2026 – Pregled projekta, popravek 8/9: Plan dela: osveževanje samo ob spremembi (kratek podpis stanja vsakih 10 s) in cela stran vsakih 5 minut; plan bere manj podatkov, zato je hitrejši.
+- [x] 22. 12. 2026 – Pregled projekta, popravek 9/9: Varnostna kopija žive baze: `npm run kopija` (dnevno ob 14.30 na Jakovem računalniku) in `npm run preveri-kopijo`; navodila v `PREDAJA.md`.
