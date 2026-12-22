@@ -9,6 +9,7 @@ export default defineConfig({
     environment: "node",
     // Postgres testi (PGlite) vsakič zaženejo svojo bazo – to traja nekaj sekund.
     testTimeout: 60_000,
+    hookTimeout: 60_000,
     // .claude/worktrees so stare kopije projekta, njihovi testi ne štejejo.
     exclude: [...configDefaults.exclude, ".claude/**"],
   },

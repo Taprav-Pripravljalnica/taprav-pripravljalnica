@@ -3,7 +3,7 @@
 Aplikacija za pripravljalnico Taprav (plan dela, recepti po korakih, merilni listi, odpisi, rezultati).
 Lastnik: Jaka (vodja pripravljalnice). Celoten opis: [`SPEC.md`](SPEC.md), stanje: [`NAPREDEK.md`](NAPREDEK.md).
 
-Aplikacija je do zdaj tekla samo lokalno (SQLite s testnimi podatki). Za splet rabi **Supabase (Postgres, EU)** in **Vercel**.
+Aplikacija je do zdaj tekla samo lokalno (lokalni Postgres, PGlite, s testnimi podatki). Za splet rabi **Supabase (Postgres, EU)** in **Vercel**.
 Koda za Supabase je napisana in testirana – preklop je samo nastavitev.
 
 ---
@@ -13,12 +13,12 @@ Koda za Supabase je napisana in testirana – preklop je samo nastavitev.
 | | |
 |---|---|
 | Ogrodje | Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, PWA (manifest + ikone) |
-| Podatki | ena podatkovna plast `src/lib/podatki/` z vmesnikom `Podatki` (`vmesnik.ts`) in dvema izvedbama: `lokalno/` (SQLite, `node:sqlite`) in `postgres/` (Supabase prek `postgres.js`) |
+| Podatki | ena podatkovna plast `src/lib/podatki/` z vmesnikom `Podatki` (`vmesnik.ts`) in eno izvedbo `postgres/`: na spletu prek `postgres.js` (Supabase), lokalno in v testih prek PGlite (`lokalno.ts`, mapa baze `lokalni-podatki/baza/`) |
 | Izbira | okoljska spremenljivka `PODATKI=lokalno` (privzeto) ali `PODATKI=supabase` (`src/lib/podatki/index.ts`) |
 | Dostop do baze | **samo strežnik** (server components, server actions, route handlers). Brskalnik nikoli ne kliče Supabase neposredno; anon ključ se ne uporablja. |
 | Prijava | 4-mestni PIN (bcrypt), seja = podpisan piškotek (HMAC, 30 dni) – `src/lib/seja.ts`. 5 napačnih PIN-ov → 1 min zaklepa (po IP). |
 | Jezik | slovenščina + angleščina (vmesnik `src/lib/besedila*.ts`, prevodi receptov v `recepti.prevodi`, imena surovin v `surovine.prevodi`) |
-| Testi | `npm test` (Vitest) – 138+ testov; isti »pogodbeni« testi (`src/lib/podatki/pogodba.ts`) tečejo na SQLite in na pravem Postgresu (PGlite) z migracijami iz `supabase/migrations`, plus test gonilnika `postgres.js` prek omrežja |
+| Testi | `npm test` (Vitest) – 138+ testov; isti »pogodbeni« testi (`src/lib/podatki/pogodba.ts`) tečejo na pravem Postgresu (PGlite) z migracijami iz `supabase/migrations`, plus test gonilnika `postgres.js` prek omrežja |
 
 Pomembna načela iz speca (prosim upoštevaj):
 - **Nič se ne briše** (Dopolnilo 1) – »odstrani« = arhiv (`arhivirano`, `aktivna/aktiven = false`). Recepti imajo verzije (`recept_verzije`), izvedbe imajo trajni dnevnik dogodkov (`izvedbe_dogodki`), iz katerega se izračunajo `izvedbe_koraki` in `pavze`.
@@ -84,7 +84,7 @@ Opomba: testni podatki z računalnika (Ana, Marko …) se **ne** prenesejo. Na S
 
 | Ime | Vrednost | Opomba |
 |---|---|---|
-| `PODATKI` | `supabase` | brez tega aplikacija išče lokalno SQLite bazo |
+| `PODATKI` | `supabase` | brez tega aplikacija uporabi lokalno bazo (PGlite) |
 | `DATABASE_URL` | Transaction pooler niz iz Supabase | vsebuje geslo – samo v Vercel, nikoli v kodo |
 | `SEJA_SKRIVNOST` | naključnih ≥ 32 znakov, npr. `openssl rand -base64 48` | brez nje prijava v produkciji ne deluje (namerno); če jo zamenjaš, se vsi odjavijo |
 | `ZACETNI_ADMIN_IME` | `Jaka` | samo za prvi zagon |
@@ -114,16 +114,16 @@ Seznam je tudi v [`.env.example`](.env.example).
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000, lokalna SQLite baza s testnimi podatki (testni PIN-i: src/lib/podatki/testni-podatki.ts)
+npm run dev          # http://localhost:3000, lokalna baza (PGlite) s testnimi podatki (testni PIN-i: src/lib/podatki/testni-podatki.ts)
 npm test             # vsi testi (Postgres testi uporabljajo PGlite, nič ni treba namestiti)
 npm run ponastavi    # izbriše lokalno bazo
 npm run lint && npm run build
 ```
 
-Zahteva Node 22.13+ (lokalno se uporablja vgrajeni `node:sqlite`).
-Na Vercelu z `PODATKI=supabase` se modul za SQLite sploh ne naloži.
+Na Vercelu z `PODATKI=supabase` se PGlite sploh ne naloži (ni v paketu).
+Stara datoteka `lokalni-podatki/pripravljalnica.db` (SQLite) se ne uporablja več.
 
-Nove spremembe sheme: dodaj novo datoteko v `supabase/migrations/` (ne spreminjaj starih) in isti stolpec v `src/lib/podatki/lokalno/shema.ts` (`SQLITE_DOPOLNITVE`), nato metodo v obe izvedbi in test v `pogodba.ts`.
+Nove spremembe sheme: dodaj novo datoteko v `supabase/migrations/` (ne spreminjaj starih) in nič drugega za shemo: lokalna baza jo ob zagonu zažene sama. Nato metodo v `postgres/index.ts` in test v `pogodba.ts`.
 
 ---
 

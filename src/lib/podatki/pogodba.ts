@@ -117,6 +117,16 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
   });
 
   describe(`${ime}: prijava s PIN-om`, () => {
+    it("id, ki ni uuid (npr. iz naslova), vrne null, ne napake", async () => {
+      const p = await nova();
+      for (const id of ["nekaj", "", "123"]) {
+        expect(await p.uporabnikPoId(id)).toBeNull();
+        expect(await p.receptPoId(id)).toBeNull();
+        expect(await p.planNalogaPoId(id)).toBeNull();
+        expect(await p.izvedbaPoId(id)).toBeNull();
+      }
+    });
+
     it("najde uporabnika po pravem PIN-u, ne po napačnem", async () => {
       const p = await nova();
       const { ime: imeU, pin } = TESTNI_UPORABNIKI[2];

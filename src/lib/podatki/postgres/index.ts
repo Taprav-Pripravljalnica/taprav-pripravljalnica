@@ -67,6 +67,8 @@ import type { PushNarocnina,
   Tezava,
 } from "../tipi";
 
+/** Id iz naslova ali obrazca je lahko karkoli; Postgres bi pri neveljavnem uuid vrgel napako namesto »ne obstaja«. */
+const jeUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 type Vrstica = Record<string, unknown>;
 
 /** Najmanjši vmesnik do Postgresa (postgres.js v produkciji, PGlite v testih). */
@@ -222,7 +224,7 @@ function vOdpis(v: Vrstica): Odpis {
 export class PostgresPodatki implements Podatki {
   constructor(private db: SqlOdjemalec) {}
 
-  transakcija<T>(fn: (p: Podatki) => Promise<T>) {
+  transakcija<T>(fn: (p: Podatki) => Promise<T>): Promise<T> {
     return this.db.transakcija((o) => fn(new PostgresPodatki(o)));
   }
 
@@ -233,6 +235,7 @@ export class PostgresPodatki implements Podatki {
   }
 
   async uporabnikPoId(id: string) {
+    if (!jeUuid(id)) return null;
     const [v] = await this.db.q("select * from uporabniki where id = $1", [id]);
     return v ? vUporabnika(v) : null;
   }
@@ -554,6 +557,7 @@ export class PostgresPodatki implements Podatki {
   }
 
   async receptPoId(id: string): Promise<Recept | null> {
+    if (!jeUuid(id)) return null;
     return (await this.receptiPoIdih([id])).get(id) ?? null;
   }
 
@@ -1220,6 +1224,7 @@ export class PostgresPodatki implements Podatki {
   }
 
   async izvedbaPoId(id: string) {
+    if (!jeUuid(id)) return null;
     const [v] = await this.db.q("select * from izvedbe where id = $1", [id]);
     return v ? vIzvedbo(v) : null;
   }
@@ -1330,6 +1335,7 @@ export class PostgresPodatki implements Podatki {
   }
 
   async planNalogaPoId(id: string) {
+    if (!jeUuid(id)) return null;
     const [v] = await this.db.q(`${PostgresPodatki.PLAN_SELECT} where pn.id = $1`, [id]);
     return v ? vNalogo(v) : null;
   }
