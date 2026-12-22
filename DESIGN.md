@@ -77,8 +77,12 @@ Uporabi Tailwind `text-lg` za besedilo, `text-xl` za podnaslov, `text-2xl` za na
 - Obrisna ikona in kratek napis, `aria-label`; aktivni zavihek podlaga `#F4EBE4`, ikona in napis `#B85C3A`.
 - Največ 5 mest; če je zavihkov več: Plan, Recepti, Odpisi in »Več«.
 - Rdeča pika samo, kjer obvestilo že obstaja. Dotik vsaj 56 px.
+- Trak »V teku« (`trak-v-teku.tsx`): nad spodnjo vrstico, ko ima oseba odprt recept; pilule z obrobo, ▶ za delo, peščena ura in odštevanje za čakanje, rdeče po izteku. Na računalniku ga ni (tam je okvir na planu).
 
 ## Vedno
+
+- Vzorci iz znanih aplikacij da, če so vidni: trak »V teku« (Spotify), okno od spodaj, iskanje, ki odpusti napako. Ne: poteg s prstom ali dolg pritisk za dejanje (z mokro roko se sproži po nesreči, skritega nihče ne najde), dotik kamorkoli za »naprej«, točke, lestvice in všečki (pokvarijo meritve časov).
+- Glavni gumb med delom (`GlavniGumb`) in potrditev v planu ob pritisku kratko zavibrirata (`odziv` v `src/lib/alarm.ts`); iPhone vibracije ne podpira.
 
 - Obrobe ob fokusu nikoli ne odstrani brez nadomestne.
 - Vsak seznam in obrazec ima prazno stanje, nalaganje in napako.
