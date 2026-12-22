@@ -942,6 +942,8 @@ export const sl = {
     video: "Video / slika (povezava)",
     kkt: "KKT v koraku",
     dodajKorak: "Dodaj korak",
+    odstraniKorak: "Odstrani korak",
+    odstraniKorakVprasanje: "Res odstranim korak?",
     dodaj: "Dodaj",
     gor: "Gor",
     dol: "Dol",

@@ -200,6 +200,7 @@ export function Urejevalnik({
   const [napake, setNapake] = useState<string[]>([]);
   const [poskus, setPoskus] = useState(0);
   const [shranjujem, zacni] = useTransition();
+  const [brisem, setBrisem] = useState(false);
   const besedilaKorakov = useRef(new Map<string, HTMLTextAreaElement>());
 
   const nastavi = <K extends keyof Stanje>(k: K, v: Stanje[K]) => setS((x) => ({ ...x, [k]: v }));
@@ -252,10 +253,10 @@ export function Urejevalnik({
     requestAnimationFrame(() => el?.focus());
   }
 
-  function shrani() {
+  function shrani(zaShraniti = vsebina) {
     setPoskus((n) => n + 1);
     zacni(async () => {
-      const r = await shraniReceptAkcija(recept.id, vsebina);
+      const r = await shraniReceptAkcija(recept.id, zaShraniti);
       if (!r.ok) return setNapake(r.napake);
       setNapake([]);
       zapri();
@@ -718,6 +719,16 @@ export function Urejevalnik({
               <span className="text-base font-semibold text-gray-700">{B.urejevalnik.kkt}</span>
               <SeznamBesedil stevilcne vrednost={k.kkt} onChange={(v) => spremeni({ kkt: v })} oznaka={B.urejevalnik.kkt} />
               </RedkaPolja>
+              {samo && (
+                <button
+                  type="button"
+                  disabled={shranjujem}
+                  onClick={() => (brisem ? shrani(vVsebino({ ...s, koraki: s.koraki.filter((y) => y.uid !== k.uid) }, surovine)) : setBrisem(true))}
+                  className={`flex min-h-10 items-center justify-center gap-2 self-start rounded-xl px-4 text-lg font-bold disabled:opacity-40 ${brisem ? "bg-red-700 text-white" : "bg-gray-200 text-red-800"}`}
+                >
+                  <Trash2 size={22} aria-hidden /> {brisem ? B.urejevalnik.odstraniKorakVprasanje : B.urejevalnik.odstraniKorak}
+                </button>
+              )}
             </div>
           );
         })}
@@ -749,7 +760,7 @@ export function Urejevalnik({
           <button type="button" onClick={zapri} disabled={shranjujem} className="min-h-14 flex-1 rounded-xl bg-gray-200 px-4 text-lg font-semibold">
             {B.splosno.preklici}
           </button>
-          <button type="button" onClick={shrani} disabled={shranjujem} className="min-h-14 flex-1 rounded-xl bg-green-800 px-4 text-lg font-semibold text-white active:bg-green-900 disabled:opacity-40">
+          <button type="button" onClick={() => shrani()} disabled={shranjujem} className="min-h-14 flex-1 rounded-xl bg-green-800 px-4 text-lg font-semibold text-white active:bg-green-900 disabled:opacity-40">
             {B.urejevalnik.shraniSklop}
           </button>
         </SpodnjaVrstica>

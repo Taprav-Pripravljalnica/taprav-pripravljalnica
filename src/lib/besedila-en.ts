@@ -904,6 +904,8 @@ export const en: DelniPrevod = {
     video: "Video / picture (link)",
     kkt: "CCP in step",
     dodajKorak: "Add step",
+    odstraniKorak: "Remove step",
+    odstraniKorakVprasanje: "Remove this step?",
     dodaj: "Add",
     gor: "Up",
     dol: "Down",
