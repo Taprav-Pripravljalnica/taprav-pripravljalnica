@@ -8,7 +8,7 @@ import type { MejaKkt } from "@/lib/podatki/tipi";
 import { Dialog } from "./deli";
 import type { Izvedba } from "./use-izvedba";
 
-// Preverjanje (KKT) je samo napisano; zavestno ga potrdi glavni gumb (»Naprej« oz. »Začni delo«).
+// Preverjanje (KKT) je samo napisano; zavestno ga potrdi glavni gumb (»Naprej«).
 // Če ni v redu: »Ni OK« z opisom, ki se zapiše med odstopanja.
 
 export interface Kkt {

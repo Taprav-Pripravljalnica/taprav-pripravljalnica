@@ -156,7 +156,7 @@ export async function aktivnaIzvedba(u: Uporabnik, razenId?: string) {
 }
 
 /**
- * Priprava, zapuščena pred »Začni delo« (odhod z zaslona = premor), se ob novem začetku istega recepta
+ * Priprava, zapuščena pred »Naprej« na pripravi (odhod z zaslona = premor), se ob novem začetku istega recepta
  * oziroma iste naloge prekliče; sicer je recept v teku večkrat. Začeto delo in čakanje ostaneta.
  */
 async function prekliciZapuscenoPripravo(p: Awaited<ReturnType<typeof podatki>>, u: Uporabnik, receptId: string, planNalogaId: string | null) {
