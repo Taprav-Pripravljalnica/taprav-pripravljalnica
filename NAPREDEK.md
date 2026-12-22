@@ -45,7 +45,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Na kaj paziti
 
-- Potisna obvestila: koda je objavljena, migracija 026 je zagnana (16. 12.). Manjkajo ključi v Vercelu, urnik v Supabase in Redeploy (`PREDAJA.md`, razdelek 8); Vercel projekt je v programerjevem računu (Jakov nima dostopa); Matej je 16. 12. dobil mail s prošnjo, čaka se odgovor. Potem preizkus na pravem telefonu.
+- Potisna obvestila: strežnik je nastavljen (Matej, 22. 12.; preverjeno: ključi v Vercelu, javni ključ vgrajen v aplikacijo, urnik v Supabase kliče aplikacijo vsako minuto, odgovor OK). Na nobenem telefonu obvestila še niso vklopljena. Odprto: Jaka vklopi na telefonih (ikona osebe → »Vklopi obvestila na tej napravi«) in preizkusi (`PREDAJA.md`, razdelek 8, točki 6–7).
 - 13. 12. 2026: spletni plan je obvisel na »Nalagam …«. Izklopljeno cevljenje poizvedb (`postgres/povezava.ts`), vzrok še ni potrjen. Če se ponovi: dnevniki na Vercelu in Supabase.
 - Predaja programerju: `PREDAJA.md`.
 
