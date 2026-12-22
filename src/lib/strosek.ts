@@ -65,7 +65,7 @@ const zaokrozi = (n: number) => Math.round(n * 10000) / 10000;
 /**
  * Strošek za izbrano količino. Režija je pribitek v % na surovine, embalažo in delo
  * (odpis se ne obremeni z režijo). Pri embalaži je material (npr. omačnica + nalepka)
- * pomnožen s številom kosov. Manjkajoča cena se ne šteje kot 0 € tiho: surovina pride
+ * pomnožen s številom kosov; embalaža brez vpisanega materiala dobi pavšal iz nastavitev. Manjkajoča cena se ne šteje kot 0 € tiho: surovina pride
  * na seznam »manjka« in strošek je označen kot nepopoln.
  */
 export function izracunajStrosek(v: VhodStroska): Strosek {
@@ -85,12 +85,18 @@ export function izracunajStrosek(v: VhodStroska): Strosek {
     return { ime, kolicina, enota: "g", cena, znesek: cena === null ? 0 : kolicina * cena };
   });
 
-  const material = (e: ReceptVsebina["embalaza"][number]) =>
-    (e.material ?? []).map((m) => {
+  const pavsal = Math.max(0, nastavitve.embalazaPavsalEur ?? 0);
+  const material = (e: ReceptVsebina["embalaza"][number]) => {
+    if (!e.material?.length && pavsal > 0) {
+      const kolicina = 1 / (e.kosov || 1); // pakiranje je vrečka, brez nje kos
+      return [{ ime: "Pavšal", kolicina, enota: "kos" as const, cena: pavsal, znesek: kolicina * pavsal }];
+    }
+    return (e.material ?? []).map((m) => {
       const ime = imeS(m.surovinaId, m.surovinaId);
       const cena = cenaZa(m.surovinaId, ime);
       return { ime, kolicina: m.kolicina, enota: "kos" as const, cena, znesek: cena === null ? 0 : m.kolicina * cena };
     });
+  };
 
   const embalazaVrstice: VrsticaStroska[] = [];
   const materialNaKos = new Map<string, number>();

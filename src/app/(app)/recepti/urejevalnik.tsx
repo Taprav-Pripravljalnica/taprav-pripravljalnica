@@ -10,7 +10,7 @@ import { enostavno, isci } from "@/lib/iskanje";
 import { DRUGI_IZDELKI, SKALIRANJA, SKLADISCA, TIPI_KORAKA, type DelovnaVloga, type Faza, type Oprema, type Recept, type ReceptVsebina, type Skaliranje, type TipKoraka, type Surovina } from "@/lib/podatki/tipi";
 import { fmt, razpolozljiveSpremenljivke } from "@/lib/preracun";
 import { uid, vVsebino, zacetnoStanje, type EmbalazaU, type KorakU, type MaterialU, type MejaU, type SestavinaU, type Stanje, type Vrsta } from "@/lib/recept-obrazec";
-import { NapakaRecepta, kljucIzImena, novKljucKoraka, preveriRecept } from "@/lib/recept-urejanje";
+import { NapakaRecepta, kljucIzImena, novKljucKoraka, preveriRecept, samodejnoIme } from "@/lib/recept-urejanje";
 import { dodajSurovinoAkcija, shraniReceptAkcija } from "./akcije";
 
 function premakni<T>(a: T[], i: number, d: -1 | 1): T[] {
@@ -330,6 +330,10 @@ export function Urejevalnik({
     );
   };
 
+  /** Ključ nove embalaže nastane iz imena (brez imena »embalaza«), da ni enak drugemu v receptu. */
+  const kljucEmbalaze = (ime: string, u?: string) =>
+    kljucIzImena(ime.trim() || "embalaza", [...s.embalaza.filter((y) => y.uid !== u), ...s.sestavine].map((y) => y.kljuc));
+
   const vrsticaEmbalaze = (e: EmbalazaU) => {
     const i = s.embalaza.indexOf(e);
           const spremeni = (v: Partial<EmbalazaU>) =>
@@ -339,14 +343,8 @@ export function Urejevalnik({
               <Polje oznaka={B.urejevalnik.embIme}>
                 <input
                   value={e.ime}
-                  onChange={(ev) =>
-                    spremeni({
-                      ime: ev.target.value,
-                      ...(e.kljucAuto
-                        ? { kljuc: kljucIzImena(ev.target.value, [...s.embalaza.filter((y) => y.uid !== e.uid).map((y) => y.kljuc), ...s.sestavine.map((y) => y.kljuc)]) }
-                        : {}),
-                    })
-                  }
+                  placeholder={vsebina.embalaza[i].vsebinaG > 0 ? samodejnoIme(vsebina.embalaza[i].vsebinaG) : undefined}
+                  onChange={(ev) => spremeni({ ime: ev.target.value, ...(e.kljucAuto ? { kljuc: kljucEmbalaze(ev.target.value, e.uid) } : {}) })}
                   className={`${polje} md:w-72`}
                 />
               </Polje>
@@ -435,7 +433,7 @@ export function Urejevalnik({
           );
   };
   const dodajEmbalazo = () =>
-    nastavi("embalaza", [...s.embalaza, { uid: uid(), kljuc: "", kljucAuto: true, ime: "", vsebinaG: "", kupec: "Taprav", nalepka: true, korakKljuc: "", kosov: "", vSkatli: "", material: [] }]);
+    nastavi("embalaza", [...s.embalaza, { uid: uid(), kljuc: kljucEmbalaze(""), kljucAuto: true, ime: "", vsebinaG: "", kupec: "Taprav", nalepka: true, korakKljuc: "", kosov: "", vSkatli: "", material: [] }]);
 
   const prikazNapak = napake.length ? napake : poskus ? sprotneNapake : [];
 

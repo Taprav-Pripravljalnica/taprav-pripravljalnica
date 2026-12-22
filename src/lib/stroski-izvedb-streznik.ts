@@ -12,7 +12,7 @@ import { izracunajDejanskiStrosek, izracunajStrosek, type Strosek } from "@/lib/
 // Posnetek se ne spreminja, če se cene pozneje spremenijo. Ponoven izračun (npr. ko dodaš
 // manjkajočo ceno z datumom izvedbe) doda nov zapis, stari ostanejo.
 
-type Postavke = { urnaPostavkaEur: number; rezijaPct: number };
+type Postavke = { urnaPostavkaEur: number; rezijaPct: number; embalazaPavsalEur?: number };
 
 export interface StrosekIzvedbe {
   planiran: Strosek;
@@ -43,10 +43,10 @@ export async function posnemiStrosekIzvedbe(izvedbaId: string, izracunalId: stri
     if (c.veljaOd <= dan && !cene.has(c.surovinaId)) cene.set(c.surovinaId, c.cenaNaEnoto); // najnovejše najprej
   }
   const imenaSurovin = new Map((await p.seznamSurovin()).map((s) => [s.id, { ime: s.ime, enota: s.enota }]));
-  // Urna postavka in režija ostaneta iz prvega posnetka: ponoven izračun ne jemlje današnjih.
+  // Urna postavka, režija in pavšal ostanejo iz prvega posnetka (starejši pavšala nimajo): ponoven izračun ne jemlje današnjih.
   const prej = (await p.posnetkiStroskov([izvedbaId]))[izvedbaId]?.strosek as { postavke?: Postavke } | undefined;
-  const nastavitve = { ...(await p.nastavitve()), ...prej?.postavke };
-  const postavke: Postavke = { urnaPostavkaEur: nastavitve.urnaPostavkaEur, rezijaPct: nastavitve.rezijaPct };
+  const nastavitve = { ...(await p.nastavitve()), ...(prej?.postavke && { embalazaPavsalEur: 0, ...prej.postavke }) };
+  const postavke: Postavke = { urnaPostavkaEur: nastavitve.urnaPostavkaEur, rezijaPct: nastavitve.rezijaPct, embalazaPavsalEur: nastavitve.embalazaPavsalEur };
   const pr = preracunaj(recept, izvedba.narocilo);
 
   const std = standardIzvedbe(recept, izvedba.narocilo, await p.seznamOpreme());

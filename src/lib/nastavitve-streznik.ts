@@ -15,13 +15,15 @@ export async function preberiNastavitve(u: Uporabnik): Promise<Nastavitve | null
 
 export async function shraniNastavitve(
   u: Uporabnik,
-  vhod: { urnaPostavkaEur: unknown; rezijaPct: unknown; opozoriloRokDni?: unknown; maxUrNaDan?: unknown; mejaSkupineDni?: unknown; delovniDnevi?: unknown; javiTezavo?: unknown; nabava?: unknown },
+  vhod: { urnaPostavkaEur: unknown; rezijaPct: unknown; embalazaPavsalEur?: unknown; opozoriloRokDni?: unknown; maxUrNaDan?: unknown; mejaSkupineDni?: unknown; delovniDnevi?: unknown; javiTezavo?: unknown; nabava?: unknown },
 ) {
   if (u.vloga !== "admin") throw new NapakaNastavitev("To lahko naredi samo admin.");
   const urna = preberiCeno(vhod.urnaPostavkaEur);
   const rezija = preberiCeno(vhod.rezijaPct);
   if (urna === null || urna > 1000) throw new NapakaNastavitev("Urna postavka mora biti število od 0 do 1000 €.");
   if (rezija === null || rezija > 500) throw new NapakaNastavitev("Režijski pribitek mora biti število od 0 do 500 %.");
+  const pavsal = vhod.embalazaPavsalEur === undefined ? undefined : preberiCeno(vhod.embalazaPavsalEur);
+  if (pavsal === null || (pavsal !== undefined && pavsal > 100)) throw new NapakaNastavitev("Pavšal za embalažo mora biti število od 0 do 100 €.");
   const dni = vhod.opozoriloRokDni === undefined ? undefined : preberiCeno(vhod.opozoriloRokDni);
   if (dni === null || (dni !== undefined && (!Number.isInteger(dni) || dni > 60))) {
     throw new NapakaNastavitev("Dnevi za opozorilo morajo biti celo število od 0 do 60.");
@@ -39,7 +41,7 @@ export async function shraniNastavitve(
   const { javiTezavo } = vhod;
   if (javiTezavo !== undefined && typeof javiTezavo !== "boolean") throw new NapakaNastavitev("Nastavitev gumba »Javi težavo« ni veljavna.");
   const nabava = vhod.nabava === undefined ? undefined : preveriMail(vhod.nabava);
-  return (await podatki()).shraniNastavitve({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure, mejaSkupineDni: meja, delovniDnevi: delovni, javiTezavo, nabava }, u.id);
+  return (await podatki()).shraniNastavitve({ urnaPostavkaEur: urna, rezijaPct: rezija, embalazaPavsalEur: pavsal, opozoriloRokDni: dni, maxUrNaDan: ure, mejaSkupineDni: meja, delovniDnevi: delovni, javiTezavo, nabava }, u.id);
 }
 
 function preveriMail(x: unknown): MailNabave {

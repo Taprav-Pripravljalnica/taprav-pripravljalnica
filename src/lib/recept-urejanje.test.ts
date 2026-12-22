@@ -140,12 +140,14 @@ describe("preverjanje recepta", () => {
     expect(napake({ ime: "Prazno" })).toEqual(["Dodaj vsaj eno sestavino.", "Dodaj vsaj en korak."]);
   });
 
-  it("embalaža rabi ime, vsebino in kupca", () => {
+  it("embalaža rabi vsebino in kupca; brez imena se imenuje po vsebini", () => {
     expect(
       napake({ ...recept, embalaza: [{ kljuc: "omacnica", ime: "", vsebinaG: 0, kupec: "" }] }).filter((x) =>
         x.startsWith("Embalaža"),
       ),
-    ).toEqual(["Embalaža 1: vpiši ime.", "Embalaža 1: vsebina mora biti večja od 0 g.", "Embalaža 1: vpiši kupca (npr. Taprav, KT)."]);
+    ).toEqual(["Embalaža 1: vsebina mora biti večja od 0 g.", "Embalaža 1: vpiši kupca (npr. Taprav, KT)."]);
+    const brezImena = { ...recept, embalaza: recept.embalaza.map((e, i) => (i === 0 ? { ...e, ime: " ", vsebinaG: 62.5 } : e)) };
+    expect(preveriRecept(brezImena, surovine).embalaza[0].ime).toBe("62,5 g");
   });
 });
 

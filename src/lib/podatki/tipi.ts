@@ -133,6 +133,7 @@ export interface MailNabave {
 export interface Nastavitve {
   urnaPostavkaEur: number; // ena skupna urna postavka
   rezijaPct: number; // režijski pribitek v %
+  embalazaPavsalEur?: number; // € na pakiranje, če embalaža nima vpisanega materiala (privzeto 0)
   opozoriloRokDni?: number; // koliko dni pred iztekom serije opozorimo (privzeto 2)
   cikel?: Cikel | null; // null = cikel ni nastavljen
   maxUrNaDan?: number; // največ aktivnega dela na osebo v osnutku plana (privzeto 6)

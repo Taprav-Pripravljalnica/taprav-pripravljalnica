@@ -1102,6 +1102,7 @@ export class LokalniPodatki implements Podatki {
     return {
       urnaPostavkaEur: Number(v.get("urna_postavka_eur") ?? 0),
       rezijaPct: Number(v.get("rezija_pct") ?? 0),
+      embalazaPavsalEur: Number(v.get("embalaza_pavsal_eur") ?? 0),
       opozoriloRokDni: Number(v.get("opozorilo_rok_dni") ?? 2),
       maxUrNaDan: Number(v.get("max_ur_na_dan") ?? 6),
       mejaSkupineDni: Number(v.get("meja_skupine_dni") ?? 5),
@@ -1119,6 +1120,7 @@ export class LokalniPodatki implements Podatki {
     );
     q.run("urna_postavka_eur", String(n.urnaPostavkaEur), uporabnikId, zdaj);
     q.run("rezija_pct", String(n.rezijaPct), uporabnikId, zdaj);
+    if (n.embalazaPavsalEur !== undefined) q.run("embalaza_pavsal_eur", String(n.embalazaPavsalEur), uporabnikId, zdaj);
     if (n.opozoriloRokDni !== undefined) q.run("opozorilo_rok_dni", String(n.opozoriloRokDni), uporabnikId, zdaj);
     if (n.maxUrNaDan !== undefined) q.run("max_ur_na_dan", String(n.maxUrNaDan), uporabnikId, zdaj);
     if (n.mejaSkupineDni !== undefined) q.run("meja_skupine_dni", String(n.mejaSkupineDni), uporabnikId, zdaj);

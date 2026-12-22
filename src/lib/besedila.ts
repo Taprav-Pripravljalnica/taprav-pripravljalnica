@@ -518,6 +518,8 @@ export const sl = {
     rezija: "Režijski pribitek (%)",
     pojasnilo:
       "Režija (energija, najemnina, ostalo) se prišteje kot pribitek v % na surovine, embalažo in delo. Delo = čas × urna postavka.",
+    pavsal: "Embalaža in nalepka (€ na pakiranje)",
+    pavsalPojasnilo: "Velja za embalažo brez vpisanega materiala. Pakiranje je vrečka; če vrečke ni, kos.",
     shrani: "Shrani nastavitve",
     shranjeno: "Nastavitve so shranjene.",
     javiTezavo: "Gumb »Javi težavo« je viden vsem prijavljenim",
@@ -920,7 +922,7 @@ export const sl = {
     pripomocki: "Pripomočki",
     kktPred: "KKT pred začetkom",
     embalaza: "Embalaža (vrstni red = vrstni red polnjenja; zadnja dobi ostanek)",
-    embIme: "Ime embalaže",
+    embIme: "Ime embalaže (neobvezno)",
     embVsebina: "Vsebina (g)",
     embKosov: "Kosov v vrečki (prazno = brez vrečke)",
     embVSkatli: "Kosov v škatli (prazno = brez škatle)",

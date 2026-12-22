@@ -35,6 +35,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
   const router = useRouter();
   const [urna, setUrna] = useState(sv(zacetne.urnaPostavkaEur));
   const [rezija, setRezija] = useState(sv(zacetne.rezijaPct));
+  const [pavsal, setPavsal] = useState(sv(zacetne.embalazaPavsalEur ?? 0));
   const [napaka, setNapaka] = useState<string | null>(null);
   const [shranjeno, setShranjeno] = useState(false);
   const [dni, setDni] = useState(sv(zacetne.opozoriloRokDni ?? 2));
@@ -81,6 +82,11 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
         <input inputMode="decimal" value={rezija} onChange={(e) => { setRezija(e.target.value); setShranjeno(false); }} className={`${polje} font-normal`} />
       </label>
       <p className="text-gray-700">{B.nastavitve.pojasnilo}</p>
+      <label className="flex flex-col gap-1 text-lg font-semibold">
+        {B.nastavitve.pavsal}
+        <input inputMode="decimal" value={pavsal} onChange={(e) => { setPavsal(e.target.value); setShranjeno(false); }} className={`${polje} font-normal`} />
+      </label>
+      <p className="text-gray-700">{B.nastavitve.pavsalPojasnilo}</p>
       </ZlozljivSklop>
       <ZlozljivSklop id="plan" naslov={B.nastavitve.sklopPlan} povzetek={B.nastavitve.povzetekPlan(delovni.length, ure)} odprt={odprt === "plan"} preklopi={preklopi}>
       <label className="flex flex-col gap-1 text-lg font-semibold">
@@ -131,7 +137,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
             disabled={poteka}
             onClick={() =>
               zacni(async () => {
-                const r = await shraniNastavitveAkcija({ urnaPostavkaEur: urna, rezijaPct: rezija, opozoriloRokDni: dni, maxUrNaDan: ure, mejaSkupineDni: meja, delovniDnevi: delovni, javiTezavo: javi, nabava: mail });
+                const r = await shraniNastavitveAkcija({ urnaPostavkaEur: urna, rezijaPct: rezija, embalazaPavsalEur: pavsal, opozoriloRokDni: dni, maxUrNaDan: ure, mejaSkupineDni: meja, delovniDnevi: delovni, javiTezavo: javi, nabava: mail });
                 if (!r.ok) return setNapaka(r.napaka);
                 setNapaka(null);
                 setShranjeno(true);

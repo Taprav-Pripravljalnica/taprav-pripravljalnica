@@ -1142,6 +1142,7 @@ export class PostgresPodatki implements Podatki {
     return {
       urnaPostavkaEur: Number(v.get("urna_postavka_eur") ?? 0),
       rezijaPct: Number(v.get("rezija_pct") ?? 0),
+      embalazaPavsalEur: Number(v.get("embalaza_pavsal_eur") ?? 0),
       opozoriloRokDni: Number(v.get("opozorilo_rok_dni") ?? 2),
       maxUrNaDan: Number(v.get("max_ur_na_dan") ?? 6),
       mejaSkupineDni: Number(v.get("meja_skupine_dni") ?? 5),
@@ -1156,6 +1157,7 @@ export class PostgresPodatki implements Podatki {
     for (const [kljuc, vrednost] of [
       ["urna_postavka_eur", String(n.urnaPostavkaEur)],
       ["rezija_pct", String(n.rezijaPct)],
+      ...(n.embalazaPavsalEur === undefined ? [] : [["embalaza_pavsal_eur", String(n.embalazaPavsalEur)]]),
       ...(n.opozoriloRokDni === undefined ? [] : [["opozorilo_rok_dni", String(n.opozoriloRokDni)]]),
       ...(n.maxUrNaDan === undefined ? [] : [["max_ur_na_dan", String(n.maxUrNaDan)]]),
       ...(n.mejaSkupineDni === undefined ? [] : [["meja_skupine_dni", String(n.mejaSkupineDni)]]),

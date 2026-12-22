@@ -64,12 +64,13 @@ describe("posnetek stroška izvedbe", () => {
 
     // ponoven izračun (admin) doda nov zapis in velja najnovejši
     await expect(st.preracunajStrosek(ana, id)).rejects.toThrow(/admin/);
-    await p.shraniNastavitve({ urnaPostavkaEur: 99, rezijaPct: 50 }, jaka.id);
+    await p.shraniNastavitve({ urnaPostavkaEur: 99, rezijaPct: 50, embalazaPavsalEur: 5 }, jaka.id);
     await st.preracunajStrosek(jaka, id);
     const nov = (await st.posnetkiStroskov(jaka, [id]))[id];
     expect(nov.dejanski.surovine).toBeGreaterThan(s.dejanski.surovine * 10); // majoneza zdaj 1 €/g
     expect(nov.izracunano >= s.izracunano).toBe(true);
     expect(nov.planiran.delo).toBe(s.planiran.delo); // urna postavka iz prvega posnetka
+    expect(nov.dejanski.embalaza).toBe(s.dejanski.embalaza); // tudi pavšal za embalažo
 
     // brez pravice cen ne vidi; s pravico vidi
     expect(await st.posnetkiStroskov(ana, [id])).toEqual({});

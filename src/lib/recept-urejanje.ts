@@ -22,6 +22,9 @@ export function kljucIzImena(ime: string, zasedeni: string[] = []): string {
   return kljuc;
 }
 
+/** Ime embalaže, kadar ni vpisano: vsebina enega kosa, npr. »120 g« (enako v vseh jezikih). */
+export const samodejnoIme = (vsebinaG: number) => `${String(vsebinaG).replace(".", ",")} g`;
+
 const KLJUC = /^[a-z][a-z0-9_]{0,39}$/;
 const FAZE: Faza[] = ["priprava", "delo", "pospravljanje"];
 const POGOJ = /^([a-z0-9_]+)\s*(>=|<=|==|!=|>|<)\s*(-?\d+(?:[.,]\d+)?)$/i;
@@ -77,10 +80,9 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
   const embalaza = vhodEmbalaza.map((x, i) => {
     const e = (x ?? {}) as Record<string, unknown>;
     const kljuc = besedilo(e.kljuc, 40);
-    const imeE = besedilo(e.ime, 120);
     const vsebinaG = stevilo(e.vsebinaG);
+    const imeE = besedilo(e.ime, 120) || (vsebinaG > 0 ? samodejnoIme(vsebinaG) : "");
     const kupec = besedilo(e.kupec, 60);
-    if (!imeE) napake.push(`Embalaža ${i + 1}: vpiši ime.`);
     if (!KLJUC.test(kljuc)) napake.push(`Embalaža ${imeE || i + 1}: neveljavno ime spremenljivke »${kljuc}«.`);
     else if (kljuci.has(kljuc)) napake.push(`Spremenljivka »${kljuc}« je uporabljena dvakrat.`);
     kljuci.add(kljuc);

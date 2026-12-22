@@ -507,6 +507,8 @@ export const en: DelniPrevod = {
     rezija: "Overhead mark-up (%)",
     pojasnilo:
       "Overheads (energy, rent, other) are added as a % mark-up on raw materials, packaging and labour. Labour = time × hourly rate.",
+    pavsal: "Packaging and label (€ per package)",
+    pavsalPojasnilo: "Used for packaging without its own material. A package is a bag; if there is no bag, a piece.",
     shrani: "Save settings",
     shranjeno: "Settings saved.",
     javiTezavo: "The “Report a problem” button is visible to everyone signed in",
@@ -882,7 +884,7 @@ export const en: DelniPrevod = {
     pripomocki: "Equipment",
     kktPred: "CCP before start",
     embalaza: "Packaging (order = filling order; the last one gets the remainder)",
-    embIme: "Packaging name",
+    embIme: "Packaging name (optional)",
     embVsebina: "Content (g)",
     embKosov: "Pieces per bag (empty = no bag)",
     embVSkatli: "Pieces per box (empty = no box)",
