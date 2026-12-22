@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { trenutniUporabnik } from "@/lib/seja";
+import { nastaviSejo, trenutniUporabnik } from "@/lib/seja";
 import * as s from "@/lib/uporabniki-streznik";
 
 export type Rezultat = { ok: true } | { ok: false; napaka: string };
@@ -31,5 +31,8 @@ export async function nastaviPraviceAkcija(id: string, pravice: string[]) {
   return izvedi((u) => s.nastaviPravice(u, id, pravice));
 }
 export async function zamenjajPinAkcija(id: string, pin: string) {
-  return izvedi((u) => s.zamenjajPin(u, id, pin));
+  return izvedi(async (u) => {
+    await s.zamenjajPin(u, id, pin);
+    if (id === u.id) await nastaviSejo(u.id); // lastni PIN: ta naprava ostane prijavljena
+  });
 }
