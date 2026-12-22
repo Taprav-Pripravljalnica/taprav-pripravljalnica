@@ -489,6 +489,7 @@ export const sl = {
     namig: "Zaposleni novih nalog ne vidijo, dokler ne potrdiš plana. Naloge, ki so že v planu, ostanejo, kjer so.",
     obhod: (d: string) => `Osnutek je iz štetja: ${d}`,
     brezObhoda: "Obhoda še ni bilo, zato iz zaloge ni predlogov.",
+    zadnjeStetje: (d: string) => `Zadnje štetje: ${d}`,
     novoStetje: (d: string) => `Po tem osnutku je bilo novo štetje (${d}). Količine niso več prave.`,
     novoStetjePojasnilo: "Osnutek se ne sestavi sam znova: tvoji ročni popravki bi izginili. Pritisni »Sestavi znova«.",
     sestaviZnova: "Sestavi znova",

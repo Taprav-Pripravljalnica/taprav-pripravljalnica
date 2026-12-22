@@ -123,7 +123,7 @@ export function Osnutek({ podatki: d }: { podatki: PogledOsnutka }) {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-gray-700">{t.namig}</p>
-      <p className="text-gray-700">{d.obhod ? t.obhod(casStetja(d.obhod, B.locale)) : t.brezObhoda}</p>
+      <p className="text-gray-700">{d.obhod ? (d.stanje === "ni" ? t.zadnjeStetje : t.obhod)(casStetja(d.obhod, B.locale)) : t.brezObhoda}</p>
       {d.stanje === "ni" && <p className="text-lg font-semibold">{t.ni}</p>}
       {d.stanje === "potrjen" && <p className="rounded-xl bg-green-100 p-3 text-lg font-semibold text-green-900">{t.potrjen}</p>}
       {zastarel && (
