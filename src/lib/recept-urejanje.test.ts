@@ -173,4 +173,19 @@ describe("razlike med verzijami", () => {
     expect(razlikeVerzij(null, recept)).toEqual(["Nov recept."]);
     expect(razlikeVerzij(recept, recept)).toEqual(["Brez vsebinskih sprememb."]);
   });
+
+  it("opazi premik sestavine in embalaže na drug korak", () => {
+    const k = recept.koraki.map((x, i) => ({ ...x, kljuc: `k${i}` }));
+    const e = { kljuc: "v", ime: "Vrečka", vsebinaG: 100, kupec: "KT", prioriteta: 1, nalepka: false };
+    const stara = { ...recept, koraki: k, sestavine: [{ ...recept.sestavine[0], korakKljuc: "k1" }], embalaza: [{ ...e, korakKljuc: "k1" }] };
+    const nova = { ...stara, sestavine: [{ ...stara.sestavine[0], korakKljuc: "k2" }], embalaza: [{ ...e, korakKljuc: "k2" }] };
+    expect(razlikeVerzij(stara, nova)).toEqual([
+      `Sestavina ${stara.sestavine[0].ime}: vzame se pri: korak 2 → korak 3`,
+      "Embalaža – dodano: Vrečka 100 g (KT), pri koraku 3",
+      "Embalaža – odstranjeno: Vrečka 100 g (KT), pri koraku 2",
+    ]);
+    expect(razlikeVerzij(nova, { ...nova, sestavine: [{ ...nova.sestavine[0], korakKljuc: null }] })).toEqual([
+      `Sestavina ${stara.sestavine[0].ime}: vzame se pri: korak 3 → pred začetkom`,
+    ]);
+  });
 });
