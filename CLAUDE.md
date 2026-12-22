@@ -199,5 +199,5 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 22. 12. 2026 | Po novem štetju se osnutek plana ne sestavi sam; zaslon opozori in ponudi »Sestavi znova«. |
 | 22. 12. 2026 | Ponovni uvoz receptov: besedilo in povezave iz aplikacije imajo prednost pred tabelo. |
 | 22. 12. 2026 | Varnostna kopija žive baze je skripta na Jakovem računalniku (`npm run kopija`), dnevno ob 14.30; plačljivega paketa Supabase zaenkrat ne kupimo. |
-| 22. 12. 2026 | Testi naj tečejo na GitHubu ob vsakem push, `/tezave` pa pred objavo počaka nanje (vklop čaka dovoljenje, glej `NAPREDEK.md`; do takrat veljajo lokalni testi). |
+| 22. 12. 2026 | Testi tečejo na GitHubu ob vsakem push; `/tezave` pred objavo počaka nanje. |
 | 22. 12. 2026 | Popravke po pregledu celega projekta je po Jakovem naročilu delal vsak nov Sonnet v svojem pogovoru, vodil jih je en pogovor; to velja za to nalogo, splošno pravilo o ločenih sejah ostane. |

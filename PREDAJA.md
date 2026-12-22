@@ -17,7 +17,7 @@ Aplikacija je v živo na Vercelu s podatki na Supabase (od 13. 12. 2026); lokaln
 | Dostop do baze | **samo strežnik** (server components, server actions, route handlers). Brskalnik nikoli ne kliče Supabase neposredno; anon ključ se ne uporablja. |
 | Prijava | 4-mestni PIN (bcrypt), seja = podpisan piškotek (HMAC, 30 dni) – `src/lib/seja.ts`. 5 napačnih PIN-ov → zaklep 1 min, nato dvakrat dlje do 15 min (po IP); nov PIN odjavi druge naprave. |
 | Jezik | slovenščina + angleščina (vmesnik `src/lib/besedila*.ts`, prevodi receptov v `recepti.prevodi`, imena surovin v `surovine.prevodi`) |
-| Testi | `npm test` (Vitest); isti »pogodbeni« testi (`src/lib/podatki/pogodba.ts`) tečejo na pravem Postgresu (PGlite) z migracijami iz `supabase/migrations`, plus test gonilnika `postgres.js` prek omrežja |
+| Testi | `npm test` (Vitest); testi tečejo tudi na GitHubu ob vsakem `push`; isti »pogodbeni« testi (`src/lib/podatki/pogodba.ts`) tečejo na pravem Postgresu (PGlite) z migracijami iz `supabase/migrations`, plus test gonilnika `postgres.js` prek omrežja |
 
 Pomembna načela iz speca (prosim upoštevaj):
 - **Nič se ne briše** (Dopolnilo 1) – »odstrani« = arhiv (`arhivirano`, `aktivna/aktiven = false`). Recepti imajo verzije (`recept_verzije`), izvedbe imajo trajni dnevnik dogodkov (`izvedbe_dogodki`), iz katerega se izračunajo `izvedbe_koraki` in `pavze`.
