@@ -237,10 +237,10 @@ Gumb za dvojni batch (nadomesti ga izdelava po potrebi), samodejni izračun pora
 **Zakaj (branje žive baze, 22. 12. 2026):** večina zaključenih izvedb ima izplen točno enak planu, ker je izplen ob zaključku vnaprej izpolnjen; iz izplena nastane zaloga in iz nje samodejni plan. Preklicane izvedbe so bile odprte po več ur. Do začetka dela vodijo trije skoraj enaki zasloni.
 
 ### 1. Izplen se vpiše, ne prepiše plana (Sonnet)
-- [ ] Ob zaključku je izplen prazen, plan je samo siv namig; »Končaj« se odklene šele, ko je izplen vpisan (preveri tudi strežnik).
-- [ ] ✓ pri nalogi z receptom v planu odpre okno za izplen.
-- [ ] V polje izplena se lahko vpiše račun (npr. 17*5 = 85), brez kalkulatorja.
-- [ ] Preveri vzrok izvedb z izplenom 0 %.
+- [x] Ob zaključku je izplen prazen, plan je samo siv namig; »Končaj« se odklene šele, ko je izplen vpisan (preveri tudi strežnik).
+- [x] ✓ pri nalogi z receptom v planu odpre okno za izplen.
+- [x] V polje izplena se lahko vpiše račun (npr. 17*5 = 85), brez kalkulatorja.
+- [x] Preveri vzrok izvedb z izplenom 0 %.
 
 ### 2. Iz recepta v delo z enim pritiskom (čaka odgovor)
 Količina se izbere na receptu, »Začni« odpre pripravo, priprava je prvi korak z »Naprej«. Odprto: ali se čas priprave še meri posebej (spremeni odločitev s 16. 12.: »dva zaslona ostaneta«).
