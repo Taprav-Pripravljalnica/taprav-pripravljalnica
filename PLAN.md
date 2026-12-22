@@ -242,11 +242,14 @@ Gumb za dvojni batch (nadomesti ga izdelava po potrebi), samodejni izračun pora
 - [x] V polje izplena se lahko vpiše račun (npr. 17*5 = 85), brez kalkulatorja.
 - [x] Preveri vzrok izvedb z izplenom 0 %.
 
-### 2. Iz recepta v delo z enim pritiskom (čaka odgovor)
-Količina se izbere na receptu, »Začni« odpre pripravo, priprava je prvi korak z »Naprej«. Odprto: ali se čas priprave še meri posebej (spremeni odločitev s 16. 12.: »dva zaslona ostaneta«).
+### 2. Iz recepta v delo z enim pritiskom (Sonnet, po točki 1)
+Odločitev (Jaka prepustil Claudu, 22. 12. 2026): količina se izbere na receptu (ali pride iz plana), »Začni« odpre pripravo brez vmesnega zaslona »Začetek priprave«. Priprava je prvi korak z gumbom »Naprej« kot vsi drugi; njen čas se še meri posebej (namen odločitve s 16. 12. ostane, odpade samo podvojen zaslon).
+- [ ] Iz recepta in iz plana naravnost v pripravo; zaslon s količino ostane samo, kjer količina še ni izbrana.
+- [ ] Priprava: sestavine, pripomočki, preverjanja; spodaj »Naprej« namesto »Začni delo«.
 
-### 3. Pozabljen odprt recept (čaka odgovor)
-Odprto: ali se čas ustavi takoj ob odhodu iz aplikacije ali aplikacija vpraša ob vrnitvi (»Si ves čas delal?«, čas se ustavi ob zadnjem pritisku, ki ga zabeleži strežnik).
+### 3. Pozabljen odprt recept (Opus, po točki 2)
+Odločitev (Jaka prepustil Claudu, 22. 12. 2026): čas se ob odhodu iz aplikacije ne ustavi (telefon v žepu med delom je običajen). Ko se oseba vrne po dolgem času brez pritiska (dlje kot standard koraka in vsaj 30 min, brez standarda 30 min), aplikacija vpraša »Si ves čas delal na tem?«; »Ne« ustavi čas ob zadnjem pritisku, ki ga je zabeležil strežnik (premor za nazaj).
+- [ ] Vprašanje ob vrnitvi in premor od zadnjega pritiska; brez spremembe baze, sicer najprej vprašaj Jaka.
 
 ### Ne zdaj (odločitev Jaka, posebej)
 Sestavine v kosih (sprememba baze), označen predlagan batch, čiščenje kot pavšal (izračun stroškov).
