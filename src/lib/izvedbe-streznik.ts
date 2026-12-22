@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { danes, polnocLjubljana } from "@/lib/datum";
-import { podatki } from "@/lib/podatki";
+import { podatki, vTransakciji } from "@/lib/podatki";
 import type { IzvedbaPodatki, Uporabnik, VrstaOdpisa } from "@/lib/podatki/tipi";
 import {
   casDogodkaNaStrezniku,
@@ -164,33 +164,37 @@ export async function zacniIzvedbo(
   if (aktivna) throw new NapakaIzvedbe(B.izvedba.zeAktivna(aktivna.recept?.ime ?? "recept"));
   await prekliciZapuscenoPripravo(p, u, receptId, planNalogaId);
 
-  // Količina, vpisana v planu, velja (naprava je ne more spremeniti).
-  const n = planNalogaId ? await p.planNalogaPoId(planNalogaId) : null;
-  narocilo = n?.receptId === receptId && n.narocilo && preracunaj(recept, n.narocilo).skupajG > 0 ? n.narocilo : narocilo;
-  const izracun = preracunaj(recept, narocilo);
-  if (izracun.skupajG <= 0) throw new NapakaIzvedbe("Količina mora biti večja od 0.");
+  // Naloga in izvedba nastaneta skupaj; naloga se zaklene, da je ne more hkrati prevzeti druga naprava.
+  return vTransakciji(async (p) => {
+    if (planNalogaId && !(await p.zakleniVrstico("plan_naloge", planNalogaId))) throw new NapakaIzvedbe("Naloga v planu ne obstaja.");
+    // Količina, vpisana v planu, velja (naprava je ne more spremeniti).
+    const n = planNalogaId ? await p.planNalogaPoId(planNalogaId) : null;
+    narocilo = n?.receptId === receptId && n.narocilo && preracunaj(recept, n.narocilo).skupajG > 0 ? n.narocilo : narocilo;
+    const izracun = preracunaj(recept, narocilo);
+    if (izracun.skupajG <= 0) throw new NapakaIzvedbe("Količina mora biti večja od 0.");
 
-  // Izvedba iz plana dela: naloga mora biti odprta ali prevzeta od tebe.
-  if (planNalogaId) {
-    if (!n || n.receptId !== receptId) throw new NapakaIzvedbe("Naloga v planu ne obstaja.");
-    if (n.status === "odprto") {
-      if (!(await p.prevzemiNalogo(planNalogaId, u.id))) throw new NapakaIzvedbe("Nalogo je medtem prevzel nekdo drug.");
-    } else if (n.prevzelId !== u.id || n.status !== "prevzeto") {
-      throw new NapakaIzvedbe(n.status === "koncano" ? "Naloga je že končana." : "To nalogo dela nekdo drug.");
+    // Izvedba iz plana dela: naloga mora biti odprta ali prevzeta od tebe.
+    if (planNalogaId) {
+      if (!n || n.receptId !== receptId) throw new NapakaIzvedbe("Naloga v planu ne obstaja.");
+      if (n.status === "odprto") {
+        if (!(await p.prevzemiNalogo(planNalogaId, u.id))) throw new NapakaIzvedbe("Nalogo je medtem prevzel nekdo drug.");
+      } else if (n.prevzelId !== u.id || n.status !== "prevzeto") {
+        throw new NapakaIzvedbe(n.status === "koncano" ? "Naloga je že končana." : "To nalogo dela nekdo drug.");
+      }
+      await zabeleziPrivzetega(p, n);
+      await p.posodobiNalogo(planNalogaId, { status: "v_delu" });
     }
-    await zabeleziPrivzetega(p, n);
-    await p.posodobiNalogo(planNalogaId, { status: "v_delu" });
-  }
 
-  return p.ustvariIzvedbo({
-    uporabnikId: u.id,
-    receptId,
-    receptVerzija: recept.trenutnaVerzija,
-    planNalogaId,
-    faktor: izracun.faktor,
-    narocilo,
-    planiranoG: izracun.skupajG,
-    zacetek: Date.now(),
+    return p.ustvariIzvedbo({
+      uporabnikId: u.id,
+      receptId,
+      receptVerzija: recept.trenutnaVerzija,
+      planNalogaId,
+      faktor: izracun.faktor,
+      narocilo,
+      planiranoG: izracun.skupajG,
+      zacetek: Date.now(),
+    });
   });
 }
 
@@ -199,53 +203,57 @@ export async function zacniIzvedbo(
  * v meritve in Rezultate ne. Zamujena naloga se šteje na dan iz plana (sicer bi jo po obhodu šteli dvakrat).
  */
 export async function narejenoBrezAplikacije(u: Uporabnik, planNalogaId: string) {
-  const p = await podatki();
-  const n = await p.planNalogaPoId(planNalogaId);
-  if (!n || n.arhivirano || !n.receptId || n.vrsta) throw new NapakaIzvedbe("Naloga v planu ne obstaja.");
-  if (n.status !== "odprto" && n.status !== "prevzeto") throw new NapakaIzvedbe("Naloga je že v delu ali končana.");
-  if (n.status === "prevzeto" && n.prevzelId !== u.id && u.vloga !== "admin") throw new NapakaIzvedbe("To ni tvoja naloga.");
-  const recept = await p.receptPoId(n.receptId);
-  if (!recept?.aktiven) throw new NapakaIzvedbe("Recept ne obstaja.");
+  // Naloga, izvedba in zaloga nastanejo skupaj; zaklenjena naloga prepreči drugo hkratno izvedbo.
+  const id = await vTransakciji(async (p) => {
+    if (!(await p.zakleniVrstico("plan_naloge", planNalogaId))) throw new NapakaIzvedbe("Naloga v planu ne obstaja.");
+    const n = await p.planNalogaPoId(planNalogaId);
+    if (!n || n.arhivirano || !n.receptId || n.vrsta) throw new NapakaIzvedbe("Naloga v planu ne obstaja.");
+    if (n.status !== "odprto" && n.status !== "prevzeto") throw new NapakaIzvedbe("Naloga je že v delu ali končana.");
+    if (n.status === "prevzeto" && n.prevzelId !== u.id && u.vloga !== "admin") throw new NapakaIzvedbe("To ni tvoja naloga.");
+    const recept = await p.receptPoId(n.receptId);
+    if (!recept?.aktiven) throw new NapakaIzvedbe("Recept ne obstaja.");
 
-  const narocilo: Narocilo =
-    n.narocilo && preracunaj(recept, n.narocilo).skupajG > 0 ? n.narocilo : { nacin: "sarze", sarze: 1, kosi: {} };
-  const izracun = preracunaj(recept, narocilo);
-  const izplenKosi = recept.embalaza.length ? Object.fromEntries(izracun.embalaza.map((e) => [e.kljuc, e.kosi])) : null;
-  const izplenG = izplenKosi
-    ? recept.embalaza.reduce((v, e) => v + (izplenKosi[e.kljuc] ?? 0) * e.vsebinaG, 0)
-    : izracun.skupajG;
-  const cas = n.datum < danes() ? Date.parse(polnocLjubljana(n.datum)) + 12 * 3_600_000 : Date.now();
-  const komu = n.prevzelId ?? u.id;
+    const narocilo: Narocilo =
+      n.narocilo && preracunaj(recept, n.narocilo).skupajG > 0 ? n.narocilo : { nacin: "sarze", sarze: 1, kosi: {} };
+    const izracun = preracunaj(recept, narocilo);
+    const izplenKosi = recept.embalaza.length ? Object.fromEntries(izracun.embalaza.map((e) => [e.kljuc, e.kosi])) : null;
+    const izplenG = izplenKosi
+      ? recept.embalaza.reduce((v, e) => v + (izplenKosi[e.kljuc] ?? 0) * e.vsebinaG, 0)
+      : izracun.skupajG;
+    const cas = n.datum < danes() ? Date.parse(polnocLjubljana(n.datum)) + 12 * 3_600_000 : Date.now();
+    const komu = n.prevzelId ?? u.id;
 
-  if (n.status === "odprto" && !(await p.prevzemiNalogo(n.id, komu))) throw new NapakaIzvedbe("Nalogo je medtem prevzel nekdo drug.");
-  await zabeleziPrivzetega(p, n);
-  await p.posodobiNalogo(n.id, { status: "koncano", koncalId: u.id });
-  const id = await p.ustvariIzvedbo({
-    uporabnikId: komu,
-    receptId: recept.id,
-    receptVerzija: recept.trenutnaVerzija,
-    planNalogaId: n.id,
-    faktor: izracun.faktor,
-    narocilo,
-    planiranoG: izracun.skupajG,
-    zacetek: cas,
+    if (n.status === "odprto" && !(await p.prevzemiNalogo(n.id, komu))) throw new NapakaIzvedbe("Nalogo je medtem prevzel nekdo drug.");
+    await zabeleziPrivzetega(p, n);
+    await p.posodobiNalogo(n.id, { status: "koncano", koncalId: u.id });
+    const id = await p.ustvariIzvedbo({
+      uporabnikId: komu,
+      receptId: recept.id,
+      receptVerzija: recept.trenutnaVerzija,
+      planNalogaId: n.id,
+      faktor: izracun.faktor,
+      narocilo,
+      planiranoG: izracun.skupajG,
+      zacetek: cas,
+    });
+    await p.dodajDogodke(id, [
+      { id: randomUUID(), zapSt: 1, vrsta: "koncaj", podatki: { izplenKosi, izplenG, komentar: "", brezAplikacije: true }, cas },
+    ]);
+    await p.shraniIzracunIzvedbe(id, {
+      uporabnikId: komu,
+      status: "koncano",
+      konec: cas,
+      izplenKosi,
+      izplenG,
+      izplenPct: Math.round((izplenG / izracun.skupajG) * 1000) / 10,
+      komentar: null,
+      koraki: [], // brez korakov = brez časa; po tem jo Rezultati izločijo
+      pavze: [],
+      odstopanja: [],
+    });
+    return id;
   });
-  await p.dodajDogodke(id, [
-    { id: randomUUID(), zapSt: 1, vrsta: "koncaj", podatki: { izplenKosi, izplenG, komentar: "", brezAplikacije: true }, cas },
-  ]);
-  await p.shraniIzracunIzvedbe(id, {
-    uporabnikId: komu,
-    status: "koncano",
-    konec: cas,
-    izplenKosi,
-    izplenG,
-    izplenPct: Math.round((izplenG / izracun.skupajG) * 1000) / 10,
-    komentar: null,
-    koraki: [], // brez korakov = brez časa; po tem jo Rezultati izločijo
-    pavze: [],
-    odstopanja: [],
-  });
-  await posnemiStrosekVarno(id, u.id);
+  await posnemiStrosekVarno(id, u.id); // izven transakcije: napaka pri strošku ne sme razveljaviti zaloge
   return id;
 }
 
@@ -338,48 +346,53 @@ async function shraniStanje(p: Awaited<ReturnType<typeof podatki>>, izvedba: Izv
   return { s, cakanje };
 }
 
-/** Zapiše nove dogodke in ponovno izračuna izvedbo. */
+/** Zapiše nove dogodke in ponovno izračuna izvedbo; dogodki, izračun in stanje naloge uspejo skupaj. */
 export async function zapisiDogodke(u: Uporabnik, izvedbaId: string, prejeti: unknown[]) {
-  const { p, izvedba } = await mojaIzvedba(u, izvedbaId);
+  const { izvedba: prva } = await mojaIzvedba(u, izvedbaId);
   const dogodki = prejeti.slice(0, 500).map(preveriDogodek);
   if (dogodki.some((d) => d === null)) throw new NapakaIzvedbe("Neveljaven dogodek.");
 
-  const obstojeci = (await p.dogodkiIzvedbe(izvedbaId)).map(vDogodek);
-  const znani = new Set(obstojeci.map((d) => d.id));
-  const zdaj = Date.now();
-  let zadnjiCas = Math.max(izvedba.zacetek, ...obstojeci.map((d) => d.cas));
+  const { stanje, koncano } = await vTransakciji(async (p) => {
+    // vrstni red zaklepanja: naloga, nato izvedba
+    if (prva.planNalogaId) await p.zakleniVrstico("plan_naloge", prva.planNalogaId);
+    await p.zakleniVrstico("izvedbe", izvedbaId);
+    const izvedba = (await p.izvedbaPoId(izvedbaId))!;
+    if (izvedba.status === "koncano" || izvedba.status === "preklicano") return { stanje: izvedba.status, koncano: false };
 
-  const novi = (dogodki as Dogodek[])
-    .filter((d) => !znani.has(d.id))
-    .sort((a, b) => a.zapSt - b.zapSt)
-    .map((d) => {
-      const cas = Math.max(zadnjiCas, casDogodkaNaStrezniku(d.cas, zdaj, izvedba.zacetek));
-      zadnjiCas = cas;
-      const { id, zapSt, vrsta, ...ostalo } = { ...d, cas };
-      delete (ostalo as { cas?: number }).cas;
-      return { id, zapSt, vrsta, podatki: ostalo as Record<string, unknown>, cas };
-    });
+    const obstojeci = (await p.dogodkiIzvedbe(izvedbaId)).map(vDogodek);
+    const znani = new Set(obstojeci.map((d) => d.id));
+    const zdaj = Date.now();
+    let zadnjiCas = Math.max(izvedba.zacetek, ...obstojeci.map((d) => d.cas));
 
-  if (izvedba.status === "koncano" || izvedba.status === "preklicano") {
-    return { stanje: izvedba.status };
-  }
-  if (novi.length) await p.dodajDogodke(izvedbaId, novi);
+    const novi = (dogodki as Dogodek[])
+      .filter((d) => !znani.has(d.id))
+      .sort((a, b) => a.zapSt - b.zapSt)
+      .map((d) => {
+        const cas = Math.max(zadnjiCas, casDogodkaNaStrezniku(d.cas, zdaj, izvedba.zacetek));
+        zadnjiCas = cas;
+        const { id, zapSt, vrsta, ...ostalo } = { ...d, cas };
+        delete (ostalo as { cas?: number }).cas;
+        return { id, zapSt, vrsta, podatki: ostalo as Record<string, unknown>, cas };
+      });
+    if (novi.length) await p.dodajDogodke(izvedbaId, novi);
 
-  const { s, cakanje } = await shraniStanje(p, izvedba, (await p.dogodkiIzvedbe(izvedbaId)).map(vDogodek));
-  if (s.status === "koncano") await posnemiStrosekVarno(izvedbaId, u.id);
-  // Naloga v planu sledi izvedbi (v delu / na čakanju / končano / nazaj na prevzeto)
-  if (izvedba.planNalogaId) {
-    const n = await p.planNalogaPoId(izvedba.planNalogaId);
-    if (n && (n.status === "v_delu" || n.status === "na_cakanju")) {
-      if (s.status === "koncano") await p.posodobiNalogo(n.id, { status: "koncano", koncalId: u.id });
-      else if (s.status === "preklicano") await p.posodobiNalogo(n.id, { status: "prevzeto" });
-      else {
-        const nov = cakanje ? "na_cakanju" : "v_delu";
-        if (n.status !== nov) await p.posodobiNalogo(n.id, { status: nov });
+    const { s, cakanje } = await shraniStanje(p, izvedba, (await p.dogodkiIzvedbe(izvedbaId)).map(vDogodek));
+    // Naloga v planu sledi izvedbi (v delu / na čakanju / končano / nazaj na prevzeto)
+    if (izvedba.planNalogaId) {
+      const n = await p.planNalogaPoId(izvedba.planNalogaId);
+      if (n && (n.status === "v_delu" || n.status === "na_cakanju")) {
+        if (s.status === "koncano") await p.posodobiNalogo(n.id, { status: "koncano", koncalId: u.id });
+        else if (s.status === "preklicano") await p.posodobiNalogo(n.id, { status: "prevzeto" });
+        else {
+          const nov = cakanje ? "na_cakanju" : "v_delu";
+          if (n.status !== nov) await p.posodobiNalogo(n.id, { status: nov });
+        }
       }
     }
-  }
-  return { stanje: s.status };
+    return { stanje: s.status, koncano: s.status === "koncano" };
+  });
+  if (koncano) await posnemiStrosekVarno(izvedbaId, u.id); // izven transakcije: napaka pri strošku ne razveljavi zaključka
+  return { stanje };
 }
 
 /** Končana izvedba naloge: izplen lahko popravi, kdor jo je naredil, in admin. */
@@ -403,27 +416,33 @@ export async function naloziIzplen(u: Uporabnik, nalogaId: string) {
  * se preračunata (nov posnetek stroška, stari ostane). Zaloga in Rezultati ga berejo iz izvedbe.
  */
 export async function popraviIzplen(u: Uporabnik, nalogaId: string, vnos: unknown) {
-  const { p, izvedba, recept } = await izvedbaZaPopravek(u, nalogaId);
-  const { izplenKosi, izplenG } = preveriIzplen((vnos ?? {}) as Record<string, unknown>);
-  const imaEmbalazo = recept.embalaza.length > 0;
-  if (imaEmbalazo ? !izplenKosi : izplenG === null) throw new NapakaIzvedbe("Vpiši izplen.");
+  const izvedbaId = await vTransakciji(async (p) => {
+    // vrstni red zaklepanja: naloga, nato izvedba; dva popravka hkrati ne dobita iste zapSt
+    await p.zakleniVrstico("plan_naloge", nalogaId);
+    const { izvedba, recept } = await izvedbaZaPopravek(u, nalogaId);
+    await p.zakleniVrstico("izvedbe", izvedba.id);
+    const { izplenKosi, izplenG } = preveriIzplen((vnos ?? {}) as Record<string, unknown>);
+    const imaEmbalazo = recept.embalaza.length > 0;
+    if (imaEmbalazo ? !izplenKosi : izplenG === null) throw new NapakaIzvedbe("Vpiši izplen.");
 
-  const dnevnik = await p.dogodkiIzvedbe(izvedba.id);
-  await p.dodajDogodke(izvedba.id, [
-    {
-      id: randomUUID(),
-      zapSt: Math.max(0, ...dnevnik.map((d) => d.zapSt)) + 1,
-      vrsta: "popravi_izplen",
-      podatki: {
-        izplenKosi: imaEmbalazo ? Object.fromEntries(recept.embalaza.map((e) => [e.kljuc, izplenKosi?.[e.kljuc] ?? 0])) : null,
-        izplenG: imaEmbalazo ? null : izplenG,
-        kdo: u.id,
+    const dnevnik = await p.dogodkiIzvedbe(izvedba.id);
+    await p.dodajDogodke(izvedba.id, [
+      {
+        id: randomUUID(),
+        zapSt: Math.max(0, ...dnevnik.map((d) => d.zapSt)) + 1,
+        vrsta: "popravi_izplen",
+        podatki: {
+          izplenKosi: imaEmbalazo ? Object.fromEntries(recept.embalaza.map((e) => [e.kljuc, izplenKosi?.[e.kljuc] ?? 0])) : null,
+          izplenG: imaEmbalazo ? null : izplenG,
+          kdo: u.id,
+        },
+        cas: Date.now(),
       },
-      cas: Date.now(),
-    },
-  ]);
-  await shraniStanje(p, izvedba, (await p.dogodkiIzvedbe(izvedba.id)).map(vDogodek));
-  await posnemiStrosekVarno(izvedba.id, u.id);
+    ]);
+    await shraniStanje(p, izvedba, (await p.dogodkiIzvedbe(izvedba.id)).map(vDogodek));
+    return izvedba.id;
+  });
+  await posnemiStrosekVarno(izvedbaId, u.id); // izven transakcije
 }
 
 export interface VnosOdpisa {

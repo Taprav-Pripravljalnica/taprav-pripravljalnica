@@ -1383,6 +1383,11 @@ export class PostgresPodatki implements Podatki {
     return r.length === 1;
   }
 
+  async zakleniVrstico(tabela: "plan_naloge" | "izvedbe", id: string) {
+    if (!jeUuid(id) || (tabela !== "plan_naloge" && tabela !== "izvedbe")) return false;
+    return (await this.db.q(`select id from ${tabela} where id = $1 for update`, [id])).length === 1;
+  }
+
   async posodobiNalogo(id: string, s: SpremembaNaloge) {
     if (s.status !== undefined) await this.db.q("update plan_naloge set status=$1 where id=$2", [s.status, id]);
     if (s.prevzelId !== undefined)

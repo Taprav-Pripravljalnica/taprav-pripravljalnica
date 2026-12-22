@@ -112,6 +112,7 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 - **Komentar** (prosto besedilo).
 - Prikaz: **tvoj čas proti standardnemu času** (skupaj in po fazah: priprava, delo, pospravljanje).
 - Gumb »Končaj« → naloga v planu je končana.
+- Izvedba in stanje naloge v planu se zapišeta skupaj (vse ali nič): ob izpadu povezave ne ostane končana izvedba pri nalogi »v delu« ali končana naloga brez zaloge, ponovna pošiljka pa stanje popravi. »Narejeno« in začetek recepta hkrati z dveh naprav ustvarita samo eno izvedbo; druga dobi sporočilo »Naloga je že …«.
 
 ### 6. Več nalog hkrati (potrjeno, Jaka 12. 12. 2026)
 - Uporabnik ima **eno aktivno nalogo**, ki ji teče čas dela.

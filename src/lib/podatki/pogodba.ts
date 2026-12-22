@@ -578,6 +578,9 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
 
       expect(await p.prevzemiNalogo(n1, ana.id)).toBe(true);
       expect(await p.prevzemiNalogo(n1, jaka.id)).toBe(false);
+      expect(await p.transakcija((t) => t.zakleniVrstico("plan_naloge", n1))).toBe(true);
+      expect(await p.zakleniVrstico("plan_naloge", "4f1b2c3d-0000-4000-8000-0000000000ff")).toBe(false);
+      expect(await p.zakleniVrstico("izvedbe", "ni-uuid")).toBe(false);
       const prevzeta = (await p.planNalogaPoId(n1))!;
       expect(prevzeta).toMatchObject({ status: "prevzeto", prevzelId: ana.id, prevzelIme: ana.ime });
       expect(prevzeta.prevzelCas).toBeTypeOf("number");
