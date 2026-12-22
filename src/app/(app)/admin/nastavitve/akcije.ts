@@ -7,7 +7,7 @@ import { NapakaNastavitev, shraniNastavitve } from "@/lib/nastavitve-streznik";
 
 export type RezultatNastavitev = { ok: true } | { ok: false; napaka: string };
 
-export async function shraniNastavitveAkcija(v: { urnaPostavkaEur: string; rezijaPct: string; opozoriloRokDni: string; maxUrNaDan: string; mejaSkupineDni: string; delovniDnevi: number[]; javiTezavo: boolean; nabava: MailNabave }): Promise<RezultatNastavitev> {
+export async function shraniNastavitveAkcija(v: { urnaPostavkaEur: string; rezijaPct: string; embalazaPavsalEur: string; opozoriloRokDni: string; maxUrNaDan: string; mejaSkupineDni: string; delovniDnevi: number[]; javiTezavo: boolean; nabava: MailNabave }): Promise<RezultatNastavitev> {
   const u = await trenutniUporabnik();
   if (!u) redirect("/prijava?nazaj=%2Fadmin%2Fnastavitve");
   try {

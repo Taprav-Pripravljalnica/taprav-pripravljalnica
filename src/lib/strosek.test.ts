@@ -59,6 +59,21 @@ describe("strošek izdelka", () => {
     expect(om.naKos).toBeCloseTo((0.7 + 0.25) * 1.1, 4);
   });
 
+  it("pavšal za embalažo: samo brez vpisanega materiala, na vrečko oziroma na kos", () => {
+    const embalaza = recept.embalaza.map((e) => (e.kljuc === "omacnica" ? { ...e, material: [] } : e));
+    const pavsal = { ...nastavitve, embalazaPavsalEur: 0.3 };
+    const strosek = (r: ReceptVsebina, n: typeof nastavitve) =>
+      izracunajStrosek({ recept: r, preracun: preracunaj(r, { nacin: "embalaza", kosi: { vrecka: 1, omacnica: 20 } }), cene, nastavitve: n, imenaSurovin: imena, delovniMin: 0 });
+    const poKosu = { ...recept, embalaza };
+    const poVrecki = { ...recept, embalaza: embalaza.map((e) => (e.kljuc === "omacnica" ? { ...e, kosov: 10, vSkatli: 100 } : e)) };
+    // vrečka ima material (0,15 €), omačnica pavšal
+    expect(strosek(poKosu, pavsal).embalaza).toBeCloseTo(0.15 + 20 * 0.3, 4);
+    expect(strosek(poVrecki, pavsal).embalaza).toBeCloseTo(0.15 + 2 * 0.3, 4);
+    expect(strosek(poVrecki, pavsal).naEnoto.find((e) => e.kljuc === "omacnica")!.materialNaKos).toBeCloseTo(0.03, 4);
+    expect(strosek(poKosu, nastavitve).embalaza).toBeCloseTo(0.15, 4); // pavšal ni vpisan: kot doslej
+    expect(strosek(poKosu, pavsal).nepopoln).toBe(false);
+  });
+
   it("manjkajoča cena ne šteje kot 0 € tiho: strošek je nepopoln s seznamom", () => {
     const p = preracunaj(recept, { nacin: "sarze", sarze: 1, kosi: { vrecka: 1 } });
     const brez = new Map(cene);

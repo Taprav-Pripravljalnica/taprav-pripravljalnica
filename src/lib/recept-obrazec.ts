@@ -1,5 +1,5 @@
 import { SKLADISCA, VRSTE_NALOG, type Faza, type Recept, type Skaliranje, type Surovina, type TipKoraka } from "./podatki/tipi";
-import { novKljucKoraka } from "./recept-urejanje";
+import { novKljucKoraka, samodejnoIme } from "./recept-urejanje";
 
 // --- Stanje urejevalnika (besedila, da se polja lahko prazna urejajo) -------
 
@@ -95,7 +95,7 @@ export function zacetnoStanje(r: Recept | null): Stanje {
       uid: uid(),
       kljuc: e.kljuc,
       kljucAuto: false,
-      ime: e.ime,
+      ime: e.ime === samodejnoIme(e.vsebinaG) ? "" : e.ime, // samodejno ime sledi vsebini
       vsebinaG: s2(e.vsebinaG),
       kupec: e.kupec,
       nalepka: e.nalepka,

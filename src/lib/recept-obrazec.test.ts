@@ -28,4 +28,13 @@ describe("shranjevanje enega sklopa", () => {
     const s = { ...zacetnoStanje(recept), ime: "Novo ime" };
     expect(preveriRecept(vVsebino(s, surovine), surovine)).toEqual({ ...osnova, ime: "Novo ime" });
   });
+
+  it("samodejno ime embalaže sledi vsebini, vpisano ostane", () => {
+    const [prva, ...ostale] = recept.embalaza;
+    const s = zacetnoStanje({ ...recept, embalaza: [{ ...prva, ime: "50 g", vsebinaG: 50 }, ...ostale] });
+    expect(s.embalaza[0].ime).toBe("");
+    const nova = { ...s, embalaza: s.embalaza.map((e) => ({ ...e, vsebinaG: "120" })) };
+    const imena = preveriRecept(vVsebino(nova, surovine), surovine).embalaza.map((e) => e.ime);
+    expect(imena).toEqual(["120 g", ...ostale.map((e) => e.ime)]);
+  });
 });

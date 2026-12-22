@@ -219,16 +219,19 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
     it("nastavitve stroškov: privzeto 0, shrani in prebere; material pri embalaži se shrani v recept", async () => {
       const p = await nova();
       const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
-      expect(await p.nastavitve()).toEqual({ urnaPostavkaEur: 0, rezijaPct: 0, opozoriloRokDni: 2, maxUrNaDan: 6, mejaSkupineDni: 5, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null });
-      expect(await p.shraniNastavitve({ urnaPostavkaEur: 12.5, rezijaPct: 15 }, jaka.id)).toEqual({ urnaPostavkaEur: 12.5, rezijaPct: 15, opozoriloRokDni: 2, maxUrNaDan: 6, mejaSkupineDni: 5, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null });
+      expect(await p.nastavitve()).toEqual({ urnaPostavkaEur: 0, rezijaPct: 0, opozoriloRokDni: 2, maxUrNaDan: 6, mejaSkupineDni: 5, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null, embalazaPavsalEur: 0 });
+      expect(await p.shraniNastavitve({ urnaPostavkaEur: 12.5, rezijaPct: 15 }, jaka.id)).toEqual({ urnaPostavkaEur: 12.5, rezijaPct: 15, opozoriloRokDni: 2, maxUrNaDan: 6, mejaSkupineDni: 5, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null, embalazaPavsalEur: 0 });
       await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10 }, jaka.id); // prepis, ne podvojitev
-      expect(await p.nastavitve()).toEqual({ urnaPostavkaEur: 14, rezijaPct: 10, opozoriloRokDni: 2, maxUrNaDan: 6, mejaSkupineDni: 5, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null });
+      expect(await p.nastavitve()).toEqual({ urnaPostavkaEur: 14, rezijaPct: 10, opozoriloRokDni: 2, maxUrNaDan: 6, mejaSkupineDni: 5, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null, embalazaPavsalEur: 0 });
       await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10, opozoriloRokDni: 5 }, jaka.id);
       expect((await p.nastavitve()).opozoriloRokDni).toBe(5);
       await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10, javiTezavo: false }, jaka.id);
       expect((await p.nastavitve()).javiTezavo).toBe(false);
       await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10 }, jaka.id); // brez polja: ostane
       expect((await p.nastavitve()).javiTezavo).toBe(false);
+      await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10, embalazaPavsalEur: 0.15 }, jaka.id);
+      await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10 }, jaka.id); // brez polja: ostane
+      expect((await p.nastavitve()).embalazaPavsalEur).toBe(0.15);
       const cikel = { tednov: 4, zacetek: "2031-01-06", prosti: [{ teden: 2, dan: 3 }] };
       await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10, cikel }, jaka.id);
       expect((await p.nastavitve()).cikel).toEqual(cikel);
