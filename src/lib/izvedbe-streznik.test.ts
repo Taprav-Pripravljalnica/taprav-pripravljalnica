@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { predolgCas } from "./standard";
 
 vi.mock("server-only", () => ({}));
@@ -7,6 +7,7 @@ process.env.LOKALNA_BAZA = ":memory:";
 
 const { podatki } = await import("@/lib/podatki");
 const s = await import("./izvedbe-streznik");
+const { PostgresPodatki } = await import("@/lib/podatki/postgres");
 const { rezultati, preberiFilter } = await import("./rezultati-streznik");
 
 const MIN = 60_000;
@@ -289,5 +290,96 @@ describe("premor in zaključek", () => {
     })) as { pomocniki?: unknown[]; odsoten?: unknown };
     expect(v.pomocniki).toEqual([{ id: "a", ime: "Marko", min: 20 }, { id: "b", ime: "Ana", min: null }]);
     expect(v.odsoten).toBeUndefined();
+  });
+});
+
+describe("vpisi, ki sodijo skupaj, so atomarni", () => {
+  const sarza = { nacin: "sarze", sarze: 1, kosi: {} } as const;
+  afterEach(() => vi.restoreAllMocks());
+
+  async function oseba(ime: string) {
+    const p = await podatki();
+    const u = (await p.seznamUporabnikov()).find((x) => x.ime === ime)!;
+    for (const i of await p.odprteIzvedbeUporabnika(u.id)) await s.zapisiDogodke(u, i.id, [dog(Date.now(), { vrsta: "preklici" })]);
+    return { p, u, receptId: (await p.seznamReceptov())[0].id };
+  }
+  const nalogaZa = (p: Awaited<ReturnType<typeof podatki>>, receptId: string, datum: string) =>
+    p.dodajPlanNalogo({ vrsta: null, datum, receptId, besedilo: null, opomba: null, narocilo: sarza });
+  const koncane = async (p: Awaited<ReturnType<typeof podatki>>, nalogaId: string) =>
+    (await p.koncaneIzvedbe({ od: "2000-01-01T00:00:00Z", do_: "2100-01-01T00:00:00Z", uporabnikId: null, receptId: null })).filter(
+      (v) => v.izvedba.planNalogaId === nalogaId,
+    );
+
+  it("zaključek: izpad pri nalogi v planu razveljavi tudi izvedbo; ponovna pošiljka popravi nalogo", async () => {
+    const { p, u, receptId } = await oseba("Sara");
+    const nalogaId = await nalogaZa(p, receptId, "2031-05-05");
+    const id = await s.zacniIzvedbo(u, receptId, sarza, nalogaId);
+    const dogodki = [
+      dog(Date.now(), { vrsta: "zacni_delo" }),
+      dog(Date.now(), { vrsta: "zakljucek" }),
+      dog(Date.now(), { vrsta: "koncaj", izplenKosi: { omacnica: 10 }, izplenG: null, komentar: "" }),
+    ];
+    vi.spyOn(PostgresPodatki.prototype, "posodobiNalogo").mockRejectedValueOnce(new Error("povezava padla"));
+    await expect(s.zapisiDogodke(u, id, dogodki)).rejects.toThrow("povezava padla");
+    expect((await p.izvedbaPoId(id))!.status).toBe("priprava");
+    expect((await p.planNalogaPoId(nalogaId))!.status).toBe("v_delu");
+
+    expect((await s.zapisiDogodke(u, id, dogodki)).stanje).toBe("koncano");
+    expect((await p.planNalogaPoId(nalogaId))!.status).toBe("koncano");
+    expect(await p.dogodkiIzvedbe(id)).toHaveLength(3);
+  });
+
+  it("»Narejeno«: izpad pri zapisu izvedbe ne pusti končane naloge brez zaloge", async () => {
+    const { p, u } = await oseba("Ana");
+    const receptId = (await p.seznamReceptov())[0].id;
+    const nalogaId = await nalogaZa(p, receptId, "2026-02-02");
+    vi.spyOn(PostgresPodatki.prototype, "ustvariIzvedbo").mockRejectedValueOnce(new Error("povezava padla"));
+    await expect(s.narejenoBrezAplikacije(u, nalogaId)).rejects.toThrow("povezava padla");
+    expect((await p.planNalogaPoId(nalogaId))!.status).toBe("odprto");
+    expect(await koncane(p, nalogaId)).toHaveLength(0);
+
+    const id = await s.narejenoBrezAplikacije(u, nalogaId);
+    expect((await p.planNalogaPoId(nalogaId))!.status).toBe("koncano");
+    expect((await koncane(p, nalogaId)).map((v) => v.izvedba.id)).toEqual([id]);
+  });
+
+  it("»Narejeno« hkrati z dveh naprav pri prevzeti nalogi: ena končana izvedba", async () => {
+    const { p, u, receptId } = await oseba("Marko");
+    const nalogaId = await nalogaZa(p, receptId, "2026-02-03");
+    expect(await p.prevzemiNalogo(nalogaId, u.id)).toBe(true);
+    const r = await Promise.allSettled([s.narejenoBrezAplikacije(u, nalogaId), s.narejenoBrezAplikacije(u, nalogaId)]);
+    expect(r.filter((x) => x.status === "fulfilled")).toHaveLength(1);
+    const napaka = r.find((x) => x.status === "rejected") as PromiseRejectedResult;
+    expect(String(napaka.reason)).toMatch(/že/);
+    expect(await koncane(p, nalogaId)).toHaveLength(1);
+  });
+
+  it("začetek: izpad pri ustvarjanju izvedbe ne pusti naloge v delu", async () => {
+    const { p, u, receptId } = await oseba("Jaka");
+    const nalogaId = await nalogaZa(p, receptId, "2031-05-06");
+    vi.spyOn(PostgresPodatki.prototype, "ustvariIzvedbo").mockRejectedValueOnce(new Error("povezava padla"));
+    await expect(s.zacniIzvedbo(u, receptId, sarza, nalogaId)).rejects.toThrow("povezava padla");
+    expect((await p.planNalogaPoId(nalogaId))!.status).toBe("odprto");
+    await s.zacniIzvedbo(u, receptId, sarza, nalogaId);
+    expect((await p.planNalogaPoId(nalogaId))!.status).toBe("v_delu");
+  });
+
+  it("začetek hkrati z dveh naprav: ena izvedba", async () => {
+    const { p, u, receptId } = await oseba("Vodja izmene");
+    const nalogaId = await nalogaZa(p, receptId, "2031-05-07");
+    const r = await Promise.allSettled([s.zacniIzvedbo(u, receptId, sarza, nalogaId), s.zacniIzvedbo(u, receptId, sarza, nalogaId)]);
+    expect(r.filter((x) => x.status === "fulfilled")).toHaveLength(1);
+    expect((await p.odprteIzvedbeUporabnika(u.id)).filter((i) => i.planNalogaId === nalogaId)).toHaveLength(1);
+  });
+
+  it("popravek izplena: izpad ne pusti dnevnika brez izračuna", async () => {
+    const { p, u, receptId } = await oseba("Ana");
+    const nalogaId = await nalogaZa(p, receptId, "2026-02-04");
+    const id = await s.narejenoBrezAplikacije(u, nalogaId);
+    const prej = (await p.izvedbaPoId(id))!;
+    vi.spyOn(PostgresPodatki.prototype, "shraniIzracunIzvedbe").mockRejectedValueOnce(new Error("povezava padla"));
+    await expect(s.popraviIzplen(u, nalogaId, { izplenKosi: { vrecka_kt: 1, omacnica: 1 } })).rejects.toThrow("povezava padla");
+    expect(await p.dogodkiIzvedbe(id)).toHaveLength(1);
+    expect((await p.izvedbaPoId(id))!.izplenG).toBe(prej.izplenG);
   });
 });

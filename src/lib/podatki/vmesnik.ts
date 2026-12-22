@@ -256,6 +256,11 @@ export interface Podatki {
   razveljaviIzvedbeNaloge(nalogaId: string, uporabnikId: string): Promise<void>;
   /** Prevzem: uspe samo, če je naloga še odprta (dva hkrati -> samo eden). */
   prevzemiNalogo(id: string, uporabnikId: string): Promise<boolean>;
+  /**
+   * Zaklene vrstico do konca transakcije (select … for update); drug hkraten klic počaka in nato vidi novo stanje.
+   * Vrstni red zaklepanja povsod: najprej naloga, nato izvedba. Vrne false, če vrstice ni.
+   */
+  zakleniVrstico(tabela: "plan_naloge" | "izvedbe", id: string): Promise<boolean>;
   posodobiNalogo(id: string, s: SpremembaNaloge): Promise<void>;
   /** Nastavi dan in vrstni red nalog (premikanje v tedenskem planu). */
   razporediDan(datum: string, ids: string[]): Promise<void>;
