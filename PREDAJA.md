@@ -70,6 +70,21 @@ Pomembna načela iz speca (prosim upoštevaj):
 3. RLS je vklopljen na vseh tabelah **brez politik** → dostop ima samo povezava z vlogo `postgres` (strežnik). Ne dodajaj politik za `anon`/`authenticated`, razen če se kasneje odločimo za Realtime v brskalniku.
 4. Povezava: **Project Settings → Database → Connection string → Transaction pooler (vrata 6543)**. To gre v `DATABASE_URL`. (Gonilnik uporablja `prepare: false`, kar transaction pooler zahteva.)
 5. Varnostne kopije: preveri, kaj ima izbrani paket (dnevne kopije / PITR). Podatki so HACCP evidenca – priporočam vsaj dnevne kopije.
+   Brezplačni paket kopij nima, zato jih dela skripta na računalniku (samo branje žive baze, brez AI):
+   - `npm run kopija` shrani vse tabele sheme `public` (razen `prijava_poskusi`) v en posnetek: `lokalni-podatki/kopije/<leto-mesec-dan_ura-minuta>.json.gz` (mapa je v `.gitignore`; kopije vsebujejo prave podatke, nikoli v repozitorij). Projekt najde sama prek Supabase CLI (prijava: `npx --yes supabase@2 login`). Kopija se najprej preveri (število vrstic po tabelah), šele nato dobi končno ime; prazna ali nepopolna kopija = napaka (koda 1). Starih kopij ne briše; brisanje starih je ročno.
+   - `npm run preveri-kopijo` vzame zadnjo kopijo (ali podano pot) in jo naloži v prazen Postgres v pomnilniku z migracijami iz `supabase/migrations`; primerja število vrstic in vsebino po tabelah ter izpiše razlike med živo shemo in migracijami. To je dokaz, da se iz kopije da obnoviti. Z `npm run preveri-kopijo -- --v-lokalno` isto naloži v lokalno razvojno bazo `lokalni-podatki/baza` (samo če ta še ne obstaja).
+   - Obnova žive baze (samo po Jakovem OK): migracije na prazen projekt, nato vrstice iz kopije vstavi enako kot `preveri-kopijo` (`insert … overriding system value select * from json_populate_recordset(null::tabela, …)` s `session_replication_role = replica`).
+   - Dnevni zagon ob 14.30 (Windows Razporejevalnik opravil, brez skrbniških pravic; če je računalnik takrat ugasnjen, se opravilo izvede ob prvem naslednjem vklopu). Enkrat zaženi v PowerShellu:
+
+```powershell
+New-Item -ItemType Directory -Force C:\Prep-manager\lokalni-podatki\kopije | Out-Null
+$a = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '/c npm run kopija >> lokalni-podatki\kopije\dnevnik.txt 2>&1' -WorkingDirectory 'C:\Prep-manager'
+$t = New-ScheduledTaskTrigger -Daily -At 14:30
+$s = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 1)
+Register-ScheduledTask -TaskName 'Kopija baze pripravljalnice' -Action $a -Trigger $t -Settings $s
+```
+
+   Izpis je v `lokalni-podatki/kopije/dnevnik.txt`. Odstranitev: `Unregister-ScheduledTask -TaskName 'Kopija baze pripravljalnice' -Confirm:$false`.
 
 Opomba: testni podatki z računalnika (Ana, Marko …) se **ne** prenesejo. Na Supabase se ob prvem zagonu ustvari samo prvi admin (glej spodaj).
 
