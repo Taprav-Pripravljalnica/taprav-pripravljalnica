@@ -3,12 +3,14 @@ import { Navigacija } from "./navigacija";
 import { Opozorilnik } from "@/components/opozorilnik";
 import { JaviTezavo } from "@/components/javi-tezavo";
 import { Glava } from "./glava";
-import { opozorilaCakanja } from "@/lib/izvedbe-streznik";
+import { odprtoDelo, opozorilaCakanja } from "@/lib/izvedbe-streznik";
+import { TrakVTeku } from "./trak-v-teku";
 import { smeJavitiTezavo } from "@/lib/tezave-streznik";
 
 export default async function AppOgrodje({ children }: LayoutProps<"/">) {
   const u = await trenutniUporabnik();
   const opozorila = u ? await opozorilaCakanja(u) : null;
+  const delo = u ? await odprtoDelo(u) : [];
 
   return (
     <div className="flex min-h-dvh flex-col pb-[calc(env(safe-area-inset-bottom)+5.5rem)] lg:pb-0 lg:pl-28">
@@ -16,6 +18,7 @@ export default async function AppOgrodje({ children }: LayoutProps<"/">) {
 
       {opozorila && <Opozorilnik cakajoce={opozorila.cakajoce} casStreznika={opozorila.casStreznika} />}
       <main className="flex flex-1 flex-col p-4">{children}</main>
+      {opozorila && <TrakVTeku delo={delo} cakajoce={opozorila.cakajoce} casStreznika={opozorila.casStreznika} />}
 
       <Navigacija vloga={u?.vloga ?? null} pravice={u?.pravice ?? []} />
       {(await smeJavitiTezavo(u)) && <JaviTezavo />}

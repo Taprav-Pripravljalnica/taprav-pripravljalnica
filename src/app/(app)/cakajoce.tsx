@@ -7,15 +7,21 @@ import { useB } from "@/components/jezik";
 import { formatCas } from "@/lib/izvedba";
 import type { Cakajoca } from "@/components/opozorilnik";
 
-/** Naloge na čakanju z odštevanjem; potekle so na vrhu in rdeče. */
-export function Cakajoce({ cakajoce, casStreznika }: { cakajoce: Cakajoca[]; casStreznika: number }) {
-  const B = useB();
+/** Ura strežnika, ki teče vsako sekundo (ura naprave je lahko napačna). */
+export function useZdaj(casStreznika: number) {
   const [zamik] = useState(() => casStreznika - Date.now());
   const [zdaj, setZdaj] = useState(() => Date.now() + zamik);
   useEffect(() => {
     const t = setInterval(() => setZdaj(Date.now() + zamik), 1000);
     return () => clearInterval(t);
   }, [zamik]);
+  return zdaj;
+}
+
+/** Naloge na čakanju z odštevanjem; potekle so na vrhu in rdeče. */
+export function Cakajoce({ cakajoce, casStreznika }: { cakajoce: Cakajoca[]; casStreznika: number }) {
+  const B = useB();
+  const zdaj = useZdaj(casStreznika);
 
   const urejene = [...cakajoce].sort((a, b) => a.do - b.do);
   return (

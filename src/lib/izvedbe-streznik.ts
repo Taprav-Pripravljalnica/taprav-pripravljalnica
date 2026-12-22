@@ -567,6 +567,17 @@ async function dodajOdpisPreverjeno(
   });
 }
 
+/** Za trak »V teku« na vsakem zaslonu: odprte izvedbe, ki niso na čakanju (te so v `cakajoceIzvedbe`). */
+export async function odprtoDelo(u: Uporabnik) {
+  const p = await podatki();
+  const delo = [];
+  for (const i of await p.odprteIzvedbeUporabnika(u.id)) {
+    if (i.status === "na_cakanju") continue;
+    delo.push({ izvedbaId: i.id, ime: (await p.receptPoId(i.receptId))?.ime ?? "" });
+  }
+  return delo;
+}
+
 /** Za opozorilo v glavi aplikacije: čakajoče izvedbe + čas strežnika (za uro naprave). */
 export async function opozorilaCakanja(u: Uporabnik) {
   return { cakajoce: await cakajoceIzvedbe(u), casStreznika: Date.now() };
