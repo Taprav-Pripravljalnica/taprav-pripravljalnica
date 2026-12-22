@@ -45,6 +45,55 @@ describe("število poizvedb", () => {
   });
 });
 
+describe("obremenitev osveževanja plana", () => {
+  it("podpis je kratek, branje zaloge pa lažje od branja rezultatov (60 receptov, 500 izvedb)", async () => {
+    let bajtov = 0;
+    let poizvedb = 0;
+    const odjemalec = await lokalniOdjemalec(":memory:");
+    const p = new PostgresPodatki({
+      ...odjemalec,
+      q: (async (sql: string, params?: unknown[]) => {
+        const r = await odjemalec.q(sql, params);
+        poizvedb++;
+        bajtov += JSON.stringify(r).length;
+        return r;
+      }) as typeof odjemalec.q,
+    });
+    await vnesiTestnePodatke(p);
+    const u = (await p.seznamUporabnikov())[0];
+    const prvi = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
+    const idji = [prvi.id];
+    for (let i = 0; i < 59; i++) idji.push((await p.shraniRecept({ ...prvi, ime: `Kopija ${i}`, stevilka: 900 + i }, u.id)).id);
+    const zacetek = Date.now() - 86_400_000 * 100;
+    for (let i = 0; i < 500; i++) {
+      const id = await p.ustvariIzvedbo({
+        uporabnikId: u.id, receptId: idji[i % idji.length], receptVerzija: 1, planNalogaId: null, faktor: 1,
+        narocilo: { nacin: "sarze", sarze: 1, kosi: {} }, planiranoG: 1000, zacetek: zacetek + i * 60_000,
+      });
+      await p.shraniIzracunIzvedbe(id, {
+        uporabnikId: u.id, status: "koncano", konec: zacetek + i * 60_000 + 600_000, izplenKosi: { omacnica: 10 }, izplenG: 900, izplenPct: 90,
+        komentar: null, koraki: [{ korakSt: null, faza: "priprava", zacetek: zacetek + i * 60_000, konec: zacetek + i * 60_000 + 1000, kkt: null }],
+        pavze: [], odstopanja: [],
+      });
+    }
+    const izmeri = async (fn: () => Promise<unknown>) => {
+      bajtov = 0;
+      poizvedb = 0;
+      await fn();
+      return { bajtov, poizvedb };
+    };
+    const vse = { od: "1970-01-01T00:00:00.000Z", do_: "9999-01-01T00:00:00.000Z", uporabnikId: null, receptId: null };
+    const podpis = await izmeri(() => p.podpisPlana("2026-12-14"));
+    const prej = await izmeri(() => p.koncaneIzvedbe(vse));
+    const potem = await izmeri(() => p.izvedbeZaZalogo());
+    console.log("izmerjeno (preverjanje podpisa | zaloga prej | zaloga potem):", podpis, prej, potem);
+    expect(podpis.poizvedb).toBe(1);
+    expect(podpis.bajtov).toBeLessThan(100);
+    expect(await p.izvedbeZaZalogo()).toHaveLength(500);
+    expect(potem.bajtov).toBeLessThan(prej.bajtov / 3);
+  }, 120_000);
+});
+
 describe("migracija surovin", () => {
   it("obstoječe sestavine poveže s surovinami po imenu", async () => {
     const db = new PGlite();

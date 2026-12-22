@@ -1517,6 +1517,36 @@ export class PostgresPodatki implements Podatki {
     }));
   }
 
+  async izvedbeZaZalogo() {
+    return (
+      await this.db.q("select id, recept_id, konec, izplen_kosi from izvedbe where status = 'koncano' and konec is not null order by konec desc")
+    ).map((v) => ({
+      id: v.id as string,
+      konec: ms(v.konec)!,
+      receptId: v.recept_id as string,
+      izplenKosi: (v.izplen_kosi as Record<string, number> | null) ?? null,
+    }));
+  }
+
+  async podpisPlana(od: string) {
+    // Vsa tabela se zgosti v bazi (md5); do strežnika pride en niz. Imena tabel so konstante, ne vnos.
+    const celi = [
+      "uporabniki", "nastavitve", "delovne_vloge", "urniki", "odsotnosti", "zaprtja", "fiksne_naloge", "kupci",
+      "narocila_kupcev", "izdaje", "zaloga_vnosi", "cilji_zaloge", "teden_zaloga", "plan_potrditve", "recepti", "izvedbe",
+    ];
+    const deli = [
+      ...celi.map((t) => `(select md5(string_agg(t::text, ',' order by t::text)) from ${t} t)`),
+      // naloge prikazanega tedna in zamujene (30 dni nazaj) + vsa štetja (podlaga zaloge)
+      `(select md5(string_agg(t::text, ',' order by t::text)) from plan_naloge t where t.stetje is not null or t.datum between $1::date - 37 and $1::date + 13)`,
+      // samo dodajanje: število zadošča
+      "(select count(*)::text from recept_verzije)",
+      "(select count(*)::text from izvedbe_dogodki)",
+      "(select md5(string_agg(t::text, ',' order by t::text)) from pavze t join izvedbe i on i.id = t.izvedba_id where i.status not in ('koncano', 'preklicano'))",
+    ];
+    const [v] = await this.db.q(`select md5(concat_ws('|', ${deli.join(", ")})) as podpis`, [od]);
+    return v.podpis as string;
+  }
+
   async odstopanjaObdobja(od: string, do_: string): Promise<OdstopanjePrikaz[]> {
     return (
       await this.db.q(

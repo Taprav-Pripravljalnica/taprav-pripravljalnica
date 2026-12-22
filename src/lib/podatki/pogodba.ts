@@ -839,6 +839,8 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       expect(rez[0].pavze).toEqual([{ vrsta: "malica", zacetek: zacetek + 60_000, konec: zacetek + 120_000 }]);
       expect(await p.koncaneIzvedbe({ ...okno, uporabnikId: drugi.id, receptId: null })).toEqual([]);
       expect(await p.koncaneIzvedbe({ ...okno, uporabnikId: null, receptId })).toHaveLength(1);
+      // Zaloga: samo id, konec, recept in kosi
+      expect(await p.izvedbeZaZalogo()).toEqual([{ id, konec: zacetek + 600_000, receptId, izplenKosi: { vrecka_kt: 5, omacnica: 240 } }]);
     });
 
     it("obhod in izdaja v planu: štetje enkrat, naloga naročila, skladišče", async () => {
@@ -979,6 +981,38 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
       await p.shraniUvozeneMeritve([m, { ...m, meritevId: "M2", datum: null }]);
       await p.shraniUvozeneMeritve([{ ...m, minute: 7, verzija: 9 }]);
       expect(await p.uvozeneMeritve(r.id)).toEqual([{ ...m, minute: 7 }, { ...m, meritevId: "M2", datum: null }]);
+    });
+  });
+
+  describe(`${ime}: podpis plana`, () => {
+    it("je kratek, se spremeni ob vsaki spremembi plana in je brez sprememb enak", async () => {
+      const p = await nova();
+      const od = "2026-12-14";
+      const [{ id: receptId }] = await p.seznamReceptov();
+      const [ana, jaka] = await p.seznamUporabnikov();
+      const podpis = () => p.podpisPlana(od);
+      const spremeni = async (ime: string, naredi: () => Promise<unknown>) => {
+        const prej = await podpis();
+        expect(await podpis(), `${ime}: brez sprememb`).toBe(prej);
+        await naredi();
+        const potem = await podpis();
+        expect(potem, ime).not.toBe(prej);
+        expect(potem.length).toBeLessThanOrEqual(64);
+      };
+      const nalogaId = await p.dodajPlanNalogo({ datum: "2026-12-15", receptId: null, besedilo: "Test", narocilo: null, opomba: null });
+      await spremeni("prevzem", () => p.prevzemiNalogo(nalogaId, ana.id));
+      await spremeni("status", () => p.posodobiNalogo(nalogaId, { status: "v_delu" }));
+      await spremeni("novo štetje", () => p.shraniStetje(nalogaId, { cas: Date.now(), vrstice: [{ receptId, embalazaKljuc: "x", kolicina: 3 }] }));
+      const izvedbaId = await p.ustvariIzvedbo({
+        uporabnikId: jaka.id, receptId, receptVerzija: 1, planNalogaId: null, faktor: 1,
+        narocilo: { nacin: "sarze", sarze: 1, kosi: {} }, planiranoG: 1000, zacetek: Date.now(),
+      });
+      await spremeni("nov dogodek izvedbe", () =>
+        p.dodajDogodke(izvedbaId, [{ id: "4f1b2c3d-0000-4000-8000-000000000009", zapSt: 1, vrsta: "pavza", podatki: {}, cas: Date.now() }]),
+      );
+      await spremeni("nova verzija recepta", async () => p.shraniRecept({ ...(await p.receptPoId(receptId))!, ime: "Druga verzija" }, ana.id, receptId));
+      await spremeni("nastavitve", async () => p.shraniNastavitve({ ...(await p.nastavitve()), rezijaPct: 77 }, ana.id));
+      await spremeni("arhiviranje", () => p.arhivirajPlanNalogo(nalogaId, ana.id));
     });
   });
 }

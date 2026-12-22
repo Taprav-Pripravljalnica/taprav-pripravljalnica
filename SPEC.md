@@ -173,7 +173,7 @@ Varnost: Row Level Security v Supabase ali vsi dostopi prek strežniških funkci
 1. Prijava s PIN-om, vloge, spodnja navigacija z vsemi 6 zavihki (prazni zasloni z naslovom).
 2. Recepti: podatkovni model + vnos Smetanove omake (spodaj) + pregled recepta.
 3. Izvedba recepta: zasloni 1–4, štoparica po korakih, pavza, izplen.
-4. Plan dela: dnevni pogled, prevzem naloge, status v realnem času.
+4. Plan dela: dnevni pogled, prevzem naloge, status v realnem času: odprt plan vsakih 10 s vpraša strežnik za kratek podpis stanja (`/api/plan-podpis`, deluje tudi brez prijave) in se osveži samo, če se je podpis spremenil; ne glede na to se cela stran osveži vsakih 5 minut in ob spremembi datuma; skrit zavihek ne sprašuje, ob vrnitvi takoj preveri.
 5. Odpisi.
 6. Urejevalnik receptov za admine + zgodovina verzij.
 7. Tedenski plan z drag and drop + fiksne naloge.
