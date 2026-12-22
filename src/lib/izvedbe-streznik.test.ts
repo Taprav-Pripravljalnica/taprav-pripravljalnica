@@ -122,6 +122,19 @@ describe("izvedba na strežniku (lokalna baza)", () => {
     expect(await s.aktivnaIzvedba(marko!, a)).toBeNull();
   });
 
+  it("premor za nazaj se začne ob zadnjem dogodku na strežniku, ne po uri naprave", async () => {
+    const sara = (await (await podatki()).seznamUporabnikov()).find((x) => x.ime === "Sara")!;
+    const id = await s.zacniIzvedbo(sara, receptId, { nacin: "sarze", sarze: 1, kosi: {} });
+    await s.zapisiDogodke(sara, id, [dog(Date.now(), { vrsta: "zacni_delo" })]);
+    const zadnji = (await s.naloziIzvedbo(sara, id)).dnevnik.at(-1)!.cas;
+    // naprava pošlje lažen čas (3 ure naprej)
+    await s.zapisiDogodke(sara, id, [dog(Date.now() + 180 * MIN, { vrsta: "pavza", tip: "pavza", zaNazaj: true }), dog(Date.now(), { vrsta: "nadaljuj" })]);
+    const { dnevnik } = await s.naloziIzvedbo(sara, id);
+    expect(dnevnik.find((d) => d.vrsta === "pavza")).toMatchObject({ zaNazaj: true, cas: zadnji });
+    await expect(s.zapisiDogodke(marko!, id, [dog(Date.now(), { vrsta: "pavza", tip: "pavza", zaNazaj: true })])).rejects.toThrow();
+    await s.zapisiDogodke(sara, id, [dog(Date.now(), { vrsta: "preklici" })]);
+  });
+
   it("količina iz plana velja, tudi če naprava pošlje drugo", async () => {
     const p = await podatki();
     const sara = (await p.seznamUporabnikov()).find((x) => x.ime === "Sara")!;

@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { CheckCircle2, WifiOff } from "lucide-react";
 import { useB } from "@/components/jezik";
-import { cakanjeVOzadju, casiPoFazah, type Dogodek } from "@/lib/izvedba";
-import { predolgCas, standardIzvedbe } from "@/lib/standard";
+import { cakanjeVOzadju, casiPoFazah, formatCas, type Dogodek } from "@/lib/izvedba";
+import { predolgCas, predolgoBrezPritiska, standardIzvedbe, standardKoraka } from "@/lib/standard";
 import { alarm } from "@/lib/alarm";
 import type { IzvedbaPodatki, MoznostiOdpisa, Odpis, ReceptVsebina, Oprema } from "@/lib/podatki/tipi";
 import { pogojVelja, preracunaj, razlogCakanja } from "@/lib/preracun";
@@ -70,6 +70,26 @@ function Izvedba({ izvedba, recept: izvirniRecept, dnevnik, odpisi: zacetniOdpis
     if (predolgo) alarm();
   }, [predolgo]);
 
+  // Vrnitev po dolgem času brez pritiska (odprtje zaslona ali aplikacije): vpraša, ali je ves čas delal.
+  const { zamik } = iz;
+  const [vidnoOd, setVidnoOd] = useState(() => Date.now() + zamik);
+  useEffect(() => {
+    const obVidnosti = () => {
+      if (document.visibilityState === "visible") setVidnoOd(Date.now() + zamik);
+    };
+    document.addEventListener("visibilitychange", obVidnosti);
+    return () => document.removeEventListener("visibilitychange", obVidnosti);
+  }, [zamik]);
+  const stdKoraka = useMemo(
+    () => standardKoraka(recept, izvedba.narocilo, iz.stanje.trenutniKorakSt, oprema),
+    [recept, izvedba.narocilo, iz.stanje.trenutniKorakSt, oprema],
+  );
+  // »Da« zapiše pritisk, »Ne« premor: oboje vprašanje zapre.
+  const vprasajVesCas =
+    (status === "priprava" || status === "delo" || status === "zakljucek") &&
+    !iz.stanje.vPavzi &&
+    predolgoBrezPritiska(iz.zadnjiPritisk, vidnoOd, stdKoraka);
+
   return (
     <>
       {iz.zavrnjeno ? (
@@ -111,6 +131,22 @@ function Izvedba({ izvedba, recept: izvirniRecept, dnevnik, odpisi: zacetniOdpis
             {B.izvedba.naPlan}
           </Link>
         </main>
+      )}
+
+      {vprasajVesCas && (
+        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 md:items-center">
+          <div role="alertdialog" aria-label={B.izvedba.vesCasNaslov} className="flex w-full max-w-xl flex-col gap-4 rounded-t-3xl bg-white p-4 md:rounded-3xl">
+            <h2 className="text-3xl font-bold">{B.izvedba.vesCasNaslov}</h2>
+            <p className="text-xl">{B.izvedba.vesCasZadnji(formatCas(iz.zdaj - iz.zadnjiPritisk))}</p>
+            {/* »nadaljuj« brez premora ne spremeni stanja, šteje pa kot pritisk */}
+            <button type="button" onClick={() => iz.dodaj({ vrsta: "nadaljuj" })} className="min-h-14 rounded-2xl bg-green-800 px-4 text-2xl font-bold text-white active:bg-green-900">
+              {B.izvedba.vesCasDa}
+            </button>
+            <button type="button" onClick={iz.premorZaNazaj} className="min-h-14 rounded-2xl bg-gray-200 px-4 text-xl font-bold text-gray-900 active:bg-gray-300">
+              {B.izvedba.vesCasNe}
+            </button>
+          </div>
+        </div>
       )}
 
       {iz.stanje.vPavzi && (status === "priprava" || status === "delo" || status === "zakljucek") && (

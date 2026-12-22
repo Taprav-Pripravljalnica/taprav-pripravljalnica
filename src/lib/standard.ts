@@ -67,6 +67,20 @@ export function standardIzvedbe(r: ReceptVsebina, narocilo: NarociloKolicine | n
   return { faze, skupaj, osebaMin, ocena, manjka: [...manjka], brezCasa };
 }
 
+/** Standard koraka v minutah za to količino (null = korak ga nima, npr. priprava). */
+export function standardKoraka(r: ReceptVsebina, narocilo: NarociloKolicine | null, korakSt: number | null, oprema: readonly Oprema[] = []): number | null {
+  const k = korakSt === null ? undefined : r.koraki[korakSt];
+  if (!k?.stdCasMin) return null;
+  const p = preracunaj(r, narocilo ?? { nacin: "sarze", sarze: 1, kosi: {} });
+  const faktor = r.osnovnaSarzaG ? p.skupajG / r.osnovnaSarzaG : 1;
+  return k.stdCasMin * ponovitve(k, steviloSarz(r, narocilo, p.skupajG), faktor, oprema.find((o) => o.id === k.opremaId)?.kapaciteta);
+}
+
+/** Predolgo brez pritiska (»Si ves čas delal na tem?«): dlje kot standard koraka in vsaj 30 min. */
+export function predolgoBrezPritiska(zadnjiPritisk: number, zdaj: number, stdKorakaMin: number | null): boolean {
+  return zdaj - zadnjiPritisk > Math.max(stdKorakaMin ?? 0, 30) * 60_000;
+}
+
 /** Čas dela čisto izven običajnega (verjetno pozabljen »Končaj«): več kot 2× standard in vsaj 30 min čez; brez standarda 4 ure. */
 export function predolgCas(aktivnoMs: number, stdMin: number | null): boolean {
   const min = aktivnoMs / 60_000;

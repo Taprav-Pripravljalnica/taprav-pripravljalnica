@@ -3,7 +3,7 @@ import { casiPoFazah, stanjeIzDnevnika, type Dogodek } from "./izvedba";
 import { SMETANOVA_OMAKA } from "./podatki/testni-podatki";
 import type { Korak, ReceptVsebina } from "./podatki/tipi";
 import { vrsticaRezultata } from "./rezultati";
-import { standardIzvedbe } from "./standard";
+import { predolgoBrezPritiska, standardIzvedbe, standardKoraka } from "./standard";
 
 const korak = (v: Partial<Korak>): Korak => ({ ...SMETANOVA_OMAKA.koraki[0], faza: "delo", pogoj: null, ...v });
 const recept: ReceptVsebina = {
@@ -72,5 +72,22 @@ describe("standard za količino", () => {
       recept,
     );
     expect([v.casi.skupaj, v.stdMs, v.odstopanjePct]).toEqual([25 * M, 25 * M, 0]); // ne lažno rdeče
+  });
+});
+
+describe("»Si ves čas delal na tem?«: meja brez pritiska", () => {
+  const M = 60_000;
+  it("vsaj 30 min, pri daljšem koraku njegov standard", () => {
+    expect(predolgoBrezPritiska(0, 30 * M, null)).toBe(false);
+    expect(predolgoBrezPritiska(0, 31 * M, null)).toBe(true);
+    expect(predolgoBrezPritiska(0, 31 * M, 10)).toBe(true);
+    expect(predolgoBrezPritiska(0, 50 * M, 60)).toBe(false);
+    expect(predolgoBrezPritiska(0, 61 * M, 60)).toBe(true);
+  });
+  it("standard koraka raste s količino; priprava in korak brez časa ga nimata", () => {
+    expect(standardKoraka(recept, sarze(2), 0)).toBe(20);
+    expect(standardKoraka(recept, sarze(2), 1)).toBe(5);
+    expect(standardKoraka(recept, sarze(1), null)).toBeNull();
+    expect(standardKoraka({ ...recept, koraki: [korak({ stdCasMin: null })] }, sarze(1), 0)).toBeNull();
   });
 });

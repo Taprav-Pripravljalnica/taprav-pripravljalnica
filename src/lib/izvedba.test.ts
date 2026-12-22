@@ -174,3 +174,17 @@ describe("pozabljen premor (»Si bil vmes odsoten?«)", () => {
     expect(casiPoFazah(s, 100 * MIN).pavze).toBe(60 * MIN);
   });
 });
+
+describe("premor za nazaj (»Si ves čas delal na tem?« – Ne)", () => {
+  it("čas od zadnjega pritiska do vrnitve je premor, ne delo ne priprava", () => {
+    const s = stanjeIzDnevnika(0, [
+      d(10, { vrsta: "zacni_delo" }),
+      d(10, { vrsta: "zacni_korak", korakSt: 0, faza: "delo" }),
+      d(30, { vrsta: "zacni_korak", korakSt: 1, faza: "delo" }), // zadnji pritisk
+      d(30, { vrsta: "pavza", tip: "pavza", zaNazaj: true }),
+      d(200, { vrsta: "nadaljuj" }), // vrnitev po skoraj treh urah
+    ]);
+    const c = casiPoFazah(s, 210 * MIN);
+    expect([c.priprava, c.delo, c.skupaj, c.pavze]).toEqual([10 * MIN, 30 * MIN, 40 * MIN, 170 * MIN]);
+  });
+});

@@ -168,6 +168,24 @@ export function useIzvedba(izvedbaId: string, zacetek: number, streznikDnevnik: 
     [poslji, zamik],
   );
 
+  // »Ne« na »Si ves čas delal?«: premor od zadnjega pritiska (strežnik začetek vzame iz svojega zadnjega dogodka).
+  const premorZaNazaj = useCallback(() => {
+    setShranjeno((s) => {
+      const d = {
+        vrsta: "pavza",
+        tip: "pavza",
+        zaNazaj: true,
+        id: novId(),
+        zapSt: s.dnevnik.reduce((m, x) => Math.max(m, x.zapSt), 0) + 1,
+        cas: s.dnevnik.reduce((m, x) => Math.max(m, x.cas), zacetek),
+      } as Dogodek;
+      const nov = { ...s, dnevnik: [...s.dnevnik, d] };
+      ref.current = nov;
+      return nov;
+    });
+    setTimeout(() => void poslji(), 0);
+  }, [poslji, zacetek]);
+
   const nastaviTimer = useCallback(
     (k: string, zacetekMs: number | null) => {
       setShranjeno((s) => {
@@ -181,6 +199,7 @@ export function useIzvedba(izvedbaId: string, zacetek: number, streznikDnevnik: 
   );
 
   const stanje = useMemo(() => stanjeIzDnevnika(zacetek, shranjeno.dnevnik), [zacetek, shranjeno.dnevnik]);
+  const zadnjiPritisk = useMemo(() => shranjeno.dnevnik.reduce((m, d) => Math.max(m, d.cas), zacetek), [zacetek, shranjeno.dnevnik]);
   const neposlanih = shranjeno.dnevnik.length - shranjeno.poslani.filter((id) => shranjeno.dnevnik.some((d) => d.id === id)).length;
 
   return {
@@ -188,6 +207,8 @@ export function useIzvedba(izvedbaId: string, zacetek: number, streznikDnevnik: 
     zdaj,
     zamik,
     dodaj,
+    premorZaNazaj,
+    zadnjiPritisk,
     timerji: shranjeno.timerji,
     nastaviTimer,
     povezava,

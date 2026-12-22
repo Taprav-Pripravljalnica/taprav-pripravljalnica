@@ -21,7 +21,7 @@ export type DogodekVsebina =
       narobe: string;
       ukrep: string;
     }
-  | { vrsta: "pavza"; tip: VrstaPavze }
+  | { vrsta: "pavza"; tip: VrstaPavze; zaNazaj?: true } // zaNazaj: začetek je zadnji zapisani dogodek (»Si ves čas delal?« – Ne)
   | { vrsta: "na_cakanje"; minut: number; razlog: string }
   | { vrsta: "nadaljuj" }
   | { vrsta: "zakljucek" }

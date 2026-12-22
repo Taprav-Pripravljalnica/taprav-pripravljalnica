@@ -126,7 +126,7 @@ export function preveriDogodek(x: unknown): Dogodek | null {
         };
       break;
     case "pavza":
-      if (PAVZE.includes(d.tip as string)) v = { vrsta: "pavza", tip: d.tip as "malica" };
+      if (PAVZE.includes(d.tip as string)) v = { vrsta: "pavza", tip: d.tip as "malica", ...(d.zaNazaj === true ? { zaNazaj: true as const } : {}) };
       break;
     case "koncaj": {
       v = {
@@ -388,7 +388,8 @@ export async function zapisiDogodke(u: Uporabnik, izvedbaId: string, prejeti: un
       .filter((d) => !znani.has(d.id))
       .sort((a, b) => a.zapSt - b.zapSt)
       .map((d) => {
-        const cas = Math.max(zadnjiCas, casDogodkaNaStrezniku(d.cas, zdaj, izvedba.zacetek));
+        // premor za nazaj se začne ob zadnjem dogodku, ki ga ima strežnik (ne po uri naprave)
+        const cas = d.vrsta === "pavza" && d.zaNazaj ? zadnjiCas : Math.max(zadnjiCas, casDogodkaNaStrezniku(d.cas, zdaj, izvedba.zacetek));
         zadnjiCas = cas;
         const { id, zapSt, vrsta, ...ostalo } = { ...d, cas };
         delete (ostalo as { cas?: number }).cas;
