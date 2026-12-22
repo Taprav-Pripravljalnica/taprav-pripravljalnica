@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Play } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { SeSpodaj } from "@/components/se-spodaj";
 import { pakOd, vOklepaju } from "@/lib/pakiranje";
@@ -11,7 +11,7 @@ import { Dialog, GlavniGumb, Glava, SeznamSestavin, SpodnjaVrstica } from "./del
 import { KktVrstica, stanjeKkt, type Kkt } from "./kkt";
 import { useBudenZaslon } from "./use-izvedba";
 
-// Zaslon 2: priprava. Štoparica že teče; vse je samo za branje, »Začni delo« zapiše, kaj je bilo prikazano.
+// Zaslon 2: priprava. Štoparica že teče; vse je samo za branje, »Naprej« zapiše, kaj je bilo prikazano.
 export function ZaslonPripravi(s: Skupno) {
   const B = useB();
   useBudenZaslon(true);
@@ -73,7 +73,7 @@ export function ZaslonPripravi(s: Skupno) {
       </main>
       <SpodnjaVrstica s={s}>
         <GlavniGumb onClick={zacniDelo}>
-          <Play size={30} /> {B.izvedba.zacniDelo}
+          {B.izvedba.naprej} <ChevronRight size={32} />
         </GlavniGumb>
       </SpodnjaVrstica>
 

@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { CheckCircle2, Clock, Pencil, Play, PlayCircle, X } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { Recept } from "@/lib/podatki/tipi";
@@ -12,11 +11,14 @@ import { standardIzvedbe } from "@/lib/standard";
 import { opisMeje } from "@/lib/kkt";
 import { brezDvojnikov, aktivniKoraki, besediloKoraka, fmt, preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
+import { zacniPripravo } from "@/app/izvedba/akcije";
 import { Urejevalnik, type PodatkiUrejanja, type Sklop } from "../urejevalnik";
 
 /** `urejanje` (samo admin): izvirni slovenski recept in šifranti; brez njega je stran samo za branje. */
 export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recept; strosek: PodatkiStroska | null; urejanje: (PodatkiUrejanja & { recept: Recept }) | null }) {
   const B = useB();
+  const [poteka, zacni] = useTransition();
+  const [napakaZacetka, setNapakaZacetka] = useState<string | null>(null);
   const [okno, setOkno] = useState<{ sklop: Sklop; vrstica?: number; naslov: string } | null>(null);
   const uredi = (x: Sklop) => (urejanje ? () => setOkno({ sklop: x, naslov: naslovi[x] }) : undefined);
   const urediVrstico = (x: Sklop, vrstica: number, naslov: string) => (urejanje ? () => setOkno({ sklop: x, vrstica, naslov }) : undefined);
@@ -54,12 +56,22 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
   return (
     <div className="flex flex-col gap-4">
       {r.aktiven && (
-        <Link
-          href={`/izvedba/nova/${r.id}?k=${encodeURIComponent(JSON.stringify(narocilo))}`}
-          className="flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900"
-        >
-          <Play size={30} /> {B.izvedba.zacniIzvedbo}
-        </Link>
+        <>
+          {napakaZacetka && <p role="alert" className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napakaZacetka}</p>}
+          <button
+            type="button"
+            disabled={poteka || p.skupajG <= 0}
+            onClick={() =>
+              zacni(async () => {
+                const x = await zacniPripravo(r.id, narocilo);
+                if (x && !x.ok) setNapakaZacetka(x.napaka);
+              })
+            }
+            className="flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
+          >
+            <Play size={30} /> {B.izvedba.zacniIzvedbo}
+          </button>
+        </>
       )}
       <header>
         <div className="flex items-start justify-between gap-2">

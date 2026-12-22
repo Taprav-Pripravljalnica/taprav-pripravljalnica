@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Check, Pencil, Play, Trash2, Undo2 } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { Dialog } from "@/app/izvedba/[id]/deli";
+import { zacniPripravo } from "@/app/izvedba/akcije";
 import { smePopravitiIzplen } from "@/lib/pravice";
 import type { NalogaZLastnikom } from "@/lib/urnik";
 import type { PosebnaNaloga } from "@/lib/zaloga-streznik";
@@ -230,7 +231,26 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
             {vprasanje === "kljukica" ? kljukica?.vprasanje : recept ? B.plan.zacniVprasanje : obhod ? `${B.zaloga.zacni}?` : B.plan.prevzemiVprasanje}
           </p>
           <div className="flex gap-2">
-          {vprasanje === "play" && play ? (
+          {vprasanje === "play" && recept && n.receptId && n.narocilo ? (
+            // Količina je v planu: naravnost v pripravo, brez zaslona s količino.
+            <button
+              type="button"
+              disabled={poteka}
+              onClick={() =>
+                zacni(async () => {
+                  setNapaka(null);
+                  const r = await zacniPripravo(n.receptId!, n.narocilo!, n.id);
+                  if (r && !r.ok) {
+                    setNapaka(r.napaka);
+                    setVprasanje(null);
+                  }
+                })
+              }
+              className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}
+            >
+              {B.plan.da}
+            </button>
+          ) : vprasanje === "play" && play ? (
             <Link href={play} className={`${gumb} flex-1 bg-green-800 text-white`}>
               {B.plan.da}
             </Link>

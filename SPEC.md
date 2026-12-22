@@ -74,7 +74,8 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 
 ### 5. Izvedba recepta – potek
 
-#### Zaslon 1: Količina
+#### Zaslon 1: Količina (samo kjer količina še ni izbrana)
+- **Začetek z enim pritiskom (22. 12. 2026):** »Začni izvedbo« na strani recepta (z izbrano količino) in ▶ → »Da« v planu (s količino iz plana) takoj ustvarita izvedbo in odpreta pripravo; zaslona »Začetek priprave« vmes ni. Ta zaslon ostane samo za nalogo v planu brez količine ali neposredno povezavo. Zamenja odločitev 16. 12. 2026 o dveh zaslonih (tisti pred delom).
 - **Predlagana šarža = zadnja narejena šarža** tega recepta (faktor in razdelitev). Če je količina vpisana v planu, uporabi to.
 - Možnost vpisa, koliko potrebuješ, v enotah, ki imajo smisel za recept: skupna teža (kg) ali po embalaži in kupcu (npr. »KT: 5 vrečk po 1 kg, Taprav: ostalo v omačnice« ali »Taprav: 200 omačnic«).
 - Količina, vpisana v planu, se ob začetku recepta samo pokaže in je ni mogoče spreminjati (velja tudi na strežniku; 16. 12. 2026). Izbira je le pri receptu, začetem brez plana, ali pri nalogi brez količine. Kjer se količina izbira, so pod izbiro vidne sestavine za izbrano količino (21. 12. 2026, težava iz `/tezave`; kot na strani recepta); pri količini iz plana jih ni (so na zaslonu Priprava).
@@ -83,12 +84,12 @@ Navigacija: spodnja vrstica z velikimi ikonami (telefon), na tablici lahko stran
 
 #### Zaslon 2: Pripravi (štoparica že teče)
 - Kljukice in odklepanje spodaj ne veljajo več (spremenjeno 14. 12. 2026, glej »Poenostavitev«).
-- Gumb **»Začni pripravo«** zažene štoparico (faza PRIPRAVA).
-- **Že začet recept** (22. 12. 2026): če oseba ta recept (ali to nalogo iz plana) že ima v teku, je na vrhu zaslona povezava »V teku · čas · Nadaljuj«. Priprava, ki jo je zapustila pred »Začni delo« (premor), se ob novem »Začni pripravo« prekliče, da recept ni v teku večkrat; vnos ostane v dnevniku. Začeto delo in recept na čakanju ostaneta.
+- Štoparica (faza PRIPRAVA) teče že od začetka izvedbe (iz recepta, plana ali zaslona s količino).
+- **Že začet recept** (22. 12. 2026): če oseba ta recept (ali to nalogo iz plana) že ima v teku, je na vrhu zaslona povezava »V teku · čas · Nadaljuj«. Priprava, ki jo je zapustila pred »Naprej« (premor), se ob novem začetku prekliče, da recept ni v teku večkrat; vnos ostane v dnevniku. Začeto delo in recept na čakanju ostaneta.
 - **Seznam sestavin s pravimi težami** za izbrano šaržo, vsaka s kljukico. Brez lokacij.
 - **Seznam pripomočkov**, potrjen z **eno kljukico** »Postaja pripravljena«.
 - Posebej s svojo kljukico samo: **KKT pred začetkom** (npr. »posoda, metlica, polnilka čiste«, »smetana in jogurt iz hladilnice«) in **embalaža z izračunano količino** (npr. »290 omačnic, 5 vrečk, 295 nalepk«).
-- Gumb »Začni delo« se odklene, ko je vse obkljukano.
+- Spodaj je gumb »Naprej« (kot pri vseh korakih), vedno aktiven; ob njem se zabeleži začetek dela, čas priprave se meri posebej kot doslej (22. 12. 2026).
 
 #### Zaslon 3: Delovni način
 - Potrjevanje KKT spodaj ne velja več (spremenjeno 14. 12. 2026, glej »Poenostavitev«).
@@ -352,10 +353,10 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 
 Aplikacija zbira podatke v ozadju; zaposleni pritisne samo, iz česar nastane podatek. To poglavje ima prednost pred starejšimi opisi.
 
-- **Pred začetkom:** sestavine z gramaturami, pripomočki, preverjanja in embalaža so samo za branje, brez kljukic. En gumb »Začni delo«; ob njem se v izvedbo zapiše, kaj je bilo prikazano.
+- **Pred začetkom:** sestavine z gramaturami, pripomočki, preverjanja in embalaža so samo za branje, brez kljukic. En gumb »Naprej«; ob njem se v izvedbo zapiše, kaj je bilo prikazano.
 - **Med delom:** besedilo trenutnega koraka je na telefonu 24 px (od 768 px 40 px). Vsak stavek koraka je v svoji vrstici, naslov pred dvopičjem (največ 3 besede) je poudarjen. Naslednja koraka pokažeta samo naslov ali prvi stavek. Gumb »Sestavine« odpre gramature in pripomočke.
-- **Sestavine po korakih (17. 12. 2026):** sestavina ima lahko korak (`sestavine.korak_kljuc`, stalni ključ koraka). Med delom je na vrhu koraka okvir »Vzemi:« z njegovimi sestavinami in gramaturami. Priprava pokaže samo sestavine brez koraka (»pred začetkom«); gumb »Sestavine« med delom pokaže vse. Sestavina brez veljavnega koraka je pred začetkom, zato se obstoječi recepti ne spremenijo. V urejevalniku ima vsaka sestavina izbiro koraka; v oknu »Sestavine« so vse sestavine recepta. Isto surovino lahko dodaš v več korakov. Ob »Začni delo« se zapišejo vse sestavine (sledljivost kot prej).
-- **Embalaža po korakih (17. 12. 2026):** enako kot sestavine: embalaža ima lahko korak (`embalaza.korak_kljuc`). V oknu »Embalaža« je vsa embalaža z izbiro koraka. Med delom je v okviru »Vzemi:« ob sestavinah tudi embalaža koraka (kosi); priprava pokaže samo embalažo brez koraka. Vrstni red polnjenja (in ostanek v zadnji embalaži) ostane določen s skupnim vrstnim redom embalaže. Ob »Začni delo« se zapiše vsa embalaža.
+- **Sestavine po korakih (17. 12. 2026):** sestavina ima lahko korak (`sestavine.korak_kljuc`, stalni ključ koraka). Med delom je na vrhu koraka okvir »Vzemi:« z njegovimi sestavinami in gramaturami. Priprava pokaže samo sestavine brez koraka (»pred začetkom«); gumb »Sestavine« med delom pokaže vse. Sestavina brez veljavnega koraka je pred začetkom, zato se obstoječi recepti ne spremenijo. V urejevalniku ima vsaka sestavina izbiro koraka; v oknu »Sestavine« so vse sestavine recepta. Isto surovino lahko dodaš v več korakov. Ob »Naprej« na pripravi se zapišejo vse sestavine (sledljivost kot prej).
+- **Embalaža po korakih (17. 12. 2026):** enako kot sestavine: embalaža ima lahko korak (`embalaza.korak_kljuc`). V oknu »Embalaža« je vsa embalaža z izbiro koraka. Med delom je v okviru »Vzemi:« ob sestavinah tudi embalaža koraka (kosi); priprava pokaže samo embalažo brez koraka. Vrstni red polnjenja (in ostanek v zadnji embalaži) ostane določen s skupnim vrstnim redom embalaže. Ob »Naprej« na pripravi se zapiše vsa embalaža.
 - **Preverjanja (KKT):** samo napisana (»Preveri: …«), brez kljukic in brez vpisa številk (meje so izpisane). »Naprej« je vedno odklenjen in je zavestna potrditev; zapiše preverjanja koraka. »Ni OK« z opisom ostane.
 - **Zaključek:** izplen, odpisi, komentar, »Končaj«. Izplen je ob zaključku prazen (plan je samo siv namig); »Končaj« je onemogočen, dokler ni vpisan, strežnik pa zaključek brez izplena zavrne. Vsaka embalaža s planom nad 0 mora imeti vpisano število (vpisan 0 velja, prazno ne); pri embalaži s planom 0 prazno velja 0. Brez embalaže se vpiše teža. V polje se lahko vpiše račun (`17*5`, `17x5`, `17×5`, `+`, `−`; rezultat je viden takoj; na telefonu je ob polju gumb ×). Čas proti standardu vidi samo admin.
 - **Rezultati:** samo admin in oseba s pravico »vidi cene«.

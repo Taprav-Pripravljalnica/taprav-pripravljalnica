@@ -176,7 +176,6 @@ export const sl = {
     predlogZadnja: "Predlagana količina = zadnji narejeni batch.",
     predlogPlan: "Količina iz plana dela.",
     priprava: "Priprava",
-    zacniDelo: "Začni delo",
     naprej: "Naprej",
     zakljuci: "Na zaključek",
     pavza: "Premor",

@@ -166,7 +166,6 @@ export const en: DelniPrevod = {
     predlogZadnja: "Suggested quantity = last batch made.",
     predlogPlan: "Quantity from the work plan.",
     priprava: "Preparation",
-    zacniDelo: "Start work",
     naprej: "Next",
     zakljuci: "To finish",
     pavza: "Break",

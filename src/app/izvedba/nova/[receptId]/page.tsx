@@ -8,7 +8,7 @@ import { vJeziku } from "@/lib/prevod-streznik";
 import type { NarociloKolicine } from "@/lib/podatki/tipi";
 import { IzberiKolicino } from "./izberi-kolicino";
 
-// Zaslon 1: količina. Če je količina vpisana v planu, velja ta in se ne spreminja;
+// Količina (samo kjer še ni izbrana: recept in plan začneta naravnost v pripravo). Če je količina vpisana v planu, velja ta in se ne spreminja;
 // sicer predlog = zadnja narejena šarža tega recepta.
 export default async function NovaIzvedba({ params, searchParams }: PageProps<"/izvedba/nova/[receptId]">) {
   const { receptId } = await params;
