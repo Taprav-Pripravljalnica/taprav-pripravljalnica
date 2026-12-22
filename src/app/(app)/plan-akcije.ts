@@ -45,6 +45,9 @@ export async function izdanoAkcija(id: string, kolicina: string) {
 export async function odstraniNalogo(id: string) {
   return izvedi((u) => plan.odstrani(u, id));
 }
+export async function vrniKoncanoAkcija(id: string, prejsnje: "odprto" | "prevzeto") {
+  return izvedi((u) => plan.vrniKoncano(u, id, prejsnje));
+}
 export async function razveljaviNalogo(id: string) {
   return izvedi((u) => plan.razveljavi(u, id));
 }

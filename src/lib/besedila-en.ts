@@ -77,7 +77,6 @@ export const en: DelniPrevod = {
     narejenoVprasanje: "Done without the app? Time is not measured.",
     zacniVprasanje: "Start the recipe?",
     prevzemiVprasanje: "Take this task?",
-    koncanoVprasanje: "Is the task really done?",
     izdanoVprasanje: (n: number) => `Dispatched ${n}?`,
     da: "Yes",
     ne: "No",

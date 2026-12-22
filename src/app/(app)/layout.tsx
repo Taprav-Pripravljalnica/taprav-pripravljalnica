@@ -5,6 +5,7 @@ import { JaviTezavo } from "@/components/javi-tezavo";
 import { Glava } from "./glava";
 import { odprtoDelo, opozorilaCakanja } from "@/lib/izvedbe-streznik";
 import { TrakVTeku } from "./trak-v-teku";
+import { TrakRazveljavi } from "@/components/trak-razveljavi";
 import { smeJavitiTezavo } from "@/lib/tezave-streznik";
 
 export default async function AppOgrodje({ children }: LayoutProps<"/">) {
@@ -19,6 +20,7 @@ export default async function AppOgrodje({ children }: LayoutProps<"/">) {
       {opozorila && <Opozorilnik cakajoce={opozorila.cakajoce} casStreznika={opozorila.casStreznika} />}
       <main className="flex flex-1 flex-col p-4">{children}</main>
       {opozorila && <TrakVTeku delo={delo} cakajoce={opozorila.cakajoce} casStreznika={opozorila.casStreznika} />}
+      {u && <TrakRazveljavi />}
 
       <Navigacija vloga={u?.vloga ?? null} pravice={u?.pravice ?? []} />
       {(await smeJavitiTezavo(u)) && <JaviTezavo />}

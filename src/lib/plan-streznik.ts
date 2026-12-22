@@ -60,6 +60,21 @@ export async function koncaj(u: Uporabnik, id: string) {
   });
 }
 
+/** Sekund po ✓, ko sme »Razveljavi« še oseba, ki je nalogo končala (trak v planu jo kaže manj časa). */
+export const RAZVELJAVI_S = 60;
+
+/** »Razveljavi« takoj po ✓: prosta naloga gre nazaj v prejšnje stanje (odprto ali prevzeto). Admin vedno. */
+export async function vrniKoncano(u: Uporabnik, id: string, prejsnje: unknown) {
+  const { p, n } = await naloga(id);
+  if (n.status !== "koncano" || n.receptId || n.vrsta) throw new NapakaPlana("Te naloge ni mogoče vrniti.");
+  if (u.vloga !== "admin" && (n.koncalId !== u.id || Date.now() - (n.koncalCas ?? 0) > RAZVELJAVI_S * 1000))
+    throw new NapakaPlana("Razveljaviti je mogoče samo takoj po potrditvi; vprašaj admina.");
+  await p.posodobiNalogo(
+    id,
+    prejsnje === "odprto" ? { status: "odprto", prevzelId: null, koncalId: null } : { status: "prevzeto", koncalId: null },
+  );
+}
+
 export async function dodeli(u: Uporabnik, id: string, komu: string) {
   samoAdmin(u);
   const { p, n } = await naloga(id);

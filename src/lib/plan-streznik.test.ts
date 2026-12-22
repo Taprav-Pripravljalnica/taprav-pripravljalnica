@@ -85,6 +85,33 @@ describe("plan dela – pravila", () => {
     expect(await (await podatki()).planNalogaPoId(id)).toMatchObject({ status: "koncano", koncalIme: "Ana", prevzelId: ana.id });
   });
 
+  it("»Razveljavi« takoj po ✓: nazaj v prejšnje stanje, samo kdor je končal (ali admin), samo kratek čas", async () => {
+    const p = await podatki();
+    const prosta = await nova({ besedilo: "Brisanje pultov" });
+    await plan.koncaj(ana, prosta);
+    await expect(plan.vrniKoncano(marko, prosta, "odprto")).rejects.toThrow(/takoj/);
+    await plan.vrniKoncano(ana, prosta, "odprto");
+    expect(await p.planNalogaPoId(prosta)).toMatchObject({ status: "odprto", prevzelId: null, koncalId: null });
+
+    const moja = await nova({ besedilo: "Pomivanje posode" });
+    await plan.prevzemi(ana, moja);
+    await plan.koncaj(ana, moja);
+    await plan.vrniKoncano(ana, moja, "prevzeto");
+    expect(await p.planNalogaPoId(moja)).toMatchObject({ status: "prevzeto", prevzelId: ana.id, koncalId: null });
+
+    await plan.koncaj(ana, moja);
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + (plan.RAZVELJAVI_S + 1) * 1000 });
+    try {
+      await expect(plan.vrniKoncano(ana, moja, "prevzeto")).rejects.toThrow(/takoj/);
+      await plan.vrniKoncano(jaka, moja, "prevzeto");
+    } finally {
+      vi.useRealTimers();
+    }
+    await expect(plan.vrniKoncano(jaka, moja, "prevzeto")).rejects.toThrow(/ni mogoče/);
+    const zReceptom = await nova({ receptId });
+    await expect(plan.vrniKoncano(jaka, zReceptom, "odprto")).rejects.toThrow(/ni mogoče/);
+  });
+
   it("admin dodeli in prekliče prevzem", async () => {
     const id = await nova({ besedilo: "Inventura" });
     await expect(plan.dodeli(ana, id, marko.id)).rejects.toThrow(/admin/);

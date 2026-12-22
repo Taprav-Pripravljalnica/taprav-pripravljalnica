@@ -9,6 +9,7 @@ import { Dialog } from "@/app/izvedba/[id]/deli";
 import { zacniPripravo } from "@/app/izvedba/akcije";
 import { smePopravitiIzplen } from "@/lib/pravice";
 import { odziv } from "@/lib/alarm";
+import { pokaziRazveljavi } from "@/components/trak-razveljavi";
 import type { NalogaZLastnikom } from "@/lib/urnik";
 import type { PosebnaNaloga } from "@/lib/zaloga-streznik";
 import {
@@ -162,7 +163,7 @@ export function NalogaKartica({
 
 const znak = "flex h-14 w-14 shrink-0 items-center justify-center rounded-xl disabled:opacity-40";
 
-/** ▶ in ✓ ob vsaki odprti nalogi; vsak pritisk se še potrdi. */
+/** ▶ in ✓ ob vsaki odprti nalogi; pritisk se potrdi v oknu, ✓ prosta naloga pa naredi takoj in ponudi »Razveljavi«. */
 export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id: string; vloga: "admin" | "uporabnik" } }) {
   const B = useB();
   const router = useRouter();
@@ -188,9 +189,8 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
     kljukica = { vprasanje: B.plan.izdanoVprasanje(kolicina), izvedi: () => izdanoAkcija(n.id, String(kolicina)) };
   } else if (!n.vrsta && n.receptId) {
     if (odprta || (svoja && n.status === "prevzeto")) narejenoStran = `/plan/${n.id}/narejeno`;
-  } else if (!n.vrsta && (odprta || svoja)) {
-    kljukica = { vprasanje: B.plan.koncanoVprasanje, izvedi: () => koncajNalogo(n.id) };
   }
+  const koncajTakoj = !n.posebna?.smeIzdati && !n.vrsta && !n.receptId && (odprta || svoja);
 
   const izvedi = (fn: () => Promise<RezultatPlana>) =>
     zacni(async () => {
@@ -200,6 +200,17 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
       setVprasanje(null);
       router.refresh();
     });
+
+  const koncaj = () => {
+    odziv();
+    zacni(async () => {
+      setNapaka(null);
+      const r = await koncajNalogo(n.id);
+      if (!r.ok) setNapaka(r.napaka);
+      else pokaziRazveljavi({ id: n.id, ime: n.receptIme ?? n.besedilo ?? "", prejsnje: odprta ? "odprto" : "prevzeto" });
+      router.refresh();
+    });
+  };
 
   const imePlay = recept ? B.plan.zacniRecept : obhod ? B.zaloga.zacni : B.plan.prevzemi;
   const imeKljukice = n.posebna?.smeIzdati ? B.zaloga.izdano : n.receptId ? B.plan.narejeno : B.plan.koncano;
@@ -217,8 +228,15 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
           <Link href={narejenoStran} aria-label={imeKljukice} title={imeKljukice} className={`${znak} bg-gray-200`}>
             <Check size={24} />
           </Link>
-        ) : kljukica ? (
-          <button type="button" aria-label={imeKljukice} title={imeKljukice} disabled={poteka} onClick={() => setVprasanje("kljukica")} className={`${znak} bg-gray-200`}>
+        ) : kljukica || koncajTakoj ? (
+          <button
+            type="button"
+            aria-label={imeKljukice}
+            title={imeKljukice}
+            disabled={poteka}
+            onClick={koncajTakoj ? koncaj : () => setVprasanje("kljukica")}
+            className={`${znak} bg-gray-200`}
+          >
             <Check size={24} />
           </button>
         ) : (

@@ -81,7 +81,6 @@ export const sl = {
     narejenoVprasanje: "Res narejeno brez aplikacije? Čas se ne meri.",
     zacniVprasanje: "Začnem recept?",
     prevzemiVprasanje: "Prevzamem nalogo?",
-    koncanoVprasanje: "Je naloga res končana?",
     izdanoVprasanje: (n: number) => `Je res izdano ${n}?`,
     da: "Da",
     ne: "Ne",
