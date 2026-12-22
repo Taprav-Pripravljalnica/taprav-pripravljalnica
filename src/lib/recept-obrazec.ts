@@ -8,7 +8,7 @@ export const uid = () => `u${++stevec}`;
 
 export type MejaU = { enota: string; min: string; max: string };
 export type Vrsta = { uid: string; t: string; meja?: MejaU | null };
-export type SestavinaU = { uid: string; kljuc: string; kljucAuto: boolean; surovinaId: string; kolicinaG: string; korakKljuc: string; skupina?: string | null };
+export type SestavinaU = { uid: string; kljuc: string; kljucAuto: boolean; surovinaId: string; kolicinaG: string; enota?: "g" | "kos"; korakKljuc: string; skupina?: string | null };
 export type MaterialU = { uid: string; surovinaId: string; kolicina: string };
 export type EmbalazaU = { uid: string; kljuc: string; kljucAuto: boolean; ime: string; vsebinaG: string; kupec: string; nalepka: boolean; korakKljuc: string; kosov: string; vSkatli: string; material: MaterialU[] };
 export type KorakU = {
@@ -86,6 +86,7 @@ export function zacetnoStanje(r: Recept | null): Stanje {
       kljucAuto: false,
       surovinaId: s.surovinaId ?? "",
       kolicinaG: s2(s.kolicinaG),
+      enota: s.enota ?? "g",
       korakKljuc: s.korakKljuc ?? "",
       skupina: s.skupina ?? null,
     })),
@@ -159,6 +160,7 @@ export function vVsebino(s: Stanje, surovine: Surovina[]) {
       surovinaId: x.surovinaId || null,
       ime: surovine.find((y) => y.id === x.surovinaId)?.ime ?? "",
       kolicinaG: st(x.kolicinaG) ?? 0,
+      ...(x.enota === "kos" ? { enota: "kos" as const } : {}),
       skupina: x.skupina ?? null,
       korakKljuc: x.korakKljuc || null,
     })),

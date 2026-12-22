@@ -82,7 +82,7 @@ export function izracunajStrosek(v: VhodStroska): Strosek {
     const kolicina = p.sestavine[i]?.g ?? 0;
     const ime = imeS(s.surovinaId ?? "", s.ime);
     const cena = cenaZa(s.surovinaId ?? null, ime);
-    return { ime, kolicina, enota: "g", cena, znesek: cena === null ? 0 : kolicina * cena };
+    return { ime, kolicina, enota: s.enota ?? "g", cena, znesek: cena === null ? 0 : kolicina * cena };
   });
 
   const pavsal = Math.max(0, nastavitve.embalazaPavsalEur ?? 0);

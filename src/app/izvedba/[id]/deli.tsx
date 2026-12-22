@@ -26,7 +26,7 @@ export function SeznamSestavin({ preracun, pripomocki, brezNaslova = false }: { 
           {preracun.sestavine.map((x) => (
             <li key={x.kljuc} className="flex justify-between gap-3 py-1">
               <span>{x.ime}</span>
-              <b className="tabular-nums">{fmt(x.g)} g</b>
+              <b className="tabular-nums">{fmt(x.g)} {x.enota === "kos" ? B.splosno.kos : "g"}</b>
             </li>
           ))}
         </ul>

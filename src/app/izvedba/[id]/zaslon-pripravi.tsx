@@ -20,7 +20,7 @@ export function ZaslonPripravi(s: Skupno) {
 
   // Pri pripravi samo sestavine »pred začetkom«; ostale se vzamejo pri svojem koraku.
   const zacetneSestavine = sestavineKoraka(recept, preracun, null);
-  const zacetne = { ...preracun, sestavine: zacetneSestavine, skupajG: zacetneSestavine.reduce((a, x) => a + x.g, 0) };
+  const zacetne = { ...preracun, sestavine: zacetneSestavine, skupajG: zacetneSestavine.reduce((a, x) => a + (x.enota === "kos" ? 0 : x.g), 0) };
   const embalaza = embalazaKoraka(recept, preracun, null).filter((e) => e.kosi > 0);
   // Sledljivost: v zapis gre vsa embalaža, na zaslonu priprave pa samo tista brez koraka.
   const vsaEmbalaza = preracun.embalaza.filter((e) => e.kosi > 0);
@@ -36,7 +36,7 @@ export function ZaslonPripravi(s: Skupno) {
     const zacni = {
       vrsta: "zacni_delo" as const,
       kljukice: [
-        ...preracun.sestavine.map((x) => `${x.ime} ${fmt(x.g)} g`),
+        ...preracun.sestavine.map((x) => `${x.ime} ${fmt(x.g)} ${x.enota === "kos" ? B.splosno.kos : "g"}`),
         ...(recept.pripomocki.length ? [`${B.recepti.pripomocki}: ${recept.pripomocki.join(", ")}`] : []),
         ...kktPred.map((k) => `KKT: ${stanjeKkt(iz, k).zapis}`),
         ...(vsaEmbalaza.length

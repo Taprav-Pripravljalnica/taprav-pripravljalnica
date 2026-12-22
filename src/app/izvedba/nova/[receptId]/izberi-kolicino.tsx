@@ -35,8 +35,8 @@ export function IzberiKolicino({
   return (
     <>
       {uporaben && izvorPredloga && (
-        <p className="text-sm text-gray-600">
-          {izvorPredloga === "plan" ? B.izvedba.predlogPlan : B.izvedba.predlogZadnja}
+        <p className="rounded-lg bg-green-100 px-3 py-2 text-base font-semibold text-green-950">
+          ★ {izvorPredloga === "plan" ? B.izvedba.predlogPlan : B.izvedba.predlogZadnja}
         </p>
       )}
       {opomba && <p className="rounded-xl bg-amber-100 p-3 text-lg font-semibold text-amber-950">{opomba}</p>}
@@ -56,7 +56,7 @@ export function IzberiKolicino({
                   )}
                   <span className="flex justify-between gap-3 py-1">
                     <span>{s.ime}</span>
-                    <b className="tabular-nums">{fmt(s.g)} g</b>
+                    <b className="tabular-nums">{fmt(s.g)} {s.enota === "kos" ? B.splosno.kos : "g"}</b>
                   </span>
                 </li>
               ))}

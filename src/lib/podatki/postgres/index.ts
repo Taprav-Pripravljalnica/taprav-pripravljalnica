@@ -663,6 +663,7 @@ export class PostgresPodatki implements Podatki {
         surovinaId: (s.surovina_id as string | null) ?? null,
         ime: s.ime as string,
         kolicinaG: Number(s.kolicina_g),
+        ...(s.enota === "kos" ? { enota: "kos" as const } : {}),
       })),
       pripomocki: pripomocki.map((p) => p.ime as string),
       kktPredZacetkom: kkt.map((k) => k.besedilo as string),
@@ -750,8 +751,8 @@ export class PostgresPodatki implements Podatki {
       );
       for (const [i, s] of v.sestavine.entries())
         await t.q(
-          "insert into sestavine (recept_id, kljuc, surovina_id, ime, kolicina_g, vrstni_red, skupina, korak_kljuc) values ($1,$2,$3,$4,$5,$6,$7,$8)",
-          [rid, s.kljuc, s.surovinaId ?? null, s.ime, s.kolicinaG, i, s.skupina ?? null, s.korakKljuc ?? null],
+          "insert into sestavine (recept_id, kljuc, surovina_id, ime, kolicina_g, vrstni_red, skupina, korak_kljuc, enota) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+          [rid, s.kljuc, s.surovinaId ?? null, s.ime, s.kolicinaG, i, s.skupina ?? null, s.korakKljuc ?? null, s.enota ?? "g"],
         );
       for (const [i, p] of v.pripomocki.entries())
         await t.q("insert into pripomocki (recept_id, ime, vrstni_red) values ($1,$2,$3)", [rid, p, i]);

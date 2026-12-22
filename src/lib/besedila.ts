@@ -927,6 +927,7 @@ export const sl = {
     surovina: "Surovina",
     izberiSurovino: "Izberi surovino …",
     kolicinaG: "g",
+    enotaSestavine: "Enota",
     dodajSestavino: "Dodaj sestavino",
     korakSestavine: "Korak",
     predZacetkom: "Pred začetkom",
@@ -1021,7 +1022,7 @@ export const sl = {
     ],
   },
 
-  splosno: { brezPovezave: "Ni povezave. Vpisano je ostalo, poskusi znova.", verjetnoShranjeno: "Prejšnji poskus se je verjetno shranil. Osvežil sem stran; preveri, preden vpišeš znova.", preklici: "Prekliči", manj: "manj", vec: "več", sarza: "batch", pogledPlana: "Pogled plana", stoparica: "Štoparica", premakni: "Premakni", nalepk: "nalepk" },
+  splosno: { brezPovezave: "Ni povezave. Vpisano je ostalo, poskusi znova.", verjetnoShranjeno: "Prejšnji poskus se je verjetno shranil. Osvežil sem stran; preveri, preden vpišeš znova.", preklici: "Prekliči", manj: "manj", vec: "več", sarza: "batch", pogledPlana: "Pogled plana", stoparica: "Štoparica", premakni: "Premakni", nalepk: "nalepk", kos: "kos" },
   nalaganje: "Nalaganje …",
   niVnosov: "Tukaj še ni ničesar.",
   sesutje: { naslov: "Nekaj je šlo narobe.", namig: "Preveri povezavo in poskusi znova.", znova: "Poskusi znova" },

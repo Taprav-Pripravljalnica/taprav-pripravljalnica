@@ -33,7 +33,7 @@ export interface EmbalazaIzracun {
 export interface Preracun {
   faktor: number;
   skupajG: number;
-  sestavine: { kljuc: string; ime: string; g: number; skupina?: string | null }[];
+  sestavine: { kljuc: string; ime: string; g: number; enota?: "g" | "kos"; skupina?: string | null }[];
   embalaza: EmbalazaIzracun[];
   nalepke: number;
   /** Ostanek v gramih, ki ne napolni cele embalaže. */
@@ -102,6 +102,7 @@ export function preracunaj(r: ReceptVsebina, n: Narocilo): Preracun {
     kljuc: s.kljuc,
     ime: s.ime,
     g: Math.round(s.kolicinaG * faktor),
+    enota: s.enota ?? ("g" as "g" | "kos"),
     ...(s.skupina ? { skupina: s.skupina } : {}),
   }));
   const embalaza = embalaze.map((e) => ({

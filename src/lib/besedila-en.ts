@@ -972,7 +972,7 @@ export const en: DelniPrevod = {
     pocasneje: "slower",
   },
 
-  splosno: { brezPovezave: "No connection. What you entered is still here, try again.", verjetnoShranjeno: "The previous attempt was probably saved. I refreshed the page; check before entering again.", preklici: "Cancel", manj: "less", vec: "more", sarza: "batch", pogledPlana: "Plan view", stoparica: "Stopwatch", premakni: "Move", nalepk: "labels" },
+  splosno: { brezPovezave: "No connection. What you entered is still here, try again.", verjetnoShranjeno: "The previous attempt was probably saved. I refreshed the page; check before entering again.", preklici: "Cancel", manj: "less", vec: "more", sarza: "batch", pogledPlana: "Plan view", stoparica: "Stopwatch", premakni: "Move", nalepk: "labels", kos: "pcs" },
   nalaganje: "Loading …",
   niVnosov: "Nothing here yet.",
   sesutje: { naslov: "Something went wrong.", namig: "Check your connection and try again.", znova: "Try again" },

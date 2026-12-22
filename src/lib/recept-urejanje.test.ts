@@ -113,7 +113,7 @@ describe("preverjanje recepta", () => {
     expect(n).toEqual([
       "Vpiši ime recepta.",
       "Sestavina 1: izberi surovino s seznama.",
-      "Sestavina 1: količina mora biti večja od 0 g.",
+      "Sestavina 1: količina mora biti večja od 0.",
       "Spremenljivka »sol« je uporabljena dvakrat.",
       "Korak 1: neznana spremenljivka {kisla_smetana}.",
       "Korak 1: pogoj »st_vrecka_kt >> 0« ni razumljiv (primer: st_vrecka_kt > 0).",

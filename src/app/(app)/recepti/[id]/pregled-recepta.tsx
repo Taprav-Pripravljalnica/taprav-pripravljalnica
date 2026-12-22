@@ -127,7 +127,7 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
               <Vrstica onClick={urediVrstico("sestavine", i, s.ime)}>
                 <span className="flex justify-between gap-4">
                   <span>{s.ime}</span>
-                  <b className="tabular-nums">{fmt(s.g)} g</b>
+                  <b className="tabular-nums">{fmt(s.g)} {s.enota === "kos" ? B.splosno.kos : "g"}</b>
                 </span>
               </Vrstica>
             </li>

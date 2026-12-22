@@ -215,7 +215,7 @@ export function Urejevalnik({
     }
   }, [vsebina, surovine]);
 
-  const vsotaG = vsebina.sestavine.reduce((a, x) => a + (x.kolicinaG > 0 ? x.kolicinaG : 0), 0);
+  const vsotaG = vsebina.sestavine.reduce((a, x) => a + (x.kolicinaG > 0 && x.enota !== "kos" ? x.kolicinaG : 0), 0);
   const zaPreracun: ReceptVsebina = { ...vsebina, osnovnaSarzaG: vsotaG || 1, embalaza: vsebina.embalaza.map((e, i) => ({ ...e, vsebinaG: e.vsebinaG || 1, prioriteta: i + 1 })) } as unknown as ReceptVsebina;
   const spremenljivke = razpolozljiveSpremenljivke(zaPreracun).filter((x) => /^[a-z]/.test(x));
 
@@ -303,6 +303,15 @@ export function Urejevalnik({
             onChange={(e) => nastavi("sestavine", s.sestavine.map((y) => (y.uid === x.uid ? { ...y, kolicinaG: e.target.value } : y)))}
             className={`${polje} md:w-32`}
           />
+          <select
+            aria-label={B.urejevalnik.enotaSestavine}
+            value={x.enota ?? "g"}
+            onChange={(e) => nastavi("sestavine", s.sestavine.map((y) => (y.uid === x.uid ? { ...y, enota: e.target.value as "g" | "kos" } : y)))}
+            className={`${polje} md:w-32`}
+          >
+            <option value="g">g</option>
+            <option value="kos">{B.splosno.kos}</option>
+          </select>
         </Polje>
         <Polje oznaka={B.urejevalnik.korakSestavine}>
           <select

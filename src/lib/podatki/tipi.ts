@@ -97,7 +97,8 @@ export interface Sestavina {
   kljuc: string; // ime spremenljivke v besedilu korakov, npr. kisla_smetana
   surovinaId?: string | null; // povezava na šifrant surovin
   ime: string; // ime surovine ob shranjevanju recepta
-  kolicinaG: number; // za osnovno šaržo
+  kolicinaG: number; // za osnovno šaržo, v enoti sestavine (ime polja je zgodovinsko)
+  enota?: "g" | "kos"; // brez = g; kosi ne štejejo v težo batcha
   skupina?: string | null; // npr. »Testo«, »Nadev« (stolpec Komponenta)
   korakKljuc?: string | null; // korak, pri katerem se sestavina vzame; brez = pred začetkom
 }

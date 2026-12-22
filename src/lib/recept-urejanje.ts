@@ -68,12 +68,13 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
     if (!KLJUC.test(kljuc)) napake.push(`Sestavina ${i + 1}: neveljavno ime spremenljivke »${kljuc}«.`);
     else if (kljuci.has(kljuc)) napake.push(`Spremenljivka »${kljuc}« je uporabljena dvakrat.`);
     kljuci.add(kljuc);
-    if (!(g > 0)) napake.push(`Sestavina ${su?.ime ?? i + 1}: količina mora biti večja od 0 g.`);
+    if (!(g > 0)) napake.push(`Sestavina ${su?.ime ?? i + 1}: količina mora biti večja od 0.`);
     const skupina = besedilo(s.skupina, 40) || null;
     const korakKljuc = besedilo(s.korakKljuc, 60);
-    return { kljuc, surovinaId: su?.id ?? null, ime: su?.ime ?? "", kolicinaG: Math.round(g * 10) / 10, ...(skupina ? { skupina } : {}), korakKljuc };
+    const enota = s.enota === "kos" ? ("kos" as const) : undefined;
+    return { kljuc, surovinaId: su?.id ?? null, ime: su?.ime ?? "", kolicinaG: Math.round(g * 10) / 10, ...(enota ? { enota } : {}), ...(skupina ? { skupina } : {}), korakKljuc };
   });
-  const osnovnaSarzaG = Math.round(sestavine.reduce((a, s) => a + (s.kolicinaG > 0 ? s.kolicinaG : 0), 0));
+  const osnovnaSarzaG = Math.round(sestavine.reduce((a, s) => a + (s.kolicinaG > 0 && s.enota !== "kos" ? s.kolicinaG : 0), 0));
 
   // Embalaža (vrstni red = vrstni red polnjenja)
   const vhodEmbalaza = Array.isArray(v.embalaza) ? v.embalaza : [];
@@ -292,9 +293,9 @@ export function razlikeVerzij(stara: ReceptVsebina | null, nova: ReceptVsebina):
   const noveS = new Map(nova.sestavine.map((s) => [s.kljuc, s]));
   for (const [k, s] of noveS) {
     const o = stareS.get(k);
-    if (!o) r.push(`Dodana sestavina: ${s.ime} ${s.kolicinaG} g`);
-    else if (o.kolicinaG !== s.kolicinaG || o.ime !== s.ime || (o.skupina ?? null) !== (s.skupina ?? null))
-      r.push(`Sestavina ${s.ime}: ${o.kolicinaG} g → ${s.kolicinaG} g`);
+    if (!o) r.push(`Dodana sestavina: ${s.ime} ${s.kolicinaG} ${s.enota ?? "g"}`);
+    else if (o.kolicinaG !== s.kolicinaG || (o.enota ?? "g") !== (s.enota ?? "g") || o.ime !== s.ime || (o.skupina ?? null) !== (s.skupina ?? null))
+      r.push(`Sestavina ${s.ime}: ${o.kolicinaG} ${o.enota ?? "g"} → ${s.kolicinaG} ${s.enota ?? "g"}`);
     if (o && lbl(stara, o.korakKljuc) !== lbl(nova, s.korakKljuc))
       r.push(`Sestavina ${s.ime}: vzame se pri: ${lbl(stara, o.korakKljuc)} → ${lbl(nova, s.korakKljuc)}`);
   }

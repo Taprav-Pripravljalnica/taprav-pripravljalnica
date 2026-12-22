@@ -43,7 +43,7 @@ export function porabaRecepta(
 ) {
   const p = preracunaj(r, narocilo);
   const porabljeno: { surovinaId: string | null; ime: string; enota: "g" | "kos"; kolicina: number }[] = r.sestavine.map(
-    (s, i) => ({ surovinaId: s.surovinaId ?? null, ime: s.ime, enota: "g", kolicina: p.sestavine[i]?.g ?? 0 }),
+    (s, i) => ({ surovinaId: s.surovinaId ?? null, ime: s.ime, enota: s.enota ?? "g", kolicina: p.sestavine[i]?.g ?? 0 }),
   );
   for (const e of r.embalaza) {
     const kosi = kosiPoEmbalazi ? (kosiPoEmbalazi[e.kljuc] ?? 0) : (p.embalaza.find((x) => x.kljuc === e.kljuc)?.kosi ?? 0);
