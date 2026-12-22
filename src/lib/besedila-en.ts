@@ -209,6 +209,8 @@ export const en: DelniPrevod = {
     timerZazeni: (m: number) => `Start timer ${m} min`,
     timerKonec: "Time is up!",
     timerUstavi: "Stop timer",
+    zavrnjeno: (napaka: string) => `The server did not accept the record: ${napaka} Nothing was lost.`,
+    poskusiZnova: "Try again",
     brezPovezave: (n: number) => `Offline – ${n} not sent, will send when the connection is back.`,
     zakljucek: "Finish",
     izplen: "Yield",
@@ -957,7 +959,7 @@ export const en: DelniPrevod = {
     pocasneje: "slower",
   },
 
-  splosno: { preklici: "Cancel", manj: "less", vec: "more", sarza: "batch", pogledPlana: "Plan view", stoparica: "Stopwatch", premakni: "Move", nalepk: "labels" },
+  splosno: { brezPovezave: "No connection. What you entered is still here, try again.", verjetnoShranjeno: "The previous attempt was probably saved. I refreshed the page; check before entering again.", preklici: "Cancel", manj: "less", vec: "more", sarza: "batch", pogledPlana: "Plan view", stoparica: "Stopwatch", premakni: "Move", nalepk: "labels" },
   nalaganje: "Loading …",
   niVnosov: "Nothing here yet.",
   sesutje: { naslov: "Something went wrong.", namig: "Check your connection and try again.", znova: "Try again" },

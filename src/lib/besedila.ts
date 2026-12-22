@@ -219,6 +219,8 @@ export const sl = {
     timerZazeni: (m: number) => `Zaženi timer ${m} min`,
     timerKonec: "Čas je potekel!",
     timerUstavi: "Ustavi timer",
+    zavrnjeno: (napaka: string) => `Strežnik ni sprejel zapisa: ${napaka} Nič se ni izgubilo.`,
+    poskusiZnova: "Poskusi znova",
     brezPovezave: (n: number) => `Brez povezave – ${n} neposlanih, pošljem, ko se povezava vrne.`,
     zakljucek: "Zaključek",
     izplen: "Izplen",
@@ -1006,7 +1008,7 @@ export const sl = {
     ],
   },
 
-  splosno: { preklici: "Prekliči", manj: "manj", vec: "več", sarza: "batch", pogledPlana: "Pogled plana", stoparica: "Štoparica", premakni: "Premakni", nalepk: "nalepk" },
+  splosno: { brezPovezave: "Ni povezave. Vpisano je ostalo, poskusi znova.", verjetnoShranjeno: "Prejšnji poskus se je verjetno shranil. Osvežil sem stran; preveri, preden vpišeš znova.", preklici: "Prekliči", manj: "manj", vec: "več", sarza: "batch", pogledPlana: "Pogled plana", stoparica: "Štoparica", premakni: "Premakni", nalepk: "nalepk" },
   nalaganje: "Nalaganje …",
   niVnosov: "Tukaj še ni ničesar.",
   sesutje: { naslov: "Nekaj je šlo narobe.", namig: "Preveri povezavo in poskusi znova.", znova: "Poskusi znova" },

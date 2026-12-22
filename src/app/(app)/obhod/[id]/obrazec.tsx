@@ -6,6 +6,7 @@ import { useB } from "@/components/jezik";
 import type { IzdelekZaloge } from "@/lib/zaloga-streznik";
 import { PoljeSkatle } from "@/components/polje-skatle";
 import { imaStopnje, PRAZEN_VNOS, sestavi, vOklepaju, type Vnos } from "@/lib/pakiranje";
+import { brezRusenja } from "@/lib/omrezje";
 import { shraniObhodAkcija } from "../akcije";
 
 export function ObrazecObhoda({ nalogaId, skupine }: { nalogaId: string; skupine: { ime: string; izdelki: IzdelekZaloge[] }[] }) {
@@ -15,6 +16,7 @@ export function ObrazecObhoda({ nalogaId, skupine }: { nalogaId: string; skupine
   const [vnosi, setVnosi] = useState<Record<string, Vnos>>({});
   const [napaka, setNapaka] = useState<string | null>(null);
   const [poteka, zacni] = useTransition();
+  const [izgubljen, setIzgubljen] = useState(false); // odgovor se je izgubil: strežnik je morda že shranil
 
   // Skupno število kosov: pri izdelkih s škatlo ali vrečko iz vseh polj.
   const skupnoStevilo = () =>
@@ -66,8 +68,14 @@ export function ObrazecObhoda({ nalogaId, skupine }: { nalogaId: string; skupine
         disabled={poteka}
         onClick={() =>
           zacni(async () => {
-            const r = await shraniObhodAkcija(nalogaId, skupnoStevilo());
-            setNapaka(r.ok ? null : r.napaka);
+            const r = await brezRusenja(() => shraniObhodAkcija(nalogaId, skupnoStevilo()));
+            if (!r) {
+              setIzgubljen(true);
+              return setNapaka(B.splosno.brezPovezave);
+            }
+            // drugi poskus po izgubljenem odgovoru: »že shranjen« pomeni, da je prvi uspel
+            setNapaka(r.ok ? null : izgubljen ? B.splosno.verjetnoShranjeno : r.napaka);
+            setIzgubljen(false);
             router.refresh();
           })
         }
