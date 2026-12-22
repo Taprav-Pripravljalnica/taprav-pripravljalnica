@@ -2,14 +2,14 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { besedila } from "@/lib/jezik";
-import { danes, dodajDni, zacetekTedna } from "@/lib/datum";
+import { casStetja, danes, dodajDni, zacetekTedna } from "@/lib/datum";
 import { zahtevajAdmina } from "@/lib/seja";
 import { naslednjiTeden } from "@/lib/osnutek-streznik";
 import { pripraviTeden } from "@/lib/seznam-streznik";
 import { izpisKolicine } from "@/lib/seznam-surovin";
 import { PRIVZETI_MAIL, mailNabavi } from "@/lib/nabava";
 import { preberiNastavitve } from "@/lib/nastavitve-streznik";
-import { zacniStetjeAkcija } from "./akcije";
+import { sestaviZnovaAkcija, zacniStetjeAkcija } from "./akcije";
 import { Kopiraj } from "./kopiraj";
 import { Poslji } from "./poslji";
 
@@ -70,10 +70,21 @@ export default async function NaslednjiTeden() {
         </Korak>
         <Korak st={2} naslov={t.plan} narejen={potrjen}>
           <p className="text-gray-700">{potrjen ? t.potrjen : d.stanje === "odprt" ? t.pripravljen(d.stNovih) : t.cakaStetje}</p>
+          {d.novoStetje !== null && (
+            <>
+              <p className="rounded-lg bg-amber-100 p-3 text-amber-900">
+                <b>{B.osnutek.novoStetje(casStetja(d.novoStetje, B.locale))}</b> {B.osnutek.novoStetjePojasnilo}
+              </p>
+              <form action={sestaviZnovaAkcija}>
+                <input type="hidden" name="teden" value={d.teden} />
+                <button type="submit" className={glavni}>{B.osnutek.sestaviZnova}</button>
+              </form>
+            </>
+          )}
           {potrjen ? (
             <Link href={`/?od=${d.teden}`} className={drugi}>{t.odpriPlan}</Link>
           ) : (
-            <Link href={`/teden/osnutek?od=${d.teden}`} className={d.stanje === "odprt" ? glavni : drugi}>{t.odpriPlan}</Link>
+            <Link href={`/teden/osnutek?od=${d.teden}`} className={d.stanje === "odprt" && d.novoStetje === null ? glavni : drugi}>{t.odpriPlan}</Link>
           )}
         </Korak>
         <Korak st={3} naslov={t.nabava} narejen={false}>

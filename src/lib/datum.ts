@@ -94,3 +94,12 @@ export function imeMeseca(mesec: string, locale = "sl-SI"): string {
     new Date(`${mesec}-15T12:00:00Z`),
   );
 }
+
+/** Čas štetja za prikaz, npr. »čet, 24. 12. ob 10.15« (ura v Ljubljani). */
+export function casStetja(cas: number, locale: string): string {
+  const d = new Date(cas);
+  const o = { timeZone: "Europe/Ljubljana" } as const;
+  const dan = d.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "numeric", ...o });
+  const ura = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", ...o });
+  return `${dan}, ${ura}`;
+}

@@ -191,6 +191,7 @@ export interface Osnutek {
   id: string;
   teden: string; // ponedeljek
   naloge: OsnutekNaloga[];
+  ustvarjeno: string; // ISO (kdaj je bil osnutek sestavljen)
   potrjeno: string | null; // ISO
 }
 

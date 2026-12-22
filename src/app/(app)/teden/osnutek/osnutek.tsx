@@ -5,13 +5,14 @@ import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, useDraggable, use
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
 import { useB } from "@/components/jezik";
-import { imeDneva } from "@/lib/datum";
+import { casStetja, imeDneva } from "@/lib/datum";
 import type { RazlogOsnutka } from "@/lib/podatki/tipi";
 import type { PogledOsnutka } from "@/lib/osnutek-streznik";
 import { potrdiAkcija, sestaviAkcija, urediAkcija, type RezultatOsnutka } from "./akcije";
 
 const izbira = "h-10 min-w-0 rounded-xl border border-gray-300 bg-white px-2 text-base";
 const glavni = "min-h-14 rounded-xl bg-green-800 px-4 text-lg font-bold text-white disabled:opacity-40";
+const drugotni = "min-h-14 rounded-xl bg-gray-200 px-4 text-lg font-bold disabled:opacity-40";
 const ure = (min: number) => `${(Math.round(min / 6) / 10).toLocaleString("sl-SI")} h`;
 
 function Stolpec({ datum, sprejema, children }: { datum: string; sprejema: boolean; children: ReactNode }) {
@@ -100,6 +101,7 @@ export function Osnutek({ podatki: d }: { podatki: PogledOsnutka }) {
   const [dan, setDan] = useState(d.izbiraDni[0] ?? "");
   const [poteka, zacni] = useTransition();
   const odprt = d.stanje === "odprt";
+  const zastarel = odprt && d.novoStetje !== null;
   const senzorji = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 400, tolerance: 8 } }),
@@ -121,16 +123,21 @@ export function Osnutek({ podatki: d }: { podatki: PogledOsnutka }) {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-gray-700">{t.namig}</p>
-      <p className="text-gray-700">{d.obhod ? t.obhod(new Date(d.obhod).toLocaleDateString(B.locale, { timeZone: "Europe/Ljubljana" })) : t.brezObhoda}</p>
+      <p className="text-gray-700">{d.obhod ? (d.stanje === "ni" ? t.zadnjeStetje : t.obhod)(casStetja(d.obhod, B.locale)) : t.brezObhoda}</p>
       {d.stanje === "ni" && <p className="text-lg font-semibold">{t.ni}</p>}
       {d.stanje === "potrjen" && <p className="rounded-xl bg-green-100 p-3 text-lg font-semibold text-green-900">{t.potrjen}</p>}
+      {zastarel && (
+        <p className="rounded-xl bg-amber-100 p-3 text-lg text-amber-900">
+          <b>{t.novoStetje(casStetja(d.novoStetje!, B.locale))}</b> {t.novoStetjePojasnilo}
+        </p>
+      )}
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
-      <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={poteka || !d.izbiraDni.length} onClick={() => poslji(() => sestaviAkcija(d.teden))} className={odprt ? "min-h-14 rounded-xl bg-gray-200 px-4 text-lg font-bold disabled:opacity-40" : glavni}>
-          {odprt ? t.znova : t.sestavi}
+      <div className="flex flex-col gap-2 md:flex-row md:flex-wrap">
+        <button type="button" disabled={poteka || !d.izbiraDni.length} onClick={() => poslji(() => sestaviAkcija(d.teden))} className={odprt && !zastarel ? drugotni : glavni}>
+          {zastarel ? t.sestaviZnova : odprt ? t.znova : t.sestavi}
         </button>
         {odprt && (
-          <button type="button" disabled={poteka} onClick={() => poslji(() => potrdiAkcija(d.teden))} className={glavni}>
+          <button type="button" disabled={poteka} onClick={() => poslji(() => potrdiAkcija(d.teden))} className={zastarel ? drugotni : glavni}>
             {t.potrdi}
           </button>
         )}
