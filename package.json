@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "ponastavi": "node -e \"require('fs').rmSync('lokalni-podatki',{recursive:true,force:true});console.log('Lokalni podatki izbrisani. Ob naslednjem zagonu se testni podatki vnesejo znova.')\""
+    "ponastavi": "node -e \"require('fs').rmSync('lokalni-podatki',{recursive:true,force:true});console.log('Lokalni podatki izbrisani. Ob naslednjem zagonu se testni podatki vnesejo znova.')\"",
+    "kopija": "node scripts/kopija.mjs",
+    "preveri-kopijo": "node scripts/preveri-kopijo.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
