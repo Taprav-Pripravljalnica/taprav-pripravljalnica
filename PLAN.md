@@ -249,7 +249,7 @@ Odločitev (Jaka prepustil Claudu, 22. 12. 2026): količina se izbere na receptu
 
 ### 3. Pozabljen odprt recept (Opus, po točki 2)
 Odločitev (Jaka prepustil Claudu, 22. 12. 2026): čas se ob odhodu iz aplikacije ne ustavi (telefon v žepu med delom je običajen). Ko se oseba vrne po dolgem času brez pritiska (dlje kot standard koraka in vsaj 30 min, brez standarda 30 min), aplikacija vpraša »Si ves čas delal na tem?«; »Ne« ustavi čas ob zadnjem pritisku, ki ga je zabeležil strežnik (premor za nazaj).
-- [ ] Vprašanje ob vrnitvi in premor od zadnjega pritiska; brez spremembe baze, sicer najprej vprašaj Jaka.
+- [x] Vprašanje ob vrnitvi in premor od zadnjega pritiska; brez spremembe baze, sicer najprej vprašaj Jaka.
 
 ### Ne zdaj (odločitev Jaka, posebej)
 Sestavine v kosih (sprememba baze), označen predlagan batch, čiščenje kot pavšal (izračun stroškov).
