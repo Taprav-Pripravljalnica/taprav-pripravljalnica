@@ -8,6 +8,7 @@ import { useB } from "@/components/jezik";
 import { Dialog } from "@/app/izvedba/[id]/deli";
 import { zacniPripravo } from "@/app/izvedba/akcije";
 import { smePopravitiIzplen } from "@/lib/pravice";
+import { odziv } from "@/lib/alarm";
 import type { NalogaZLastnikom } from "@/lib/urnik";
 import type { PosebnaNaloga } from "@/lib/zaloga-streznik";
 import {
@@ -230,7 +231,7 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
           <p className="text-xl font-semibold">
             {vprasanje === "kljukica" ? kljukica?.vprasanje : recept ? B.plan.zacniVprasanje : obhod ? `${B.zaloga.zacni}?` : B.plan.prevzemiVprasanje}
           </p>
-          <div className="flex gap-2">
+          <div className="flex gap-2" onClickCapture={odziv}>
           {vprasanje === "play" && recept && n.receptId && n.narocilo ? (
             // Količina je v planu: naravnost v pripravo, brez zaslona s količino.
             <button

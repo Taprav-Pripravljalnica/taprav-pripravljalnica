@@ -7,6 +7,7 @@ import { useB, useJezik } from "@/components/jezik";
 import { besediloKorakaAkcija } from "@/app/(app)/recepti/akcije";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
 import { brezDvojnikov, fmt } from "@/lib/preracun";
+import { odziv } from "@/lib/alarm";
 import type { Skupno } from "./izvedba-zaslon";
 import { OdpisDialog } from "./odpis-dialog";
 
@@ -157,7 +158,10 @@ export function GlavniGumb({
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={(e) => {
+        odziv();
+        onClick(e);
+      }}
       disabled={disabled}
       className="flex min-h-14 flex-1 basis-full items-center justify-center gap-2 rounded-2xl bg-green-800 sm:basis-0 px-3 text-2xl font-bold text-white active:bg-green-900 disabled:bg-gray-300 disabled:text-gray-600"
     >

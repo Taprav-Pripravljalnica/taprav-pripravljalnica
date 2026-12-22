@@ -13,6 +13,11 @@ function pripraviZvok() {
 }
 if (typeof window !== "undefined") window.addEventListener("pointerdown", pripraviZvok, true);
 
+/** Kratek tresljaj ob potrjenem pritisku: v hrupu in z rokavicami se čuti, da je pritisk prijel. iPhone vibracije ne podpira. */
+export function odziv() {
+  navigator.vibrate?.(30);
+}
+
 /** Zvočni signal + vibracija (timer, konec čakanja). */
 export function alarm() {
   navigator.vibrate?.([400, 200, 400, 200, 400]);
