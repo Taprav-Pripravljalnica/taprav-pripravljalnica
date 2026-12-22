@@ -30,8 +30,8 @@ export async function sprostiNalogo(id: string) {
 export async function koncajNalogo(id: string) {
   return izvedi((u) => plan.koncaj(u, id));
 }
-export async function narejenoNalogo(id: string) {
-  return izvedi((u) => narejenoBrezAplikacije(u, id));
+export async function narejenoNalogo(id: string, vnos: unknown) {
+  return izvedi((u) => narejenoBrezAplikacije(u, id, vnos));
 }
 export async function popraviIzplenAkcija(id: string, vnos: unknown) {
   return izvedi((u) => popraviIzplen(u, id, vnos));

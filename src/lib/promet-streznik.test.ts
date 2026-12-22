@@ -27,7 +27,7 @@ describe("promet: strošek iz serij", () => {
       await iz.zapisiDogodke(ana, id, [
         dog({ vrsta: "zacni_delo" }),
         dog({ vrsta: "zakljucek" }),
-        dog({ vrsta: "koncaj", izplenKosi: { vrecka_kt: 5 }, izplenG: null, komentar: "" }),
+        dog({ vrsta: "koncaj", izplenKosi: { vrecka_kt: 5, omacnica: 0 }, izplenG: null, komentar: "" }),
       ]);
     };
     const kupec = await p.dodajKupca({ ime: "Testni kupec", opomba: null });

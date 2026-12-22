@@ -11,6 +11,8 @@ const { PostgresPodatki } = await import("@/lib/podatki/postgres");
 const { rezultati, preberiFilter } = await import("./rezultati-streznik");
 
 const MIN = 60_000;
+// izplen, ki ga vpiše oseba (plan ni privzet); recept testa ima embalažo vrecka_kt in omacnica
+const VNOS = { izplenKosi: { vrecka_kt: 5, omacnica: 240 } };
 let zap = 0;
 const dog = (cas: number, v: Record<string, unknown>) => ({ id: randomUUID(), zapSt: ++zap, cas, ...v });
 
@@ -185,10 +187,10 @@ describe("izvedba na strežniku (lokalna baza)", () => {
       narocilo: { nacin: "sarze", sarze: 1, kosi: { vrecka_kt: 5 } },
     });
     await p.shraniNastavitve({ ...(await p.nastavitve()), urnaPostavkaEur: 12 }, ana!.id);
-    const id = await s.narejenoBrezAplikacije(ana!, nalogaId);
+    const id = await s.narejenoBrezAplikacije(ana!, nalogaId, VNOS);
 
     const i = (await p.izvedbaPoId(id))!;
-    expect(i).toMatchObject({ status: "koncano", izplenG: 17200 });
+    expect(i).toMatchObject({ status: "koncano", izplenG: 17000 });
     expect(new Date(i.konec!).toISOString().slice(0, 10)).toBe("2026-01-05");
     expect((await p.planNalogaPoId(nalogaId))!.status).toBe("koncano");
     const posnetek = (await p.posnetkiStroskov([id]))[id].strosek as { planiran: { delo: number }; dejanski: { delo: number } };
@@ -196,7 +198,34 @@ describe("izvedba na strežniku (lokalna baza)", () => {
     expect(posnetek.dejanski.delo).toBe(posnetek.planiran.delo);
     const r = await rezultati(ana!, preberiFilter({ od: "2026-01-01", do: "2026-01-31" }));
     expect(r.vrstice.map((v) => v.id)).not.toContain(id);
-    await expect(s.narejenoBrezAplikacije(marko!, nalogaId)).rejects.toThrow("končana");
+    await expect(s.narejenoBrezAplikacije(marko!, nalogaId, VNOS)).rejects.toThrow("končana");
+  });
+
+  it("izplen se vpiše: zaključek in »Narejeno« brez izplena strežnik zavrne, vpisan 0 velja", async () => {
+    const p = await podatki();
+    const nalogaId = await p.dodajPlanNalogo({
+      vrsta: null, datum: "2026-01-09", receptId, besedilo: null, opomba: null,
+      narocilo: { nacin: "sarze", sarze: 1, kosi: { vrecka_kt: 5 } },
+    });
+    await expect(s.narejenoBrezAplikacije(ana!, nalogaId, {})).rejects.toThrow(/Vpiši izplen/);
+    await expect(s.narejenoBrezAplikacije(ana!, nalogaId, { izplenKosi: { vrecka_kt: 5 } })).rejects.toThrow(/Vpiši izplen/);
+    expect((await p.planNalogaPoId(nalogaId))!.status).toBe("odprto");
+    const id = await s.narejenoBrezAplikacije(ana!, nalogaId, { izplenKosi: { vrecka_kt: 0, omacnica: 0 } });
+    expect((await p.izvedbaPoId(id))!).toMatchObject({ status: "koncano", izplenG: 0 });
+  });
+
+  it("zaključek izvedbe brez izplena je zavrnjen, nič se ne zapiše", async () => {
+    const p = await podatki();
+    const id = await p.ustvariIzvedbo({
+      uporabnikId: ana!.id, receptId, receptVerzija: (await p.receptPoId(receptId))!.trenutnaVerzija, planNalogaId: null,
+      faktor: 1, narocilo: { nacin: "sarze", sarze: 1, kosi: {} }, planiranoG: 17000, zacetek: Date.now(),
+    });
+    const brez = [dog(Date.now(), { vrsta: "koncaj", izplenKosi: null, izplenG: null, komentar: "" })];
+    await expect(s.zapisiDogodke(ana!, id, brez)).rejects.toThrow(/Vpiši izplen/);
+    expect((await p.dogodkiIzvedbe(id)).map((d) => d.vrsta)).not.toContain("koncaj");
+    const nic = [dog(Date.now(), { vrsta: "koncaj", izplenKosi: { vrecka_kt: 0, omacnica: 0 }, izplenG: null, komentar: "" })];
+    expect((await s.zapisiDogodke(ana!, id, nic)).stanje).toBe("koncano");
+    expect((await p.izvedbaPoId(id))!.izplenG).toBe(0);
   });
 
   it("popravek izplena po koncu: nov vnos v dnevniku, izplen in strošek se preračunata; tuj ne sme, admin sme", async () => {
@@ -206,7 +235,7 @@ describe("izvedba na strežniku (lokalna baza)", () => {
       vrsta: null, datum: "2026-01-07", receptId, besedilo: null, opomba: null,
       narocilo: { nacin: "sarze", sarze: 1, kosi: { vrecka_kt: 5 } },
     });
-    const id = await s.narejenoBrezAplikacije(ana!, nalogaId);
+    const id = await s.narejenoBrezAplikacije(ana!, nalogaId, { izplenKosi: { vrecka_kt: 5, omacnica: 200 } });
     const prej = (await p.izvedbaPoId(id))!;
     const strosekPrej = (await p.posnetkiStroskov([id]))[id];
 
@@ -334,11 +363,11 @@ describe("vpisi, ki sodijo skupaj, so atomarni", () => {
     const receptId = (await p.seznamReceptov())[0].id;
     const nalogaId = await nalogaZa(p, receptId, "2026-02-02");
     vi.spyOn(PostgresPodatki.prototype, "ustvariIzvedbo").mockRejectedValueOnce(new Error("povezava padla"));
-    await expect(s.narejenoBrezAplikacije(u, nalogaId)).rejects.toThrow("povezava padla");
+    await expect(s.narejenoBrezAplikacije(u, nalogaId, VNOS)).rejects.toThrow("povezava padla");
     expect((await p.planNalogaPoId(nalogaId))!.status).toBe("odprto");
     expect(await koncane(p, nalogaId)).toHaveLength(0);
 
-    const id = await s.narejenoBrezAplikacije(u, nalogaId);
+    const id = await s.narejenoBrezAplikacije(u, nalogaId, VNOS);
     expect((await p.planNalogaPoId(nalogaId))!.status).toBe("koncano");
     expect((await koncane(p, nalogaId)).map((v) => v.izvedba.id)).toEqual([id]);
   });
@@ -347,7 +376,7 @@ describe("vpisi, ki sodijo skupaj, so atomarni", () => {
     const { p, u, receptId } = await oseba("Marko");
     const nalogaId = await nalogaZa(p, receptId, "2026-02-03");
     expect(await p.prevzemiNalogo(nalogaId, u.id)).toBe(true);
-    const r = await Promise.allSettled([s.narejenoBrezAplikacije(u, nalogaId), s.narejenoBrezAplikacije(u, nalogaId)]);
+    const r = await Promise.allSettled([s.narejenoBrezAplikacije(u, nalogaId, VNOS), s.narejenoBrezAplikacije(u, nalogaId, VNOS)]);
     expect(r.filter((x) => x.status === "fulfilled")).toHaveLength(1);
     const napaka = r.find((x) => x.status === "rejected") as PromiseRejectedResult;
     expect(String(napaka.reason)).toMatch(/že/);
@@ -375,7 +404,7 @@ describe("vpisi, ki sodijo skupaj, so atomarni", () => {
   it("popravek izplena: izpad ne pusti dnevnika brez izračuna", async () => {
     const { p, u, receptId } = await oseba("Ana");
     const nalogaId = await nalogaZa(p, receptId, "2026-02-04");
-    const id = await s.narejenoBrezAplikacije(u, nalogaId);
+    const id = await s.narejenoBrezAplikacije(u, nalogaId, VNOS);
     const prej = (await p.izvedbaPoId(id))!;
     vi.spyOn(PostgresPodatki.prototype, "shraniIzracunIzvedbe").mockRejectedValueOnce(new Error("povezava padla"));
     await expect(s.popraviIzplen(u, nalogaId, { izplenKosi: { vrecka_kt: 1, omacnica: 1 } })).rejects.toThrow("povezava padla");

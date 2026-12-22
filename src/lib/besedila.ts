@@ -92,6 +92,8 @@ export const sl = {
     popraviIzplen: "Popravi izplen",
     popraviIzplenOpomba: "Popravek se zapiše v dnevnik (stari vnos ostane viden). Zaloga, strošek in Rezultati se preračunajo.",
     shraniIzplen: "Shrani popravek",
+    potrdiIzplen: "Potrdi izplen",
+    narejenoOpomba: "Narejeno brez aplikacije: vpiši, koliko je nastalo. Čas se ne meri.",
     dodeli: "Dodeli …",
     status: {
       odprto: "Odprto",
@@ -226,6 +228,9 @@ export const sl = {
     zakljucek: "Zaključek",
     izplen: "Izplen",
     izplenTeza: "Teža izdelka (g)",
+    racunNeveljaven: "Račun ni veljaven",
+    vpisiIzplen: "Najprej vpiši izplen.",
+    znakKrat: "Množenje",
     plan: "Plan",
     korakNazaj: "Prejšnji korak",
     odpisiVIzvedbi: "Odpisi v tej izvedbi",

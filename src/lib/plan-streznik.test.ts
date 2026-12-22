@@ -111,7 +111,7 @@ describe("plan dela – pravila", () => {
     await izv.zapisiDogodke(ana, izvedbaId, [
       d({ vrsta: "zacni_delo" }),
       d({ vrsta: "zakljucek" }),
-      d({ vrsta: "koncaj", izplenKosi: { omacnica: 300 }, izplenG: null, komentar: "" }),
+      d({ vrsta: "koncaj", izplenKosi: { omacnica: 300, vrecka_kt: 0 }, izplenG: null, komentar: "" }),
     ]);
     expect(await p.planNalogaPoId(id)).toMatchObject({ status: "koncano", koncalIme: "Ana" });
   });

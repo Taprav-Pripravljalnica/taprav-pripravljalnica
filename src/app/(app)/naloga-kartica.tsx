@@ -13,7 +13,6 @@ import {
   dodeliNalogo,
   izdanoAkcija,
   koncajNalogo,
-  narejenoNalogo,
   prevzemiNalogo,
   odstraniNalogo,
   razveljaviNalogo,
@@ -180,12 +179,13 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
   const play = recept ?? obhod;
 
   // ✓: recept = »Narejeno« brez aplikacije, izdaja = izdan preostanek, ostalo = »Končano«
+  let narejenoStran: string | null = null;
   let kljukica: { vprasanje: string; izvedi: () => Promise<RezultatPlana> } | null = null;
   if (n.posebna?.smeIzdati) {
     const kolicina = n.posebna.preostanek;
     kljukica = { vprasanje: B.plan.izdanoVprasanje(kolicina), izvedi: () => izdanoAkcija(n.id, String(kolicina)) };
   } else if (!n.vrsta && n.receptId) {
-    if (odprta || (svoja && n.status === "prevzeto")) kljukica = { vprasanje: B.plan.narejenoVprasanje, izvedi: () => narejenoNalogo(n.id) };
+    if (odprta || (svoja && n.status === "prevzeto")) narejenoStran = `/plan/${n.id}/narejeno`;
   } else if (!n.vrsta && (odprta || svoja)) {
     kljukica = { vprasanje: B.plan.koncanoVprasanje, izvedi: () => koncajNalogo(n.id) };
   }
@@ -211,7 +211,11 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
           </button>
         )}
         {/* prazno mesto, da so kljukice poravnane */}
-        {kljukica ? (
+        {narejenoStran ? (
+          <Link href={narejenoStran} aria-label={imeKljukice} title={imeKljukice} className={`${znak} bg-gray-200`}>
+            <Check size={24} />
+          </Link>
+        ) : kljukica ? (
           <button type="button" aria-label={imeKljukice} title={imeKljukice} disabled={poteka} onClick={() => setVprasanje("kljukica")} className={`${znak} bg-gray-200`}>
             <Check size={24} />
           </button>

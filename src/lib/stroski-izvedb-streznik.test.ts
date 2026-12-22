@@ -93,7 +93,7 @@ describe("strošek dela s pomočnikom", () => {
     await iz.zapisiDogodke(ana, id, [
       dog({ vrsta: "zacni_delo" }),
       dog({ vrsta: "zakljucek" }),
-      dog({ vrsta: "koncaj", izplenKosi: null, izplenG: 100, komentar: "", pomocniki: [{ id: "a", ime: "Ana", min: null }, { id: "b", ime: "Jaka", min: 500 }] }),
+      dog({ vrsta: "koncaj", izplenKosi: { vrecka_kt: 0, omacnica: 0 }, izplenG: null, komentar: "", pomocniki: [{ id: "a", ime: "Ana", min: null }, { id: "b", ime: "Jaka", min: 500 }] }),
     ]);
     vi.restoreAllMocks();
     // 10 min vodja + 10 min ves čas + 10 min (500 omejeno) = 30 min po 60 €/h

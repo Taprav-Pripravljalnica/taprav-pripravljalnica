@@ -344,8 +344,8 @@ Povezava z nabavno aplikacijo (poraba surovin, samodejna nabava), stroški surov
 
 ## Narejeno brez aplikacije (Jaka, 16. 12. 2026)
 
-- Na nalogi z receptom je gumb **✓** »Narejeno« (s potrditvijo): za delo, ki je bilo opravljeno brez aplikacije. Svojo ali prosto nalogo potrdi vsak prijavljen, admin vse.
-- Količina iz plana (brez nje 1 batch) gre v zalogo izdelkov, surovine se odštejejo. Strošek dela in marža po standardnem času.
+- Na nalogi z receptom je gumb **✓** »Narejeno«: odpre stran z vnosom izplena (isti vnos kot »Popravi izplen«, prazen; potrditev šele, ko je izplen vpisan, 22. 12. 2026). Za delo, ki je bilo opravljeno brez aplikacije. Svojo ali prosto nalogo potrdi vsak prijavljen, admin vse.
+- Vpisani izplen (ne plan) gre v zalogo izdelkov, surovine se odštejejo po količini iz plana (brez nje 1 batch). Strošek dela in marža po standardnem času.
 - Čas se ne meri: ni v meritvah in ne v Rezultatih. Zamujena naloga se šteje na dan iz plana. »Razveljavi« (admin) velja kot pri ostalih.
 
 ## Poenostavitev (Jaka, 14. 12. 2026) – izvedba recepta
@@ -357,7 +357,7 @@ Aplikacija zbira podatke v ozadju; zaposleni pritisne samo, iz česar nastane po
 - **Sestavine po korakih (17. 12. 2026):** sestavina ima lahko korak (`sestavine.korak_kljuc`, stalni ključ koraka). Med delom je na vrhu koraka okvir »Vzemi:« z njegovimi sestavinami in gramaturami. Priprava pokaže samo sestavine brez koraka (»pred začetkom«); gumb »Sestavine« med delom pokaže vse. Sestavina brez veljavnega koraka je pred začetkom, zato se obstoječi recepti ne spremenijo. V urejevalniku ima vsaka sestavina izbiro koraka; v oknu »Sestavine« so vse sestavine recepta. Isto surovino lahko dodaš v več korakov. Ob »Začni delo« se zapišejo vse sestavine (sledljivost kot prej).
 - **Embalaža po korakih (17. 12. 2026):** enako kot sestavine: embalaža ima lahko korak (`embalaza.korak_kljuc`). V oknu »Embalaža« je vsa embalaža z izbiro koraka. Med delom je v okviru »Vzemi:« ob sestavinah tudi embalaža koraka (kosi); priprava pokaže samo embalažo brez koraka. Vrstni red polnjenja (in ostanek v zadnji embalaži) ostane določen s skupnim vrstnim redom embalaže. Ob »Začni delo« se zapiše vsa embalaža.
 - **Preverjanja (KKT):** samo napisana (»Preveri: …«), brez kljukic in brez vpisa številk (meje so izpisane). »Naprej« je vedno odklenjen in je zavestna potrditev; zapiše preverjanja koraka. »Ni OK« z opisom ostane.
-- **Zaključek:** izplen, odpisi, komentar, »Končaj«. Čas proti standardu vidi samo admin.
+- **Zaključek:** izplen, odpisi, komentar, »Končaj«. Izplen je ob zaključku prazen (plan je samo siv namig); »Končaj« je onemogočen, dokler ni vpisan, strežnik pa zaključek brez izplena zavrne. Vsaka embalaža s planom nad 0 mora imeti vpisano število (vpisan 0 velja, prazno ne); pri embalaži s planom 0 prazno velja 0. Brez embalaže se vpiše teža. V polje se lahko vpiše račun (`17*5`, `17x5`, `17×5`, `+`, `−`; rezultat je viden takoj; na telefonu je ob polju gumb ×). Čas proti standardu vidi samo admin.
 - **Rezultati:** samo admin in oseba s pravico »vidi cene«.
 - **Premor** (prej »pavza«): en gumb; čas se ne šteje. Na zaslonu premora sta »Nadaljuj« in »Na drugo nalogo«. Naloga na premoru ne šteje kot aktivna, zato se lahko začne druga; ob »Nadaljuj« aplikacija preveri, da druga ne teče. V okviru »V teku« na vrhu plana piše pri njej »Premor«; »Na drugo nalogo« vodi na plan.
 - **Pomočnik:** na zaključku »Je kdo pomagal?« (ime in 10/20/30/60 min ali ves čas; največ toliko, kot je trajala izvedba). Strošek dela = čas izvedbe + čas pomočnikov. Pri receptu za 2 osebi opozorilo, če ni izbran nihče. Starejše izvedbe (brez tega podatka) se računajo kot prej, po »najmanj oseb«.

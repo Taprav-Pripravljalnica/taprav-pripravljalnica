@@ -7,6 +7,7 @@ import { casiPoFazah, formatCas } from "@/lib/izvedba";
 import { fmt } from "@/lib/preracun";
 import { predolgCas, standardIzvedbe } from "@/lib/standard";
 import { VnosIzplena } from "@/components/vnos-izplena";
+import { izplenIzVnosa, type IzplenVnos } from "@/lib/izplen";
 import type { Pomocnik } from "@/lib/izvedba";
 import type { Skupno } from "./izvedba-zaslon";
 import { GlavniGumb, Glava, SpodnjaVrstica } from "./deli";
@@ -14,8 +15,8 @@ import { Nazaj } from "./zaslon-delo";
 
 // Zaslon 4: zaključek. Izplen, odpis, komentar in čas proti standardu.
 export interface VnosZakljucka {
-  kosi?: Record<string, number>;
-  teza?: number;
+  /** Vpisan izplen kot besedilo polj (prazno = še ni vpisan). */
+  izplen?: IzplenVnos;
   komentar?: string;
   pomocniki?: Pomocnik[];
   /** Odgovor pri predolgem času: ali izmerjeni čas šteje. */
@@ -32,8 +33,8 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
       setVnos((x) => ({ ...x, [k]: typeof v === "function" ? v(x[k] ?? privzeto) : v }));
     return [vnos[k] ?? privzeto, nastavi] as const;
   }
-  const [kosi, setKosi] = polje("kosi", Object.fromEntries(preracun.embalaza.map((e) => [e.kljuc, e.kosi])));
-  const [teza, setTeza] = polje("teza", preracun.skupajG);
+  const [izplenVnos, setIzplenVnos] = polje("izplen", {});
+  const izplen = izplenIzVnosa(preracun.embalaza, izplenVnos);
   const [komentar, setKomentar] = polje("komentar", "");
   const [pomocniki, setPomocniki] = polje("pomocniki", []);
 
@@ -46,10 +47,11 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
     `min-h-14 rounded-xl border-2 px-4 text-xl font-semibold ${izbran ? "border-green-700 bg-green-700 text-white" : "border-gray-300 bg-white"}`;
 
   function koncaj() {
+    if (!izplen) return;
     iz.dodaj({
       vrsta: "koncaj",
-      izplenKosi: imaEmbalazo ? kosi : null,
-      izplenG: imaEmbalazo ? null : teza,
+      izplenKosi: imaEmbalazo ? izplen.kosi : null,
+      izplenG: imaEmbalazo ? null : izplen.teza,
       komentar,
       pomocniki,
       ...(predolgo && vnos.casSteje === false ? { casNeStej: true } : {}),
@@ -65,10 +67,8 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
           recept={recept}
           preracun={preracun}
           planiranoG={s.izvedba.planiranoG}
-          kosi={kosi}
-          setKosi={setKosi}
-          teza={teza}
-          setTeza={setTeza}
+          vnos={izplenVnos}
+          setVnos={setIzplenVnos}
         />
 
         {s.sodelavci.length > 0 && (
@@ -199,7 +199,7 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
       </main>
 
       <SpodnjaVrstica s={s}>
-        <GlavniGumb onClick={koncaj} disabled={predolgo && vnos.casSteje === undefined}>
+        <GlavniGumb onClick={koncaj} disabled={!izplen || (predolgo && vnos.casSteje === undefined)}>
           <CheckCircle2 size={30} /> {B.izvedba.koncaj}
         </GlavniGumb>
       </SpodnjaVrstica>

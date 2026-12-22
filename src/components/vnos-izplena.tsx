@@ -1,38 +1,83 @@
 "use client";
 
-import { useState, type Dispatch, type SetStateAction } from "react";
+import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useB } from "@/components/jezik";
 import { PoljeSkatle } from "@/components/polje-skatle";
-import { Stevec } from "@/components/stevec";
+import { izplenIzVnosa, izracunaj, jeRacun, KLJUC_TEZE, type IzplenVnos } from "@/lib/izplen";
 import { imaStopnje, pakOd, sestavi, vnosOd, type Vnos } from "@/lib/pakiranje";
 import type { ReceptVsebina } from "@/lib/podatki/tipi";
 import { fmt, type Preracun } from "@/lib/preracun";
 
-/** Vnos izplena (zaključek izvedbe in popravek po koncu): kosi po embalaži ali teža, pod njim kg in % plana. */
+/** Polje za število ali majhen račun (17*5): pod njim je rezultat, gumb × je za telefon (številčna tipkovnica ga nima). */
+function PoljeRacun({ oznaka, vrednost, onChange }: { oznaka: string; vrednost: string; onChange: (v: string) => void }) {
+  const B = useB();
+  const r = izracunaj(vrednost);
+  const neveljavno = vrednost.trim() !== "" && r === null;
+  const polje = useRef<HTMLInputElement>(null);
+  const bezIzbire = useRef(false); // fokus po pritisku na × ne sme izbrati vsega (naslednja števka bi pobrisala vpis)
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <div className="flex items-stretch gap-2">
+        <input
+          ref={polje}
+          inputMode="decimal"
+          aria-label={oznaka}
+          aria-invalid={neveljavno}
+          value={vrednost}
+          onChange={(e) => onChange(e.target.value)}
+          onFocus={(e) => (bezIzbire.current ? (bezIzbire.current = false) : e.target.select())}
+          className={`h-14 w-32 min-w-0 rounded-xl border-2 text-center text-2xl font-bold ${neveljavno ? "border-red-700" : "border-gray-300"}`}
+        />
+        <button
+          type="button"
+          aria-label={`${oznaka}: ${B.izvedba.znakKrat}`}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            onChange(`${vrednost}×`);
+            bezIzbire.current = true;
+            polje.current?.focus();
+            bezIzbire.current = false;
+          }}
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gray-200 text-3xl font-bold active:bg-gray-300"
+        >
+          ×
+        </button>
+      </div>
+      {neveljavno ? (
+        <span className="text-lg font-semibold text-red-700">{B.izvedba.racunNeveljaven}</span>
+      ) : (
+        r !== null && jeRacun(vrednost) && <span className="text-xl font-bold text-gray-700">= {fmt(r, 1)}</span>
+      )}
+    </div>
+  );
+}
+
+/** Vnos izplena (zaključek izvedbe, »Narejeno« in popravek po koncu): kosi po embalaži ali teža, pod njim kg in % plana. Začne prazen. */
 export function VnosIzplena({
   recept,
   preracun,
   planiranoG,
-  kosi,
-  setKosi,
-  teza,
-  setTeza,
+  vnos,
+  setVnos,
 }: {
   recept: ReceptVsebina;
   preracun: Preracun;
   planiranoG: number;
-  kosi: Record<string, number>;
-  setKosi: Dispatch<SetStateAction<Record<string, number>>>;
-  teza: number;
-  setTeza: Dispatch<SetStateAction<number>>;
+  vnos: IzplenVnos;
+  setVnos: Dispatch<SetStateAction<IzplenVnos>>;
 }) {
   const B = useB();
   const imaEmbalazo = recept.embalaza.length > 0;
-  // vnos po stopnjah (škatle, vrečke, kosi) za embalažo, ki jih ima; `kosi` ostane skupno število kosov
+  // vnos po stopnjah (škatle, vrečke, kosi) za embalažo, ki jih ima; v `vnos` pride skupno število kosov
   const [vnosiPak, setVnosiPak] = useState<Record<string, Vnos>>(() =>
-    Object.fromEntries(recept.embalaza.map((e) => [e.kljuc, vnosOd(kosi[e.kljuc] ?? 0, pakOd(e))])),
+    Object.fromEntries(recept.embalaza.map((e) => [e.kljuc, vnosOd(izracunaj(vnos[e.kljuc] ?? "") ?? 0, pakOd(e))])),
   );
-  const izplenG = imaEmbalazo ? preracun.embalaza.reduce((v, e) => v + (kosi[e.kljuc] ?? 0) * e.vsebinaG, 0) : teza;
+  const nastavi = (k: string, v: string) => setVnos((x) => ({ ...x, [k]: v }));
+  const kosiOd = (k: string) => Math.floor(izracunaj(vnos[k] ?? "") ?? 0);
+  const izplenG = imaEmbalazo
+    ? preracun.embalaza.reduce((v, e) => v + kosiOd(e.kljuc) * e.vsebinaG, 0)
+    : (izracunaj(vnos[KLJUC_TEZE] ?? "") ?? 0);
+  const vpisano = izplenIzVnosa(preracun.embalaza, vnos) !== null;
   const pct = planiranoG > 0 ? (izplenG / planiranoG) * 100 : 0;
 
   return (
@@ -42,7 +87,7 @@ export function VnosIzplena({
         preracun.embalaza.map((e) => {
           const pak = pakOd(recept.embalaza.find((x) => x.kljuc === e.kljuc) ?? {});
           return (
-            <div key={e.kljuc} className="flex flex-wrap items-center justify-between gap-2">
+            <div key={e.kljuc} className="flex flex-wrap items-start justify-between gap-2">
               <span className="text-lg font-semibold">
                 {e.ime} <span className="font-normal text-gray-600">· {B.izvedba.plan} {fmt(e.kosi)}</span>
               </span>
@@ -54,31 +99,33 @@ export function VnosIzplena({
                     vnos={vnosiPak[e.kljuc]}
                     onChange={(n) => {
                       setVnosiPak((x) => ({ ...x, [e.kljuc]: n }));
-                      const skupaj = Number(sestavi(n, pak) || 0);
-                      setKosi((x) => ({ ...x, [e.kljuc]: Number.isFinite(skupaj) ? skupaj : 0 }));
+                      nastavi(e.kljuc, sestavi(n, pak));
                     }}
                   />
-                  <span className="w-full text-right text-lg text-gray-600">= {fmt(kosi[e.kljuc] ?? 0)}</span>
+                  {vnos[e.kljuc] ? <span className="w-full text-right text-lg text-gray-600">= {fmt(kosiOd(e.kljuc))}</span> : null}
                 </>
               ) : (
-                <Stevec
-                  oznaka={e.ime}
-                  vrednost={kosi[e.kljuc] ?? 0}
-                  onChange={(v) => setKosi((x) => ({ ...x, [e.kljuc]: Math.floor(v) }))}
-                />
+                <PoljeRacun oznaka={e.ime} vrednost={vnos[e.kljuc] ?? ""} onChange={(v) => nastavi(e.kljuc, v)} />
               )}
             </div>
           );
         })
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-lg font-semibold">{B.izvedba.izplenTeza}</span>
-          <Stevec oznaka={B.izvedba.izplenTeza} korak={100} vrednost={teza} onChange={setTeza} />
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <span className="text-lg font-semibold">
+            {B.izvedba.izplenTeza} <span className="font-normal text-gray-600">· {B.izvedba.plan} {fmt(planiranoG)}</span>
+          </span>
+          <PoljeRacun oznaka={B.izvedba.izplenTeza} vrednost={vnos[KLJUC_TEZE] ?? ""} onChange={(v) => nastavi(KLJUC_TEZE, v)} />
         </div>
       )}
       <p className="text-2xl font-bold">
-        {fmt(izplenG / 1000, 2)} kg ·{" "}
-        <span className={pct < 95 ? "text-red-700" : "text-green-800"}>{fmt(pct, 1)} %</span>
+        {vpisano ? (
+          <>
+            {fmt(izplenG / 1000, 2)} kg · <span className={pct < 95 ? "text-red-700" : "text-green-800"}>{fmt(pct, 1)} %</span>
+          </>
+        ) : (
+          <span className="text-lg font-semibold text-gray-600">{B.izvedba.vpisiIzplen}</span>
+        )}
         <span className="ml-2 text-lg font-normal text-gray-600">
           ({B.izvedba.plan} {fmt(planiranoG / 1000, 2)} kg)
         </span>

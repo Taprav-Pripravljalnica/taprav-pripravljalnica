@@ -55,6 +55,25 @@ function preveriIzplen(d: Record<string, unknown>) {
   return { izplenKosi: kosi, izplenG: stevilo(d.izplenG) && d.izplenG >= 0 ? d.izplenG : null };
 }
 
+/**
+ * Izplen ob zaključku mora vpisati človek (plan ni privzet): vsaka embalaža s planom nad 0 mora imeti vpisano število
+ * (0 velja, če je vpisan), pri embalaži s planom 0 prazno velja 0; brez embalaže mora biti vpisana teža.
+ */
+function zahtevajIzplen(embalaza: { kljuc: string; kosi: number }[], vnos: unknown) {
+  const { izplenKosi, izplenG } = preveriIzplen((vnos ?? {}) as Record<string, unknown>);
+  if (!embalaza.length) {
+    if (izplenG === null) throw new NapakaIzvedbe("Vpiši izplen.");
+    return { izplenKosi: null, izplenG };
+  }
+  const kosi: Record<string, number> = {};
+  for (const e of embalaza) {
+    const n = izplenKosi?.[e.kljuc];
+    if (n === undefined && e.kosi > 0) throw new NapakaIzvedbe("Vpiši izplen.");
+    kosi[e.kljuc] = n ?? 0;
+  }
+  return { izplenKosi: kosi, izplenG: null };
+}
+
 /** Preveri obliko dogodka, ki ga je poslala naprava. */
 export function preveriDogodek(x: unknown): Dogodek | null {
   if (!x || typeof x !== "object") return null;
@@ -202,7 +221,7 @@ export async function zacniIzvedbo(
  * Narejeno brez aplikacije: končana izvedba brez korakov in časov. Gre v zalogo in porabo surovin,
  * v meritve in Rezultate ne. Zamujena naloga se šteje na dan iz plana (sicer bi jo po obhodu šteli dvakrat).
  */
-export async function narejenoBrezAplikacije(u: Uporabnik, planNalogaId: string) {
+export async function narejenoBrezAplikacije(u: Uporabnik, planNalogaId: string, vnos: unknown) {
   // Naloga, izvedba in zaloga nastanejo skupaj; zaklenjena naloga prepreči drugo hkratno izvedbo.
   const id = await vTransakciji(async (p) => {
     if (!(await p.zakleniVrstico("plan_naloge", planNalogaId))) throw new NapakaIzvedbe("Naloga v planu ne obstaja.");
@@ -216,10 +235,11 @@ export async function narejenoBrezAplikacije(u: Uporabnik, planNalogaId: string)
     const narocilo: Narocilo =
       n.narocilo && preracunaj(recept, n.narocilo).skupajG > 0 ? n.narocilo : { nacin: "sarze", sarze: 1, kosi: {} };
     const izracun = preracunaj(recept, narocilo);
-    const izplenKosi = recept.embalaza.length ? Object.fromEntries(izracun.embalaza.map((e) => [e.kljuc, e.kosi])) : null;
+    const vpisan = zahtevajIzplen(izracun.embalaza, vnos);
+    const izplenKosi = vpisan.izplenKosi;
     const izplenG = izplenKosi
       ? recept.embalaza.reduce((v, e) => v + (izplenKosi[e.kljuc] ?? 0) * e.vsebinaG, 0)
-      : izracun.skupajG;
+      : vpisan.izplenG!;
     const cas = n.datum < danes() ? Date.parse(polnocLjubljana(n.datum)) + 12 * 3_600_000 : Date.now();
     const komu = n.prevzelId ?? u.id;
 
@@ -374,6 +394,14 @@ export async function zapisiDogodke(u: Uporabnik, izvedbaId: string, prejeti: un
         delete (ostalo as { cas?: number }).cas;
         return { id, zapSt, vrsta, podatki: ostalo as Record<string, unknown>, cas };
       });
+    // zaključek brez vpisanega izplena strežnik zavrne (skrit ali onemogočen gumb ni zaščita)
+    const koncaji = novi.filter((d) => d.vrsta === "koncaj");
+    if (koncaji.length) {
+      const recept = await p.receptVerzija(izvedba.receptId, izvedba.receptVerzija);
+      if (!recept) throw new NapakaIzvedbe("Verzija recepta ne obstaja.");
+      const { embalaza } = preracunaj(recept, izvedba.narocilo);
+      for (const d of koncaji) zahtevajIzplen(embalaza, d.podatki);
+    }
     if (novi.length) await p.dodajDogodke(izvedbaId, novi);
 
     const { s, cakanje } = await shraniStanje(p, izvedba, (await p.dogodkiIzvedbe(izvedbaId)).map(vDogodek));
@@ -403,6 +431,20 @@ async function izvedbaZaPopravek(u: Uporabnik, nalogaId: string) {
   const recept = await p.receptVerzija(izvedba.receptId, izvedba.receptVerzija);
   if (!recept) throw new NapakaIzvedbe("Verzija recepta ne obstaja.");
   return { p, izvedba, recept };
+}
+
+/** Za stran ✓ »Narejeno« (prvi vpis izplena): odprta ali tvoja prevzeta naloga z receptom. */
+export async function naloziNarejeno(u: Uporabnik, planNalogaId: string) {
+  const p = await podatki();
+  const n = await p.planNalogaPoId(planNalogaId);
+  if (!n || n.arhivirano || !n.receptId || n.vrsta) throw new NapakaIzvedbe("Naloga v planu ne obstaja.");
+  if (n.status !== "odprto" && n.status !== "prevzeto") throw new NapakaIzvedbe("Naloga je že v delu ali končana.");
+  if (n.status === "prevzeto" && n.prevzelId !== u.id && u.vloga !== "admin") throw new NapakaIzvedbe("To ni tvoja naloga.");
+  const recept = await p.receptPoId(n.receptId);
+  if (!recept?.aktiven) throw new NapakaIzvedbe("Recept ne obstaja.");
+  const narocilo: Narocilo =
+    n.narocilo && preracunaj(recept, n.narocilo).skupajG > 0 ? n.narocilo : { nacin: "sarze", sarze: 1, kosi: {} };
+  return { recept, narocilo, planiranoG: preracunaj(recept, narocilo).skupajG };
 }
 
 /** Za zaslon »Popravi izplen«. */
