@@ -252,7 +252,7 @@ Odločitev (Jaka prepustil Claudu, 22. 12. 2026): čas se ob odhodu iz aplikacij
 - [x] Vprašanje ob vrnitvi in premor od zadnjega pritiska; brez spremembe baze, sicer najprej vprašaj Jaka.
 
 ### Ne zdaj (odločitev Jaka, posebej)
-Sestavine v kosih (sprememba baze), označen predlagan batch, čiščenje kot pavšal (izračun stroškov).
+Sestavine v kosih (sprememba baze), označen predlagan batch. (Čiščenje kot pavšal je narejeno 23. 12. 2026.)
 
 ## KASNEJE
 
