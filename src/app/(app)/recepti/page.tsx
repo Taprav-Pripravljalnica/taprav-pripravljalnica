@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { Prevajanje } from "./prevajanje";
 import { SeznamReceptov } from "./seznam";
-import { Plus } from "lucide-react";
 import { besedila, trenutniJezik } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
 import { zahtevajPrijavo } from "@/lib/seja";
@@ -21,23 +19,14 @@ export default async function Recepti() {
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <h1 className="sr-only">{B.zavihki.recepti}</h1>
-        {u.vloga === "admin" && (
-          <Link
-            href="/recepti/nov"
-            className="flex min-h-10 items-center justify-center gap-2 rounded-xl max-md:w-full bg-green-800 px-4 text-lg font-bold text-white active:bg-green-900"
-          >
-            <Plus size={24} /> {B.urejevalnik.nov}
-          </Link>
-        )}
-      </div>
+      <h1 className="sr-only">{B.zavihki.recepti}</h1>
       {u.vloga === "admin" && <Prevajanje />}
       {recepti.length === 0 ? (
         <p className="text-xl text-gray-600">{B.recepti.prazno}</p>
       ) : (
         <SeznamReceptov
           recepti={recepti.map(({ id, stevilka, ime, kategorija, aktiven }) => ({ id, stevilka, ime, kategorija, aktiven }))}
+          smeDodati={u.vloga === "admin"}
         />
       )}
     </section>

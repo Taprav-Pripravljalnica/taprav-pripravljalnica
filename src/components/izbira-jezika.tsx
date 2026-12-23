@@ -7,13 +7,13 @@ import { nastaviJezikAkcija } from "@/app/jezik-akcije";
 import { useB, useJezik } from "./jezik";
 
 /** Izbira jezika vmesnika (SL / EN). */
-export function IzbiraJezika({ temno = true }: { temno?: boolean }) {
+export function IzbiraJezika() {
   const B = useB();
   const jezik = useJezik();
   const router = useRouter();
   const [poteka, zacni] = useTransition();
   return (
-    <label className={`flex items-center gap-1 rounded-xl px-2 ${temno ? "bg-white/15 text-white" : "bg-gray-200"}`}>
+    <label className="flex items-center gap-1 rounded-xl bg-gray-200 px-2">
       <span className="sr-only">{B.jezik.izbira}</span>
       <select
         value={jezik}
@@ -25,7 +25,7 @@ export function IzbiraJezika({ temno = true }: { temno?: boolean }) {
             router.refresh();
           })
         }
-        className={`min-h-10 bg-transparent text-lg font-bold uppercase ${temno ? "text-white [&>option]:text-black" : ""}`}
+        className="min-h-10 bg-transparent text-lg font-bold uppercase"
       >
         {JEZIKI.map((j) => (
           <option key={j} value={j} label={j.toUpperCase()}>

@@ -263,7 +263,7 @@ Sestavine v kosih (sprememba baze), označen predlagan batch. (Čiščenje kot p
 - [x] **V1. Temelj** (23. 12. 2026): pisava, barve, velikosti, vogali v `globals.css` in `layout.tsx`; glava, spodnja vrstica, stranski meni, trak »V teku«, »Razveljavi«, »Javi težavo«. Zadene vse zaslone hkrati, zato ogled vseh, da se nič ne prelomi.
 - [x] **V2. Recept med delom** (23. 12. 2026): priprava, korak, čakanje, premor, zaključek. Grami v seznamu.
 - [x] **V3. Plan dela** (23. 12. 2026): telefon z vrstico dni, računalnik z delovnimi dnevi, »Nadaljuj« na vrhu.
-- [ ] **V4. Recepti in prijava:** seznam, pregled recepta, okna za urejanje, tipkovnica za PIN.
+- [x] **V4. Recepti in prijava** (23. 12. 2026): seznam, pregled recepta, okna za urejanje, tipkovnica za PIN.
 - [ ] **Objava 1** (po Jakovem OK): V1–V4 skupaj, da v živo ni pol starega in pol novega videza.
 - [ ] **V5. Odpisi, obhod, inventura, izplen.**
 - [ ] **V6. Naslednji teden:** osnutek, seznam surovin, nova naloga.

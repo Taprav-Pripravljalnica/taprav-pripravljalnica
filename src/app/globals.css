@@ -121,10 +121,7 @@ body {
 
 /* --- Gradniki. Zunaj plasti, da veljajo na vseh zaslonih. --- */
 
-/* kartica: bela, z obrobo */
-.border-gray-300:not([class*="bg-"], input, select, textarea) {
-  background-color: #fff;
-}
+/* kartica */
 :is(div, section, article, li, form, details, fieldset, a.border).rounded-xl {
   border-radius: var(--radius-md);
 }
@@ -221,6 +218,8 @@ p:is(.bg-amber-100, .bg-gray-100):not(.flex)::before {
 @media (max-width: 63.999rem) {
   body:has([data-trak-v-teku]) [data-spodnja-vrstica] {
     bottom: calc(var(--visina-menija) + 4.5rem);
+    /* za trakom je belo, da se vsebina ne kaže v špranjah */
+    box-shadow: 0 4.5rem 0 0 var(--background);
   }
 }
 

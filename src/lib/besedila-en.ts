@@ -53,6 +53,7 @@ export const en: DelniPrevod = {
     odjava: "Log out",
     brisi: "Delete",
     nazaj: "Back to plan",
+    vpisano: (n: number) => `${n} of 4 digits entered`,
     napacenPin: (n: number) => `Wrong PIN. ${n} ${kosi(n)} left.`,
     zaklenjeno: (s: number) =>
       `Too many wrong attempts. Try again in ${s > 90 ? `${Math.ceil(s / 60)} min` : `${s} s`}.`,

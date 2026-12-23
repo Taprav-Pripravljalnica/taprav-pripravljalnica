@@ -36,7 +36,7 @@ export function IzbiraKolicine({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border-2 border-green-900 p-3">
+    <div className="flex flex-col gap-2 rounded-3xl bg-gray-100 p-4">
       <div role="radiogroup" aria-label={B.recepti.kolicina} className="grid grid-cols-3 gap-2">
         {nacini.map((n) => (
           <button
@@ -45,8 +45,8 @@ export function IzbiraKolicine({
             role="radio"
             aria-checked={narocilo.nacin === n}
             onClick={() => zamenjajNacin(n)}
-            className={`min-h-14 rounded-xl px-2 text-lg font-semibold ${
-              narocilo.nacin === n ? "bg-green-900 text-white" : "bg-gray-200"
+            className={`min-h-14 rounded-xl px-1 text-base font-semibold sm:text-lg ${
+              narocilo.nacin === n ? "bg-green-800 text-white" : "bg-gray-200"
             }`}
           >
             {B.recepti.nacini[n]}
@@ -96,10 +96,10 @@ export function IzbiraKolicine({
         );
       })}
 
-      <p className="text-center text-xl font-bold">
-        {B.recepti.skupaj}: {fmt(preracun.skupajG / 1000, 2)} kg
+      <p className="border-t border-gray-300 pt-3 text-2xl font-bold">
+        {B.recepti.skupaj} {fmt(preracun.skupajG / 1000, 2)} kg
         <span className="ml-2 text-lg font-normal text-gray-600">
-          ({fmt(preracun.faktor, 2)} × {B.splosno.sarza})
+          {fmt(preracun.faktor, 2)} × {B.splosno.sarza}
         </span>
       </p>
       {preracun.premalo && (
@@ -112,7 +112,7 @@ export function IzbiraKolicine({
 function Vrstica({ oznaka, dodatek, children }: { oznaka: string; dodatek?: string; children: React.ReactNode }) {
   return (
     // ozko: napis čez celo vrstico, števec pod njim desno (vsi števci v isti liniji)
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-gray-200 pt-2">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-gray-300 pt-2">
       <span className="min-w-0 flex-1 basis-48 text-lg font-semibold">
         {oznaka}
         {dodatek && <span className="block text-base font-normal text-gray-600">{dodatek}</span>}

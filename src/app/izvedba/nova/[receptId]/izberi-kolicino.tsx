@@ -36,18 +36,18 @@ export function IzberiKolicino({
     <>
       {uporaben && izvorPredloga && (
         <p className="rounded-lg bg-green-100 px-3 py-2 text-base font-semibold text-green-950">
-          ★ {izvorPredloga === "plan" ? B.izvedba.predlogPlan : B.izvedba.predlogZadnja}
+          {izvorPredloga === "plan" ? B.izvedba.predlogPlan : B.izvedba.predlogZadnja}
         </p>
       )}
       {opomba && <p className="rounded-xl bg-amber-100 p-3 text-lg font-semibold text-amber-950">{opomba}</p>}
       {izPlana ? (
-        <p className="rounded-xl border-2 border-green-900 p-4 text-2xl font-bold">{povzetekKolicine(recept, narocilo, B.skatle)}</p>
+        <p className="rounded-3xl bg-gray-100 p-4 text-2xl font-bold">{povzetekKolicine(recept, narocilo, B.skatle)}</p>
       ) : (
         <>
           <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={p} />
           {/* Sestavine za izbrano količino: vidi se, kaj pomeni izbrana količina (kot na strani recepta). */}
-          <section className="rounded-xl border border-gray-300 px-3 py-2">
-            <h2 className="text-base font-bold text-gray-600">{B.recepti.sestavine}</h2>
+          <section className="px-1 pt-2">
+            <h2 className="text-xl font-bold">{B.recepti.sestavine}</h2>
             <ul className="divide-y divide-gray-200 text-lg">
               {p.sestavine.map((s, i) => (
                 <li key={s.kljuc}>
@@ -67,7 +67,7 @@ export function IzberiKolicino({
 
       {!napaka && <SeSpodaj odmik={84} />}
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-gray-300 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="fixed inset-x-0 bottom-0 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {napaka && <p role="alert" className="mb-2 rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
         <button
           type="button"
@@ -78,7 +78,7 @@ export function IzberiKolicino({
               if (r && !r.ok) setNapaka(r.napaka);
             })
           }
-          className="flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
+          className="flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
         >
           <Play size={30} /> {B.izvedba.zacniPripravo}
         </button>

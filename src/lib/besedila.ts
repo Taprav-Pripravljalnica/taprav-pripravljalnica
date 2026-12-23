@@ -54,6 +54,7 @@ export const sl = {
     odjava: "Odjava",
     brisi: "Briši",
     nazaj: "Nazaj na plan",
+    vpisano: (n: number) => `Vpisanih ${n} od 4 števk`,
     napacenPin: (preostalo: number) =>
       `Napačen PIN. Še ${preostalo} ${preostalo === 1 ? "poskus" : preostalo === 2 ? "poskusa" : "poskusi"}.`,
     zaklenjeno: (sekund: number) =>

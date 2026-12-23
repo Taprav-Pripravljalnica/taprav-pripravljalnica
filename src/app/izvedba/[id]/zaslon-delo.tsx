@@ -71,6 +71,9 @@ export function ZaslonDelo(s: Skupno) {
   // Dolg seznam na telefonu ima manjše grame, da gre brez drsenja na zaslon.
   const dolgSeznam = trenutni.sestavine.length + embalazaVzeti.length > 6;
 
+  // Dolg prvi stavek ne sme zasesti pol zaslona.
+  const dolgoNavodilo = (trenutni.vrstice[0] ?? []).reduce((n, d) => n + d.vsebina.length, 0) > 90;
+
   function naprej(e: React.MouseEvent) {
     // Dvojni dotik ne sme potrditi KKT naslednjega koraka (gumb je na istem mestu)
     if (e.timeStamp - prikazan.current < 700) return;
@@ -99,7 +102,7 @@ export function ZaslonDelo(s: Skupno) {
               </p>
               {trenutni.vrstice.map((v, j) =>
                 j === 0 ? (
-                  <h1 key={j} className={`leading-tight font-bold text-pretty break-words md:text-navodilo ${dolgSeznam ? "text-2xl" : "text-navodilo"}`}>
+                  <h1 key={j} className={`leading-tight font-bold text-pretty break-words ${dolgoNavodilo ? "text-xl md:text-3xl" : dolgSeznam ? "text-2xl md:text-navodilo" : "text-navodilo"}`}>
                     {v.map((d, x) => (
                       <span key={x} className={d.tip === "vrednost" ? "text-green-800" : undefined}>
                         {d.vsebina}

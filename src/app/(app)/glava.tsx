@@ -45,7 +45,7 @@ export function Glava({ prijavljen, ime }: { prijavljen: boolean; ime?: string }
               <p className="truncate px-2 py-1 text-lg font-bold">{ime}</p>
               <div className="flex min-h-14 items-center justify-between px-2 text-lg">
                 <span aria-hidden>{B.jezik.izbira}</span>
-                <IzbiraJezika temno={false} />
+                <IzbiraJezika />
               </div>
               <PotisnaObvestila className="flex min-h-14 w-full items-center gap-2 rounded-xl px-2 text-left text-lg active:bg-gray-100" />
               <form action={odjava}>

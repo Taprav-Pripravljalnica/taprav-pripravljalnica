@@ -10,12 +10,24 @@ import { izracunajStrosek } from "@/lib/strosek";
 import { standardIzvedbe } from "@/lib/standard";
 import { opisMeje } from "@/lib/kkt";
 import { brezDvojnikov, aktivniKoraki, besediloKoraka, fmt, preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
+import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
 import { zacniPripravo } from "@/app/izvedba/akcije";
 import { Urejevalnik, type PodatkiUrejanja, type Sklop } from "../urejevalnik";
 
 /** `urejanje` (samo admin): izvirni slovenski recept in šifranti; brez njega je stran samo za branje. */
-export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recept; strosek: PodatkiStroska | null; urejanje: (PodatkiUrejanja & { recept: Recept }) | null }) {
+export function PregledRecepta({
+  recept: r,
+  strosek,
+  urejanje,
+  children,
+}: {
+  recept: Recept;
+  strosek: PodatkiStroska | null;
+  urejanje: (PodatkiUrejanja & { recept: Recept }) | null;
+  /** Pod vsebino recepta (povezave za admina). */
+  children?: React.ReactNode;
+}) {
   const B = useB();
   const [poteka, zacni] = useTransition();
   const [napakaZacetka, setNapakaZacetka] = useState<string | null>(null);
@@ -53,33 +65,38 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
     new Intl.NumberFormat(B.locale, { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
   const stdSkupaj = r.stdCasPripravaMin + r.stdCasDeloMin + r.stdCasPospravljanjeMin;
 
+  // Telefon in tablica: vedno viden na dnu zaslona; računalnik: ob naslovu.
+  const gumbZacni = r.aktiven && (
+    <div className="flex flex-1 flex-col gap-2 lg:max-w-md lg:flex-none">
+      {napakaZacetka && <p role="alert" className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napakaZacetka}</p>}
+      <button
+        type="button"
+        disabled={poteka || p.skupajG <= 0}
+        onClick={() =>
+          zacni(async () => {
+            const x = await zacniPripravo(r.id, narocilo);
+            if (x && !x.ok) setNapakaZacetka(x.napaka);
+          })
+        }
+        className="flex min-h-16 items-center justify-center gap-3 rounded-2xl bg-green-800 px-8 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40 lg:min-h-14"
+      >
+        <Play size={26} fill="currentColor" /> {B.izvedba.zacniIzvedbo}
+      </button>
+    </div>
+  );
+
   return (
-    <div className="flex flex-col gap-4">
-      {r.aktiven && (
-        <>
-          {napakaZacetka && <p role="alert" className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napakaZacetka}</p>}
-          <button
-            type="button"
-            disabled={poteka || p.skupajG <= 0}
-            onClick={() =>
-              zacni(async () => {
-                const x = await zacniPripravo(r.id, narocilo);
-                if (x && !x.ok) setNapakaZacetka(x.napaka);
-              })
-            }
-            className="flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
-          >
-            <Play size={30} /> {B.izvedba.zacniIzvedbo}
-          </button>
-        </>
-      )}
+    <div className="flex flex-col gap-6">
       <header>
-        <div className="flex items-start justify-between gap-2">
-          <h1 className="text-2xl font-bold">
-            {r.stevilka !== null && <span className="text-green-900">{r.stevilka}. </span>}
-            {r.ime}
-          </h1>
-          <GumbUredi naslov={naslovi.osnovno} onClick={uredi("osnovno")} />
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex min-w-0 items-start gap-3">
+            <h1 className="text-2xl leading-tight font-bold break-words">
+              {r.stevilka !== null && <span className="font-normal text-gray-600">{r.stevilka}. </span>}
+              {r.ime}
+            </h1>
+            <GumbUredi naslov={naslovi.osnovno} onClick={uredi("osnovno")} />
+          </div>
+          <div className="max-lg:hidden">{gumbZacni}</div>
         </div>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-lg text-gray-700">
           {r.alergeni.length > 0 && (
@@ -116,18 +133,21 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
 
       <IzbiraKolicine recept={r} narocilo={narocilo} onChange={setNarocilo} preracun={p} />
 
-      <div className="flex flex-col gap-4 xl:grid xl:grid-cols-2 xl:items-start"><div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-16"><div className="flex flex-col gap-6">
       <Razdelek naslov={naslovi.sestavine} naUredi={uredi("sestavine")}>
         <ul className="divide-y divide-gray-200">
           {p.sestavine.map((s, i) => (
-            <li key={s.kljuc} className="flex flex-col py-2 text-xl">
+            <li key={s.kljuc} className="flex flex-col py-0.5 text-xl lg:text-lg">
               {s.skupina && s.skupina !== p.sestavine[i - 1]?.skupina && (
                 <span className="text-base font-bold text-gray-600">{s.skupina}</span>
               )}
               <Vrstica onClick={urediVrstico("sestavine", i, s.ime)}>
-                <span className="flex justify-between gap-4">
-                  <span>{s.ime}</span>
-                  <b className="tabular-nums">{fmt(s.g)} {s.enota === "kos" ? B.splosno.kos : "g"}</b>
+                <span className="flex min-h-11 items-center justify-between gap-4">
+                  <span className="min-w-0 break-words">{s.ime}</span>
+                  <b className="shrink-0 text-2xl leading-none whitespace-nowrap tabular-nums">
+                    {fmt(s.g)}
+                    <span className="inline-block w-6 text-right text-lg font-normal">{s.enota === "kos" ? B.splosno.kos : "g"}</span>
+                  </b>
                 </span>
               </Vrstica>
             </li>
@@ -139,14 +159,14 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
         <Razdelek naslov={naslovi.embalaza} naUredi={uredi("embalaza")}>
           {r.embalaza.length === 0 ? <p className="text-xl">–</p> : <ul className="divide-y divide-gray-200">
             {p.embalaza.map((e) => (
-              <li key={e.kljuc} className="flex justify-between gap-4 py-2 text-xl">
+              <li key={e.kljuc} className="flex justify-between gap-4 py-2 text-lg">
                 <span>
-                  {e.ime} <span className="text-gray-600">· {e.kupec}</span>
+                  {e.ime}<span className="text-gray-600">, {e.kupec}</span>
                 </span>
                 <b className="tabular-nums">{fmt(e.kosi)} kos{vOklepaju(e.kosi, pakOd(r.embalaza.find((x) => x.kljuc === e.kljuc) ?? {}), B.skatle)}</b>
               </li>
             ))}
-            <li className="flex justify-between gap-4 py-2 text-xl">
+            <li className="flex justify-between gap-4 py-2 text-lg">
               <span>{B.recepti.nalepke}</span>
               <b className="tabular-nums">{fmt(p.nalepke)} kos</b>
             </li>
@@ -164,7 +184,7 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
               {B.strosek.nepopoln}: {s.manjka.join(", ")}
             </p>
           )}
-          <ul className="divide-y divide-gray-200 text-xl">
+          <ul className="divide-y divide-gray-200 text-lg">
             {(
               [
                 [B.strosek.surovine, s.surovine],
@@ -178,7 +198,7 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
                 <b className="tabular-nums">{evro(znesek)}</b>
               </li>
             ))}
-            <li className="flex justify-between gap-4 py-2 text-2xl">
+            <li className="flex justify-between gap-4 py-2 text-xl">
               <span className="font-bold">{B.strosek.skupaj}</span>
               <b className="tabular-nums">{evro(s.skupaj)}</b>
             </li>
@@ -192,11 +212,11 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
           {s.naEnoto.length > 0 && (
             <>
               <h3 className="mt-3 text-xl font-bold">{B.strosek.naEnoto}</h3>
-              <ul className="divide-y divide-gray-200 text-xl">
+              <ul className="divide-y divide-gray-200 text-lg">
                 {s.naEnoto.map((e) => (
                   <li key={e.kljuc} className="flex justify-between gap-4 py-2">
                     <span>
-                      {e.ime} <span className="text-gray-600">· {e.kupec}</span>
+                      {e.ime}<span className="text-gray-600">, {e.kupec}</span>
                     </span>
                     <b className="tabular-nums">{evro(e.naKos)}</b>
                   </li>
@@ -211,14 +231,14 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
 
       {(urejanje || brezDvojnikov(r.pripomocki).length > 0) && (
         <Razdelek naslov={naslovi.pripomocki} naUredi={uredi("pripomocki")}>
-          <p className="text-xl">{brezDvojnikov(r.pripomocki).join(", ") || "–"}</p>
+          <p className="text-lg">{brezDvojnikov(r.pripomocki).join(", ") || "–"}</p>
         </Razdelek>
       )}
 
       {(urejanje || r.kktPredZacetkom.length > 0) && (
         <Razdelek naslov={naslovi.kktPred} naUredi={uredi("kktPred")}>
           {r.kktPredZacetkom.length === 0 && <p className="text-xl">–</p>}
-          <ul className="flex flex-col gap-1 text-xl">
+          <ul className="flex flex-col gap-1 text-lg">
             {r.kktPredZacetkom.map((k) => (
               <li key={k} className="flex items-start gap-2">
                 <CheckCircle2 size={24} className="mt-1 shrink-0 text-green-800" /> {k}
@@ -233,16 +253,16 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
         <ol className="flex flex-col gap-4">
           {koraki.map((k, i) => (
             <li key={k.id ?? i} className={`flex gap-3 ${k.velja ? "" : "opacity-40"}`}>
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-200 text-lg font-bold">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-100 text-lg font-bold">
                 {i + 1}
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <Vrstica onClick={urediVrstico("koraki", i, `${B.urejevalnik.korakSestavine} ${i + 1}`)}>
                   <span className="block text-base font-semibold text-gray-600">
                     {B.recepti.faze[k.faza]}
-                    {k.timerMin ? ` · ${B.recepti.timer(k.timerMin)}` : ""}
+                    {k.timerMin ? `, ${B.recepti.timer(k.timerMin)}` : ""}
                   </span>
-                  <span className="block text-xl">
+                  <span className="block text-lg">
                     {besediloKoraka(k.besedilo, r, p).map((d, j) =>
                       d.tip === "vrednost" ? <b key={j}>{d.vsebina}</b> : <span key={j}>{d.vsebina}</span>,
                     )}
@@ -257,8 +277,8 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
                 {k.kkt.length > 0 && (
                   <ul className="flex flex-col gap-1">
                     {k.kkt.map((x, j) => (
-                      <li key={x} className="flex items-start gap-2 text-lg text-green-900">
-                        <CheckCircle2 size={22} className="mt-1 shrink-0" /> {B.recepti.kkt}: {x}
+                      <li key={x} className="flex items-start gap-2 text-lg">
+                        <CheckCircle2 size={22} className="mt-0.5 shrink-0 text-green-800" /> {B.recepti.kkt}: {x}
                         {k.kktMeje?.[j] ? ` (${opisMeje(k.kktMeje[j])})` : ""}
                       </li>
                     ))}
@@ -275,6 +295,10 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
         </ol>
       </Razdelek>
       </div>
+
+      {children}
+
+      {gumbZacni && <SpodnjaVrstica razred="lg:hidden">{gumbZacni}</SpodnjaVrstica>}
 
       {urejanje && okno && (
         <dialog
@@ -313,7 +337,7 @@ function GumbUredi({ naslov, onClick }: { naslov: string; onClick?: () => void }
   const B = useB();
   if (!onClick) return null;
   return (
-    <button type="button" onClick={onClick} aria-label={B.urejevalnik.urediSklop(naslov)} className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300 lg:size-8">
+    <button type="button" onClick={onClick} aria-label={B.urejevalnik.urediSklop(naslov)} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-green-800 active:bg-gray-100">
       <Pencil size={22} aria-hidden />
     </button>
   );
@@ -321,8 +345,8 @@ function GumbUredi({ naslov, onClick }: { naslov: string; onClick?: () => void }
 
 function Razdelek({ naslov, naUredi, children }: { naslov: string; naUredi?: () => void; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-gray-300 p-4">
-      <div className="mb-2 flex items-center justify-between gap-2">
+    <section className="border-t border-gray-300 pt-3">
+      <div className="mb-1 flex min-h-11 items-center justify-between gap-2">
         <h2 className="text-xl font-bold">{naslov}</h2>
         <GumbUredi naslov={naslov} onClick={naUredi} />
       </div>

@@ -67,20 +67,20 @@ export function PinTipkovnica({ nazaj }: { nazaj: string }) {
 
   return (
     <div className="flex w-full max-w-sm flex-col items-center gap-4">
-      <div className="flex gap-4" aria-label={`Vpisanih ${pin.length} od 4 števk`}>
+      <div className="flex gap-4" role="img" aria-label={B.prijava.vpisano(pin.length)}>
         {[0, 1, 2, 3].map((i) => (
           <span
             key={i}
-            className={`h-6 w-6 rounded-full border-4 border-white ${i < pin.length ? "bg-white" : ""}`}
+            className={`h-6 w-6 rounded-full border-2 border-green-800 ${i < pin.length ? "bg-green-800" : ""}`}
           />
         ))}
       </div>
 
-      <p role="status" className="min-h-8 text-center text-xl font-semibold text-amber-300">
+      <p role="status" className={`min-h-14 text-center text-lg font-semibold ${preverjam ? "text-gray-600" : "text-red-700"}`}>
         {sporocilo}
       </p>
 
-      <div className="grid w-full grid-cols-3 gap-4">
+      <div className="grid w-full grid-cols-3 gap-3">
         {TIPKE.map((t, i) =>
           t === "" ? (
             <span key={i} />
@@ -91,9 +91,9 @@ export function PinTipkovnica({ nazaj }: { nazaj: string }) {
               onClick={() => pritisni(t)}
               disabled={preverjam || zaklenjeno}
               aria-label={t === "brisi" ? B.prijava.brisi : t}
-              className="flex h-14 items-center justify-center rounded-2xl bg-white/15 text-4xl font-bold active:bg-white/40 disabled:opacity-40"
+              className="flex h-18 items-center justify-center rounded-2xl bg-gray-200 text-3xl font-bold active:bg-gray-300 disabled:opacity-40"
             >
-              {t === "brisi" ? <Delete size={36} /> : t}
+              {t === "brisi" ? <Delete size={30} /> : t}
             </button>
           ),
         )}
