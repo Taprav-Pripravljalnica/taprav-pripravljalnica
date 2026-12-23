@@ -132,7 +132,7 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
   const fmt = oblika({ day: "numeric", month: "numeric" });
   const dolgo = oblika({ weekday: "long" });
   const kratko = oblika({ weekday: "short" });
-  // Dan, ki ni delovni, se pokaže samo, če ima nalogo ali zaprtje (ali je danes).
+  // Dan, ki ni delovni, se pokaže samo, če ima nalogo (ali je danes).
   const dnevi = Array.from({ length: 7 }, (_, i) => dodajDni(pon, i))
     .map((datum) => ({
       datum,
@@ -146,7 +146,7 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
       zaprtje: zaprtjaNaDan(zaprtja, datum).map((z) => [B.koledar.vrste[z.vrsta], z.opis].filter(Boolean).join(": ")),
       zaprto: zaprti.has(datum),
     }))
-    .filter((d) => delovniDnevi.includes(danVTednu(d.datum)) || d.naloge.length > 0 || d.zaprtje.length > 0 || d.danes);
+    .filter((d) => delovniDnevi.includes(danVTednu(d.datum)) || d.naloge.length > 0 || d.danes);
 
   const prejsnji = `/?od=${dodajDni(pon, -7)}`;
   const naslednji = `/?od=${dodajDni(pon, 7)}`;

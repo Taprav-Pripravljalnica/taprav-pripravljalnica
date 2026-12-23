@@ -178,7 +178,7 @@ function VrsticaDni({ dnevi, prejsnji, naslednji, izberi }: { dnevi: Dan[]; prej
       <Link href={prejsnji} aria-label={B.plan.prejsnjiTeden} className={puscica}>
         <ChevronLeft size={26} />
       </Link>
-      <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
+      <div className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto">
         {dnevi.map((d) => (
           <button
             key={d.datum}
@@ -186,7 +186,7 @@ function VrsticaDni({ dnevi, prejsnji, naslednji, izberi }: { dnevi: Dan[]; prej
             onClick={() => izberi(d)}
             aria-label={`${d.ime}, ${d.datumIme}`}
             aria-current={d.danes ? "date" : undefined}
-            className={`flex h-14 min-w-11 flex-1 flex-col items-center justify-center rounded-xl leading-tight ${
+            className={`flex h-14 min-w-9 flex-1 flex-col items-center justify-center rounded-xl leading-tight ${
               d.danes ? "bg-green-800 text-white" : d.preteklo ? "text-gray-600 active:bg-gray-100" : "active:bg-gray-100"
             }`}
           >
