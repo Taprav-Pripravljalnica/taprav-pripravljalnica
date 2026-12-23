@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { useB } from "@/components/jezik";
@@ -13,7 +13,8 @@ import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import { dodajNalogo } from "../../plan-akcije";
 
 const izbira = (aktivna: boolean) =>
-  `min-h-14 rounded-xl px-2 text-center text-lg leading-tight font-semibold ${aktivna ? "bg-green-800 text-white" : "bg-gray-200"}`;
+  `min-h-14 rounded-lg px-2 text-center text-lg leading-tight font-semibold ${aktivna ? "bg-green-800 text-white" : ""}`;
+const polje = "h-14 rounded-xl border border-gray-300 px-3 text-xl lg:h-11";
 
 export function ObrazecNaloge({
   recepti,
@@ -41,6 +42,14 @@ export function ObrazecNaloge({
   const recept = recepti.find((r) => r.id === receptId);
   const preracun = useMemo(() => (recept ? preracunaj(recept, narocilo) : null), [recept, narocilo]);
 
+  // izbrani recept (npr. iz obhoda) naj bo ob odprtju viden v seznamu; strani ne premikamo
+  const seznam = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const s = seznam.current;
+    const izbran = s?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (s && izbran) s.scrollTop = izbran.offsetTop;
+  }, []);
+
   const shrani = () =>
     zacni(async () => {
       setNapaka(null);
@@ -65,13 +74,13 @@ export function ObrazecNaloge({
           type="date"
           value={datum}
           onChange={(e) => setDatum(e.target.value)}
-          className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
+          className={polje}
         />
       </label>
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-xl font-bold">{B.plan.vrsta}</legend>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-1 rounded-xl border-2 border-gray-300 p-1">
           <button type="button" className={izbira(vrsta === "recept")} onClick={() => setVrsta("recept")}>
             {B.plan.recept}
           </button>
@@ -87,12 +96,13 @@ export function ObrazecNaloge({
       {vrsta === "recept" ? (
         <>
           <IskalnoPolje vrednost={iskanje} naSpremembo={setIskanje} besedilo={B.plan.isciRecept} />
-          <div className="flex flex-col gap-2">
+          <div ref={seznam} className="relative max-h-72 shrink-0 overflow-y-auto rounded-xl border-2 border-gray-300">
             {isci(recepti, iskanje, (r) => `${r.stevilka ?? ""} ${r.ime} ${r.kategorija ?? ""}`).map((r) => (
               <button
                 key={r.id}
                 type="button"
-                className={izbira(r.id === receptId)}
+                aria-pressed={r.id === receptId}
+                className={`block min-h-14 w-full border-t border-gray-300 px-3 py-2 text-left text-lg leading-tight font-semibold first:border-t-0 ${r.id === receptId ? "bg-green-800 text-white" : ""}`}
                 onClick={() => {
                   setReceptId(r.id);
                   if (r.id !== receptId) setNarocilo(privzetoNarocilo(r));
@@ -114,7 +124,7 @@ export function ObrazecNaloge({
             value={besedilo}
             onChange={(e) => setBesedilo(e.target.value)}
             placeholder={B.plan.besedilo}
-            className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
+            className={polje}
           />
         </label>
       )}
@@ -125,7 +135,7 @@ export function ObrazecNaloge({
           value={opomba}
           onChange={(e) => setOpomba(e.target.value)}
           placeholder={B.plan.opomba}
-          className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
+          className={polje}
         />
       </label>
 

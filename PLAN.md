@@ -266,7 +266,7 @@ Sestavine v kosih (sprememba baze), označen predlagan batch. (Čiščenje kot p
 - [x] **V4. Recepti in prijava** (23. 12. 2026): seznam, pregled recepta, okna za urejanje, tipkovnica za PIN.
 - [x] **Objava 1** (Jakov OK, 23. 12. 2026): V1–V4 skupaj, da v živo ni pol starega in pol novega videza.
 - [x] **V5. Odpisi, obhod, inventura, izplen** (23. 12. 2026). Na `main` skupaj z V6.
-- [ ] **V6. Naslednji teden:** osnutek, seznam surovin, nova naloga.
+- [x] **V6. Naslednji teden** (23. 12. 2026): osnutek, seznam surovin, nova naloga. Na veji; objavi vodilni pogovor.
 - [ ] **V7. Admin.**
 - [ ] **Objave sproti:** po vsakem koraku na `main`; V5 gre v živo skupaj z V6.
 

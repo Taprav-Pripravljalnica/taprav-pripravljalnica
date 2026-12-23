@@ -5,12 +5,13 @@ import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, useDraggable, use
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
 import { useB } from "@/components/jezik";
+import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import { casStetja, imeDneva } from "@/lib/datum";
 import type { RazlogOsnutka } from "@/lib/podatki/tipi";
 import type { PogledOsnutka } from "@/lib/osnutek-streznik";
 import { potrdiAkcija, sestaviAkcija, urediAkcija, type RezultatOsnutka } from "./akcije";
 
-const izbira = "h-10 min-w-0 rounded-xl border border-gray-300 bg-white px-2 text-base";
+const izbira = "h-14 w-full min-w-0 rounded-xl border border-gray-300 bg-white px-2 text-base lg:h-11";
 const glavni = "min-h-14 rounded-xl bg-green-800 px-4 text-lg font-bold text-white disabled:opacity-40";
 const drugotni = "min-h-14 rounded-xl bg-gray-200 px-4 text-lg font-bold disabled:opacity-40";
 const ure = (min: number) => `${(Math.round(min / 6) / 10).toLocaleString("sl-SI")} h`;
@@ -18,28 +19,31 @@ const ure = (min: number) => `${(Math.round(min / 6) / 10).toLocaleString("sl-SI
 function Stolpec({ datum, sprejema, children }: { datum: string; sprejema: boolean; children: ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({ id: datum, disabled: !sprejema });
   return (
-    <div ref={setNodeRef} className={`flex flex-col gap-2 rounded-xl border border-gray-300 p-3 ${isOver ? "ring-4 ring-green-600" : ""}`}>
+    <div ref={setNodeRef} className={`flex min-w-0 flex-col gap-2 border-t border-gray-300 py-3 lg:border-t-0 lg:border-l lg:px-2 lg:first:border-l-0 ${isOver ? "rounded-xl ring-4 ring-green-600" : ""}`}>
       {children}
     </div>
   );
 }
 
 /** Nova naloga osnutka; prime se za ročaj, da drsenje po telefonu še deluje. */
-function Kartica({ kljuc, ime, onemogoceno, children }: { kljuc: string; ime: string; onemogoceno: boolean; children: ReactNode }) {
+function Kartica({ kljuc, ime, naslov, onemogoceno, children }: { kljuc: string; ime: string; naslov: ReactNode; onemogoceno: boolean; children: ReactNode }) {
   const B = useB();
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: kljuc, disabled: onemogoceno });
   return (
-    <div ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform) }} className={`flex gap-2 rounded-lg border-2 border-green-700 bg-white p-2 ${isDragging ? "relative z-10" : ""}`}>
+    <div ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform) }} className={`flex flex-col gap-2 border-t border-gray-300 bg-white pt-2 ${isDragging ? "relative z-10" : ""}`}>
+      <div className="flex gap-2">
       <button
         type="button"
         {...attributes}
         {...listeners}
         aria-label={`${B.splosno.premakni}: ${ime}`}
-        className="flex w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg bg-black/5 active:cursor-grabbing"
+        className="flex min-h-14 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg bg-gray-100 active:cursor-grabbing lg:min-h-11"
       >
         <GripVertical size={22} />
       </button>
-      <div className="flex min-w-0 flex-1 flex-col gap-2">{children}</div>
+      <div className="min-w-0 flex-1 break-words">{naslov}</div>
+      </div>
+      {children}
     </div>
   );
 }
@@ -132,15 +136,10 @@ export function Osnutek({ podatki: d }: { podatki: PogledOsnutka }) {
         </p>
       )}
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
-      <div className="flex flex-col gap-2 md:flex-row md:flex-wrap">
+      <div className="flex flex-col md:items-start">
         <button type="button" disabled={poteka || !d.izbiraDni.length} onClick={() => poslji(() => sestaviAkcija(d.teden))} className={odprt && !zastarel ? drugotni : glavni}>
           {zastarel ? t.sestaviZnova : odprt ? t.znova : t.sestavi}
         </button>
-        {odprt && (
-          <button type="button" disabled={poteka} onClick={() => poslji(() => potrdiAkcija(d.teden))} className={zastarel ? drugotni : glavni}>
-            {t.potrdi}
-          </button>
-        )}
       </div>
 
       <Pregled d={d} imeDne={imeDne} />
@@ -166,25 +165,32 @@ export function Osnutek({ podatki: d }: { podatki: PogledOsnutka }) {
           if (over && over.id !== zdaj) poslji(() => urediAkcija(d.teden, { vrsta: "premakni", kljuc: String(active.id), datum: String(over.id) }));
         }}
       >
-      <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 md:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:gap-0">
         {d.dnevi.map((x) => (
           <Stolpec key={x.datum} datum={x.datum} sprejema={d.izbiraDni.includes(x.datum)}>
             <h2 className="text-xl font-bold">{imeDne(x.datum)}</h2>
             {x.obstojece.map((n) => (
-              <div key={n.id} className="rounded-lg bg-gray-100 p-2 text-gray-700">
+              <div key={n.id} className="border-t border-gray-300 pt-2 break-words text-gray-700">
                 {n.danRecepta ? t.danRecepta(n.danRecepta, n.ime) : n.ime}
-                <span className="block text-sm">{[n.oseba, n.min > 0 ? ure(n.min) : null].filter(Boolean).join(" · ")}</span>
+                <span className="block text-sm">{[n.oseba, n.min > 0 ? ure(n.min) : null].filter(Boolean).join(", ")}</span>
               </div>
             ))}
             {x.nove.map((n) => (
-              <Kartica key={n.kljuc} kljuc={n.kljuc} ime={n.ime} onemogoceno={poteka}>
-                <p className="text-lg font-bold">
-                  {n.ime} <span className="text-sm font-normal">{ure(n.min)}</span>
-                  {n.nujno && <span className="ml-2 rounded bg-red-100 px-1 text-sm text-red-900">{t.nujno}</span>}
-                </p>
+              <Kartica
+                key={n.kljuc}
+                kljuc={n.kljuc}
+                ime={n.ime}
+                onemogoceno={poteka}
+                naslov={
+                  <p className="text-lg font-bold">
+                    {n.ime} <span className="text-sm font-normal whitespace-nowrap">{ure(n.min)}</span>
+                    {n.nujno && <span className="ml-2 rounded bg-red-100 px-1 text-sm text-red-900">{t.nujno}</span>}
+                  </p>
+                }
+              >
                 <p className="text-sm text-gray-700">{razlog(n.razlog)}</p>
                 {n.zeVPlanu && <p className="text-sm font-semibold text-amber-700">{t.zeVPlanu}</p>}
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
                   <select aria-label={t.dan} disabled={poteka} value={x.datum} onChange={(e) => poslji(() => urediAkcija(d.teden, { vrsta: "premakni", kljuc: n.kljuc, datum: e.target.value }))} className={izbira}>
                     {[...new Set([x.datum, ...d.izbiraDni])].map((v) => (
                       <option key={v} value={v}>{imeDne(v)}</option>
@@ -196,7 +202,7 @@ export function Osnutek({ podatki: d }: { podatki: PogledOsnutka }) {
                       <option key={o.id} value={o.id}>{o.ime}</option>
                     ))}
                   </select>
-                  <button type="button" disabled={poteka} onClick={() => poslji(() => urediAkcija(d.teden, { vrsta: "odstrani", kljuc: n.kljuc }))} className="min-h-14 text-base text-red-800 underline">
+                  <button type="button" disabled={poteka} onClick={() => poslji(() => urediAkcija(d.teden, { vrsta: "odstrani", kljuc: n.kljuc }))} className="col-span-2 min-h-14 justify-self-start text-base text-red-800 underline lg:col-span-1 lg:min-h-11">
                     {t.odstrani}
                   </button>
                 </div>
@@ -226,7 +232,7 @@ export function Osnutek({ podatki: d }: { podatki: PogledOsnutka }) {
 
       {odprt && d.izbiraDni.length > 0 && (
         <div className="flex flex-wrap items-end gap-2">
-          <label className="flex flex-col gap-1 font-semibold">
+          <label className="flex w-full flex-col gap-1 font-semibold md:w-auto">
             {t.recept}
             <select value={recept} onChange={(e) => setRecept(e.target.value)} className={izbira}>
               <option value="">–</option>
@@ -243,10 +249,18 @@ export function Osnutek({ podatki: d }: { podatki: PogledOsnutka }) {
               ))}
             </select>
           </label>
-          <button type="button" disabled={poteka || !recept} onClick={() => poslji(() => urediAkcija(d.teden, { vrsta: "dodaj", receptId: recept, datum: dan }))} className={glavni}>
+          <button type="button" disabled={poteka || !recept} onClick={() => poslji(() => urediAkcija(d.teden, { vrsta: "dodaj", receptId: recept, datum: dan }))} className={drugotni}>
             {t.dodaj}
           </button>
         </div>
+      )}
+
+      {odprt && (
+        <SpodnjaVrstica>
+          <button type="button" disabled={poteka} onClick={() => poslji(() => potrdiAkcija(d.teden))} className={`flex-1 lg:flex-none lg:px-10 ${zastarel ? drugotni : glavni}`}>
+            {t.potrdi}
+          </button>
+        </SpodnjaVrstica>
       )}
     </div>
   );

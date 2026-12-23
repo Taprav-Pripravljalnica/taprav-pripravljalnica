@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Copy, Printer, Share2 } from "lucide-react";
 import { useB } from "@/components/jezik";
+import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import type { PodatkiTedna, PosnetekSeznama } from "@/lib/seznam-streznik";
 import { besediloNarocila, izpisKolicine, type VrsticaNarocila } from "@/lib/seznam-surovin";
 import { nastaviZalogoAkcija, potrdiTedenAkcija, shraniPrejemAkcija } from "./akcije";
@@ -12,9 +13,9 @@ const gumb = "flex min-h-14 items-center gap-2 rounded-xl px-4 text-lg font-bold
 const datumCas = (iso: string) =>
   new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Ljubljana" }).format(new Date(iso));
 
-// Na telefonu je vsaka vrstica kartica; ime stolpca pride iz data-oznaka.
+// Na telefonu je vsaka surovina svoj sklop vrstic; ime stolpca pride iz data-oznaka.
 const celica =
-  "p-2 text-right tabular-nums max-sm:flex max-sm:justify-between max-sm:gap-2 max-sm:before:font-normal max-sm:before:text-gray-600 max-sm:before:content-[attr(data-oznaka)]";
+  "p-2 text-right tabular-nums telefon:flex telefon:justify-between telefon:gap-2 telefon:before:font-normal telefon:before:text-gray-600 telefon:before:content-[attr(data-oznaka)]";
 
 /** Zaloga se vnaša v kg (za g) ali kosih; prikaz v istih enotah. */
 const vPolje = (kolicina: number, enota: "g" | "kos") => (kolicina ? String(enota === "g" ? kolicina / 1000 : kolicina).replace(".", ",") : "");
@@ -38,6 +39,14 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
     zacni(async () => {
       if (!vnos.trim()) return; // prazno polje ne pomeni 0
       const r = await nastaviZalogoAkcija(podatki.teden, surovinaId, vnos);
+      if (!r.ok) return setNapaka(r.napaka);
+      setNapaka(null);
+      router.refresh();
+    });
+
+  const potrdi = () =>
+    zacni(async () => {
+      const r = await potrdiTedenAkcija(podatki.teden);
       if (!r.ok) return setNapaka(r.napaka);
       setNapaka(null);
       router.refresh();
@@ -100,8 +109,8 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
         <p className="text-lg text-gray-600">{B.seznam.prazno}</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-lg max-sm:block">
-            <thead className="bg-gray-100 text-left max-sm:hidden">
+          <table className="w-full text-lg telefon:block">
+            <thead className="bg-gray-100 text-left telefon:hidden">
               <tr>
                 <th className="p-2">{B.seznam.surovina}</th>
                 <th className="p-2 text-right">{B.seznam.potrebno}</th>
@@ -110,17 +119,17 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
                 <th className="p-2 text-right">{B.seznam.naroci}</th>
               </tr>
             </thead>
-            <tbody className="max-sm:flex max-sm:flex-col max-sm:gap-3">
+            <tbody className="telefon:block">
               {podatki.vrstice.map((v) => (
-                <tr key={v.kljuc} className="border-t border-gray-200 align-middle max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-1">
-                  <td className="p-2 font-semibold max-sm:block">{v.ime}</td>
+                <tr key={v.kljuc} className="border-t border-gray-300 align-middle telefon:block telefon:py-2">
+                  <td className="p-2 font-semibold telefon:block">{v.ime}</td>
                   <td data-oznaka={B.seznam.potrebno} className={celica}>
                     <div>
                       {izpisKolicine(v.kolicina, v.enota)}
                       {v.prej > 0 && <span className="block text-sm text-gray-600">{B.seznam.prej(izpisKolicine(v.prej, v.enota))}</span>}
                     </div>
                   </td>
-                  <td data-oznaka={B.seznam.imamo} className={`${celica} max-sm:items-center`}>
+                  <td data-oznaka={B.seznam.imamo} className={`${celica} telefon:items-center`}>
                     {v.surovinaId ? (
                       <span className="inline-flex items-center gap-1">
                         <input
@@ -128,7 +137,7 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
                           defaultValue={zalogaVnos(v)}
                           aria-label={`${B.seznam.imamo}: ${v.ime}`}
                           onBlur={(e) => e.target.value !== zalogaVnos(v) && shrani(v.surovinaId!, e.target.value)}
-                          className="h-11 w-24 rounded-lg border border-gray-300 px-2 text-right text-lg lg:h-11"
+                          className="h-14 w-24 rounded-lg border border-gray-300 px-2 text-right text-lg lg:h-11"
                         />
                         <span className="text-base text-gray-600">{v.enota === "g" ? "kg" : "kos"}</span>
                       </span>
@@ -139,7 +148,7 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
                   <td data-oznaka={B.seznam.manjka} className={celica}>{v.manjka > 0 ? izpisKolicine(v.manjka, v.enota) : "–"}</td>
                   <td data-oznaka={B.seznam.naroci} className={`${celica} font-bold`}>
                     <div>
-                      {v.naroci > 0 ? izpisKolicine(v.naroci, v.enota) : "–"}
+                      <span className="text-2xl">{v.naroci > 0 ? izpisKolicine(v.naroci, v.enota) : "–"}</span>
                       {v.pakiranje && v.pakiranj ? (
                         <span className="block text-sm font-normal text-gray-600">
                           {v.pakiranj} × {izpisKolicine(v.pakiranje, v.enota)}
@@ -160,12 +169,12 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
       {podatki.oprema.length > 0 && (
         <section className="flex flex-col gap-2 print:hidden">
           <h2 className="text-xl font-bold">{B.oprema.zasedenost}</h2>
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col">
             {podatki.oprema.map((z) => {
               const prevec = z.minute > z.naVoljoMin;
               return (
-                <li key={`${z.datum}${z.opremaId}`} className={`rounded-lg p-2 text-lg ${prevec ? "bg-red-100 font-semibold text-red-900" : "bg-gray-100"}`}>
-                  {z.datum.slice(8)}.{z.datum.slice(5, 7)}. · {z.ime}: {B.oprema.ure(z.minute / 60, z.naVoljoMin / 60)}
+                <li key={`${z.datum}${z.opremaId}`} className={`border-t border-gray-300 py-2 text-lg ${prevec ? "bg-red-100 px-2 font-semibold text-red-900" : ""}`}>
+                  {z.datum.slice(8)}.{z.datum.slice(5, 7)}., {z.ime}: {B.oprema.ure(z.minute / 60, z.naVoljoMin / 60)}
                   {prevec && ` – ${B.oprema.prezasedeno}`}
                   {z.nadomestek && `, ${B.oprema.uporabi(z.nadomestek)}`}
                 </li>
@@ -176,21 +185,9 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
       )}
 
       <div className="flex flex-wrap gap-2 print:hidden">
-        {podatki.smePotrditi && (
-          <button
-            type="button"
-            disabled={poteka}
-            onClick={() =>
-              zacni(async () => {
-                const r = await potrdiTedenAkcija(podatki.teden);
-                if (!r.ok) return setNapaka(r.napaka);
-                setNapaka(null);
-                router.refresh();
-              })
-            }
-            className={`${gumb} bg-green-800 text-white`}
-          >
-            <CheckCircle2 size={22} /> {podatki.stanje === "nepotrjen" ? B.seznam.potrdi : B.seznam.potrdiZnova}
+        {podatki.smePotrditi && podatki.stanje !== "nepotrjen" && (
+          <button type="button" disabled={poteka} onClick={potrdi} className={`${gumb} bg-gray-200`}>
+            <CheckCircle2 size={22} /> {B.seznam.potrdiZnova}
           </button>
         )}
         <button type="button" disabled={zaNarociti.length === 0} onClick={kopiraj} className={`${gumb} bg-gray-200`}>
@@ -223,7 +220,7 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
                       inputMode="decimal"
                       value={prejeto[v.surovinaId!] ?? ""}
                       onChange={(e) => setPrejeto({ ...prejeto, [v.surovinaId!]: e.target.value })}
-                      className="h-11 w-24 rounded-lg border border-gray-300 px-2 text-right text-lg lg:h-11"
+                      className="h-14 w-24 rounded-lg border border-gray-300 px-2 text-right text-lg lg:h-11"
                     />
                     <span className="w-8 text-base text-gray-600">{v.enota === "g" ? "kg" : "kos"}</span>
                   </span>
@@ -255,9 +252,9 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
             {podatki.potrditve.map((p) => {
               const s = p.posnetek as PosnetekSeznama;
               return (
-                <li key={p.id} className="rounded-xl border border-gray-300 p-3">
+                <li key={p.id} className="border-t border-gray-300 pt-2">
                   <div className="font-semibold">
-                    {datumCas(p.potrjeno)} · {p.potrdil ?? "?"} · {s.naloge.length} {B.seznam.nalog}
+                    {datumCas(p.potrjeno)}, {p.potrdil ?? "?"}, {s.naloge.length} {B.seznam.nalog}
                   </div>
                   <ul className="mt-1 text-gray-800">
                     {s.vrstice.filter((v) => v.naroci > 0).map((v) => (
@@ -272,6 +269,14 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
             })}
           </ul>
         </details>
+      )}
+
+      {podatki.smePotrditi && podatki.stanje === "nepotrjen" && (
+        <SpodnjaVrstica razred="print:hidden">
+          <button type="button" disabled={poteka} onClick={potrdi} className={`${gumb} flex-1 justify-center bg-green-800 text-white lg:flex-none lg:px-10`}>
+            <CheckCircle2 size={22} /> {B.seznam.potrdi}
+          </button>
+        </SpodnjaVrstica>
       )}
     </div>
   );
