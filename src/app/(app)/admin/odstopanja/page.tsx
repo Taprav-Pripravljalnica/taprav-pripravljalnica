@@ -44,14 +44,14 @@ export default async function Odstopanja({ searchParams }: PageProps<"/admin/ods
       {odstopanja.length === 0 ? (
         <p className="text-xl text-gray-600">{B.odstopanja.ni}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-gray-200 rounded-xl border border-gray-300">
+        <ul className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
           {odstopanja.map((o) => (
-            <li key={o.id} className="flex flex-col gap-1 p-4 text-lg break-words">
+            <li key={o.id} className="flex flex-col gap-1 border-t border-gray-300 pt-3 text-lg break-words">
               <span className="text-gray-700">
-                {cas.format(o.cas)} · {o.uporabnikIme}
+                {cas.format(o.cas)}, {o.uporabnikIme}
               </span>
               <b className="text-xl">
-                {o.receptIme} · {o.korakSt === null ? B.recepti.kktPred : B.odstopanja.korak(o.korakSt + 1)}
+                {o.receptIme}, {o.korakSt === null ? B.recepti.kktPred : B.odstopanja.korak(o.korakSt + 1)}
               </b>
               <span className="font-semibold text-red-800">
                 {zapisKkt(o.kkt, o.vrednost, o.meja, false)}

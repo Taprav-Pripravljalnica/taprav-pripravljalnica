@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, CheckCircle2, KeyRound, Pencil, Plus, RotateCcw, Shuffle, ShieldCheck } from "lucide-react";
 import { useB } from "@/components/jezik";
+import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import { PRAVICE, type DelovnaVloga, type Pravica, type Uporabnik, type Vloga } from "@/lib/podatki/tipi";
 import {
   aktivnostUporabnikaAkcija,
@@ -111,7 +112,7 @@ export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{naslov}</h1>
         {odprto?.vrsta !== "nov" && (
-          <button type="button" onClick={() => odpri({ vrsta: "nov" })} className={`${gumb} bg-green-800 text-white max-md:w-full`}>
+          <button type="button" onClick={() => odpri({ vrsta: "nov" })} className={`${gumb} ${odprto ? "bg-gray-200" : "bg-green-800 text-white"} max-md:w-full`}>
             <Plus size={24} /> {B.uporabniki.nov}
           </button>
         )}
@@ -122,13 +123,13 @@ export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov
         </p>
       )}
       {odprto?.vrsta === "nov" && (
-        <section className="flex flex-col gap-3 rounded-xl border-2 border-green-900 p-4">
+        <section className="flex flex-col gap-3 border-y-2 border-green-800 py-4 lg:max-w-3xl">
           <h2 className="text-xl font-bold">{B.uporabniki.nov}</h2>
           {obrazecImeVloga}
           {pinPolje}
           <p className="text-gray-700">{B.uporabniki.pinNamig}</p>
           {napakaBlok}
-          <div className="flex gap-2">
+          <SpodnjaVrstica>
             <button
               type="button"
               disabled={poteka}
@@ -140,7 +141,7 @@ export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov
             <button type="button" onClick={() => setOdprto(null)} className={`${gumb} bg-gray-200`}>
               {B.uporabniki.preklici}
             </button>
-          </div>
+          </SpodnjaVrstica>
         </section>
       )}
 
@@ -149,11 +150,11 @@ export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov
         {B.uporabniki.prikaziArhiv}
       </label>
 
-      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-x-8 gap-y-6 md:grid-cols-2 md:items-start xl:grid-cols-3">
         {prikaz.map((u) => {
           const urejam = odprto && "id" in odprto && odprto.id === u.id;
           return (
-            <li key={u.id} className={`flex flex-col gap-3 rounded-xl border-2 p-4 ${u.aktiven ? "border-gray-300" : "border-gray-200 opacity-60"}`}>
+            <li key={u.id} className={`flex flex-col gap-3 border-t border-gray-300 pt-4 ${u.aktiven ? "" : "opacity-60"}`}>
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-xl font-bold">
                   {u.ime} {u.id === jazId && <span className="text-base font-normal text-gray-600">({B.uporabniki.ti})</span>}
@@ -173,7 +174,7 @@ export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov
                 <div className="flex flex-col gap-3">
                   {obrazecImeVloga}
                   {napakaBlok}
-                  <div className="flex gap-2">
+                  <SpodnjaVrstica>
                     <button
                       type="button"
                       disabled={poteka}
@@ -185,7 +186,7 @@ export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov
                     <button type="button" onClick={() => setOdprto(null)} className={`${gumb} bg-gray-200`}>
                       {B.uporabniki.preklici}
                     </button>
-                  </div>
+                  </SpodnjaVrstica>
                 </div>
               )}
 
@@ -194,7 +195,7 @@ export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov
                   {pinPolje}
                   <p className="text-gray-700">{B.uporabniki.pinNamig}</p>
                   {napakaBlok}
-                  <div className="flex gap-2">
+                  <SpodnjaVrstica>
                     <button
                       type="button"
                       disabled={poteka || pin.length !== 4}
@@ -206,7 +207,7 @@ export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov
                     <button type="button" onClick={() => setOdprto(null)} className={`${gumb} bg-gray-200`}>
                       {B.uporabniki.preklici}
                     </button>
-                  </div>
+                  </SpodnjaVrstica>
                 </div>
               )}
 
@@ -231,7 +232,7 @@ export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov
                     </>
                   )}
                   {napakaBlok}
-                  <div className="flex gap-2">
+                  <SpodnjaVrstica>
                     {u.vloga !== "admin" && (
                       <button
                         type="button"
@@ -245,7 +246,7 @@ export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov
                     <button type="button" onClick={() => setOdprto(null)} className={`${gumb} bg-gray-200`}>
                       {B.uporabniki.preklici}
                     </button>
-                  </div>
+                  </SpodnjaVrstica>
                 </div>
               )}
 

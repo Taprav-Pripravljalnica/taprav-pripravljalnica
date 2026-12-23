@@ -17,15 +17,15 @@ type Sklop = "nabava" | "plan" | "stroski" | "aplikacija";
 
 function ZlozljivSklop({ id, naslov, povzetek, odprt, preklopi, children }: { id: Sklop; naslov: string; povzetek: string; odprt: boolean; preklopi: (id: Sklop) => void; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-20 rounded-2xl border border-gray-300">
-      <button type="button" aria-expanded={odprt} onClick={() => preklopi(id)} className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2 text-left">
+    <section id={id} className="scroll-mt-20 border-b border-gray-300">
+      <button type="button" aria-expanded={odprt} onClick={() => preklopi(id)} className="flex min-h-14 w-full items-center justify-between gap-3 py-2 text-left">
         <span className="flex min-w-0 flex-col">
           <span className="text-lg font-semibold">{naslov}</span>
           {!odprt && <span className="truncate text-base text-gray-700">{povzetek}</span>}
         </span>
         <ChevronDown size={24} className={`shrink-0 transition-transform ${odprt ? "rotate-180" : ""}`} />
       </button>
-      {odprt && <div className="flex flex-col gap-4 px-4 pb-4">{children}</div>}
+      {odprt && <div className="flex flex-col gap-4 pb-4">{children}</div>}
     </section>
   );
 }
@@ -53,7 +53,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
   // eslint-disable-next-line react-hooks/set-state-in-effect -- hash je znan šele v brskalniku
   useEffect(() => { if (window.location.hash === "#nabava") setOdprt("nabava"); }, []);
   return (
-    <div className="flex max-w-xl flex-col gap-4">
+    <div className="flex flex-col gap-4 lg:max-w-3xl">
       <ZlozljivSklop id="nabava" naslov={B.nastavitve.nabavaNaslov} povzetek={mail.naslov || B.nastavitve.brezNaslova} odprt={odprt === "nabava"} preklopi={preklopi}>
         <label className="flex flex-col gap-1 text-lg">
           {B.nastavitve.nabavaPrejemnik}
@@ -114,7 +114,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
             <label key={ime} className="flex min-h-10 items-center gap-2 text-lg">
               <input
                 type="checkbox"
-                className="h-5 w-5"
+                className="h-7 w-7"
                 checked={delovni.includes(i + 1)}
                 onChange={(e) => { setDelovni((d) => (e.target.checked ? [...d, i + 1] : d.filter((x) => x !== i + 1))); setShranjeno(false); }}
               />
@@ -126,7 +126,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
       </ZlozljivSklop>
       <ZlozljivSklop id="aplikacija" naslov={B.nastavitve.sklopAplikacija} povzetek={B.nastavitve.povzetekJavi(javi)} odprt={odprt === "aplikacija"} preklopi={preklopi}>
       <label className="flex min-h-10 items-center gap-2 text-lg">
-        <input type="checkbox" className="h-5 w-5" checked={javi} onChange={(e) => { setJavi(e.target.checked); setShranjeno(false); }} />
+        <input type="checkbox" className="h-7 w-7" checked={javi} onChange={(e) => { setJavi(e.target.checked); setShranjeno(false); }} />
         {B.nastavitve.javiTezavo}
       </label>
       </ZlozljivSklop>

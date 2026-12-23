@@ -63,7 +63,7 @@ function CenaPanel({ s, cene }: { s: Surovina; cene: CenaSurovine[] }) {
   const [poteka, zacni] = useTransition();
   const enotaCene = s.enota === "g" ? B.surovine.naKg : B.surovine.naKos;
   return (
-    <div className="flex flex-col gap-3 rounded-xl border-2 border-gray-300 bg-white p-3">
+    <div className="flex flex-col gap-3 border-t border-gray-300 pt-3">
       <h3 className="text-xl font-bold">{B.surovine.cena}</h3>
       <div className="grid gap-3 md:grid-cols-3">
         <input
@@ -93,7 +93,7 @@ function CenaPanel({ s, cene }: { s: Surovina; cene: CenaSurovine[] }) {
             router.refresh();
           })
         }
-        className={`${gumb} self-start bg-green-800 text-white disabled:opacity-40`}
+        className={`${gumb} self-start bg-gray-200 disabled:opacity-40`}
       >
         {B.surovine.shraniCeno}
       </button>
@@ -149,7 +149,7 @@ export function SeznamSurovin({ naslov, surovine, cene }: { naslov: string; suro
     });
 
   const obrazec = (id: string | null) => (
-    <div className="flex flex-col gap-3 rounded-xl border-2 border-green-900 bg-green-50 p-4">
+    <div className="flex flex-col gap-3 border-y-2 border-green-800 py-4">
       <div className="grid gap-3 md:grid-cols-[2fr_1fr_2fr]">
         <input
           autoFocus
@@ -260,7 +260,7 @@ export function SeznamSurovin({ naslov, surovine, cene }: { naslov: string; suro
             setNapake([]);
             setUrejam("nova");
           }}
-          className={`${gumb} bg-green-800 text-white max-md:w-full`}
+          className={`${gumb} ${urejam ? "bg-gray-200" : "bg-green-800 text-white"} max-md:w-full`}
         >
           <Plus size={24} /> {B.surovine.nova}
         </button>
@@ -287,7 +287,7 @@ export function SeznamSurovin({ naslov, surovine, cene }: { naslov: string; suro
             <th className="py-2 pr-3">{B.surovine.vrsta}</th>
             <th className="py-2 pr-3">{B.surovine.kategorija}</th>
             <th className="py-2 pr-3">{B.surovine.cena}</th>
-            <th className="py-2 pr-3">Alergeni</th>
+            <th className="py-2 pr-3">{B.recepti.alergeni}</th>
             <th className="py-2 pr-3" />
           </tr>
         </thead>
@@ -323,18 +323,18 @@ export function SeznamSurovin({ naslov, surovine, cene }: { naslov: string; suro
         </tbody>
       </table>
 
-      <ul className="flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start lg:hidden">
+      <ul className="flex flex-col gap-4 md:grid md:grid-cols-2 md:items-start md:gap-x-8 lg:hidden">
         {prikaz.map((s) => (
           <li key={s.id}>
             {urejam === s.id ? (
               obrazec(s.id)
             ) : (
-              <div className={`flex flex-col gap-2 rounded-xl border border-gray-300 p-4 ${s.aktivna ? "" : "opacity-60"}`}>
+              <div className={`flex flex-col gap-2 border-t border-gray-300 pt-3 ${s.aktivna ? "" : "opacity-60"}`}>
                 <span className="text-xl font-bold">
                   {s.ime} {!s.aktivna && <span className="text-base font-normal">({B.surovine.vArhivu})</span>}
                 </span>
                 <span className="text-gray-700">
-                  {[B.surovine.vrste[s.vrsta], s.enota, s.kategorija, prikaziCeno(s) ?? B.surovine.brezCene, s.alergeni.join(", ")].filter(Boolean).join(" · ")}
+                  {[B.surovine.vrste[s.vrsta], s.enota, s.kategorija, prikaziCeno(s) ?? B.surovine.brezCene, s.alergeni.join(", ")].filter(Boolean).join(", ")}
                 </span>
                 {gumbi(s)}
               </div>

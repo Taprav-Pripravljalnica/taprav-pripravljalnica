@@ -25,7 +25,7 @@ export function NastavitveCikla({ cikel, trenutni }: { cikel: Cikel; trenutni: n
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border-2 border-green-900 p-4 lg:max-w-xl">
+    <div className="flex flex-col gap-3 lg:max-w-3xl">
       <label className="flex items-center justify-between gap-3 text-lg font-semibold">
         {B.cikel.tednov}
         <input inputMode="numeric" value={tednov} onChange={(e) => setTednov(e.target.value)} className={polje} />
@@ -77,7 +77,7 @@ export function NastavitveCikla({ cikel, trenutni }: { cikel: Cikel; trenutni: n
             router.refresh();
           })
         }
-        className="min-h-10 rounded-xl bg-green-800 px-4 text-lg font-bold text-white disabled:opacity-40"
+        className="min-h-10 rounded-xl bg-gray-200 px-4 text-lg font-bold disabled:opacity-40 lg:self-start lg:px-10"
       >
         {B.cikel.shrani}
       </button>

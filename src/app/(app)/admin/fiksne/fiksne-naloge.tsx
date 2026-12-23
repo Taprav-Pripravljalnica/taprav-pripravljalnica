@@ -42,7 +42,7 @@ export function FiksneNaloge({ fiksne: vse, recepti, tednov }: { tednov?: number
     const tukaj = odprto?.dan === d && odprto.teden === teden;
     return (
       // brez cikla je vsak dan svoja kartica; v ciklu so dnevi že v kartici tedna, zato manjši naslov
-      <div key={d} className={`flex flex-col gap-2 ${tednov ? "" : "rounded-xl border border-gray-300 p-3"}`}>
+      <div key={d} className={`flex flex-col gap-2 ${tednov ? "" : "border-t border-gray-300 pt-4"}`}>
         <div className="flex items-center justify-between gap-3">
           <h3 className={`${tednov ? "text-lg" : "text-xl"} font-bold first-letter:uppercase`}>{ime}</h3>
           {!tukaj && (
@@ -54,7 +54,7 @@ export function FiksneNaloge({ fiksne: vse, recepti, tednov }: { tednov?: number
         {tukaj && !odprto.naloga && (
           <ObrazecFiksne key="nova" recepti={recepti} tednov={tednov} dan={d} teden={teden} zapri={() => setOdprto(null)} />
         )}
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col">
           {zaDan(d, teden).map((f) =>
             tukaj && odprto.naloga?.id === f.id ? (
               <li key={f.id}>
@@ -63,7 +63,7 @@ export function FiksneNaloge({ fiksne: vse, recepti, tednov }: { tednov?: number
             ) : (
               <li
                 key={f.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-300 p-4"
+                className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 py-3"
               >
                 <div className="flex min-w-0 flex-col">
                   <span className="flex items-center gap-2 text-xl font-bold">
@@ -98,12 +98,12 @@ export function FiksneNaloge({ fiksne: vse, recepti, tednov }: { tednov?: number
   };
 
   return (
-    <div className={`flex flex-col gap-6 ${tednov ? "" : "lg:grid lg:grid-cols-2 lg:items-start 2xl:grid-cols-3"}`}>
+    <div className={`flex flex-col gap-6 ${tednov ? "" : "lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 2xl:grid-cols-3"}`}>
       {napaka && <p className="lg:col-span-full rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
       {fiksne.length === 0 && <p className="lg:col-span-full text-xl text-gray-600">{tednov ? B.cikel.ni : B.fiksne.ni}</p>}
       {tednov
         ? Array.from({ length: tednov }, (_, i) => (
-            <section key={i} className="flex flex-col gap-4 rounded-xl border border-gray-300 p-4 lg:grid lg:grid-cols-2 lg:items-start 2xl:grid-cols-3"><h2 className="text-xl font-bold lg:col-span-full">{B.cikel.tedenSt(i + 1)}</h2>
+            <section key={i} className="flex flex-col gap-4 border-t-2 border-gray-300 pt-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 2xl:grid-cols-3"><h2 className="text-xl font-bold lg:col-span-full">{B.cikel.tedenSt(i + 1)}</h2>
               {[1, 2, 3, 4, 5, 6, 7].map((d) => dan(d, i + 1))}
             </section>
           ))
@@ -165,7 +165,7 @@ function ObrazecFiksne({
     });
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border-2 border-green-900 p-4">
+    <section className="flex flex-col gap-4 border-y-2 border-green-800 py-4">
       {naloga && (
         <>
           {tednov && (

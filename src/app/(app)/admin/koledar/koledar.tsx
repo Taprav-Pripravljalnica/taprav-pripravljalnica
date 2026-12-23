@@ -13,7 +13,7 @@ import { ZAPIRA, zaprtjaNaDan } from "@/lib/zaprtja";
 import { dodajZaprtjeAkcija, prekliciZaprtjeAkcija, type Rezultat } from "./akcije";
 
 const polje = "h-10 min-w-0 rounded-xl border border-gray-300 bg-white px-3 text-lg";
-const razdelek = "flex flex-col gap-3 rounded-xl border border-gray-300 bg-white p-4";
+const razdelek = "flex flex-col gap-3 border-t border-gray-300 pt-4";
 const dan = (d: string) => new Intl.DateTimeFormat("sl-SI", { timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 const prviVMesecu = (d: string) => `${d.slice(0, 7)}-01`;
 const dniMed = (od: string, do_: string) => Math.round((Date.parse(do_) - Date.parse(od)) / 86_400_000) + 1;
@@ -167,7 +167,7 @@ export function Koledar({ zaprtja, danes }: { zaprtja: Zaprtje[]; danes: string 
             <button type="button" onClick={() => { setMesec(prviVMesecu(z.od)); setOd(z.od); setDo(z.do_); }} className="flex min-w-0 flex-1 flex-col text-left">
               <span className="font-semibold">
                 {dan(z.od)}
-                {z.do_ !== z.od && `–${dan(z.do_)}`} · {B.koledar.dnevi(dniMed(z.od, z.do_))}
+                {z.do_ !== z.od && `–${dan(z.do_)}`}, {B.koledar.dnevi(dniMed(z.od, z.do_))}
               </span>
               <span className="text-base text-gray-600">{[B.koledar.vrste[z.vrsta], z.opis].filter(Boolean).join(": ")}</span>
             </button>

@@ -42,7 +42,7 @@ function Obrazec({ stroj, oprema }: { stroj: Oprema | null; oprema: Oprema[] }) 
         e.preventDefault();
         shrani(v);
       }}
-      className={`flex flex-col gap-2 rounded-xl border border-gray-300 p-3 ${v.aktivna ? "" : "opacity-60"}`}
+      className={`flex flex-col gap-2 border-t border-gray-300 pt-4 ${v.aktivna ? "" : "opacity-60"}`}
     >
       {!stroj && <h2 className="text-xl font-bold">{B.oprema.nov}</h2>}
       <div className="grid gap-2 md:grid-cols-3">
@@ -85,7 +85,7 @@ function Obrazec({ stroj, oprema }: { stroj: Oprema | null; oprema: Oprema[] }) 
       </div>
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
       <SpodnjaVrstica>
-        <button type="submit" disabled={poteka} className={`${gumb} bg-green-800 text-white`}>
+        <button type="submit" disabled={poteka} className={`${gumb} ${stroj ? "bg-gray-200" : "flex-1 bg-green-800 text-white lg:flex-none lg:px-10"}`}>
           {stroj ? B.urnik.shrani : <><Plus size={22} /> {B.urnik.dodaj}</>}
         </button>
         {stroj && (
@@ -101,8 +101,8 @@ function Obrazec({ stroj, oprema }: { stroj: Oprema | null; oprema: Oprema[] }) 
 export function SeznamOpreme({ oprema }: { oprema: Oprema[] }) {
   const B = useB();
   return (
-    <div className="flex flex-col gap-3">
-      {oprema.length === 0 && <p className="text-lg text-gray-600">{B.oprema.prazno}</p>}
+    <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2 lg:items-start">
+      {oprema.length === 0 && <p className="text-lg text-gray-600 lg:col-span-full">{B.oprema.prazno}</p>}
       {oprema.map((o) => (
         <Obrazec key={o.id} stroj={o} oprema={oprema} />
       ))}
