@@ -230,21 +230,25 @@ function ObrazecFiksne({
           </label>
         </>
       ) : vrsta === "obhod" ? null : (
+        <label className="flex flex-col gap-2">
+          <span className="text-xl font-bold">{B.plan.besediloNapis}</span>
+          <input
+            value={besedilo}
+            onChange={(e) => setBesedilo(e.target.value)}
+            placeholder={B.plan.besedilo}
+            className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
+          />
+        </label>
+      )}
+      <label className="flex flex-col gap-2">
+        <span className="text-xl font-bold">{B.plan.opombaNapis}</span>
         <input
-          value={besedilo}
-          onChange={(e) => setBesedilo(e.target.value)}
-          placeholder={B.plan.besedilo}
-          aria-label={B.plan.besedilo}
+          value={opomba}
+          onChange={(e) => setOpomba(e.target.value)}
+          placeholder={B.plan.opomba}
           className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
         />
-      )}
-      <input
-        value={opomba}
-        onChange={(e) => setOpomba(e.target.value)}
-        placeholder={B.plan.opomba}
-        aria-label={B.plan.opomba}
-        className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
-      />
+      </label>
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
       <SpodnjaVrstica>
         <button type="button" onClick={shrani} disabled={poteka} className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}>
