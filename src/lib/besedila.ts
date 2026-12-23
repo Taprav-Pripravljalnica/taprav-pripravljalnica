@@ -74,6 +74,8 @@ export const sl = {
     prevzemi: "Prevzemi",
     moje: "Moje",
     prosto: "Prosto",
+    tvoja: "Tvoja",
+    dnevi: "Dnevi v tednu",
     sprosti: "Sprosti",
     koncano: "Končano",
     zacniRecept: "Začni recept",

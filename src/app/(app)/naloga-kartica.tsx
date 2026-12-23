@@ -161,7 +161,7 @@ export function NalogaKartica({
   );
 }
 
-const znak = "flex h-14 w-14 shrink-0 items-center justify-center rounded-xl disabled:opacity-40";
+const znak = "flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gray-200 text-green-800 disabled:opacity-40 lg:h-11 lg:w-11";
 
 /** ▶ in ✓ ob vsaki odprti nalogi; pritisk se potrdi v oknu, ✓ prosta naloga pa naredi takoj in ponudi »Razveljavi«. */
 export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id: string; vloga: "admin" | "uporabnik" } }) {
@@ -217,16 +217,16 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
 
   return (
     <>
-      <div className="flex shrink-0 gap-2 py-1">
+      <div className="flex shrink-0 gap-2">
         {(play || prevzem || n.nadaljuj) && (
-          <button type="button" aria-label={imePlay} title={imePlay} disabled={poteka} onClick={() => setVprasanje("play")} className={`${znak} bg-green-800 text-white`}>
-            <Play size={24} />
+          <button type="button" aria-label={imePlay} title={imePlay} disabled={poteka} onClick={() => setVprasanje("play")} className={znak}>
+            <Play size={24} fill="currentColor" />
           </button>
         )}
         {/* prazno mesto, da so kljukice poravnane */}
         {narejenoStran ? (
-          <Link href={narejenoStran} aria-label={imeKljukice} title={imeKljukice} className={`${znak} bg-gray-200`}>
-            <Check size={24} />
+          <Link href={narejenoStran} aria-label={imeKljukice} title={imeKljukice} className={znak}>
+            <Check size={26} strokeWidth={2.75} />
           </Link>
         ) : kljukica || koncajTakoj ? (
           <button
@@ -235,12 +235,12 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
             title={imeKljukice}
             disabled={poteka}
             onClick={koncajTakoj ? koncaj : () => setVprasanje("kljukica")}
-            className={`${znak} bg-gray-200`}
+            className={znak}
           >
-            <Check size={24} />
+            <Check size={26} strokeWidth={2.75} />
           </button>
         ) : (
-          (play || prevzem || n.nadaljuj) && <span className="w-14 shrink-0" />
+          (play || prevzem || n.nadaljuj) && <span className="w-14 shrink-0 lg:w-11" />
         )}
       </div>
 
@@ -290,7 +290,7 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
         </Dialog>
       )}
 
-      {napaka && <p className="order-last w-full rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
+      {napaka && <p role="alert" className="order-last w-full rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
     </>
   );
 }

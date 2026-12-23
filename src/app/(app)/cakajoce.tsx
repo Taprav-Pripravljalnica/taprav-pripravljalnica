@@ -33,14 +33,14 @@ export function Cakajoce({ cakajoce, casStreznika }: { cakajoce: Cakajoca[]; cas
           <li key={c.izvedbaId}>
             <Link
               href={`/izvedba/${c.izvedbaId}`}
-              className={`flex min-h-14 items-center gap-4 rounded-xl border-2 p-4 ${
-                poteklo ? "animate-pulse border-red-700 bg-red-600 text-white" : "border-green-500 bg-green-50"
+              className={`flex min-h-14 items-center gap-4 rounded-3xl p-4 lg:px-5 lg:py-2 ${
+                poteklo ? "animate-pulse bg-red-600 text-white" : "bg-green-100"
               }`}
             >
               {poteklo ? <BellRing size={32} /> : <Hourglass size={32} className="text-green-800" />}
-              <span className="flex flex-1 flex-col">
-                <span className="text-xl font-bold">{c.ime}</span>
-                <span className="text-lg">{B.izvedba.cakaSe(c.razlog)}</span>
+              <span className="flex flex-1 flex-col lg:flex-row lg:flex-wrap lg:items-baseline lg:gap-x-4">
+                <span className="text-xl font-bold lg:text-lg">{c.ime}</span>
+                <span className="text-base">{B.izvedba.cakaSe(c.razlog)}</span>
                 <span className="font-mono text-2xl font-bold tabular-nums">
                   {poteklo ? B.izvedba.cakanjeKoncano : formatCas(preostalo)}
                 </span>

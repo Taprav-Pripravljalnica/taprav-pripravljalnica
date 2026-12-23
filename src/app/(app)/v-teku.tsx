@@ -39,31 +39,33 @@ export async function VTeku({ u }: { u: Uporabnik }) {
   const ura = new Intl.DateTimeFormat("sl-SI", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "numeric", timeZone: "Europe/Ljubljana" });
 
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-xl font-bold">{B.plan.vTeku}</h2>
+    <section aria-label={B.plan.vTeku} className="flex flex-col gap-3">
       {cakajoce.length > 0 && <Cakajoce cakajoce={cakajoce} casStreznika={casStreznika} />}
-      <ul className="flex flex-col gap-3">
-        {izvedbe.map((i) => (
-          <li key={i.id}>
-            <Link
-              href={`/izvedba/${i.id}`}
-              className={`flex min-h-14 items-center gap-4 rounded-xl border-2 p-4 ${
-                pozabljene.has(i.id) ? "border-red-600 bg-red-50" : "border-green-800 bg-green-50 active:bg-green-100"
-              }`}
-            >
-              <span className="flex flex-1 flex-col">
-                <span className="text-xl font-bold">{recepti.get(i.receptId) ?? "Recept"}</span>
-                {pozabljene.has(i.id) && <span className="text-lg font-bold text-red-700">{B.plan.seDelas}</span>}
-                <span className="text-gray-700">
-                  {ura.format(i.zacetek)} · {naPremoru.has(i.id) ? B.izvedba.vPavzi : (B.izvedba.status[i.status as keyof typeof B.izvedba.status] ?? i.status)}
-                </span>
-              </span>
-              <span className="text-lg font-bold text-green-900">{B.izvedba.nadaljujIzvedbo}</span>
-              <ChevronRight size={28} />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {izvedbe.map((i, j) => (
+        <Link
+          key={i.id}
+          href={`/izvedba/${i.id}`}
+          className={`flex flex-col gap-3 lg:flex-row lg:items-center lg:rounded-2xl lg:px-5 lg:py-2 ${
+            pozabljene.has(i.id) ? "rounded-3xl bg-red-50 p-4 lg:bg-red-50" : "lg:bg-green-100"
+          }`}
+        >
+          <span className="flex flex-1 flex-col lg:flex-row lg:flex-wrap lg:items-baseline lg:gap-x-4">
+            <span className="text-base text-gray-600 lg:order-2">
+              {B.plan.vTeku}: {naPremoru.has(i.id) ? B.izvedba.vPavzi.toLowerCase() : (B.izvedba.status[i.status as keyof typeof B.izvedba.status] ?? i.status)}, {ura.format(i.zacetek)}
+            </span>
+            <span className="text-xl font-bold lg:text-lg">{recepti.get(i.receptId) ?? "Recept"}</span>
+            {pozabljene.has(i.id) && <span className="text-lg font-bold text-red-700 lg:order-3">{B.plan.seDelas}</span>}
+          </span>
+          {/* en poln gumb na zaslon: prvi odprti recept */}
+          <span
+            className={`flex min-h-16 items-center justify-center gap-2 rounded-xl px-5 text-xl font-bold lg:min-h-11 lg:border-2 lg:border-green-800 lg:bg-white lg:text-lg lg:text-green-900 ${
+              j === 0 ? "bg-green-800 text-white" : "border-2 border-green-800 text-green-900"
+            }`}
+          >
+            {B.izvedba.nadaljujIzvedbo} <ChevronRight size={26} aria-hidden />
+          </span>
+        </Link>
+      ))}
     </section>
   );
 }

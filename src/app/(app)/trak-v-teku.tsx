@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { BellRing, Hourglass, Play } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { formatCas } from "@/lib/izvedba";
@@ -24,7 +25,9 @@ export function TrakVTeku({
 }) {
   const B = useB();
   const zdaj = useZdaj(casStreznika);
-  if (!delo.length && !cakajoce.length) return null;
+  const pot = usePathname();
+  // na planu je na vrhu »V teku« z gumbom »Nadaljuj«
+  if (pot === "/" || (!delo.length && !cakajoce.length)) return null;
 
   return (
     <>

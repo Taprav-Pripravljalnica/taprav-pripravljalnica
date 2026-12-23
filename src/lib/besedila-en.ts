@@ -70,6 +70,8 @@ export const en: DelniPrevod = {
     prevzemi: "Take",
     moje: "Mine",
     prosto: "Free",
+    tvoja: "Yours",
+    dnevi: "Days of the week",
     sprosti: "Release",
     koncano: "Done",
     zacniRecept: "Start recipe",
