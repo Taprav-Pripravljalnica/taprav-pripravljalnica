@@ -256,7 +256,7 @@ Sestavine v kosih (sprememba baze), označen predlagan batch. (Čiščenje kot p
 
 ## Prenova videza (23. 12. 2026, veja `prenova-videza`)
 
-> Smer izbrana (A »tehtalni list« + vrstica dni iz B). Pravila: `DESIGN.md`. En zaslon naenkrat: naredi → preveri → commit → Jaka pogleda. Na `main` samo po Jakovem OK.
+> Smer izbrana (A »tehtalni list« + vrstica dni iz B). Pravila: `DESIGN.md`. En zaslon naenkrat: naredi → preveri → commit → objava na `main` (objavi vodilni pogovor po preizkusih, Jaka 23. 12.) → Jaka pogleda.
 
 **Namen:** aplikacija je berljiva z razdalje, enotna in ne deluje amatersko. **Meja:** samo videz in razporeditev; baza, pravice, izračuni in potek dela ostanejo. Brez nove knjižnice.
 
@@ -265,10 +265,10 @@ Sestavine v kosih (sprememba baze), označen predlagan batch. (Čiščenje kot p
 - [x] **V3. Plan dela** (23. 12. 2026): telefon z vrstico dni, računalnik z delovnimi dnevi, »Nadaljuj« na vrhu.
 - [x] **V4. Recepti in prijava** (23. 12. 2026): seznam, pregled recepta, okna za urejanje, tipkovnica za PIN.
 - [x] **Objava 1** (Jakov OK, 23. 12. 2026): V1–V4 skupaj, da v živo ni pol starega in pol novega videza.
-- [x] **V5. Odpisi, obhod, inventura, izplen** (23. 12. 2026). Na `main` z »Objava 2«.
+- [x] **V5. Odpisi, obhod, inventura, izplen** (23. 12. 2026). Na `main` skupaj z V6.
 - [ ] **V6. Naslednji teden:** osnutek, seznam surovin, nova naloga.
 - [ ] **V7. Admin.**
-- [ ] **Objava 2** (po Jakovem OK).
+- [ ] **Objave sproti:** po vsakem koraku na `main`; V5 gre v živo skupaj z V6.
 
 Skriti zasloni (Izdaja, Rezultati, Ceniki, Promet, Uvoz) dobijo samo temelj iz V1.
 
