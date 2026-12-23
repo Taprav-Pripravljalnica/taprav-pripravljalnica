@@ -79,14 +79,14 @@ function Vrstica({ n, rocaj }: { n: NalogaVTednu; rocaj?: React.ReactNode }) {
     <div className="flex flex-wrap items-start border-t border-gray-200">
       {rocaj}
       {n.podrobnosti ? (
-        <button type="button" aria-expanded={odprta} onClick={() => setOdprta(!odprta)} className={`${glava} min-w-[9rem] flex-1 cursor-pointer text-left xl:min-w-0`}>
+        <button type="button" aria-expanded={odprta} onClick={() => setOdprta(!odprta)} className={`${glava} min-w-[9rem] flex-1 cursor-pointer text-left xl:min-w-0 xl:basis-1/2`}>
           <ChevronRight size={20} className={`shrink-0 text-gray-500 xl:hidden ${odprta ? "rotate-90" : ""}`} />
           {besedilo}
         </button>
       ) : (
-        <div className={`${glava} min-w-[9rem] flex-1 pl-7 xl:min-w-0 xl:pl-0`}>{besedilo}</div>
+        <div className={`${glava} min-w-[9rem] flex-1 pl-7 xl:min-w-0 xl:basis-1/2 xl:pl-0`}>{besedilo}</div>
       )}
-      {/* ozek stolpec: ▶ in ✓ v svoji vrstici desno, besedilo ostane v eni liniji z ročajem */}
+      {/* ozek stolpec: ▶ in ✓ v svoji vrstici desno (osnova besedila ne sme biti 0, sicer ga prekrijeta), besedilo ostane v eni liniji z ročajem */}
       <div className="ml-auto flex xl:w-full xl:justify-end">{n.gumbi}</div>
       {n.podrobnosti && odprta && <div className="order-last w-full pb-3">{n.podrobnosti}</div>}
     </div>
