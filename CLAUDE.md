@@ -30,7 +30,8 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 - **Manjši popravek**: glavni pogovor je Sonnet, medium (`.claude/settings.json`). Če se zatakne (isti preizkus ali napaka dvakrat ne uspe), to pove Jaku in predlaga nov pogovor z Opusom.
 - Če teče Sonnet, naloga pa je večja, to povej Jaku, preden začneš (model pogovora izbere on).
 - Nova tema = nov pogovor: Claude ga zažene sam, z modelom po pravilih zgoraj (manjši popravek Sonnet medium, večja naloga Opus).
-- **Brez pomočnikov**: ne zaganjaj podagentov (`izvajalec`, Agent z drugim modelom), razen če Jaka to izrecno zahteva. Samo zagon pomočnika stane približno 100.000 žetonov (meritev 21. 12. 2026), vse delo opravi glavni pogovor sam.
+- **Brez pomočnikov**: ne zaganjaj podagentov (`izvajalec`, Agent z drugim modelom), razen če Jaka to izrecno zahteva. Samo zagon pomočnika stane približno 100.000 žetonov (meritev 21. 12. 2026).
+- **Glavni pogovor je vodja** (23. 12. 2026): delo preda novi seji z najcenejšim modelom, ki ga še zanesljivo opravi; sam napiše nalogo, preveri rezultat in poroča. Drobnosti (vprašanje, vrstica v dokumentih) naredi sam, ker bi nova seja stala več.
 
 ## Kaj sproti beležiš
 
@@ -211,6 +212,7 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 22. 12. 2026 | »Razveljavi« namesto okna pri ✓: počakamo teden uporabe v kuhinji. Če ljudje okno »Da/Ne« potrjujejo brez branja, se zamenja. (zamenjano, 22. 12. 2026) |
 | 22. 12. 2026 | »Razveljavi« zdaj (Jaka): ✓ pri prosti nalogi se naredi takoj, trak »Končano · Razveljavi« 8 s; kdor je končal, sme razveljaviti 60 s, admin vedno. ▶ in izdaja ostaneta z oknom »Da/Ne«. Zamenja okno pri ✓ (16. 12.) in dopolni »končano razveljavi samo admin« (13. 12.) za teh 60 s; »Razveljavi« v kartici (iz plana) ostane samo admin. |
 | 23. 12. 2026 | Čiščenje: pavšal nadomesti čas pospravljanja v receptih (ne prišteje se mu); pri skupini receptov velja enkrat na skupino. Dopolni odločitev z 22. 12. |
+| 23. 12. 2026 | Delo vedno opravijo nove seje z najprimernejšim modelom, pazi se na stroške; glavni pogovor je njihov vodja. Dopolni odločitev z 22. 12. |
 | 23. 12. 2026 | Recept čez več dni (falafel: namakanje, masa in peka, pakiranje): pri koraku samo kljukica »Po tem koraku se nadaljuje naslednji dan«, brez drugih pogojev; vikend je lahko vmes. Naslednji dan lahko nadaljuje kdorkoli. Naj ostane enostavno. |
 | 23. 12. 2026 | Pregled dizajna (Jaka: »stvari niso v linijah«, »delaj vse avtomatsko, za vse imaš OK«): poravnava in enotnost po `DESIGN.md`, pravila dopolnjena tam; videz (barve, pisava) ostane po Oddu. (zamenjano, 23. 12. 2026) |
 | 23. 12. 2026 | Prenova videza po načinu Receptuarja, smer »tehtalni list« (A) z vrstico dni iz smeri B; izbiro je Jaka prepustil Claudu. Zamenja videz po Oddu (13. 12.). Belo, Atkinson Hyperlegible, najmanj 16 px povsod (tudi računalnik), turkizna ostane, opečnata samo v ikoni. Brez spremembe baze in brez nove knjižnice. Pravila v `DESIGN.md`, koraki v `PLAN.md`. |
