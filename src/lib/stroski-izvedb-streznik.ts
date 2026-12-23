@@ -12,7 +12,7 @@ import { izracunajDejanskiStrosek, izracunajStrosek, type Strosek } from "@/lib/
 // Posnetek se ne spreminja, če se cene pozneje spremenijo. Ponoven izračun (npr. ko dodaš
 // manjkajočo ceno z datumom izvedbe) doda nov zapis, stari ostanejo.
 
-type Postavke = { urnaPostavkaEur: number; rezijaPct: number; embalazaPavsalEur?: number };
+type Postavke = { urnaPostavkaEur: number; rezijaPct: number; embalazaPavsalEur?: number; ciscenjeMin?: number };
 
 export interface StrosekIzvedbe {
   planiran: Strosek;
@@ -33,7 +33,8 @@ export async function posnemiStrosekIzvedbe(izvedbaId: string, izracunalId: stri
   // Zapisani pomočniki: resnični čas vodje + njihove minute. Starejše izvedbe: »najmanj oseb« iz recepta.
   const pomocniki = stanje.zakljucek?.pomocniki;
   const casi = casiPoFazah(stanje, konec, recept.koraki, !pomocniki);
-  const trajanjeMin = casi.skupaj / 60_000;
+  // Izmerjeno pospravljanje ne šteje: čiščenje je pavšal (prišteje se spodaj, enkrat na nalogo).
+  const trajanjeMin = (casi.skupaj - casi.pospravljanje) / 60_000;
   const merjenoMin = (pomocniki ?? []).reduce((v, x) => v + Math.min(x.min ?? trajanjeMin, trajanjeMin), trajanjeMin);
 
   // Cene, ki so veljale na dan zaključka (najnovejša z datumom do tega dne)
@@ -43,17 +44,18 @@ export async function posnemiStrosekIzvedbe(izvedbaId: string, izracunalId: stri
     if (c.veljaOd <= dan && !cene.has(c.surovinaId)) cene.set(c.surovinaId, c.cenaNaEnoto); // najnovejše najprej
   }
   const imenaSurovin = new Map((await p.seznamSurovin()).map((s) => [s.id, { ime: s.ime, enota: s.enota }]));
-  // Urna postavka, režija in pavšal ostanejo iz prvega posnetka (starejši pavšala nimajo): ponoven izračun ne jemlje današnjih.
+  // Urna postavka, režija in pavšala ostanejo iz prvega posnetka (starejši pavšala nimajo): ponoven izračun ne jemlje današnjih.
   const prej = (await p.posnetkiStroskov([izvedbaId]))[izvedbaId]?.strosek as { postavke?: Postavke } | undefined;
   const nastavitve = { ...(await p.nastavitve()), ...(prej?.postavke && { embalazaPavsalEur: 0, ...prej.postavke }) };
-  const postavke: Postavke = { urnaPostavkaEur: nastavitve.urnaPostavkaEur, rezijaPct: nastavitve.rezijaPct, embalazaPavsalEur: nastavitve.embalazaPavsalEur };
+  const ciscenjeMin = nastavitve.ciscenjeMin ?? 5;
+  const postavke: Postavke = { urnaPostavkaEur: nastavitve.urnaPostavkaEur, rezijaPct: nastavitve.rezijaPct, embalazaPavsalEur: nastavitve.embalazaPavsalEur, ciscenjeMin };
   const pr = preracunaj(recept, izvedba.narocilo);
 
-  const std = standardIzvedbe(recept, izvedba.narocilo, await p.seznamOpreme());
+  const std = standardIzvedbe(recept, izvedba.narocilo, await p.seznamOpreme(), ciscenjeMin);
   const planiran = izracunajStrosek({ recept, preracun: pr, cene, nastavitve, imenaSurovin, delovniMin: std.osebaMin, brezCasa: std.brezCasa });
   // Brez aplikacije ali po pozabljenem »Končaj« ni uporabnega časa: tudi dejanski strošek dela je po standardu.
   const brezAplikacije = !!(stanje.zakljucek?.brezAplikacije || stanje.zakljucek?.casNeStej);
-  const delovniMin = brezAplikacije ? std.osebaMin : merjenoMin;
+  const delovniMin = brezAplikacije ? std.osebaMin : merjenoMin + ciscenjeMin;
   const dejanski = izracunajDejanskiStrosek({
     recept,
     preracun: pr,

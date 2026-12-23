@@ -233,7 +233,7 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
                       {min(v.casi.priprava)} / {min(v.casi.delo)} / {min(v.casi.pospravljanje)}
                     </td>
                     <td className="p-2 text-right font-mono font-bold tabular-nums">
-                      {min(v.casi.skupaj)}
+                      {min(v.casMs)}
                       {v.predolg && <span className="block font-sans text-sm text-red-700">{B.rezultati.predolg}</span>}
                     </td>
                     <td className="p-2 text-right font-mono tabular-nums">
@@ -269,7 +269,7 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
                 </div>
                 {admin && <span className="text-lg">{v.oseba}</span>}
                 <span className="text-lg">
-                  {B.rezultati.cas}: <b className="font-mono">{min(v.casi.skupaj)}</b>
+                  {B.rezultati.cas}: <b className="font-mono">{min(v.casMs)}</b>
                   {v.predolg && <span className="text-base font-semibold text-red-700"> ({B.rezultati.predolg})</span>}
                   {v.stdMs ? ` / ${v.ocena.length ? "≈ " : ""}${min(v.stdMs)} · ` : " "}
                   {v.ocena.length ? <span className="text-base text-amber-900">{B.standard.ocena(v.ocena)}</span> : odstopanje(v.odstopanjePct)}

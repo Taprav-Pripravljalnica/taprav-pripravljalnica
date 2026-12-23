@@ -33,16 +33,17 @@ const izvedba = (id: string, oseba: string, delo: number, izplenPct: number, odp
   odpisG,
   odpisKos: 0,
 });
-const STD: ReceptVsebina = { ...SMETANOVA_OMAKA, koraki: [] }; // časi 5 / 28 / 7 iz recepta
+const STD: ReceptVsebina = { ...SMETANOVA_OMAKA, koraki: [] }; // časi 5 / 28 / 7 iz recepta; pospravljanje (7) se ne primerja
 
 describe("rezultati", () => {
-  it("čas po fazah proti standardu (čakanje ni delo)", () => {
+  it("čas po fazah proti standardu (čakanje ni delo, čiščenje se ne primerja)", () => {
     const v = vrsticaRezultata(izvedba("a", "Ana", 33, 98.7, 120), STD);
     expect(v.casi.priprava).toBe(5 * MIN);
     expect(v.casi.delo).toBe(28 * MIN); // 33 - 5 min čakanja
     expect(v.casi.cakanje).toBe(5 * MIN);
     expect(v.casi.skupaj).toBe(40 * MIN);
-    expect(v.stdMs).toBe(40 * MIN);
+    expect(v.casMs).toBe(33 * MIN); // brez pospravljanja (7)
+    expect(v.stdMs).toBe(33 * MIN);
     expect(v.odstopanjePct).toBe(0);
     expect(v.odpisG).toBe(120);
   });
@@ -53,14 +54,14 @@ describe("rezultati", () => {
 
   it("povprečja po receptu in osebi ter za vse", () => {
     const vrstice = [
-      vrsticaRezultata(izvedba("a", "Ana", 33, 98, 100), STD), // 40 min
-      vrsticaRezultata(izvedba("b", "Ana", 41, 96), STD), // 48 min
-      vrsticaRezultata(izvedba("c", "Marko", 29, 100), STD), // 36 min
+      vrsticaRezultata(izvedba("a", "Ana", 33, 98, 100), STD), // priprava + delo 33 min
+      vrsticaRezultata(izvedba("b", "Ana", 41, 96), STD), // 41 min
+      vrsticaRezultata(izvedba("c", "Marko", 29, 100), STD), // 29 min
     ];
     expect(povprecja(vrstice)).toEqual([
-      { receptId: "r1", recept: "Smetanova omaka", oseba: "Vsi", stevilo: 3, casMs: 41.333 * MIN + 20, stdMs: 40 * MIN, stdStevilo: 3, izplenPct: 98, odpisG: 100 },
-      { receptId: "r1", recept: "Smetanova omaka", oseba: "Ana", stevilo: 2, casMs: 44 * MIN, stdMs: 40 * MIN, stdStevilo: 2, izplenPct: 97, odpisG: 100 },
-      { receptId: "r1", recept: "Smetanova omaka", oseba: "Marko", stevilo: 1, casMs: 36 * MIN, stdMs: 40 * MIN, stdStevilo: 1, izplenPct: 100, odpisG: 0 },
+      { receptId: "r1", recept: "Smetanova omaka", oseba: "Vsi", stevilo: 3, casMs: 34.333 * MIN + 20, stdMs: 33 * MIN, stdStevilo: 3, izplenPct: 98, odpisG: 100 },
+      { receptId: "r1", recept: "Smetanova omaka", oseba: "Ana", stevilo: 2, casMs: 37 * MIN, stdMs: 33 * MIN, stdStevilo: 2, izplenPct: 97, odpisG: 100 },
+      { receptId: "r1", recept: "Smetanova omaka", oseba: "Marko", stevilo: 1, casMs: 29 * MIN, stdMs: 33 * MIN, stdStevilo: 1, izplenPct: 100, odpisG: 0 },
     ]);
   });
 });

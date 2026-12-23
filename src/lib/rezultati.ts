@@ -15,7 +15,8 @@ export interface VrsticaRezultata {
   faktor: number;
   planiranoKg: number;
   casi: CasiPoFazah; // ms
-  stdMs: number | null; // standard za to količino (skupaj)
+  casMs: number; // priprava + delo (brez čiščenja): to se primerja s standardom
+  stdMs: number | null; // standard za to količino (priprava + delo)
   /** Čas čisto izven običajnega (oseba je potrdila, da je res toliko trajalo). */
   predolg: boolean;
   /** Zakaj je standard samo ocena; prazno = ni ocena. */
@@ -45,6 +46,7 @@ export function vrsticaRezultata(
   const std = recept && standardIzvedbe(recept, i.narocilo, oprema);
   const stdMs = std?.skupaj ? std.skupaj * 60_000 : null;
   const ocena = stdMs && std!.ocena.length ? std!.manjka : [];
+  const casMs = casi.priprava + casi.delo;
   return {
     id: i.id,
     konec: i.konec ?? i.zacetek,
@@ -55,10 +57,11 @@ export function vrsticaRezultata(
     faktor: i.faktor,
     planiranoKg: i.planiranoG / 1000,
     casi,
+    casMs,
     stdMs,
     predolg: predolgCas(casi.skupaj, stdMs && stdMs / 60_000),
     ocena,
-    odstopanjePct: stdMs && !ocena.length ? Math.round(((casi.skupaj - stdMs) / stdMs) * 1000) / 10 : null,
+    odstopanjePct: stdMs && !ocena.length ? Math.round(((casMs - stdMs) / stdMs) * 1000) / 10 : null,
     izplenG: i.izplenG,
     izplenPct: i.izplenPct,
     odpisG: r.odpisG,
@@ -72,7 +75,7 @@ export interface Povprecje {
   recept: string;
   oseba: string; // ime ali »Vsi«
   stevilo: number;
-  casMs: number; // povprečen čas dela
+  casMs: number; // povprečen čas dela (priprava + delo)
   stdMs: number | null; // povprečje brez ocen
   /** Koliko izvedb ima potrjen standard (ne ocene). */
   stdStevilo: number;
@@ -99,7 +102,7 @@ export function povprecja(vrstice: VrsticaRezultata[], vsi = "Vsi"): Povprecje[]
         recept: s[0].recept,
         oseba: kljuc.endsWith("|*") ? vsi : s[0].oseba,
         stevilo: s.length,
-        casMs: Math.round(povp(s.map((x) => x.casi.skupaj))!),
+        casMs: Math.round(povp(s.map((x) => x.casMs))!),
         stdMs: standardi.length ? Math.round(povp(standardi)!) : null,
         stdStevilo: standardi.length,
         izplenPct: izpleni.length ? Math.round(povp(izpleni)! * 10) / 10 : null,

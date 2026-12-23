@@ -55,13 +55,13 @@ async function okolje(od: string, ned: string, receptIds: Iterable<string> = [])
   ]);
   const osebe = (n: PlanNaloga) => (n.prevzelId ? [n.prevzelId] : n.vlogaId ? kdoLahko(n.vlogaId, n.datum, s) : []);
   const deli = zDeli(recepti);
+  const { maxUrNaDan = 6, delovniDnevi = [1, 2, 3, 4, 5], ciscenjeMin = 5 } = nastavitve;
   const opravilo = (n: PlanNaloga): Opravilo => {
     const r = n.receptId ? deli.get(n.receptId) : undefined;
-    return { datum: n.datum, min: r ? minuteNaloge(r, n.narocilo, oprema) : 0, osebe: osebe(n) };
+    return { datum: n.datum, min: r ? minuteNaloge(r, n.narocilo, oprema, ciscenjeMin) : 0, osebe: osebe(n) };
   };
-  const { maxUrNaDan = 6, delovniDnevi = [1, 2, 3, 4, 5] } = nastavitve;
   const kosi = vse.flatMap((n) => poDnevih(n, deli, delovniDnevi, zaprti)).filter((n) => n.datum >= od && n.datum <= ned);
-  return { p, naloge, kosi, polni: recepti, recepti: deli, delovniDnevi, zaprti, s, opravilo, oprema, maxMin: maxUrNaDan * 60 };
+  return { p, naloge, kosi, polni: recepti, recepti: deli, delovniDnevi, zaprti, s, opravilo, oprema, maxMin: maxUrNaDan * 60, ciscenjeMin };
 }
 
 type NovaNaloga = ZaRazporeditev & { opomba: string | null; razlog: RazlogOsnutka; izOkna?: boolean };
@@ -135,6 +135,7 @@ function razporediNove<T extends ZaRazporeditev>(novi: readonly T[], o: Awaited<
     obstojece: obstojece.map(o.opravilo),
     obstojeceNaloge: obstojece,
     maxMin: o.maxMin,
+    ciscenjeMin: o.ciscenjeMin,
     delovniDnevi: o.delovniDnevi,
     zaprti: o.zaprti,
     kandidati: (id, datum) => kdoLahko(o.recepti.get(id)?.lastnikVlogaId, datum, o.s),
@@ -409,7 +410,7 @@ export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: R
   const oseba = new Map(o.s.uporabniki.map((x) => [x.id, x.ime]));
   const noviKosi = nove.flatMap((n) => poDnevih(n, o.recepti, o.delovniDnevi, o.zaprti));
   // ure po osebah in zasedenost strojev za dani nabor novih nalog
-  // minute po kosih (obstoječi, nato novi) z upoštevanim časom skupine (priprava in pospravljanje samo enkrat)
+  // minute po kosih (obstoječi, nato novi) z upoštevanim časom skupine (priprava in čiščenje samo enkrat)
   const skupine = new Map(povzetki.flatMap((r) => { const k = kljucSkupine(r.skupina); return k ? [[r.id, k] as const] : []; }));
   const izracun = (kosi: typeof noviKosi) => {
     const vsi = [
@@ -419,7 +420,7 @@ export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: R
         return { datum: n.datum, osebaId: n.osebaId, receptId: n.receptId, narocilo: n.narocilo, osebe: n.osebaId ? [n.osebaId] : vloga ? kdoLahko(vloga, n.datum, o.s) : [] };
       }),
     ];
-    const min = minuteSkupin(vsi, o.recepti, skupine, o.oprema);
+    const min = minuteSkupin(vsi, o.recepti, skupine, o.oprema, o.ciscenjeMin);
     return {
       min,
       ure: obremenitev(vsi.map((k, i) => ({ datum: k.datum, min: min[i], osebe: k.osebe }))),

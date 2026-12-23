@@ -219,14 +219,15 @@ describe("skupine receptov", () => {
     expect(dvakrat.filter((n) => n.receptId === "b").map((n) => n.datum)).toEqual(["2031-03-03"]);
   });
 
-  it("čas skupine: priprava samo na prvem, pospravljanje samo na zadnjem kosu; druga oseba ali brez skupine nespremenjeno", () => {
+  it("čas skupine: priprava samo na prvem, čiščenje (pavšal) samo na zadnjem kosu; pospravljanje recepta ne šteje; druga oseba ali brez skupine nespremenjeno", () => {
     const r = (priprava: number, delo: number, pospravljanje: number) =>
       ({ ...recept(), stdCasPripravaMin: priprava, stdCasDeloMin: delo, stdCasPospravljanjeMin: pospravljanje }) as ReceptVsebina;
     const recepti = new Map([["a", r(10, 60, 20)], ["b", r(30, 40, 5)], ["c", r(5, 5, 5)]]);
     const skupine = new Map([["a", "s"], ["b", "s"]]);
     const k = (receptId: string, osebaId: string | null, datum = "2031-03-03") => ({ datum, osebaId, receptId, narocilo: null });
-    expect(minuteSkupin([k("a", "ana"), k("b", "ana"), k("c", "ana")], recepti, skupine)).toEqual([90, 60, 15]); // 60 + 40 + 30 + 20 = 150
-    expect(minuteSkupin([k("a", "ana"), k("b", "bor")], recepti, skupine)).toEqual([90, 75]);
-    expect(minuteSkupin([k("a", "ana"), k("b", "ana", "2031-03-04")], recepti, skupine)).toEqual([90, 75]);
+    // vsak recept: priprava + delo + čiščenje 5 (pospravljanje iz recepta ne šteje): a 75, b 75, c 15
+    expect(minuteSkupin([k("a", "ana"), k("b", "ana"), k("c", "ana")], recepti, skupine, [], 5)).toEqual([90, 45, 15]); // 60 + 40 + 30 + 5 = 135
+    expect(minuteSkupin([k("a", "ana"), k("b", "bor")], recepti, skupine, [], 5)).toEqual([75, 75]);
+    expect(minuteSkupin([k("a", "ana"), k("b", "ana", "2031-03-04")], recepti, skupine, [], 5)).toEqual([75, 75]);
   });
 });

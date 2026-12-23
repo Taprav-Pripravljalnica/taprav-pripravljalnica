@@ -57,7 +57,7 @@ export function stroskiNaEnoto(
   oprema: readonly Oprema[] = [],
 ): StrosekEnote[] {
   const p = preracunaj(recept, { nacin: "sarze", sarze: 1, kosi: {} });
-  const std = standardIzvedbe(recept, null, oprema);
+  const std = standardIzvedbe(recept, null, oprema, nastavitve.ciscenjeMin ?? 5);
   const s = izracunajStrosek({ recept, preracun: p, cene, nastavitve, imenaSurovin, delovniMin: std.osebaMin, brezCasa: std.brezCasa });
   return s.naEnoto.map((e) => ({ kljuc: e.kljuc, naKos: e.naKos, nepopoln: s.nepopoln, manjka: s.manjka }));
 }

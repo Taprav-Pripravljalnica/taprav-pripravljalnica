@@ -177,10 +177,12 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
               </tr>
             </thead>
             <tbody>
-              {(["priprava", "delo", "pospravljanje"] as const).map((fz) => (
+              {(["priprava", "delo"] as const).map((fz) => (
                 <VrsticaCasa key={fz} ime={B.recepti.faze[fz]} tvoj={casi[fz]} stdMin={std.faze[fz]} ocena={std.ocena.includes(fz)} />
               ))}
-              <VrsticaCasa ime={B.izvedba.skupaj} tvoj={casi.skupaj} stdMin={std.skupaj} ocena={std.ocena.length > 0} krepko />
+              <VrsticaCasa ime={B.izvedba.skupaj} tvoj={casi.priprava + casi.delo} stdMin={std.skupaj} ocena={std.ocena.length > 0} krepko />
+              {/* čiščenje je pavšal: izmerjeni čas se samo pokaže, brez primerjave */}
+              {casi.pospravljanje > 0 && <VrsticaCasa ime={B.recepti.faze.pospravljanje} tvoj={casi.pospravljanje} stdMin={null} ocena={false} />}
             </tbody>
           </table>
           {std.ocena.length > 0 && <p className="mt-2 text-lg text-amber-900">≈ {B.standard.ocena(std.manjka)}</p>}

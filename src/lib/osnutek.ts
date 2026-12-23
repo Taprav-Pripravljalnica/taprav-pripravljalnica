@@ -5,9 +5,9 @@ import { zasedenost, type NalogaZaOpremo } from "./oprema";
 import { standardIzvedbe } from "./standard";
 import type { Faza, NarociloKolicine, Oprema, ReceptVsebina } from "./podatki/tipi";
 
-/** Minute dela oseb (osebo-minute) po skupnem standardu. */
-export function minuteNaloge(r: ReceptVsebina, narocilo: NarociloKolicine | null, oprema: readonly Oprema[] = []): number {
-  return standardIzvedbe(r, narocilo, oprema).osebaMin;
+/** Minute dela oseb (osebo-minute) po skupnem standardu, s pavšalom za čiščenje. */
+export function minuteNaloge(r: ReceptVsebina, narocilo: NarociloKolicine | null, oprema: readonly Oprema[] = [], ciscenjeMin = 0): number {
+  return standardIzvedbe(r, narocilo, oprema, ciscenjeMin).osebaMin;
 }
 
 /**
@@ -125,6 +125,7 @@ export interface Okolje {
   obstojece: readonly Opravilo[];
   obstojeceNaloge: readonly NalogaZaOpremo[];
   maxMin: number;
+  ciscenjeMin?: number; // pavšal za čiščenje na nalogo z receptom
   delovniDnevi?: readonly number[]; // brez = pon–pet
   zaprti?: ReadonlySet<string>; // zaprti dnevi iz koledarja
   /** Kdo lahko ta dan dela nalogo tega recepta. */
@@ -155,7 +156,7 @@ export function razporedi<T extends ZaRazporeditev>(novi: readonly T[], o: Okolj
     const strojiProsti = (datum: string, dodatni: NalogaZaOpremo[]) =>
       !zasedenost([...naloge.filter((x) => x.datum === datum), ...dodatni.filter((k) => k.datum === datum)], recepti, o.oprema)
         .some((z) => stroji.has(z.opremaId) && z.minute > z.naVoljoMin);
-    const minute = (k: NalogaZaOpremo) => minuteNaloge(recepti.get(k.receptId!)!, k.narocilo, o.oprema);
+    const minute = (k: NalogaZaOpremo) => minuteNaloge(recepti.get(k.receptId!)!, k.narocilo, o.oprema, o.ciscenjeMin);
     const zdaj = obremenitev(opravila);
     const moznosti = dnevi.flatMap((datum) => {
       const deli = kosi(datum);
@@ -264,7 +265,7 @@ export interface KosZaCas {
 
 /**
  * Minute dela (osebo-minute) po kosih; kosi istega dne, iste osebe in iste skupine so skupina:
- * priprava (najdaljša) šteje samo na prvem kosu, pospravljanje (najdaljše) samo na zadnjem, vmes samo delo.
+ * priprava (najdaljša) šteje samo na prvem kosu, čiščenje (pavšal) samo na zadnjem, vmes samo delo.
  * Dvodnevni deli ("id#1") in recepti brez skupine ostanejo nespremenjeni.
  */
 export function minuteSkupin(
@@ -272,10 +273,11 @@ export function minuteSkupin(
   recepti: ReadonlyMap<string, ReceptVsebina>,
   skupine: ReadonlyMap<string, string>,
   oprema: readonly Oprema[] = [],
+  ciscenjeMin = 0,
 ): number[] {
   const st = kosi.map((k) => {
     const r = k.receptId ? recepti.get(k.receptId) : undefined;
-    return r ? standardIzvedbe(r, k.narocilo, oprema) : null;
+    return r ? standardIzvedbe(r, k.narocilo, oprema, ciscenjeMin) : null;
   });
   const min = st.map((s) => s?.osebaMin ?? 0);
   const poSkupinah = new Map<string, number[]>();

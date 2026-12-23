@@ -35,10 +35,10 @@ describe("strošek izdelka", () => {
     // 1 šarža = 1000 g: 2 vrečki KT? ne: 1 vrečka (ostanek ne gre v omačnice, ker je ostanek zadnja embalaža = omačnica)
     const p = preracunaj(recept, { nacin: "sarze", sarze: 1, kosi: { vrecka: 1 } });
     expect(p.embalaza.map((e) => e.kosi)).toEqual([1, 0]);
-    const s = izracunajStrosek({ recept, preracun: p, cene, nastavitve, imenaSurovin: imena, delovniMin: standardIzvedbe(recept, null).osebaMin });
+    const s = izracunajStrosek({ recept, preracun: p, cene, nastavitve, imenaSurovin: imena, delovniMin: standardIzvedbe(recept, null, [], 10).osebaMin });
     expect(s.surovine).toBeCloseTo(600 * 0.01 + 400 * 0.02, 4); // 14
     expect(s.embalaza).toBeCloseTo(0.1 + 0.05, 4); // vrečka + nalepka
-    expect(s.delo).toBeCloseTo((60 / 60) * 12, 4); // 12
+    expect(s.delo).toBeCloseTo((60 / 60) * 12, 4); // priprava 10 + delo 40 + čiščenje (pavšal) 10 = 60 min → 12 €
     expect(s.rezija).toBeCloseTo((14 + 0.15 + 12) * 0.1, 4);
     expect(s.skupaj).toBeCloseTo(26.15 + 2.615, 3);
     expect(s.naKg).toBeCloseTo(s.skupaj, 3); // 1 kg

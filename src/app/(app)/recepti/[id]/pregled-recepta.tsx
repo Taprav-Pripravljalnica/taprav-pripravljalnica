@@ -34,7 +34,7 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
   const [narocilo, setNarocilo] = useState<Narocilo>(() => privzetoNarocilo(r));
   const p = useMemo(() => preracunaj(r, narocilo), [r, narocilo]);
   const koraki = aktivniKoraki(r, p);
-  const std = useMemo(() => standardIzvedbe(r, narocilo, strosek?.oprema), [r, narocilo, strosek]);
+  const std = useMemo(() => standardIzvedbe(r, narocilo, strosek?.oprema, strosek?.nastavitve.ciscenjeMin), [r, narocilo, strosek]);
   const s = useMemo(
     () =>
       strosek &&

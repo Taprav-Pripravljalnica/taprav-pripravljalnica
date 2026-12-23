@@ -31,7 +31,7 @@ it("uporabnik vidi samo svoje rezultate, admin vse; privzeto zadnjih 30 dni", as
   expect(f.od < f.do).toBe(true);
   const zaAno = await rezultati(ana, { ...f, oseba: marko.id });
   expect(zaAno.vrstice.map((v) => v.oseba)).toEqual(["Ana"]);
-  expect(zaAno.vrstice[0].stdMs).toBe(40 * 60_000);
+  expect(zaAno.vrstice[0].stdMs).toBe(33 * 60_000); // priprava 5 + delo 28; pospravljanje (7) se ne primerja
 
   const zaAdmina = await rezultati(jaka, f);
   expect(zaAdmina.vrstice.map((v) => v.oseba).sort()).toEqual(["Ana", "Marko"]);

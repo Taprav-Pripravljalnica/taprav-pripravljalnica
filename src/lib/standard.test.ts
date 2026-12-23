@@ -43,6 +43,14 @@ describe("standard za količino", () => {
     expect(standardIzvedbe({ ...r, stdCasDeloMin: 0 }, sarze(2))).toMatchObject({ skupaj: null, brezCasa: true });
   });
 
+  it("čiščenje je pavšal: pospravljanje recepta ne šteje, pavšal gre v osebo-minute, ne v primerjavo", () => {
+    const r = { ...recept, stdCasPospravljanjeMin: 20, koraki: [...recept.koraki, korak({ faza: "pospravljanje", stdCasMin: 15 })] };
+    expect(standardIzvedbe(r, sarze(2), [], 5)).toMatchObject({ skupaj: 25, osebaMin: 50, brezCasa: false });
+    expect(standardIzvedbe(r, sarze(2), [], 5).faze.pospravljanje).toBe(5);
+    // recept brez časov ostane nepopoln, tudi s pavšalom
+    expect(standardIzvedbe({ ...recept, koraki: [], stdCasDeloMin: 0 }, sarze(1), [], 5)).toMatchObject({ skupaj: null, osebaMin: 5, brezCasa: true });
+  });
+
   it("korak čakanja ne šteje ne v izmerjeni ne v standardni čas", () => {
     const M = 60_000;
     const dogodki = [

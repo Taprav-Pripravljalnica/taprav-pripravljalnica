@@ -41,6 +41,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
   const [dni, setDni] = useState(sv(zacetne.opozoriloRokDni ?? 2));
   const [ure, setUre] = useState(sv(zacetne.maxUrNaDan ?? 6));
   const [meja, setMeja] = useState(sv(zacetne.mejaSkupineDni ?? 5));
+  const [ciscenje, setCiscenje] = useState(sv(zacetne.ciscenjeMin ?? 5));
   const [delovni, setDelovni] = useState(zacetne.delovniDnevi ?? [1, 2, 3, 4, 5]);
   const [javi, setJavi] = useState(zacetne.javiTezavo !== false);
   const [mail, setMail] = useState<MailNabave>(zacetne.nabava ?? PRIVZETI_MAIL);
@@ -98,6 +99,11 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
         <input inputMode="decimal" value={ure} onChange={(e) => { setUre(e.target.value); setShranjeno(false); }} className={`${polje} font-normal`} />
       </label>
       <label className="flex flex-col gap-1 text-lg font-semibold">
+        {B.nastavitve.ciscenje}
+        <input inputMode="decimal" value={ciscenje} onChange={(e) => { setCiscenje(e.target.value); setShranjeno(false); }} className={`${polje} font-normal`} />
+      </label>
+      <p className="text-gray-700">{B.nastavitve.ciscenjePojasnilo}</p>
+      <label className="flex flex-col gap-1 text-lg font-semibold">
         {B.osnutek.mejaSkupine}
         <input inputMode="numeric" value={meja} onChange={(e) => { setMeja(e.target.value); setShranjeno(false); }} className={`${polje} font-normal`} />
       </label>
@@ -137,7 +143,7 @@ export function ObrazecNastavitev({ zacetne }: { zacetne: Nastavitve }) {
             disabled={poteka}
             onClick={() =>
               zacni(async () => {
-                const r = await shraniNastavitveAkcija({ urnaPostavkaEur: urna, rezijaPct: rezija, embalazaPavsalEur: pavsal, opozoriloRokDni: dni, maxUrNaDan: ure, mejaSkupineDni: meja, delovniDnevi: delovni, javiTezavo: javi, nabava: mail });
+                const r = await shraniNastavitveAkcija({ urnaPostavkaEur: urna, rezijaPct: rezija, embalazaPavsalEur: pavsal, ciscenjeMin: ciscenje, opozoriloRokDni: dni, maxUrNaDan: ure, mejaSkupineDni: meja, delovniDnevi: delovni, javiTezavo: javi, nabava: mail });
                 if (!r.ok) return setNapaka(r.napaka);
                 setNapaka(null);
                 setShranjeno(true);
