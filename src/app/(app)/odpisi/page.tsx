@@ -37,10 +37,10 @@ export default async function Odpisi({ searchParams }: PageProps<"/odpisi">) {
     timeZone: "Europe/Ljubljana",
   });
   const jeTaMesec = mesec === taMesec();
-  const puscica = "flex h-14 w-14 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300";
+  const puscica = "flex h-14 w-14 items-center justify-center rounded-xl active:bg-gray-100";
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-5">
       <h1 className="sr-only">{B.zavihki.odpisi}</h1>
       <NovOdpis moznosti={moznosti} />
 
@@ -64,7 +64,7 @@ export default async function Odpisi({ searchParams }: PageProps<"/odpisi">) {
       {admin && odpisi.length > 0 && (
         <a
           href={`/odpisi/csv?mesec=${mesec}`}
-          className="flex min-h-14 items-center justify-center gap-2 self-start rounded-xl bg-gray-200 px-4 text-lg font-bold active:bg-gray-300"
+          className="flex min-h-14 items-center justify-center gap-2 self-start rounded-xl bg-gray-200 px-4 text-lg active:bg-gray-300 lg:min-h-11"
         >
           <Download size={24} /> {B.odpis.izvoz}
         </a>
@@ -85,33 +85,33 @@ export default async function Odpisi({ searchParams }: PageProps<"/odpisi">) {
       ) : (
         <>
           {admin && (
-            <p className="text-xl font-semibold">
-              {B.odpis.skupaj}: {[skupajG ? `${fmt(skupajG, 1)} g` : "", skupajKos ? `${fmt(skupajKos, 1)} kos` : ""]
-                .filter(Boolean)
-                .join(" + ")}
+            <p className="text-lg text-gray-600">
+              {B.odpis.skupaj}{" "}
+              <b className="text-2xl text-gray-900 tabular-nums">
+                {[skupajG ? `${fmt(skupajG, 1)} g` : "", skupajKos ? `${fmt(skupajKos, 1)} kos` : ""].filter(Boolean).join(" + ")}
+              </b>
             </p>
           )}
-          <ul className="flex flex-col divide-y divide-gray-200 rounded-xl border border-gray-300 bg-white lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:divide-y-0 lg:border-0 lg:bg-transparent 2xl:grid-cols-3">
+          <ul className="border-b border-gray-300 lg:grid lg:grid-cols-2 lg:gap-x-12 lg:border-b-0 2xl:grid-cols-3">
             {prikazani.map((o) => (
-              <li key={o.id} className="flex flex-col gap-1 p-4 lg:rounded-xl lg:border lg:border-gray-300 lg:bg-white">
-                <div className="flex justify-between gap-3 text-xl">
-                  <b>{o.izdelekAliSurovina}</b>
-                  <b className="tabular-nums">
-                    {fmt(o.kolicina, 1)} {o.enota}
+              <li key={o.id} className="flex flex-col gap-1 border-t border-gray-300 py-3">
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="min-w-0 text-xl leading-tight break-words lg:text-lg">{o.izdelekAliSurovina}</span>
+                  <b className="shrink-0 text-2xl leading-none whitespace-nowrap tabular-nums">
+                    {fmt(o.kolicina, 1)} <span className="text-lg font-normal">{o.enota}</span>
                   </b>
                 </div>
-                <div className="flex flex-wrap gap-x-3 text-lg text-gray-700">
-                  <span>{cas.format(new Date(o.datum))}</span>
-                  <span>· {B.odpis.razlogi[o.razlog]}</span>
-                  {admin && <span>· {o.uporabnikIme}</span>}
-                  {o.receptIme && <span>· {B.odpis.izRecepta(o.receptIme)}</span>}
-                </div>
+                <p className="text-base text-gray-600">
+                  {[cas.format(new Date(o.datum)), B.odpis.razlogi[o.razlog].toLowerCase(), admin && o.uporabnikIme, o.receptIme && B.odpis.izRecepta(o.receptIme)]
+                    .filter(Boolean)
+                    .join(", ")}
+                </p>
+                {o.opomba && <p className="text-lg">{o.opomba}</p>}
                 {o.vrsta === "drugo" && (
                   <span className="self-start rounded-lg bg-amber-100 px-2 py-1 text-base font-semibold text-amber-950">
                     {B.odpis.neStejeVZalogo}
                   </span>
                 )}
-                {o.opomba && <p className="text-lg italic text-gray-700">{o.opomba}</p>}
                 {admin && <Razveljavi id={o.id} />}
               </li>
             ))}

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useB } from "@/components/jezik";
 import type { Recept } from "@/lib/podatki/tipi";
 import { preracunaj, type Narocilo } from "@/lib/preracun";
+import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
 import { spremeniKolicinoAkcija } from "../../plan-akcije";
 
@@ -20,6 +21,7 @@ export function ObrazecKolicine({ nalogaId, recept, zacetno }: { nalogaId: strin
     <div className="flex flex-col gap-4">
       <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={preracun} />
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
+      <SpodnjaVrstica>
       <button
         type="button"
         disabled={poteka}
@@ -31,10 +33,11 @@ export function ObrazecKolicine({ nalogaId, recept, zacetno }: { nalogaId: strin
             router.refresh();
           })
         }
-        className="min-h-14 rounded-2xl bg-green-800 text-2xl font-bold text-white disabled:opacity-40"
+        className="min-h-16 flex-1 rounded-2xl bg-green-800 text-2xl font-bold text-white disabled:opacity-40"
       >
         {B.zaloga.shraniKolicino}
       </button>
+      </SpodnjaVrstica>
     </div>
   );
 }

@@ -20,9 +20,9 @@ export default async function Narejeno({ params }: PageProps<"/plan/[id]/narejen
   const recept = await vJeziku(nalozeno.recept);
 
   return (
-    <section className="flex flex-col gap-4 lg:max-w-3xl">
+    <section className="flex flex-col gap-2 lg:max-w-3xl">
       <h1 className="text-2xl font-bold">{recept.ime}</h1>
-      <p className="text-lg text-gray-700">{B.plan.narejenoOpomba}</p>
+      <p className="text-lg text-gray-600">{B.plan.narejenoOpomba}</p>
       <ObrazecIzplena
         narejeno
         nalogaId={id}

@@ -16,7 +16,7 @@ export function IzpustiNalogo({ nalogaId, dan, ime }: { nalogaId: string; dan: s
   const gumb = "flex min-h-14 flex-1 items-center justify-center rounded-xl px-4 text-lg font-bold";
   return (
     <span className="flex flex-col items-end gap-1">
-      <button type="button" disabled={poteka} onClick={() => setVprasanje(true)} className={`${gumb} bg-green-800 text-white disabled:opacity-40`}>
+      <button type="button" disabled={poteka} onClick={() => setVprasanje(true)} className={`${gumb} bg-gray-200 text-green-900 disabled:opacity-40`}>
         {B.fiksne.izpusti}
       </button>
       {napaka && <span className="rounded-lg bg-red-100 p-2 font-semibold text-red-900">{napaka}</span>}

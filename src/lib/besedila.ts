@@ -303,6 +303,7 @@ export const sl = {
     surovine: "Surovine",
     izdelki: "Izdelki",
     niZadetkov: "Ni zadetkov.",
+    zamenjaj: "Zamenjaj",
     niNaSeznamu: "Drugo (ni na seznamu)",
     drugoOpozorilo: "Ta vpis se NE odšteje od zaloge. Najprej preveri, ali je stvar na seznamu.",
     izdelekOpozorilo: "Odpis izdelka ne zmanjša zaloge takoj; to popravi naslednji obhod.",

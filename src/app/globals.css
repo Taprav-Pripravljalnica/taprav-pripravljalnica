@@ -138,6 +138,12 @@ select {
   accent-color: var(--primarna);
 }
 
+/* namig v polju ne sme biti videti kot vpisana vrednost */
+::placeholder {
+  color: var(--color-gray-400);
+  font-weight: 400;
+}
+
 /* gumbi in polja zunaj dela: 44 px; med delom so min-h-14 (56 px) */
 :is(button, a, summary, label, input, select, textarea, div).min-h-10 {
   min-height: 2.75rem;

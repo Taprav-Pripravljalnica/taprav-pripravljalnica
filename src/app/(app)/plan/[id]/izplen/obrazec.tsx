@@ -52,8 +52,15 @@ export function ObrazecIzplena({
         vnos={vnos}
         setVnos={setVnos}
       />
-      {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
+      {napaka && <p role="alert" className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
       <SpodnjaVrstica>
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="min-h-16 rounded-2xl bg-gray-200 px-5 text-lg"
+        >
+          {B.splosno.preklici}
+        </button>
         <button
           type="button"
           disabled={poteka || !izplen}
@@ -68,16 +75,9 @@ export function ObrazecIzplena({
               router.refresh();
             })
           }
-          className="min-h-14 flex-1 rounded-2xl bg-green-800 text-2xl font-bold text-white disabled:opacity-40"
+          className="min-h-16 flex-1 rounded-2xl bg-green-800 px-4 text-xl font-bold text-white disabled:opacity-40"
         >
           {narejeno ? B.plan.potrdiIzplen : B.plan.shraniIzplen}
-        </button>
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="min-h-14 rounded-2xl bg-gray-200 px-6 text-2xl font-bold"
-        >
-          {B.splosno.preklici}
         </button>
       </SpodnjaVrstica>
     </div>

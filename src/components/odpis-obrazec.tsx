@@ -77,52 +77,64 @@ export function OdpisObrazec({
     });
 
   const izbira = (aktivna: boolean) =>
-    `min-h-14 rounded-xl px-4 text-lg font-semibold ${aktivna ? "bg-green-800 text-white" : "bg-gray-200"}`;
+    `min-h-14 rounded-xl px-4 text-lg ${aktivna ? "bg-green-800 font-bold text-white" : "bg-gray-200"}`;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <p className="rounded-xl bg-amber-100 p-3 text-lg font-semibold text-amber-950">{B.odpis.pravilo}</p>
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-xl font-bold">{B.odpis.kaj}</legend>
-        <IskalnoPolje vrednost={iskanje} naSpremembo={setIskanje} besedilo={B.odpis.isci} />
-        <div className="flex max-h-72 flex-col gap-2 overflow-y-auto">
-          {(
-            [
-              ["surovina", B.odpis.surovine, najdi(moznosti.surovine)],
-              ["izdelek", B.odpis.izdelki, najdi(moznosti.izdelki)],
-            ] as const
-          ).map(([vrsta, naslov, seznam]) => (
-            <div key={vrsta} className="flex flex-col gap-2">
-              <h3 className="text-lg font-semibold text-gray-600">{naslov}</h3>
-              {seznam.length === 0 ? (
-                <p className="text-lg text-gray-600">{B.odpis.niZadetkov}</p>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {seznam.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      aria-pressed={izbran?.id === m.id}
-                      onClick={() => setIzbran({ vrsta, id: m.id })}
-                      className={izbira(izbran?.id === m.id)}
-                    >
-                      {m.ime}
-                    </button>
-                  ))}
+        {izbran && izbran.vrsta !== "drugo" ? (
+          // izbrano: seznam se umakne, ostane samo ime
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-green-100 py-2 pr-2 pl-4">
+            <b className="min-w-0 text-xl break-words">{[...moznosti.surovine, ...moznosti.izdelki].find((x) => x.id === izbran.id)?.ime}</b>
+            <button type="button" onClick={() => setIzbran(null)} className="min-h-14 shrink-0 rounded-xl bg-gray-200 px-4 text-lg">
+              {B.odpis.zamenjaj}
+            </button>
+          </div>
+        ) : (
+          <>
+            <IskalnoPolje vrednost={iskanje} naSpremembo={setIskanje} besedilo={B.odpis.isci} />
+            <div className="max-h-80 overflow-y-auto border-y border-gray-300">
+              {(
+                [
+                  ["surovina", B.odpis.surovine, najdi(moznosti.surovine)],
+                  ["izdelek", B.odpis.izdelki, najdi(moznosti.izdelki)],
+                ] as const
+              ).map(([vrsta, naslov, seznam]) => (
+                <div key={vrsta}>
+                  <h3 className="pt-3 pb-1 text-base text-gray-600">{naslov}</h3>
+                  {seznam.length === 0 ? (
+                    <p className="pb-3 text-lg text-gray-600">{B.odpis.niZadetkov}</p>
+                  ) : (
+                    <ul>
+                      {seznam.map((m) => (
+                        <li key={m.id} className="border-t border-gray-200">
+                          <button
+                            type="button"
+                            onClick={() => setIzbran({ vrsta, id: m.id })}
+                            className="min-h-14 w-full py-2 text-left text-lg break-words active:bg-green-100"
+                          >
+                            {m.ime}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-              )}
+              ))}
             </div>
-          ))}
-        </div>
-        <button
-          type="button"
-          aria-pressed={izbran?.vrsta === "drugo"}
-          onClick={() => setIzbran({ vrsta: "drugo", id: null })}
-          className={izbira(izbran?.vrsta === "drugo")}
-        >
-          {B.odpis.niNaSeznamu}
-        </button>
+            <button
+              type="button"
+              aria-pressed={izbran?.vrsta === "drugo"}
+              onClick={() => setIzbran(izbran ? null : { vrsta: "drugo", id: null })}
+              className={izbira(izbran?.vrsta === "drugo")}
+            >
+              {B.odpis.niNaSeznamu}
+            </button>
+          </>
+        )}
         {izbran?.vrsta === "drugo" && (
           <>
             <p className="rounded-xl bg-amber-100 p-3 text-lg font-semibold text-amber-950">{B.odpis.drugoOpozorilo}</p>
@@ -148,10 +160,10 @@ export function OdpisObrazec({
             value={kolicina}
             onChange={(e) => setKolicina(e.target.value)}
             aria-label={B.odpis.kolicina}
-            className="h-10 w-36 rounded-xl border border-gray-300 px-3 text-center text-2xl font-bold"
+            className="h-16 w-40 min-w-0 rounded-xl border border-gray-300 px-3 text-center text-3xl font-bold"
           />
           {(surovina ? [surovina.enota] : (["g", "kos"] as const)).map((e) => (
-            <button key={e} type="button" onClick={() => setEnota(e)} className={izbira(velja === e)}>
+            <button key={e} type="button" aria-pressed={velja === e} onClick={() => setEnota(e)} className={`min-w-16 ${izbira(velja === e)}`}>
               {e}
             </button>
           ))}
@@ -162,7 +174,7 @@ export function OdpisObrazec({
         <legend className="mb-2 text-xl font-bold">{B.odpis.razlog}</legend>
         <div className="grid grid-cols-2 gap-2">
           {RAZLOGI_ODPISA.map((r) => (
-            <button key={r} type="button" onClick={() => setRazlog(r)} className={izbira(razlog === r)}>
+            <button key={r} type="button" aria-pressed={razlog === r} onClick={() => setRazlog(r)} className={izbira(razlog === r)}>
               {B.odpis.razlogi[r]}
             </button>
           ))}
@@ -174,14 +186,14 @@ export function OdpisObrazec({
         onChange={(e) => setOpomba(e.target.value)}
         placeholder={razlog === "drugo" ? `${B.odpis.opomba} *` : B.odpis.opomba}
         aria-label={B.odpis.opomba}
-        className="h-10 rounded-xl border border-gray-300 px-3 text-xl"
+        className="min-h-14 rounded-xl border border-gray-300 px-3 text-lg"
       />
 
-      {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
+      {napaka && <p role="alert" className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
 
       <SpodnjaVrstica vOknu={!!preklici}>
         {preklici && (
-          <button type="button" onClick={preklici} className="min-h-14 rounded-xl bg-gray-200 px-4 text-lg font-semibold">
+          <button type="button" onClick={preklici} className="min-h-16 rounded-xl bg-gray-200 px-5 text-lg">
             {B.splosno.preklici}
           </button>
         )}
@@ -189,7 +201,7 @@ export function OdpisObrazec({
           type="button"
           onClick={oddaj}
           disabled={shranjujem}
-          className="min-h-14 flex-1 rounded-xl bg-green-800 px-8 text-xl font-bold text-white active:bg-green-900 disabled:opacity-40 md:flex-none"
+          className="min-h-16 flex-1 rounded-xl bg-green-800 px-8 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40 md:flex-none"
         >
           {B.odpis.shrani}
         </button>

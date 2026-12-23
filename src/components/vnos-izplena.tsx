@@ -81,7 +81,7 @@ export function VnosIzplena({
   const pct = planiranoG > 0 ? (izplenG / planiranoG) * 100 : 0;
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-3">
       <h2 className="text-xl font-bold">{B.izvedba.izplen}</h2>
       {imaEmbalazo ? (
         preracun.embalaza.map((e) => {
@@ -89,7 +89,7 @@ export function VnosIzplena({
           return (
             <div key={e.kljuc} className="flex flex-wrap items-start justify-between gap-2">
               <span className="text-lg font-semibold">
-                {e.ime} <span className="font-normal text-gray-600">· {B.izvedba.plan} {fmt(e.kosi)}</span>
+                {e.ime} <span className="block text-base font-normal text-gray-600">{B.izvedba.plan} {fmt(e.kosi)}</span>
               </span>
               {imaStopnje(pak) ? (
                 <>
@@ -113,7 +113,7 @@ export function VnosIzplena({
       ) : (
         <div className="flex flex-wrap items-start justify-between gap-2">
           <span className="text-lg font-semibold">
-            {B.izvedba.izplenTeza} <span className="font-normal text-gray-600">· {B.izvedba.plan} {fmt(planiranoG)}</span>
+            {B.izvedba.izplenTeza} <span className="block text-base font-normal text-gray-600">{B.izvedba.plan} {fmt(planiranoG)}</span>
           </span>
           <PoljeRacun oznaka={B.izvedba.izplenTeza} vrednost={vnos[KLJUC_TEZE] ?? ""} onChange={(v) => nastavi(KLJUC_TEZE, v)} />
         </div>

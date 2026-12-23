@@ -265,7 +265,7 @@ Sestavine v kosih (sprememba baze), označen predlagan batch. (Čiščenje kot p
 - [x] **V3. Plan dela** (23. 12. 2026): telefon z vrstico dni, računalnik z delovnimi dnevi, »Nadaljuj« na vrhu.
 - [x] **V4. Recepti in prijava** (23. 12. 2026): seznam, pregled recepta, okna za urejanje, tipkovnica za PIN.
 - [x] **Objava 1** (Jakov OK, 23. 12. 2026): V1–V4 skupaj, da v živo ni pol starega in pol novega videza.
-- [ ] **V5. Odpisi, obhod, inventura, izplen.**
+- [x] **V5. Odpisi, obhod, inventura, izplen** (23. 12. 2026). Na `main` z »Objava 2«.
 - [ ] **V6. Naslednji teden:** osnutek, seznam surovin, nova naloga.
 - [ ] **V7. Admin.**
 - [ ] **Objava 2** (po Jakovem OK).

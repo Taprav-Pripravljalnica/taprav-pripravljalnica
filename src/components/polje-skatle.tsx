@@ -17,15 +17,17 @@ export function PoljeSkatle({
 }) {
   const B = useB();
   const { skatel, vrecek, ostanek } = razdeli(stanje, pak);
+  // Ko je nekaj vpisano, prazna polja štejejo 0: namig iz zaloge ali plana bi bil videti kot vpisan.
+  const vpisano = Object.values(vnos).some((v) => v !== "");
   const polje = "h-14 w-full min-w-0 rounded-xl border border-gray-300 text-center text-2xl font-bold";
   const stopnja = (oznaka: string, kljuc: keyof Vnos, namig: number) => (
-    <span className="flex min-w-0 flex-1 flex-col text-base text-gray-700">
+    <span className="flex min-w-0 flex-1 flex-col text-base text-gray-600">
       {oznaka}
       <input
         inputMode="numeric"
         enterKeyHint="next"
         value={vnos[kljuc]}
-        placeholder={String(namig)}
+        placeholder={vpisano ? "0" : String(namig)}
         onChange={(e) => onChange({ ...vnos, [kljuc]: e.target.value })}
         className={polje}
       />

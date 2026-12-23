@@ -19,7 +19,7 @@ export default async function KolicinaNaloge({ params }: PageProps<"/plan/[id]">
   return (
     <section className="flex flex-col gap-4 lg:max-w-3xl">
       <h1 className="text-2xl font-bold">{recept.ime}</h1>
-      <p className="text-lg text-gray-700 first-letter:uppercase">{imeDneva(n.datum, false, B.locale)}</p>
+      <p className="text-lg text-gray-600 first-letter:uppercase">{imeDneva(n.datum, false, B.locale)}</p>
       <ObrazecKolicine nalogaId={n.id} recept={recept} zacetno={n.narocilo ?? privzetoNarocilo(recept)} />
     </section>
   );

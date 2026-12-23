@@ -28,22 +28,22 @@ export function NovOdpis({ moznosti }: { moznosti: MoznostiOdpisa }) {
             setOdprt(true);
             setShranjeno(false);
           }}
-          className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-green-800 text-2xl md:self-end md:px-8 font-bold text-white active:bg-green-900"
+          className="flex min-h-16 items-center justify-center gap-2 rounded-xl bg-green-800 text-2xl md:self-end md:px-8 font-bold text-white active:bg-green-900"
         >
-          <Plus size={30} /> {B.odpis.nov}
+          <Plus size={26} /> {B.odpis.nov}
         </button>
       </div>
     );
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border-2 border-green-900 p-4">
+    <section className="flex flex-col gap-4 border-b border-gray-300 pb-4 lg:max-w-3xl">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold">{B.odpis.nov}</h2>
+        <h2 className="text-2xl font-bold">{B.odpis.nov}</h2>
         <button
           type="button"
           onClick={() => setOdprt(false)}
-          className="min-h-14 rounded-xl bg-gray-200 px-4 text-lg font-semibold"
+          className="min-h-14 rounded-xl bg-gray-200 px-4 text-lg"
         >
           {B.izvedba.zapri}
         </button>

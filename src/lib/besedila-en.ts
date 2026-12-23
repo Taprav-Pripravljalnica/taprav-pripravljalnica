@@ -292,6 +292,7 @@ export const en: DelniPrevod = {
     surovine: "Raw materials",
     izdelki: "Products",
     niZadetkov: "No matches.",
+    zamenjaj: "Change",
     niNaSeznamu: "Other (not on the list)",
     drugoOpozorilo: "This entry is NOT deducted from stock. First check whether the item is on the list.",
     izdelekOpozorilo: "A product write-off does not reduce stock right away; the next stock round corrects it.",
