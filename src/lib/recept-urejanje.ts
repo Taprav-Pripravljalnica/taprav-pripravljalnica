@@ -257,7 +257,7 @@ function modelKoraka(k: Record<string, unknown>, i: number, kljuci: string[], na
     opremaKolicina,
     predTem,
     vzporedno: seznam(k.vzporedno).filter((x) => x === DRUGI_IZDELKI || (x !== kljuci[i] && kljuci.includes(x))),
-    cakanjeDlje: tip === "cakanje" && k.cakanjeDlje === true,
+    cakanjeDlje: k.cakanjeDlje === true,
   };
 }
 

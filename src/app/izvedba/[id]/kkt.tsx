@@ -43,15 +43,15 @@ export function KktVrstica({ iz, kkt }: { iz: Izvedba; kkt: Kkt }) {
 
   return (
     <div className="flex items-center gap-2">
-      <p className="min-w-0 flex-1 rounded-xl bg-gray-100 px-4 py-3 text-xl break-words">
-        <b className="text-green-900">{B.izvedba.preveri}:</b> {kkt.besedilo}
+      <p className="min-w-0 flex-1 rounded-xl bg-gray-100 px-4 py-3 text-lg break-words">
+        <b>{B.izvedba.preveri}:</b> {kkt.besedilo}
         {kkt.meja && <span className="whitespace-nowrap text-gray-700"> ({opisMeje(kkt.meja)})</span>}
       </p>
       <button
         type="button"
         onClick={() => setNiOk(true)}
         aria-label={`${B.izvedba.niOk}: ${kkt.besedilo}`}
-        className="min-h-14 shrink-0 rounded-xl border border-red-700 bg-white px-3 text-lg font-semibold text-red-800 active:bg-red-50"
+        className="min-h-14 shrink-0 rounded-xl border-2 border-red-700 bg-white px-3 text-lg font-semibold text-red-800 active:bg-red-50"
       >
         {B.izvedba.niOk}
       </button>

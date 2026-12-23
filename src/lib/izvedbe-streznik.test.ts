@@ -29,6 +29,40 @@ describe("izvedba na strežniku (lokalna baza)", () => {
     receptId = (await p.seznamReceptov())[0].id;
   });
 
+  it("večdnevni recept: čez noč ga lahko nadaljuje druga oseba, sredi dela pa ne", async () => {
+    const p = await podatki();
+    const osnova = (await p.receptPoId(receptId))!;
+    const k = { ...osnova.koraki[0], pogoj: null, predTem: [], vzporedno: [], tip: "aktivno" as const };
+    const { id } = await p.shraniRecept(
+      { ...osnova, ime: "Falafel test", stevilka: null, koraki: [{ ...k, kljuc: "namoci", cakanjeDlje: true }, { ...k, kljuc: "peka", cakanjeDlje: false }] },
+      ana!.id,
+    );
+    const nalogaId = await p.dodajPlanNalogo({ datum: "2031-03-03", receptId: id, besedilo: null, opomba: null, narocilo: { nacin: "sarze", sarze: 1, kosi: {} } });
+    const izv = await s.zacniIzvedbo(ana!, id, { nacin: "sarze", sarze: 1, kosi: {} }, nalogaId);
+    await s.zapisiDogodke(ana!, izv, [dog(Date.now(), { vrsta: "zacni_delo" }), dog(Date.now(), { vrsta: "zacni_korak", korakSt: 0, faza: "delo" })]);
+    // navaden premor sredi dneva: recepta ni mogoče prevzeti
+    await s.zapisiDogodke(ana!, izv, [dog(Date.now(), { vrsta: "pavza", tip: "pavza" })]);
+    expect((await s.nalogeZaNadaljevanje([nalogaId])).size).toBe(0);
+    await expect(s.nadaljujCezNoc(marko!, nalogaId)).rejects.toThrow(/medtem/);
+    await s.zapisiDogodke(ana!, izv, [dog(Date.now(), { vrsta: "nadaljuj" })]);
+    // »Za danes končano«
+    await s.zapisiDogodke(ana!, izv, [
+      dog(Date.now(), { vrsta: "koncaj_korak", korakSt: 0, kkt: [] }),
+      dog(Date.now(), { vrsta: "zacni_korak", korakSt: 1, faza: "delo" }),
+      dog(Date.now(), { vrsta: "pavza", tip: "pavza" }),
+    ]);
+    expect((await s.nalogeZaNadaljevanje([nalogaId])).size).toBe(1);
+    expect(await s.nadaljujCezNoc(marko!, nalogaId)).toBe(izv);
+    expect((await p.planNalogaPoId(nalogaId))!.prevzelId).toBe(marko!.id);
+    await expect(s.naloziIzvedbo(ana!, izv)).rejects.toThrow(/ne obstaja/);
+    // Marko nadaljuje in konča
+    await s.zapisiDogodke(marko!, izv, [dog(Date.now(), { vrsta: "nadaljuj" })]);
+    await expect(s.nadaljujCezNoc(ana!, nalogaId)).rejects.toThrow(/medtem/);
+    const konec = await s.zapisiDogodke(marko!, izv, [dog(Date.now(), { vrsta: "zakljucek" }), dog(Date.now(), { vrsta: "koncaj", ...VNOS, izplenG: null, komentar: "" })]);
+    expect(konec.stanje).toBe("koncano");
+    expect((await p.planNalogaPoId(nalogaId))!.status).toBe("koncano");
+  });
+
   it("cel recept: začetek, koraki, zaključek z izplenom", async () => {
     const id = await s.zacniIzvedbo(ana!, receptId, { nacin: "sarze", sarze: 1, kosi: { vrecka_kt: 5 } });
     const { izvedba, recept } = await s.naloziIzvedbo(ana!, id);

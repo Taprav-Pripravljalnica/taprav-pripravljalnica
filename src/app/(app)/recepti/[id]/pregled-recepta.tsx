@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { CheckCircle2, Clock, Pencil, Play, PlayCircle, X } from "lucide-react";
+import { CheckCircle2, Clock, Moon, Pencil, Play, PlayCircle, X } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { Recept } from "@/lib/podatki/tipi";
 import { pakOd, vOklepaju } from "@/lib/pakiranje";
@@ -249,6 +249,11 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
                   </span>
                 </Vrstica>
                 {!k.velja && <p className="italic">{B.recepti.preskocen}</p>}
+                {k.cakanjeDlje && i < koraki.length - 1 && (
+                  <p className="flex items-center gap-2 text-lg font-semibold text-gray-700">
+                    <Moon size={22} className="shrink-0" aria-hidden /> {B.korak.naslednjiDan}
+                  </p>
+                )}
                 {k.kkt.length > 0 && (
                   <ul className="flex flex-col gap-1">
                     {k.kkt.map((x, j) => (

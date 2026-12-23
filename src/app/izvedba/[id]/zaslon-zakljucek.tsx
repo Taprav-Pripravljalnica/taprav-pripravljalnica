@@ -44,7 +44,7 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
   const predolgo = predolgCas(casi.skupaj, std.skupaj);
   const zaDva = recept.koraki.some((k) => (k.minOseb ?? 1) > 1);
   const gumb = (izbran: boolean) =>
-    `min-h-14 rounded-xl border-2 px-4 text-xl font-semibold ${izbran ? "border-green-700 bg-green-700 text-white" : "border-gray-300 bg-white"}`;
+    `min-h-14 rounded-xl border-2 px-4 text-lg font-semibold ${izbran ? "border-green-700 bg-green-700 text-white" : "border-gray-300 bg-white"}`;
 
   function koncaj() {
     if (!izplen) return;
@@ -61,8 +61,7 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Glava s={s} faza={B.izvedba.zakljucek} />
-      <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
-        {s.koraki.length > 0 && <Nazaj s={s} korak={s.koraki[s.koraki.length - 1]} />}
+      <main className="flex flex-1 flex-col gap-6 overflow-y-auto py-4 pr-7 pl-5 md:px-10 lg:*:max-w-3xl">
         <VnosIzplena
           recept={recept}
           preracun={preracun}
@@ -72,8 +71,8 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
         />
 
         {s.sodelavci.length > 0 && (
-          <section className="flex flex-col gap-3 rounded-xl border border-gray-300 p-4">
-            <h2 className="text-2xl font-bold">{B.izvedba.jeKdoPomagal}</h2>
+          <section className="flex flex-col gap-3 border-t border-gray-300 pt-4">
+            <h2 className="text-xl font-bold">{B.izvedba.jeKdoPomagal}</h2>
             <div className="flex flex-wrap gap-2">
               {s.sodelavci.map((o) => {
                 const izbran = pomocniki.some((x) => x.id === o.id);
@@ -116,7 +115,7 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
 
         {predolgo && (
           <section className="flex flex-col gap-3 rounded-xl border-2 border-amber-600 bg-amber-50 p-4">
-            <h2 className="text-2xl font-bold">{B.izvedba.dolgCas(formatCas(casi.skupaj))}</h2>
+            <h2 className="text-xl font-bold">{B.izvedba.dolgCas(formatCas(casi.skupaj))}</h2>
             <div className="flex flex-wrap gap-2">
               {([true, false] as const).map((v) => (
                 <button
@@ -134,9 +133,9 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
         )}
 
         {odpisi.length > 0 && (
-          <section className="rounded-xl border border-gray-300 p-4">
-            <h2 className="mb-2 text-2xl font-bold">{B.izvedba.odpisiVIzvedbi}</h2>
-            <ul className="divide-y divide-gray-200 text-xl">
+          <section className="border-t border-gray-300 pt-4">
+            <h2 className="mb-2 text-xl font-bold">{B.izvedba.odpisiVIzvedbi}</h2>
+            <ul className="divide-y divide-gray-200 text-lg">
               {odpisi.map((o) => (
                 <li key={o.id} className="flex justify-between gap-3 py-2">
                   <span>
@@ -152,8 +151,8 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
           </section>
         )}
 
-        <section className="flex flex-col gap-2">
-          <label htmlFor="komentar" className="text-2xl font-bold">
+        <section className="flex flex-col gap-2 border-t border-gray-300 pt-4">
+          <label htmlFor="komentar" className="text-xl font-bold">
             {B.izvedba.komentar}
           </label>
           <textarea
@@ -166,9 +165,9 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
         </section>
 
         {s.admin && (
-        <section className="rounded-xl border border-gray-300 p-4">
-          <h2 className="mb-2 text-2xl font-bold">{B.izvedba.casi}</h2>
-          <table className="w-full text-xl">
+        <section className="border-t border-gray-300 pt-4">
+          <h2 className="mb-2 text-xl font-bold">{B.izvedba.casi}</h2>
+          <table className="w-full text-lg">
             <thead>
               <tr className="text-left text-gray-600">
                 <th className="py-1 font-semibold">{B.izvedba.faza}</th>
@@ -197,6 +196,11 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
             </p>
           )}
         </section>
+        )}
+        {s.koraki.length > 0 && (
+          <div className="flex">
+            <Nazaj s={s} korak={s.koraki[s.koraki.length - 1]} />
+          </div>
         )}
       </main>
 

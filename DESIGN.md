@@ -39,8 +39,8 @@ Atkinson Hyperlegible (prek `next/font`), rezerva system-ui. Samo debelini 400 i
 | Naslov razdelka, dan, napis na glavnem gumbu (`text-xl`) | 22 | 20 |
 | Besedilo, gumbi, polja (`text-lg`) | 18 | 17 |
 | Drugotno besedilo, napisi pod ikonami (`text-base`) | 16 | 16 |
-| Med receptom: grami | 46 | 56 |
-| Med receptom: navodilo | 28 | 46 |
+| Med receptom: grami (`text-grami`; pri več kot 6 vrsticah manjši) | 46 / 32 | 56 / 40 |
+| Med receptom: navodilo (`text-navodilo`) | 28 | 40 |
 
 ## Oblike in višine
 

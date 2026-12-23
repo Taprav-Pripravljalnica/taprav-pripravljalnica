@@ -261,7 +261,7 @@ Sestavine v kosih (sprememba baze), označen predlagan batch. (Čiščenje kot p
 **Namen:** aplikacija je berljiva z razdalje, enotna in ne deluje amatersko. **Meja:** samo videz in razporeditev; baza, pravice, izračuni in potek dela ostanejo. Brez nove knjižnice.
 
 - [x] **V1. Temelj** (23. 12. 2026): pisava, barve, velikosti, vogali v `globals.css` in `layout.tsx`; glava, spodnja vrstica, stranski meni, trak »V teku«, »Razveljavi«, »Javi težavo«. Zadene vse zaslone hkrati, zato ogled vseh, da se nič ne prelomi.
-- [ ] **V2. Recept med delom:** priprava, korak, čakanje, premor, zaključek. Grami v seznamu.
+- [x] **V2. Recept med delom** (23. 12. 2026): priprava, korak, čakanje, premor, zaključek. Grami v seznamu.
 - [ ] **V3. Plan dela:** telefon z vrstico dni, računalnik z delovnimi dnevi, »Nadaljuj« na vrhu.
 - [ ] **V4. Recepti in prijava:** seznam, pregled recepta, okna za urejanje, tipkovnica za PIN.
 - [ ] **Objava 1** (po Jakovem OK): V1–V4 skupaj, da v živo ni pol starega in pol novega videza.
@@ -272,7 +272,7 @@ Sestavine v kosih (sprememba baze), označen predlagan batch. (Čiščenje kot p
 
 Skriti zasloni (Izdaja, Rezultati, Ceniki, Promet, Uvoz) dobijo samo temelj iz V1.
 
-**Grami v koraku (V2):** besedilo koraka ima količine kot oznake (`{kisla_smetana}`). Seznam = sestavine iz oznak v besedilu + sestavine, vezane na korak (vsaka enkrat). V navodilu ostane ime brez gramov; tri ali več sestavin zapored nadomesti »sestavine s seznama«. Količine, ki so v besedilo vpisane na roko, ostanejo v navodilu. Shranjeno besedilo recepta se ne spremeni. Test: nobena količina ne izgine.
+**Grami v koraku (V2):** besedilo koraka ima količine kot oznake (`{kisla_smetana}`). Seznam = sestavine iz oznak v besedilu + sestavine, vezane na korak (vsaka enkrat). V navodilu ostane ime brez gramov; tri ali več sestavin zapored nadomesti beseda »sestavine«. Količine, ki so v besedilo vpisane na roko, ostanejo v navodilu. Shranjeno besedilo recepta se ne spremeni. Test: nobena količina ne izgine.
 
 **Preverjanje vsakega koraka:** `npm test`, lint, `tsc`, build; 375, 768 in 1280 px; slovensko in angleško; admin in zaposleni. Pred vsakim korakom se v vejo prevzame svež `origin/main` (popravki iz `/tezave`).
 

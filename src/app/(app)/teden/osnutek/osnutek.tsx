@@ -172,7 +172,7 @@ export function Osnutek({ podatki: d }: { podatki: PogledOsnutka }) {
             <h2 className="text-xl font-bold">{imeDne(x.datum)}</h2>
             {x.obstojece.map((n) => (
               <div key={n.id} className="rounded-lg bg-gray-100 p-2 text-gray-700">
-                {n.drugiDan ? t.drugiDan(n.ime) : n.ime}
+                {n.danRecepta ? t.danRecepta(n.danRecepta, n.ime) : n.ime}
                 <span className="block text-sm">{[n.oseba, n.min > 0 ? ure(n.min) : null].filter(Boolean).join(" · ")}</span>
               </div>
             ))}

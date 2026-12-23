@@ -7,10 +7,12 @@ import {
   casDogodkaNaStrezniku,
   naCakanju,
   stanjeIzDnevnika,
+  stojiCezNoc,
   vDogodek,
   type Dogodek,
   type DogodekVsebina,
 } from "@/lib/izvedba";
+import { dneviKorakov } from "@/lib/osnutek";
 import { zabeleziPrivzetega } from "@/lib/vloge-streznik";
 import { preracunaj, razlogCakanja, type Narocilo } from "@/lib/preracun";
 import { SL as B } from "@/lib/besedila";
@@ -275,6 +277,36 @@ export async function narejenoBrezAplikacije(u: Uporabnik, planNalogaId: string,
   });
   await posnemiStrosekVarno(id, u.id); // izven transakcije: napaka pri strošku ne sme razveljaviti zaloge
   return id;
+}
+
+/** Odprta izvedba naloge, ki stoji med dvema dnevoma recepta (sicer null). */
+async function izvedbaCezNoc(p: Awaited<ReturnType<typeof podatki>>, planNalogaId: string) {
+  const i = await p.odprtaIzvedbaNaloge(planNalogaId);
+  const recept = i && (await p.receptVerzija(i.receptId, i.receptVerzija));
+  if (!i || !recept) return null;
+  const stanje = stanjeIzDnevnika(i.zacetek, (await p.dogodkiIzvedbe(i.id)).map(vDogodek));
+  return stojiCezNoc(stanje, dneviKorakov(recept.koraki)) ? i : null;
+}
+
+/** Naloge večdnevnih receptov, ki čakajo na nadaljevanje: v planu dobijo ▶ za vse prijavljene. */
+export async function nalogeZaNadaljevanje(planNalogaIds: readonly string[]): Promise<Set<string>> {
+  const p = await podatki();
+  const cakajo = await Promise.all(planNalogaIds.map(async (id) => ((await izvedbaCezNoc(p, id)) ? [id] : [])));
+  return new Set(cakajo.flat());
+}
+
+/** ▶ naslednji dan: izvedbo in nalogo prevzame, kdor pritisne. Čas začne teči šele z »Nadaljuj«. */
+export async function nadaljujCezNoc(u: Uporabnik, planNalogaId: string): Promise<string> {
+  return vTransakciji(async (p) => {
+    if (!(await p.zakleniVrstico("plan_naloge", planNalogaId))) throw new NapakaIzvedbe("Naloga v planu ne obstaja.");
+    const i = await izvedbaCezNoc(p, planNalogaId);
+    if (!i) throw new NapakaIzvedbe("Recept je medtem nadaljeval nekdo drug.");
+    if (i.uporabnikId !== u.id) {
+      await p.predajIzvedbo(i.id, u.id);
+      await p.posodobiNalogo(planNalogaId, { prevzelId: u.id });
+    }
+    return i.id;
+  });
 }
 
 async function mojaIzvedba(u: Uporabnik, izvedbaId: string) {

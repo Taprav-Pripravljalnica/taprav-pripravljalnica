@@ -3,7 +3,7 @@
 import { danVTednu, dodajDni } from "./datum";
 import { zasedenost, type NalogaZaOpremo } from "./oprema";
 import { standardIzvedbe } from "./standard";
-import type { Faza, NarociloKolicine, Oprema, ReceptVsebina } from "./podatki/tipi";
+import type { Faza, Korak, NarociloKolicine, Oprema, ReceptVsebina } from "./podatki/tipi";
 
 /** Minute dela oseb (osebo-minute) po skupnem standardu, s pavšalom za čiščenje. */
 export function minuteNaloge(r: ReceptVsebina, narocilo: NarociloKolicine | null, oprema: readonly Oprema[] = [], ciscenjeMin = 0): number {
@@ -11,22 +11,34 @@ export function minuteNaloge(r: ReceptVsebina, narocilo: NarociloKolicine | null
 }
 
 /**
- * Recept s čakanjem, ki »lahko traja dlje«, se dela dva dni: do vključno čakanja prvi dan, ostalo naslednjega.
- * Kar lahko teče vzporedno s čakanjem in ga ne potrebuje, ostane prvi dan. null = recept se ne deli.
+ * Kateri dan (1, 2, 3 …) je na vrsti posamezen korak. Korak z oznako »nadaljuje se naslednji dan« (`cakanjeDlje`)
+ * konča dan. Kar lahko teče vzporedno z njim in ga ne potrebuje, ostane isti dan.
  */
-export function deliRecept(r: ReceptVsebina): [ReceptVsebina, ReceptVsebina] | null {
-  // shortcut: deli se pri prvem takem čakanju (največ dva dni) in pogoj koraka čakanja se ne preverja
-  const i = r.koraki.findIndex((k) => k.tip === "cakanje" && k.cakanjeDlje);
-  if (i < 0) return null;
-  const cakanje = r.koraki[i];
-  const prvi = r.koraki.slice(0, i + 1);
-  const drugi: ReceptVsebina["koraki"] = [];
-  for (const k of r.koraki.slice(i + 1)) {
-    const vzporedno = cakanje.vzporedno?.includes(k.kljuc ?? "") || k.vzporedno?.includes(cakanje.kljuc ?? "");
-    const caka = k.predTem?.some((x) => x === cakanje.kljuc || drugi.some((d) => d.kljuc === x));
-    (vzporedno && !caka ? prvi : drugi).push(k);
+export function dneviKorakov(koraki: readonly Korak[]): number[] {
+  const dan = koraki.map(() => 1);
+  let ostali = koraki.map((_, i) => i);
+  for (let d = 2; ; d++) {
+    const m = ostali.findIndex((i) => koraki[i].cakanjeDlje);
+    if (m < 0) return dan;
+    const meja = koraki[ostali[m]];
+    const pozneje: number[] = [];
+    for (const i of ostali.slice(m + 1)) {
+      const k = koraki[i];
+      const vzporedno = meja.vzporedno?.includes(k.kljuc ?? "") || k.vzporedno?.includes(meja.kljuc ?? "");
+      const caka = k.predTem?.some((x) => x === meja.kljuc || pozneje.some((p) => koraki[p].kljuc === x));
+      if (!vzporedno || caka) pozneje.push(i);
+    }
+    if (!pozneje.length) return dan;
+    for (const i of pozneje) dan[i] = d;
+    ostali = pozneje;
   }
-  if (!drugi.length) return null;
+}
+
+/** Večdnevni recept razdeli po dnevih. null = recept se naredi v enem dnevu. */
+export function deliRecept(r: ReceptVsebina): ReceptVsebina[] | null {
+  const dan = dneviKorakov(r.koraki);
+  const dni = Math.max(1, ...dan);
+  if (dni === 1) return null;
   const aktivni = (koraki: ReceptVsebina["koraki"]) => koraki.filter((k) => k.tip !== "cakanje");
   const vsi = aktivni(r.koraki);
   const poKorakih = vsi.length > 0 && vsi.every((k) => k.stdCasMin);
@@ -43,7 +55,7 @@ export function deliRecept(r: ReceptVsebina): [ReceptVsebina, ReceptVsebina] | n
       stdCasPospravljanjeMin: r.stdCasPospravljanjeMin * f("pospravljanje"),
     };
   };
-  return [del(prvi), del(drugi)];
+  return Array.from({ length: dni }, (_, d) => del(r.koraki.filter((_, i) => dan[i] === d + 1)));
 }
 
 /** Naslednji delovni dan; zaprti dnevi (koledar zaprtij) niso delovni. Brez delovnega dne v mesecu: dan po datumu. */
@@ -53,44 +65,41 @@ export function naslednjiDelovniDan(datum: string, delovniDnevi: readonly number
   return d;
 }
 
-/** Recepte, ki se delijo, doda še kot dela "id#1" in "id#2". */
+/** Datumi vseh dni recepta: prvi je dan naloge, vsak naslednji je naslednji delovni dan. */
+export function datumiRecepta(
+  datum: string,
+  r: ReceptVsebina | null | undefined,
+  delovniDnevi: readonly number[],
+  zaprti?: ReadonlySet<string>,
+): string[] {
+  const datumi = [datum];
+  for (let i = Math.max(1, ...dneviKorakov(r?.koraki ?? [])); i > 1; i--) datumi.push(naslednjiDelovniDan(datumi.at(-1)!, delovniDnevi, zaprti));
+  return datumi;
+}
+
+/** Recepte, ki se delijo, doda še kot dele po dnevih: "id#1", "id#2" … */
 export function zDeli(recepti: ReadonlyMap<string, ReceptVsebina>): Map<string, ReceptVsebina> {
   const m = new Map(recepti);
   for (const [id, r] of recepti) {
-    const deli = deliRecept(r);
-    if (deli) m.set(`${id}#1`, deli[0]).set(`${id}#2`, deli[1]);
+    deliRecept(r)?.forEach((del, i) => m.set(`${id}#${i + 1}`, del));
   }
   return m;
 }
 
-/** Naloga po dnevih: dvodnevna da dva kosa, druga enega. Končana se ne deli. */
+/** Naloga po dnevih: večdnevna da en kos na dan (`danRecepta` od drugega dne naprej), druga enega. Končana se ne deli. */
 export function poDnevih<T extends NalogaZaOpremo & { status?: string }>(
   n: T,
   recepti: ReadonlyMap<string, ReceptVsebina>,
   delovniDnevi: readonly number[],
   zaprti?: ReadonlySet<string>,
-): (T & { drugiDan?: boolean })[] {
-  if (n.status === "koncano" || !recepti.has(`${n.receptId}#2`)) return [n];
-  return [
-    { ...n, receptId: `${n.receptId}#1` },
-    { ...n, receptId: `${n.receptId}#2`, datum: naslednjiDelovniDan(n.datum, delovniDnevi, zaprti), drugiDan: true },
-  ];
-}
-
-/**
- * Nedokončana dvodnevna naloga do vključno drugega dne še ni zamujena: dobi datum drugega dne.
- * null = naloga ni dvodnevna ali pa je tudi drugi dan že mimo.
- */
-export function naDrugiDan<T extends { datum: string }>(
-  n: T,
-  r: ReceptVsebina | null | undefined,
-  delovniDnevi: readonly number[],
-  dan: string,
-  zaprti?: ReadonlySet<string>,
-): (T & { drugiDan: true }) | null {
-  if (!r || !deliRecept(r)) return null;
-  const datum = naslednjiDelovniDan(n.datum, delovniDnevi, zaprti);
-  return datum < dan ? null : { ...n, datum, drugiDan: true };
+): (T & { danRecepta?: number })[] {
+  if (n.status === "koncano" || !n.receptId || !recepti.has(`${n.receptId}#2`)) return [n];
+  return datumiRecepta(n.datum, recepti.get(n.receptId), delovniDnevi, zaprti).map((datum, i) => ({
+    ...n,
+    receptId: `${n.receptId}#${i + 1}`,
+    datum,
+    ...(i ? { danRecepta: i + 1 } : {}),
+  }));
 }
 
 export interface Opravilo {
@@ -149,7 +158,7 @@ export function razporedi<T extends ZaRazporeditev>(novi: readonly T[], o: Okolj
     const primerni = zbir.filter((d) => danVTednu(d) >= od);
     let dnevi = n.datum ? [n.datum] : primerni.length ? primerni : zbir;
     const kosi = (datum: string) => poDnevih({ datum, receptId: n.receptId, narocilo: n.narocilo }, recepti, delovni, o.zaprti);
-    // dvodnevni recept raje začne tako, da je še drugi dan v tem tednu
+    // večdnevni recept raje začne tako, da so vsi dnevi v tem tednu
     const oba = dnevi.filter((d) => kosi(d).every((k) => o.dnevi.includes(k.datum)));
     if (!n.datum && oba.length) dnevi = oba;
     const stroji = new Set(r.koraki.map((k) => k.opremaId).filter(Boolean));
@@ -266,7 +275,7 @@ export interface KosZaCas {
 /**
  * Minute dela (osebo-minute) po kosih; kosi istega dne, iste osebe in iste skupine so skupina:
  * priprava (najdaljša) šteje samo na prvem kosu, čiščenje (pavšal) samo na zadnjem, vmes samo delo.
- * Dvodnevni deli ("id#1") in recepti brez skupine ostanejo nespremenjeni.
+ * Deli večdnevnih receptov ("id#1") in recepti brez skupine ostanejo nespremenjeni.
  */
 export function minuteSkupin(
   kosi: readonly KosZaCas[],

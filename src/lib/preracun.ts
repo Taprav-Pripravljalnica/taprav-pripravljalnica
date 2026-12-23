@@ -172,13 +172,13 @@ export type DelBesedila = { tip: "besedilo"; vsebina: string } | { tip: "vrednos
  * Besedilo koraka razbije na dele: navadno besedilo in izračunane vrednosti
  * (da jih lahko zaslon poudari). {kisla_smetana} -> "10.000 g kisla smetana".
  */
-export function besediloKoraka(besedilo: string, r: ReceptVsebina, p: Preracun): DelBesedila[] {
+export function besediloKoraka(besedilo: string, r: ReceptVsebina, p: Preracun, zamenjaj?: (kljuc: string) => string | undefined): DelBesedila[] {
   const imena = new Map(r.sestavine.map((s) => [s.kljuc, s.ime]));
   const deli: DelBesedila[] = [];
   let zadnji = 0;
   for (const m of besedilo.matchAll(/\{([a-z0-9_]+)\}/gi)) {
     if (m.index! > zadnji) deli.push({ tip: "besedilo", vsebina: besedilo.slice(zadnji, m.index) });
-    deli.push({ tip: "vrednost", vsebina: vrednostSpremenljivke(m[1], imena, p) ?? m[0] });
+    deli.push({ tip: "vrednost", vsebina: zamenjaj?.(m[1]) ?? vrednostSpremenljivke(m[1], imena, p) ?? m[0] });
     zadnji = m.index! + m[0].length;
   }
   if (zadnji < besedilo.length) deli.push({ tip: "besedilo", vsebina: besedilo.slice(zadnji) });
@@ -191,6 +191,32 @@ export function vrsticeKoraka(t: string): { naslov: string | null; vrstice: stri
   const naslov = m && m[1].trim().split(/\s+/).length <= 3 ? m[1].trim() : null;
   const ostalo = naslov ? t.slice(m![0].length) : t;
   return { naslov, vrstice: ostalo.split(/\n+|(?<=[.!?])\s+(?=[\p{Lu}{])/u).map((v) => v.trim()).filter(Boolean) };
+}
+
+/**
+ * Korak za zaslon med delom: grami so v seznamu, v navodilu ostane samo ime sestavine.
+ * Seznam = sestavine iz oznak v besedilu + sestavine, vezane na korak (vsaka enkrat), zato se nobena količina ne izgubi.
+ * Tri ali več sestavin zapored nadomesti `sSeznama` (»sestavine«). Količine, vpisane na roko, ostanejo.
+ */
+export function korakZaDelo(k: { besedilo: string; kljuc?: string | null }, r: ReceptVsebina, p: Preracun, sSeznama: string) {
+  const poKljucu = new Map(p.sestavine.map((x) => [x.kljuc, x]));
+  const vBesedilu = [...k.besedilo.matchAll(/\{([a-z0-9_]+)\}/gi)].map((m) => poKljucu.get(m[1])).filter((x) => x !== undefined);
+  const sestavine = [...new Set([...vBesedilu, ...(k.kljuc ? sestavineKoraka(r, p, k.kljuc) : [])])];
+
+  const skrajsano = k.besedilo.replace(/\{\w+\}(?:(?:,\s*(?:and\s+)?|\s+(?:in|ter|and)\s+)\{\w+\}){2,}/gi, (niz) =>
+    [...niz.matchAll(/\{(\w+)\}/g)].every((m) => poKljucu.has(m[1])) ? "{__seznam}" : niz,
+  );
+  // Neprevedeno (slovensko) besedilo dobi slovensko besedo tudi v angleškem vmesniku.
+  const seznam = /\}\s+(?:in|ter)\s+\{/i.test(k.besedilo) ? "sestavine" : sSeznama;
+  const { naslov, vrstice } = vrsticeKoraka(skrajsano);
+  return {
+    naslov,
+    vrstice: vrstice.map((v) => {
+      const deli = besediloKoraka(v, r, p, (kljuc) => (kljuc === "__seznam" ? seznam : poKljucu.get(kljuc)?.ime.toLowerCase()));
+      return deli.map((d, i) => (i === 0 ? { ...d, vsebina: d.vsebina.charAt(0).toUpperCase() + d.vsebina.slice(1) } : d));
+    }),
+    sestavine,
+  };
 }
 
 /**

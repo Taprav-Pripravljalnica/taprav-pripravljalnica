@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Check, Pencil, Play, Trash2, Undo2 } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { Dialog } from "@/app/izvedba/[id]/deli";
-import { zacniPripravo } from "@/app/izvedba/akcije";
+import { nadaljujRecept, zacniPripravo } from "@/app/izvedba/akcije";
 import { smePopravitiIzplen } from "@/lib/pravice";
 import { odziv } from "@/lib/alarm";
 import { pokaziRazveljavi } from "@/components/trak-razveljavi";
@@ -23,7 +23,7 @@ import {
   type RezultatPlana,
 } from "./plan-akcije";
 
-export type NalogaPrikaz = NalogaZLastnikom & { kolicina: string | null; posebna?: PosebnaNaloga; drugiDan?: boolean };
+export type NalogaPrikaz = NalogaZLastnikom & { kolicina: string | null; posebna?: PosebnaNaloga; nadaljuj?: boolean };
 
 const gumb = "flex min-h-14 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold";
 
@@ -212,13 +212,13 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
     });
   };
 
-  const imePlay = recept ? B.plan.zacniRecept : obhod ? B.zaloga.zacni : B.plan.prevzemi;
+  const imePlay = n.nadaljuj ? B.plan.nadaljujRecept : recept ? B.plan.zacniRecept : obhod ? B.zaloga.zacni : B.plan.prevzemi;
   const imeKljukice = n.posebna?.smeIzdati ? B.zaloga.izdano : n.receptId ? B.plan.narejeno : B.plan.koncano;
 
   return (
     <>
       <div className="flex shrink-0 gap-2 py-1">
-        {(play || prevzem) && (
+        {(play || prevzem || n.nadaljuj) && (
           <button type="button" aria-label={imePlay} title={imePlay} disabled={poteka} onClick={() => setVprasanje("play")} className={`${znak} bg-green-800 text-white`}>
             <Play size={24} />
           </button>
@@ -240,25 +240,25 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
             <Check size={24} />
           </button>
         ) : (
-          (play || prevzem) && <span className="w-14 shrink-0" />
+          (play || prevzem || n.nadaljuj) && <span className="w-14 shrink-0" />
         )}
       </div>
 
       {vprasanje && (
         <Dialog naslov={n.vrsta === "obhod" ? B.zaloga.obhod : (n.receptIme ?? n.besedilo ?? "")} zapri={() => setVprasanje(null)}>
           <p className="text-xl font-semibold">
-            {vprasanje === "kljukica" ? kljukica?.vprasanje : recept ? B.plan.zacniVprasanje : obhod ? `${B.zaloga.zacni}?` : B.plan.prevzemiVprasanje}
+            {vprasanje === "kljukica" ? kljukica?.vprasanje : n.nadaljuj ? B.plan.nadaljujVprasanje : recept ? B.plan.zacniVprasanje : obhod ? `${B.zaloga.zacni}?` : B.plan.prevzemiVprasanje}
           </p>
           <div className="flex gap-2" onClickCapture={odziv}>
-          {vprasanje === "play" && recept && n.receptId && n.narocilo ? (
-            // Količina je v planu: naravnost v pripravo, brez zaslona s količino.
+          {vprasanje === "play" && (n.nadaljuj || (recept && n.receptId && n.narocilo)) ? (
+            // Količina je v planu: naravnost v pripravo, brez zaslona s količino. Večdnevni recept: naravnost v naslednji dan.
             <button
               type="button"
               disabled={poteka}
               onClick={() =>
                 zacni(async () => {
                   setNapaka(null);
-                  const r = await zacniPripravo(n.receptId!, n.narocilo!, n.id);
+                  const r = await (n.nadaljuj ? nadaljujRecept(n.id) : zacniPripravo(n.receptId!, n.narocilo!, n.id));
                   if (r && !r.ok) {
                     setNapaka(r.napaka);
                     setVprasanje(null);

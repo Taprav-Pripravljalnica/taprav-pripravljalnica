@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SMETANOVA_OMAKA as R } from "./podatki/testni-podatki";
-import { besediloKoraka, fmt, pogojVelja, preracunaj, privzetoNarocilo, razlogCakanja, vrsticeKoraka, brezDvojnikov } from "./preracun";
+import { besediloKoraka, fmt, pogojVelja, preracunaj, privzetoNarocilo, razlogCakanja, korakZaDelo, vrsticeKoraka, brezDvojnikov } from "./preracun";
 
 const besedilo = (i: number, p: ReturnType<typeof preracunaj>) =>
   besediloKoraka(R.koraki[i].besedilo, R, p).map((d) => d.vsebina).join("");
@@ -127,6 +127,53 @@ describe("vrsticeKoraka", () => {
   it("brez naslova; dvopičje sredi stavka ni naslov", () => {
     expect(vrsticeKoraka("Zmešaj z metlico.")).toEqual({ naslov: null, vrstice: ["Zmešaj z metlico."] });
     expect(vrsticeKoraka("V posodo natehtaj vse te sestavine po vrsti: sol.").naslov).toBeNull();
+  });
+});
+
+describe("korak za delo: grami v seznamu", () => {
+  const p = preracunaj(R, { nacin: "sarze", sarze: 1, kosi: {} });
+  const prikaz = (besedilo: string, kljuc: string | null = null, r = R) => {
+    const k = korakZaDelo({ besedilo, kljuc }, r, p, "sestavine");
+    return { besedilo: k.vrstice.map((v) => v.map((d) => d.vsebina).join("")), kljuci: k.sestavine.map((x) => x.kljuc) };
+  };
+
+  it("nobena količina iz besedila ne izgine", () => {
+    for (const k of R.koraki) {
+      const videno = korakZaDelo(k, R, p, "sestavine");
+      const zaslon = [...videno.vrstice.flat().map((d) => d.vsebina), ...videno.sestavine.map((x) => `${fmt(x.g)} g ${x.ime.toLowerCase()}`)].join(" ");
+      for (const d of besediloKoraka(k.besedilo, R, p)) if (d.tip === "vrednost") expect(zaslon).toContain(d.vsebina);
+    }
+  });
+
+  it("tri ali več sestavin zapored gre v seznam, v vrstnem redu besedila", () => {
+    const k = prikaz(R.koraki[0].besedilo);
+    expect(k.besedilo).toEqual(["V veliko posodo natehtaj sestavine.", "Drobnjak po potrebi zdrobi v rokah."]);
+    expect(k.kljuci).toHaveLength(9);
+    expect(k.kljuci[0]).toBe("kisla_smetana");
+  });
+
+  it("beseda za seznam je v jeziku besedila", () => {
+    const beseda = (t: string) => korakZaDelo({ besedilo: t }, R, p, "the ingredients").vrstice[0].map((d) => d.vsebina).join("");
+    expect(beseda("Weigh {sol}, {koper} and {poper}.")).toBe("Weigh the ingredients.");
+    expect(beseda("Natehtaj {sol}, {koper} in {poper}.")).toBe("Natehtaj sestavine.");
+  });
+
+  it("ena ali dve sestavini ostaneta z imenom, ročno vpisane količine ostanejo", () => {
+    expect(prikaz("Dodaj {sol} in {poper}, prilij 200 g vode.")).toEqual({ besedilo: ["Dodaj sol in poper, prilij 200 g vode."], kljuci: ["sol", "poper"] });
+    expect(prikaz("{sol} dodaj na koncu. {sol} raztopi.")).toEqual({ besedilo: ["Sol dodaj na koncu.", "Sol raztopi."], kljuci: ["sol"] });
+  });
+
+  it("niz z embalažo se ne skrije", () => {
+    expect(prikaz("Pripravi {sol}, {poper} in {st_omacnica} omačnic.").besedilo[0]).toBe(`Pripravi sol, poper in ${p.spremenljivke.st_omacnica} omačnic.`);
+  });
+
+  it("doda sestavine, vezane na korak, brez podvajanja", () => {
+    const r = {
+      ...R,
+      koraki: R.koraki.map((k, i) => (i === 1 ? { ...k, kljuc: "k1" } : k)),
+      sestavine: R.sestavine.map((s) => (s.kljuc === "sol" || s.kljuc === "koper" ? { ...s, korakKljuc: "k1" } : s)),
+    };
+    expect(prikaz("Dodaj {sol}.", "k1", r).kljuci).toEqual(["sol", "koper"]);
   });
 });
 

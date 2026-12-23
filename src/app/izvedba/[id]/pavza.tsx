@@ -58,7 +58,7 @@ function PremorPrekrivalo({ iz, izvedbaId }: { iz: ReturnType<typeof useIzvedba>
   const p = iz.stanje.vPavzi!;
   const { druga, preverjam, nadaljuj } = useNadaljuj(iz, izvedbaId);
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-8 bg-amber-100 p-4 text-center">
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-amber-100 p-4 text-center">
       <Coffee size={80} className="text-amber-800" />
       <h1 className="text-4xl font-bold text-amber-950">
         {B.izvedba.vPavzi}
@@ -69,13 +69,13 @@ function PremorPrekrivalo({ iz, izvedbaId }: { iz: ReturnType<typeof useIzvedba>
         type="button"
         disabled={preverjam}
         onClick={() => nadaljuj()}
-        className="flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-green-800 text-3xl font-bold text-white active:bg-green-900"
+        className="flex min-h-16 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900"
       >
-        <Play size={36} /> {B.izvedba.nadaljuj}
+        <Play size={28} /> {B.izvedba.nadaljuj}
       </button>
       <Link
         href="/"
-        className="flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-white text-2xl font-bold text-amber-950"
+        className="flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-white text-xl font-bold text-amber-950"
       >
         <ListTodo size={30} /> {B.izvedba.naDrugoNalogo}
       </Link>
@@ -116,16 +116,16 @@ function CakanjePrekrivalo({ iz, izvedbaId, razlog, naslednji }: Parameters<type
         type="button"
         disabled={preverjam}
         onClick={() => nadaljuj()}
-        className="flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-green-800 text-3xl font-bold text-white active:bg-green-900"
+        className="flex min-h-16 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-green-800 text-2xl font-bold text-white active:bg-green-900"
       >
-        <Play size={36} /> {B.izvedba.nadaljujZdaj}
+        <Play size={28} /> {B.izvedba.nadaljujZdaj}
       </button>
       {!poteklo && naslednji && iz.stanje.status === "delo" && (
         <button
           type="button"
           disabled={preverjam}
           onClick={() => nadaljuj({ vrsta: "zacni_korak", korakSt: naslednji.korakSt, faza: naslednji.faza })}
-          className="flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-white text-2xl font-bold text-green-950"
+          className="flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-white text-xl font-bold text-green-950"
         >
           <ChevronRight size={30} /> {B.izvedba.delajNaslednji}
         </button>
@@ -133,7 +133,7 @@ function CakanjePrekrivalo({ iz, izvedbaId, razlog, naslednji }: Parameters<type
       {!poteklo && (
         <Link
           href="/"
-          className="flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-white text-2xl font-bold text-green-950"
+          className="flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-white text-xl font-bold text-green-950"
         >
           <ListTodo size={30} /> {B.izvedba.drugaNaloga}
         </Link>

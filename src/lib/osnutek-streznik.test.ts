@@ -59,8 +59,8 @@ describe("osnutek plana (strežnik)", () => {
       recept.id,
     );
     const dva = await os.pogledOsnutka(jaka, teden, async (r) => r);
-    expect(dva.dnevi[1].obstojece.map((n) => n.drugiDan)).toEqual([false]);
-    expect(dva.dnevi[2].obstojece).toMatchObject([{ drugiDan: true, oseba: "Ana" }]);
+    expect(dva.dnevi[1].obstojece.map((n) => n.danRecepta)).toEqual([null]);
+    expect(dva.dnevi[2].obstojece).toMatchObject([{ danRecepta: 2, oseba: "Ana" }]);
     // tudi razdeljeni recept šteje v ure (dela "id#1"/"id#2" nista v seznamu celih receptov)
     expect(dva.dnevi[2].obstojece[0].min).toBeGreaterThan(0);
     expect(dva.dnevi[2].ure).toMatchObject([{ ime: "Ana" }]);

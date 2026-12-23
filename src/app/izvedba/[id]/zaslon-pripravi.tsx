@@ -7,7 +7,7 @@ import { SeSpodaj } from "@/components/se-spodaj";
 import { pakOd, vOklepaju } from "@/lib/pakiranje";
 import { embalazaKoraka, fmt, sestavineKoraka } from "@/lib/preracun";
 import type { Skupno } from "./izvedba-zaslon";
-import { Dialog, GlavniGumb, Glava, SeznamSestavin, SpodnjaVrstica } from "./deli";
+import { Dialog, GlavniGumb, Glava, Pripomocki, SeznamSestavin, SpodnjaVrstica } from "./deli";
 import { KktVrstica, stanjeKkt, type Kkt } from "./kkt";
 import { useBudenZaslon } from "./use-izvedba";
 
@@ -51,17 +51,24 @@ export function ZaslonPripravi(s: Skupno) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Glava s={s} faza={B.izvedba.priprava} />
-      <main className="flex flex-1 flex-col gap-2 overflow-y-auto p-3">
-        <SeznamSestavin preracun={zacetne} pripomocki={recept.pripomocki} />
-        {kktPred.map((k) => (
-          <KktVrstica key={k.kktSt} iz={iz} kkt={k} />
-        ))}
-        {embalaza.length > 0 && (
-          <>
-            <h2 className="text-xl font-bold">{B.recepti.embalaza}</h2>
-            <p className="text-lg">{embalazaBesedilo}</p>
-          </>
-        )}
+      <main className="flex flex-1 flex-col gap-4 overflow-y-auto py-3 pr-7 pl-5 md:px-10">
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-16">
+          <div className="flex flex-col gap-4 empty:hidden">
+            <SeznamSestavin preracun={zacetne} pripomocki={[]} />
+          </div>
+          <div className="flex flex-col gap-4">
+            <Pripomocki pripomocki={recept.pripomocki} />
+            {embalaza.length > 0 && (
+              <section>
+                <h2 className="text-xl font-bold">{B.recepti.embalaza}</h2>
+                <p className="text-lg">{embalazaBesedilo}</p>
+              </section>
+            )}
+            {kktPred.map((k) => (
+              <KktVrstica key={k.kktSt} iz={iz} kkt={k} />
+            ))}
+          </div>
+        </div>
         <SeSpodaj />
         <button
           type="button"

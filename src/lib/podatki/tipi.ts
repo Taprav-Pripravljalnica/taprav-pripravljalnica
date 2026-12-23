@@ -269,7 +269,7 @@ export interface Korak {
   opremaKolicina?: number | null; // koliko kapacitete stroja zasede ena šarža
   predTem?: string[]; // ključi korakov, ki morajo biti končani prej
   vzporedno?: string[]; // ključi korakov ali DRUGI_IZDELKI
-  cakanjeDlje?: boolean; // čakanje lahko traja dlje (tudi čez noč)
+  cakanjeDlje?: boolean; // po tem koraku se recept nadaljuje naslednji dan (velja za vsak korak, ne samo čakanje)
 }
 
 /** Stroj (Dopolnilo 3 G). */

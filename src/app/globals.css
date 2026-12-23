@@ -32,6 +32,9 @@
   --text-2xl: 1.75rem;
   --text-3xl: 2rem;
   --text-4xl: 2.25rem;
+  /* zaslon med receptom: navodilo in grami, berljivo z enega metra */
+  --text-navodilo: 1.75rem;
+  --text-grami: 2.875rem;
 
   /* 14 px gumbi in polja, 20 px ploskve */
   --radius-md: 1.25rem;
@@ -218,6 +221,14 @@ p:is(.bg-amber-100, .bg-gray-100):not(.flex)::before {
 @media (max-width: 63.999rem) {
   body:has([data-trak-v-teku]) [data-spodnja-vrstica] {
     bottom: calc(var(--visina-menija) + 4.5rem);
+  }
+}
+
+/* Tablica in računalnik: recept med delom je še večji */
+@media (min-width: 48rem) {
+  :root {
+    --text-navodilo: 2.5rem;
+    --text-grami: 3.5rem;
   }
 }
 

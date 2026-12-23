@@ -622,6 +622,12 @@ export function Urejevalnik({
                 placeholder={B.urejevalnik.besedilo}
                 className="rounded-xl border border-gray-300 p-3 text-lg"
               />
+              {i < s.koraki.length - 1 && (
+                <label className="flex min-h-10 items-center gap-2 text-lg font-semibold">
+                  <input type="checkbox" checked={k.cakanjeDlje} onChange={(e) => spremeni({ cakanjeDlje: e.target.checked })} className="h-6 w-6 shrink-0" />
+                  {B.korak.naslednjiDan}
+                </label>
+              )}
               {k.kljuc && s.sestavine.length > 0 && (
                 <button
                   type="button"
@@ -697,12 +703,6 @@ export function Urejevalnik({
                   </Polje>
                 )}
               </div>
-              {k.tip === "cakanje" && (
-                <label className="flex min-h-10 items-center gap-2 text-lg">
-                  <input type="checkbox" checked={k.cakanjeDlje} onChange={(e) => spremeni({ cakanjeDlje: e.target.checked })} className="h-6 w-6 shrink-0" />
-                  {B.korak.dlje}
-                </label>
-              )}
               <details>
                 <summary className="min-h-10 cursor-pointer text-lg font-semibold">
                   {B.korak.odvisnosti(k.predTem.length, k.vzporedno.length)}

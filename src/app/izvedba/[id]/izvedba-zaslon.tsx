@@ -126,7 +126,7 @@ function Izvedba({ izvedba, recept: izvirniRecept, dnevnik, odpisi: zacetniOdpis
           </h1>
           <Link
             href="/"
-            className="flex min-h-14 items-center rounded-2xl bg-green-800 px-6 text-2xl font-bold text-white"
+            className="flex min-h-16 items-center rounded-2xl bg-green-800 px-8 text-2xl font-bold text-white"
           >
             {B.izvedba.naPlan}
           </Link>
@@ -136,8 +136,8 @@ function Izvedba({ izvedba, recept: izvirniRecept, dnevnik, odpisi: zacetniOdpis
       {vprasajVesCas && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 md:items-center">
           <div role="alertdialog" aria-label={B.izvedba.vesCasNaslov} className="flex w-full max-w-xl flex-col gap-4 rounded-t-3xl bg-white p-4 md:rounded-3xl">
-            <h2 className="text-3xl font-bold">{B.izvedba.vesCasNaslov}</h2>
-            <p className="text-xl">{B.izvedba.vesCasZadnji(formatCas(iz.zdaj - iz.zadnjiPritisk))}</p>
+            <h2 className="text-2xl font-bold">{B.izvedba.vesCasNaslov}</h2>
+            <p className="text-lg">{B.izvedba.vesCasZadnji(formatCas(iz.zdaj - iz.zadnjiPritisk))}</p>
             {/* »nadaljuj« brez premora ne spremeni stanja, šteje pa kot pritisk */}
             <button type="button" onClick={() => iz.dodaj({ vrsta: "nadaljuj" })} className="min-h-14 rounded-2xl bg-green-800 px-4 text-2xl font-bold text-white active:bg-green-900">
               {B.izvedba.vesCasDa}

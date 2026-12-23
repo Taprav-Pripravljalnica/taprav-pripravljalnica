@@ -81,7 +81,7 @@ export function VnosIzplena({
   const pct = planiranoG > 0 ? (izplenG / planiranoG) * 100 : 0;
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border-2 border-green-900 p-4">
+    <section className="flex flex-col gap-4">
       <h2 className="text-xl font-bold">{B.izvedba.izplen}</h2>
       {imaEmbalazo ? (
         preracun.embalaza.map((e) => {
@@ -118,16 +118,17 @@ export function VnosIzplena({
           <PoljeRacun oznaka={B.izvedba.izplenTeza} vrednost={vnos[KLJUC_TEZE] ?? ""} onChange={(v) => nastavi(KLJUC_TEZE, v)} />
         </div>
       )}
-      <p className="text-2xl font-bold">
+      <p className="flex flex-wrap items-baseline gap-x-3 font-bold">
         {vpisano ? (
           <>
-            {fmt(izplenG / 1000, 2)} kg · <span className={pct < 95 ? "text-red-700" : "text-green-800"}>{fmt(pct, 1)} %</span>
+            <span className="text-grami leading-tight">{fmt(izplenG / 1000, 2)} kg</span>
+            <span className={`text-2xl ${pct < 95 ? "text-red-700" : "text-green-800"}`}>{fmt(pct, 1)} %</span>
           </>
         ) : (
           <span className="text-lg font-semibold text-gray-600">{B.izvedba.vpisiIzplen}</span>
         )}
-        <span className="ml-2 text-lg font-normal text-gray-600">
-          ({B.izvedba.plan} {fmt(planiranoG / 1000, 2)} kg)
+        <span className="text-lg font-normal text-gray-600">
+          {B.izvedba.plan} {fmt(planiranoG / 1000, 2)} kg
         </span>
       </p>
     </section>

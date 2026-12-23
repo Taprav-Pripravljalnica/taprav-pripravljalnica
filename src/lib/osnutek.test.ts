@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { zasedenost } from "./oprema";
 import { SMETANOVA_OMAKA } from "./podatki/testni-podatki";
-import { razporedi, obremenitev, deliRecept, minuteNaloge, naslednjiDelovniDan, naDrugiDan, dodajSkupine, minuteSkupin, kljucSkupine, type Okolje, type VhodSkupin } from "./osnutek";
+import { razporedi, obremenitev, deliRecept, minuteNaloge, naslednjiDelovniDan, datumiRecepta, dneviKorakov, poDnevih, zDeli, dodajSkupine, minuteSkupin, kljucSkupine, type Okolje, type VhodSkupin } from "./osnutek";
 import { dniZaloge, type VhodCilja } from "./cilj-izdelka";
 import type { Oprema, ReceptVsebina } from "./podatki/tipi";
 
@@ -99,12 +99,25 @@ describe("dvodnevni recept", () => {
     expect(naslednjiDelovniDan("2031-03-07", [1, 2, 3, 4, 5], new Set(["2031-03-10", "2031-03-11"]))).toBe("2031-03-12");
   });
 
-  it("drugi dan ni zamujena naloga, dan pozneje pa je", () => {
-    const na = (dan: string, r = piskoti(true)) => naDrugiDan({ datum: "2031-03-07" }, r, [1, 2, 3, 4, 5], dan); // petek
-    expect(na("2031-03-08")).toEqual({ datum: "2031-03-10", drugiDan: true }); // sobota: še čaka ponedeljek
-    expect(na("2031-03-10")?.datum).toBe("2031-03-10");
-    expect(na("2031-03-11")).toBeNull();
-    expect(na("2031-03-08", recept())).toBeNull();
+  it("falafel: namakanje, masa in peka, pakiranje = trije zaporedni delovni dnevi, tudi čez vikend", () => {
+    const falafel = {
+      ...recept(),
+      koraki: [korak("namoci", 10, { cakanjeDlje: true }), korak("masa", 60), korak("peka", 90, { cakanjeDlje: true }), korak("pakiranje", 40)],
+    } as ReceptVsebina;
+    expect(dneviKorakov(falafel.koraki)).toEqual([1, 2, 2, 3]);
+    expect(deliRecept(falafel)!.map((d) => minuteNaloge(d, null))).toEqual([10, 150, 40]);
+    const delovni = [1, 2, 3, 4, 5];
+    // četrtek → petek → ponedeljek
+    expect(datumiRecepta("2031-03-06", falafel, delovni)).toEqual(["2031-03-06", "2031-03-07", "2031-03-10"]);
+    expect(datumiRecepta("2031-03-06", recept(), delovni)).toEqual(["2031-03-06"]);
+    const kosi = poDnevih({ datum: "2031-03-03", receptId: "f", narocilo: null }, zDeli(new Map([["f", falafel]])), delovni);
+    expect(kosi.map((k) => [k.receptId, k.datum, k.danRecepta])).toEqual([
+      ["f#1", "2031-03-03", undefined],
+      ["f#2", "2031-03-04", 2],
+      ["f#3", "2031-03-05", 3],
+    ]);
+    // oznaka na zadnjem koraku ne naredi praznega dne
+    expect(dneviKorakov([korak("a", 1), korak("b", 1, { cakanjeDlje: true })] as never)).toEqual([1, 1]);
   });
 
   it("razporedi šteje drugi dan naslednjemu dnevu in ga raje ne začne zadnji dan", () => {
