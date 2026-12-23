@@ -4,7 +4,8 @@ import { AlertTriangle, ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import { besedila } from "@/lib/jezik";
 import { danes, dodajDni, imeDneva, veljavenDatum, zacetekTedna } from "@/lib/datum";
 import { podatki, type PlanNaloga } from "@/lib/podatki";
-import { naDrugiDan } from "@/lib/osnutek";
+import { datumiRecepta } from "@/lib/osnutek";
+import { nalogeZaNadaljevanje } from "@/lib/izvedbe-streznik";
 import { zaprtiDnevi, zaprtjaNaDan } from "@/lib/zaprtja";
 import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { trenutniUporabnik } from "@/lib/seja";
@@ -16,6 +17,8 @@ import { HitriGumbi, NalogaKartica, type NalogaPrikaz } from "./naloga-kartica";
 import { Osvezevalec } from "./osvezevalec";
 import { VTeku } from "./v-teku";
 import { TedenPlan, type NalogaVTednu } from "./teden/teden-plan";
+
+type VPlanu = PlanNaloga & { danRecepta?: number; samoOgled?: boolean };
 
 // Plan dela: en sam seznam po dnevih (pon–ned). Viden vsem, tudi brez prijave (samo ogled).
 // Prevzem nalog in ostali gumbi so na voljo samo prijavljenim.
@@ -57,51 +60,62 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
     ),
   );
 
-  // Dvodnevni recept na drugi dan ni »nujno«, ampak današnja (ali prihodnja) naloga z oznako »2. dan«.
+  // Večdnevni recept, ki je začet, na 2., 3. … dan ni »nujno«, ampak naloga tistega dne (»2. dan«).
+  // Dnevi, ki šele pridejo, so v planu samo za ogled; nezačeta naloga iz preteklosti je »nujno« kot vsaka druga.
+  // shortcut: nadaljevanje iz prejšnjega tedna se ne vidi, ko gledaš naslednji teden vnaprej; ko bo treba, preberi še naloge pred `pon`.
   const { delovniDnevi = [1, 2, 3, 4, 5] } = nastavitve;
   const zaprti = zaprtiDnevi(zaprtja, dodajDni(dan, -30), dodajDni(ned, 31));
   const nujne: typeof zamujene = [];
-  const drugiDnevi: ((typeof naloge)[number] & { drugiDan?: boolean })[] = [];
-  for (const n of zamujene) {
-    const drugi = naDrugiDan(n, n.receptId ? recepti.get(n.receptId) : null, delovniDnevi, dan, zaprti);
-    if (drugi) drugiDnevi.push(drugi);
-    else nujne.push(n);
-  }
-  // vsaka naloga je na seznamu samo enkrat
+  const vPlanu: VPlanu[] = [];
   const drugje = new Set(zamujene.map((n) => n.id));
-  const vPlanu = [...naloge.filter((n) => !drugje.has(n.id)), ...drugiDnevi];
+  for (const n of [...naloge.filter((n) => !drugje.has(n.id)), ...zamujene]) {
+    const datumi = n.status === "koncano" ? [n.datum] : datumiRecepta(n.datum, n.receptId ? recepti.get(n.receptId) : null, delovniDnevi, zaprti);
+    const zaceta = n.status === "v_delu" || n.status === "na_cakanju";
+    const i = !drugje.has(n.id) ? 0 : zaceta ? datumi.findIndex((d, j) => j > 0 && d >= dan) : -1;
+    if (i < 0) {
+      nujne.push(n);
+      continue;
+    }
+    datumi.slice(i).forEach((datum, j) => vPlanu.push({ ...n, datum, danRecepta: i + j ? i + j + 1 : undefined, samoOgled: j > 0 }));
+  }
+  const vDelu = u
+    ? [...vPlanu, ...nujne].filter((n: VPlanu) => !n.samoOgled && (n.status === "v_delu" || n.status === "na_cakanju") && n.receptId)
+    : [];
+  const zaNadaljevanje = await nalogeZaNadaljevanje(vDelu.map((n) => n.id));
 
-  const vrstica = (n: PlanNaloga & { drugiDan?: boolean }): NalogaVTednu => {
+  const vrstica = (n: VPlanu): NalogaVTednu => {
     const r = n.receptId ? recepti.get(n.receptId) : null;
     const prikaz: NalogaPrikaz = {
       ...n,
       receptIme: r?.ime ?? n.receptIme,
       kolicina: r && n.narocilo ? povzetekKolicine(r, n.narocilo, B.skatle) : null,
       posebna: posebne.get(n.id),
+      nadaljuj: zaNadaljevanje.has(n.id),
     };
     const ime = n.vrsta === "obhod" ? B.zaloga.obhod : (prikaz.receptIme ?? n.besedilo ?? "");
 
     // Brez opombe in gumbov (tuja ali končana naloga) se vrstica ne odpre.
     const imaKaj =
-      !!n.opomba ||
+      !n.samoOgled &&
+      (!!n.opomba ||
       !!prikaz.posebna?.smeObhod ||
       smePopravitiIzplen(n, u) ||
       (!!u &&
         (u.vloga === "admin" ||
           (n.status !== "koncano" &&
             (!!prikaz.posebna?.smeIzdati ||
-              (n.prevzelId === u.id && (n.status === "prevzeto" ? !prikaz.samodejni : n.status !== "odprto" && !n.vrsta))))));
+              (n.prevzelId === u.id && (n.status === "prevzeto" ? !prikaz.samodejni : n.status !== "odprto" && !n.vrsta)))))));
     return {
-      id: n.id,
-      ime: n.drugiDan ? B.osnutek.drugiDan(ime) : ime,
+      id: n.samoOgled ? `${n.id}-${n.danRecepta}` : n.id,
+      ime: n.danRecepta ? B.osnutek.danRecepta(n.danRecepta, ime) : ime,
       recept: !!n.receptId,
       poPotrebi: !!n.fiksnaNalogaId && poPotrebi.has(n.fiksnaNalogaId),
       kolicina: prikaz.kolicina,
-      status: n.status,
+      status: n.samoOgled ? "odprto" : n.status,
       oseba: n.status === "koncano" ? prikaz.koncalIme : (prikaz.prevzelIme ?? prikaz.zaVlogo ?? null),
       moja: !!u && n.status !== "koncano" && (n.prevzelId === u.id || !!prikaz.kandidati?.includes(u.id)),
-      drugiDan: !!n.drugiDan,
-      gumbi: u && <HitriGumbi naloga={prikaz} jaz={{ id: u.id, vloga: u.vloga }} />,
+      poznejsiDan: !!n.danRecepta,
+      gumbi: u && !n.samoOgled && <HitriGumbi naloga={prikaz} jaz={{ id: u.id, vloga: u.vloga }} />,
       podrobnosti: imaKaj && (
         <NalogaKartica
           naloga={prikaz}

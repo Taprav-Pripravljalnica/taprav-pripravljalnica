@@ -247,6 +247,10 @@ export interface Podatki {
   zadnjaIzvedbaRecepta(receptId: string): Promise<IzvedbaPodatki | null>;
   /** Končana izvedba naloge v planu (najnovejša; razveljavljena ne šteje). */
   koncanaIzvedbaNaloge(nalogaId: string): Promise<IzvedbaPodatki | null>;
+  /** Izvedba naloge v planu, ki še teče (ni končana ali preklicana). */
+  odprtaIzvedbaNaloge(nalogaId: string): Promise<IzvedbaPodatki | null>;
+  /** Večdnevni recept nadaljuje druga oseba. */
+  predajIzvedbo(izvedbaId: string, uporabnikId: string): Promise<void>;
   /** Izvedbe uporabnika, ki še niso končane ali preklicane. */
   odprteIzvedbeUporabnika(uporabnikId: string): Promise<IzvedbaPodatki[]>;
   /** Končane izvedbe (po času konca, najnovejše prve) s koraki, pavzami in odpisi. */

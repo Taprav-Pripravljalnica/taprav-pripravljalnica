@@ -43,7 +43,7 @@ function kdoLahko(vlogaId: string | null | undefined, datum: string, s: StanjeUr
 /** Vse, kar rabimo za ure in stroje enega tedna. */
 async function okolje(od: string, ned: string, receptIds: Iterable<string> = []) {
   const p = await podatki();
-  // teden nazaj zaradi dvodnevnih nalog, ki se nadaljujejo v ta teden
+  // teden nazaj zaradi večdnevnih nalog, ki se nadaljujejo v ta teden
   const vse = (await p.planNaloge(dodajDni(od, -7), ned)).filter((n) => !n.vrsta);
   const naloge = vse.filter((n) => n.datum >= od);
   const [recepti, s, oprema, nastavitve, zaprti] = await Promise.all([
@@ -466,29 +466,29 @@ export async function pogledOsnutka(u: Uporabnik, teden: unknown, prevedi: (r: R
           .map((n, i) => ({ n, min: minKosov[i] }))
           .filter(({ n }) => n.datum === datum)
           .map(({ n, min }) => ({
-            id: n.drugiDan ? `${n.id}-2` : n.id,
+            id: n.danRecepta ? `${n.id}-${n.danRecepta}` : n.id,
             ime: (n.receptId ? imena.get(n.receptId.split("#")[0]) : null) ?? n.receptIme ?? n.besedilo ?? "",
             oseba: n.prevzelIme ?? null,
             min,
-            drugiDan: !!n.drugiDan,
+            danRecepta: n.danRecepta ?? null,
           })),
         ...noviKosi
           .map((n, i) => ({ n, min: minKosov[o.kosi.length + i] }))
-          .filter(({ n }) => n.drugiDan && n.datum === datum)
+          .filter(({ n }) => n.danRecepta && n.datum === datum)
           .map(({ n, min }) => ({
-            id: `${n.kljuc}-2`,
+            id: `${n.kljuc}-${n.danRecepta}`,
             ime: imena.get(n.receptId.split("#")[0]) ?? "?",
             oseba: (n.osebaId && oseba.get(n.osebaId)) || null,
             min,
-            drugiDan: true,
+            danRecepta: n.danRecepta ?? null,
           })),
       ],
       nove: nove
         .filter((n) => n.datum === datum)
         .map((n) => {
           const r = o.recepti.get(n.receptId);
-          // dvodnevna: čas prvega dne ("id#1" je v noviKosi)
-          const i = noviKosi.findIndex((k) => k.kljuc === n.kljuc && !k.drugiDan);
+          // večdnevna: čas prvega dne ("id#1" je v noviKosi)
+          const i = noviKosi.findIndex((k) => k.kljuc === n.kljuc && !k.danRecepta);
           return {
             kljuc: n.kljuc,
             ime: imena.get(n.receptId) ?? "?",

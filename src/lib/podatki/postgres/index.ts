@@ -1326,6 +1326,18 @@ export class PostgresPodatki implements Podatki {
     return v ? vIzvedbo(v) : null;
   }
 
+  async odprtaIzvedbaNaloge(nalogaId: string) {
+    const [v] = await this.db.q(
+      "select * from izvedbe where plan_naloga_id = $1 and status not in ('koncano','preklicano') order by zacetek desc limit 1",
+      [nalogaId],
+    );
+    return v ? vIzvedbo(v) : null;
+  }
+
+  async predajIzvedbo(izvedbaId: string, uporabnikId: string) {
+    await this.db.q("update izvedbe set uporabnik_id = $1 where id = $2", [uporabnikId, izvedbaId]);
+  }
+
   async odprteIzvedbeUporabnika(uporabnikId: string) {
     return (
       await this.db.q(

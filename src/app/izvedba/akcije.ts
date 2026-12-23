@@ -7,6 +7,7 @@ import {
   NapakaIzvedbe,
   aktivnaIzvedba,
   dodajOdpisIzvedbe,
+  nadaljujCezNoc,
   type VnosOdpisa,
   zacniIzvedbo,
   zapisiDogodke,
@@ -38,6 +39,14 @@ export async function zacniPripravo(receptId: string, narocilo: Narocilo, planNa
   if (!r.ok) return r;
   // »Nazaj« na telefonu naj ne pokaže stare strani brez povezave na začeto delo.
   revalidatePath(`/izvedba/nova/${receptId}`);
+  redirect(`/izvedba/${r.vrednost}`);
+}
+
+/** ▶ v planu pri večdnevnem receptu, ki čaka na naslednji dan. */
+export async function nadaljujRecept(planNalogaId: string) {
+  const u = await uporabnik();
+  const r = await varno(() => nadaljujCezNoc(u, planNalogaId));
+  if (!r.ok) return r;
   redirect(`/izvedba/${r.vrednost}`);
 }
 

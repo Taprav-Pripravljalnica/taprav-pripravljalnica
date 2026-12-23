@@ -16,6 +16,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Odprto
 
+- [ ] **Recepti čez več dni** (veja `recept-vec-dni`, 23. 12. 2026): narejeno in preizkušeno lokalno, brez migracije; čaka Jakov OK za objavo. Po objavi Jaka pri falaflu označi korake, po katerih se nadaljuje naslednji dan.
 - [ ] **Podatki v živi bazi** (branje 22. 12. 2026): 61 aktivnih receptov: 40 brez časa dela, vsi brez vloge, 22 brez roka uporabe, 13 s težo embalaže 1 g, 9 s sestavino 0 g, 0 prevodov; 5 ciljnih zalog, 0 štetij, 0 surovin s ceno ali pakiranjem. Brez teh podatkov samodejni plan in nabavni seznam ne dasta pravih rezultatov; vpisuje Jaka (spodaj).
 - [ ] **Odpis ob izgubljenem odgovoru strežnika:** če odgovor ne pride nazaj in oseba odpis pritisne znova, se lahko podvoji (pri izvedbi in nalogi je to že preprečeno). Odpis je treba popraviti ročno (»Razveljavi«, admin).
 - [ ] **Pot štetje → plan → nabava v živo še ni preizkušena** (v bazi ni nobenega štetja). Prvi teden: Jaka prešteje, pregleda osnutek, pošlje mail nabavi.

@@ -35,7 +35,8 @@ export interface NalogaVTednu {
   oseba: string | null;
   /** Naloga prijavljenega: ime je odebeljeno. */
   moja: boolean;
-  drugiDan: boolean;
+  /** Vrstica za 2., 3. … dan večdnevnega recepta: ne premika se (dan določa prvi dan). */
+  poznejsiDan: boolean;
   /** ▶ in ✓ v desnem kotu vrstice. */
   gumbi: React.ReactNode;
   /** Ostali gumbi in opomba; pokažejo se ob pritisku na vrstico. */
@@ -54,7 +55,7 @@ interface Dan {
   zaprto: boolean;
 }
 
-const premakljiva = (n: NalogaVTednu) => !n.drugiDan && (n.status === "odprto" || n.status === "prevzeto");
+const premakljiva = (n: NalogaVTednu) => !n.poznejsiDan && (n.status === "odprto" || n.status === "prevzeto");
 
 function Vrstica({ n, rocaj }: { n: NalogaVTednu; rocaj?: React.ReactNode }) {
   const B = useB();
@@ -230,7 +231,7 @@ export function TedenPlan({ dnevi, nujne, admin, zapriPretekle }: { dnevi: Dan[]
     setStolpci(novo);
     const spremembe = Object.keys(novo)
       .filter((d) => novo[d].join() !== zacetno[d].join())
-      .map((datum) => ({ datum, ids: novo[datum] }));
+      .map((datum) => ({ datum, ids: novo[datum].filter((id) => !naloge.get(id)?.poznejsiDan) }));
     if (!spremembe.length) return;
     zacni(async () => {
       const r = await razporediNaloge(spremembe);

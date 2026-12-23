@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight, Hourglass, PlayCircle, Timer } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ChevronLeft, ChevronRight, Hourglass, Moon, PlayCircle, Timer } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { cakanjeVOzadju, formatCas } from "@/lib/izvedba";
 import { besediloKoraka, embalazaKoraka, fmt, sestavineKoraka, vrsticeKoraka } from "@/lib/preracun";
+import { dneviKorakov } from "@/lib/osnutek";
 import { lahkoZacne } from "@/lib/meritve";
 import { alarm } from "@/lib/alarm";
 import type { Skupno } from "./izvedba-zaslon";
@@ -16,6 +18,7 @@ import { useBudenZaslon } from "./use-izvedba";
 // spodaj bleda. Zaslon ne ugasne.
 export function ZaslonDelo(s: Skupno) {
   const B = useB();
+  const router = useRouter();
   useBudenZaslon(true);
   const { iz, koraki, recept, preracun } = s;
   const i = Math.max(0, koraki.findIndex((k) => k.korakSt === iz.stanje.trenutniKorakSt));
@@ -41,6 +44,9 @@ export function ZaslonDelo(s: Skupno) {
     iz.stanje.pavze.some((x) => x.vrsta === "cakanje" && x.zacetek >= zacetekKoraka) ||
     cakanjeVOzadju(iz.stanje, 0)?.korakSt === k.korakSt; // 0 = tudi že poteklo
   const vzporedni = lahkoZacne(koraki, i);
+  // Naslednji korak je na vrsti šele drug dan (recept.koraki je cel seznam, zato velja tudi ob izpuščenih korakih).
+  const dnevi = dneviKorakov(recept.koraki);
+  const konecDneva = !!naslednji && dnevi[naslednji.korakSt] > dnevi[k.korakSt];
   // Strežnik sprejme največ 24 ur; daljši zapis bi ustavil shranjevanje.
   const cakanje = k.tip === "cakanje" && k.timerMin && (k.vzporedno?.includes("drugi") || !vzporedni.length) ? Math.min(k.timerMin, 24 * 60) : null;
 
@@ -72,7 +78,10 @@ export function ZaslonDelo(s: Skupno) {
       naslednji
         ? { vrsta: "zacni_korak", korakSt: naslednji.korakSt, faza: naslednji.faza }
         : { vrsta: "zakljucek" },
+      // čas se ustavi, naslednji dan nadaljuje kdorkoli iz plana
+      ...(konecDneva ? [{ vrsta: "pavza", tip: "pavza" } as const] : []),
     );
+    if (konecDneva) router.push("/");
   }
 
   return (
@@ -158,7 +167,8 @@ export function ZaslonDelo(s: Skupno) {
 
       <SpodnjaVrstica s={s} vDelu>
         <GlavniGumb onClick={naprej}>
-          {naslednji ? B.izvedba.naprej : B.izvedba.zakljuci} <ChevronRight size={32} />
+          {konecDneva ? B.izvedba.zaDanesKoncano : naslednji ? B.izvedba.naprej : B.izvedba.zakljuci}{" "}
+          {konecDneva ? <Moon size={28} /> : <ChevronRight size={32} />}
         </GlavniGumb>
       </SpodnjaVrstica>
     </div>

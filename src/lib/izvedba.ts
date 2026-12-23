@@ -254,6 +254,19 @@ export function casiPoFazah(
   return c;
 }
 
+/**
+ * Izvedba stoji med dvema dnevoma recepta (»Za danes končano« ali čakanje na koraku, ki konča dan):
+ * nadaljuje jo lahko kdorkoli. `dnevi` = dan vsakega koraka (`dneviKorakov`).
+ */
+export function stojiCezNoc(s: StanjeIzvedbe, dnevi: readonly number[]): boolean {
+  const p = s.vPavzi;
+  const zdaj = s.koraki.at(-1)?.korakSt;
+  if (!p || s.status !== "delo" || zdaj == null) return false;
+  if (p.vrsta === "cakanje") return dnevi[zdaj + 1] > dnevi[zdaj];
+  const prej = s.koraki.at(-2)?.korakSt;
+  return prej != null && dnevi[zdaj] > dnevi[prej] && p.zacetek === s.koraki.at(-1)!.zacetek;
+}
+
 /** Ali je izvedba zdaj na čakanju (in kdaj poteče timer). */
 export function naCakanju(s: StanjeIzvedbe): PavzaIzvedbe | null {
   return s.vPavzi?.vrsta === "cakanje" ? s.vPavzi : null;

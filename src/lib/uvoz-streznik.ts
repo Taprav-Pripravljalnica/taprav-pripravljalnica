@@ -119,7 +119,7 @@ export async function uvozi(u: Uporabnik, listi: Listi, zapisi: boolean): Promis
         skaliranje: s?.skaliranje ?? (k.tip === "cakanje" ? "fiksno" : "sorazmerno"),
         predTem: k.predTem,
         vzporedno: k.vzporedno,
-        cakanjeDlje: k.cakanjeDlje,
+        cakanjeDlje: k.cakanjeDlje || !!s?.cakanjeDlje, // v aplikaciji označen nov dan ostane
       });
     }
     // Koraki, ki jih je admin dodal v aplikaciji (nimajo Korak ID), ostanejo na koncu.
