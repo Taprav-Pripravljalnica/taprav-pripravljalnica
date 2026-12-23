@@ -112,7 +112,7 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
             </thead>
             <tbody className="max-sm:flex max-sm:flex-col max-sm:gap-3">
               {podatki.vrstice.map((v) => (
-                <tr key={v.kljuc} className="border-t border-gray-200 align-top max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-1">
+                <tr key={v.kljuc} className="border-t border-gray-200 align-middle max-sm:block max-sm:rounded-xl max-sm:border max-sm:p-1">
                   <td className="p-2 font-semibold max-sm:block">{v.ime}</td>
                   <td data-oznaka={B.seznam.potrebno} className={celica}>
                     <div>
@@ -128,7 +128,7 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
                           defaultValue={zalogaVnos(v)}
                           aria-label={`${B.seznam.imamo}: ${v.ime}`}
                           onBlur={(e) => e.target.value !== zalogaVnos(v) && shrani(v.surovinaId!, e.target.value)}
-                          className="h-11 w-24 rounded-lg border border-gray-300 px-2 text-right text-lg"
+                          className="h-11 w-24 rounded-lg border border-gray-300 px-2 text-right text-lg lg:h-10"
                         />
                         <span className="text-base text-gray-600">{v.enota === "g" ? "kg" : "kos"}</span>
                       </span>
@@ -223,7 +223,7 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
                       inputMode="decimal"
                       value={prejeto[v.surovinaId!] ?? ""}
                       onChange={(e) => setPrejeto({ ...prejeto, [v.surovinaId!]: e.target.value })}
-                      className="h-11 w-24 rounded-lg border border-gray-300 px-2 text-right text-lg"
+                      className="h-11 w-24 rounded-lg border border-gray-300 px-2 text-right text-lg lg:h-10"
                     />
                     <span className="w-8 text-base text-gray-600">{v.enota === "g" ? "kg" : "kos"}</span>
                   </span>

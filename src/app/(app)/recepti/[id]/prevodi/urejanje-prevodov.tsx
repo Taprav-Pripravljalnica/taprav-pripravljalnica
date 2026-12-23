@@ -29,7 +29,7 @@ const polje = "min-h-10 w-full rounded-xl border border-gray-300 px-3 py-2 text-
 function Vrstica({ izvirnik, vrednost, onChange, dolgo }: { izvirnik: string; vrednost: string; onChange: (v: string) => void; dolgo?: boolean }) {
   return (
     <div className="grid gap-1 md:grid-cols-2 md:gap-3">
-      <p className="rounded-xl bg-gray-100 px-3 py-2 text-lg text-gray-700">{izvirnik}</p>
+      <div className="rounded-xl bg-gray-100 px-3 py-2 text-lg text-gray-700">{izvirnik}</div>
       {dolgo ? (
         <textarea value={vrednost} onChange={(e) => onChange(e.target.value)} rows={3} aria-label={izvirnik} className={polje} />
       ) : (

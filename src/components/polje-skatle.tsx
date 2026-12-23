@@ -17,7 +17,7 @@ export function PoljeSkatle({
 }) {
   const B = useB();
   const { skatel, vrecek, ostanek } = razdeli(stanje, pak);
-  const polje = "h-14 w-full min-w-0 rounded-xl border-2 border-gray-300 text-center text-2xl font-bold";
+  const polje = "h-14 w-full min-w-0 rounded-xl border border-gray-300 text-center text-2xl font-bold";
   const stopnja = (oznaka: string, kljuc: keyof Vnos, namig: number) => (
     <span className="flex min-w-0 flex-1 flex-col text-base text-gray-700">
       {oznaka}

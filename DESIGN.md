@@ -68,7 +68,7 @@ Uporabi Tailwind `text-lg` za besedilo, `text-xl` za podnaslov, `text-2xl` za na
 - Glava strani: naslov levo, dejanja desno, primarno čisto desno, v isti vrstici (na telefonu gre glavni gumb pod naslov čez celo širino).
 - Menjava obdobja: puščica, mesec, puščica na sredini.
 - Meja za telefon: pod 768 px.
-- Računalnik (od 1024 px) je za urejanje: zaslon je nadzorna plošča, ki izkoristi širino (več stolpcev, kartice ob kartici, brez ozkega stolpca `max-w-3xl`); telefon je za delo. Plan: dnevi v stolpcih (7 od 1280 px).
+- Računalnik (od 1024 px) je za urejanje: zaslon je nadzorna plošča, ki izkoristi širino (več stolpcev, kartice ob kartici, brez ozkega stolpca `max-w-3xl`); telefon je za delo. Plan: dnevi v stolpcih (7 od 1280 px). Izjema je obrazec z enim stolpcem polj (nova naloga, izplen, nov recept, nastavitve): na računalniku največ `lg:max-w-3xl`, da polja niso raztegnjena čez ves zaslon. Seznami kartic (inventura, obhod, meritve, odpisi) gredo v 2 stolpca.
 - Telefon: zaslon z gumbom za začetek dela (količina, priprava) naj gre brez drsenja na en zaslon: tesni razmiki in vrstice, naslov samo enkrat. Zelo dolgi seznami smejo drseti; takrat se pokaže znak »Še spodaj« (`SeSpodaj`). Gumb za začetek dela ni nikoli zaklenjen do konca drsenja.
 - Telefon: rob strani 16 px, elementi drug pod drugim, glavni gumb čez celo širino.
 - Telefon: seznam so kartice; široke primerjalne tabele drsijo vodoravno s pritrjenim prvim stolpcem.

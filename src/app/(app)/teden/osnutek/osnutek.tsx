@@ -61,16 +61,16 @@ function Pregled({ d, imeDne }: { d: PogledOsnutka; imeDne: (x: string) => strin
         <table className="w-full border-collapse text-base">
           <thead>
             <tr className="border-b border-gray-300 text-sm">
-              <th />
+              <th className="sticky left-0 bg-white" />
               {dnevi.map((x) => (
-                <th key={x.datum} className="px-2 py-1 text-right font-semibold">{imeDne(x.datum)}</th>
+                <th key={x.datum} className="px-2 py-1 text-right font-semibold whitespace-nowrap">{imeDne(x.datum)}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {osebe.map((ime) => (
               <tr key={`o${ime}`} className="border-b border-gray-100">
-                <th className="px-2 py-1 text-left font-semibold">{ime || B.osnutek.brezOsebe}</th>
+                <th className="sticky left-0 bg-white px-2 py-1 text-left font-semibold whitespace-nowrap">{ime || B.osnutek.brezOsebe}</th>
                 {dnevi.map((x) => {
                   const o = x.ure.find((u) => (u.ime ?? "") === ime);
                   return celica(x.datum, o ? ure(o.min) : "–", !!ime && !!o && o.min > d.maxMin);
@@ -79,7 +79,7 @@ function Pregled({ d, imeDne }: { d: PogledOsnutka; imeDne: (x: string) => strin
             ))}
             {stroji.map(([id, ime]) => (
               <tr key={`s${id}`} className="border-b border-gray-100">
-                <th className="px-2 py-1 text-left font-semibold">{ime}</th>
+                <th className="sticky left-0 bg-white px-2 py-1 text-left font-semibold whitespace-nowrap">{ime}</th>
                 {dnevi.map((x) => {
                   const s = x.stroji.find((z) => z.opremaId === id);
                   return celica(x.datum, s ? `${Math.round((s.minute / s.naVoljoMin) * 100)} %` : "–", !!s && s.minute > s.naVoljoMin);
@@ -171,10 +171,10 @@ export function Osnutek({ podatki: d }: { podatki: PogledOsnutka }) {
           <Stolpec key={x.datum} datum={x.datum} sprejema={d.izbiraDni.includes(x.datum)}>
             <h2 className="text-xl font-bold">{imeDne(x.datum)}</h2>
             {x.obstojece.map((n) => (
-              <p key={n.id} className="rounded-lg bg-gray-100 p-2 text-gray-700">
+              <div key={n.id} className="rounded-lg bg-gray-100 p-2 text-gray-700">
                 {n.drugiDan ? t.drugiDan(n.ime) : n.ime}
                 <span className="block text-sm">{[n.oseba, n.min > 0 ? ure(n.min) : null].filter(Boolean).join(" · ")}</span>
-              </p>
+              </div>
             ))}
             {x.nove.map((n) => (
               <Kartica key={n.kljuc} kljuc={n.kljuc} ime={n.ime} onemogoceno={poteka}>

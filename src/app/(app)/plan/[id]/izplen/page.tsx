@@ -21,7 +21,7 @@ export default async function PopraviIzplen({ params }: PageProps<"/plan/[id]/iz
   const recept = await vJeziku(nalozeno.recept);
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-4 lg:max-w-3xl">
       <h1 className="text-2xl font-bold">{recept.ime}</h1>
       <p className="text-lg text-gray-700">{B.plan.popraviIzplenOpomba}</p>
       <ObrazecIzplena

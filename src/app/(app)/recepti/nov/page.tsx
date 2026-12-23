@@ -10,7 +10,7 @@ export default async function NovReceptStran({ searchParams }: PageProps<"/recep
   const { iz } = await searchParams;
   const recepti = (await (await podatki()).seznamReceptov()).map(({ id, ime, kategorija }) => ({ id, ime, kategorija }));
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-4 lg:max-w-3xl">
       <h1 className="text-2xl font-bold">{B.urejevalnik.nov}</h1>
       <NovRecept recepti={recepti} iz={typeof iz === "string" ? iz : null} />
     </section>

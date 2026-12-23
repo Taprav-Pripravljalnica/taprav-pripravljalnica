@@ -41,9 +41,10 @@ export function FiksneNaloge({ fiksne: vse, recepti, tednov }: { tednov?: number
     const ime = B.fiksne.dnevi[d - 1];
     const tukaj = odprto?.dan === d && odprto.teden === teden;
     return (
-      <div key={d} className="flex flex-col gap-2">
+      // brez cikla je vsak dan svoja kartica; v ciklu so dnevi že v kartici tedna, zato manjši naslov
+      <div key={d} className={`flex flex-col gap-2 ${tednov ? "" : "rounded-xl border border-gray-300 p-3"}`}>
         <div className="flex items-center justify-between gap-3">
-          <h3 className="text-2xl font-bold first-letter:uppercase">{ime}</h3>
+          <h3 className={`${tednov ? "text-lg" : "text-xl"} font-bold first-letter:uppercase`}>{ime}</h3>
           {!tukaj && (
             <button type="button" onClick={() => setOdprto({ dan: d, teden })} className={`${gumb} bg-gray-200`}>
               <Plus size={20} /> {B.fiksne.dodaj}

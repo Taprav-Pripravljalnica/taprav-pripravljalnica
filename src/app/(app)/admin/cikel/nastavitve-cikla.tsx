@@ -25,7 +25,7 @@ export function NastavitveCikla({ cikel, trenutni }: { cikel: Cikel; trenutni: n
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border-2 border-green-900 p-4">
+    <div className="flex flex-col gap-3 rounded-xl border-2 border-green-900 p-4 lg:max-w-xl">
       <label className="flex items-center justify-between gap-3 text-lg font-semibold">
         {B.cikel.tednov}
         <input inputMode="numeric" value={tednov} onChange={(e) => setTednov(e.target.value)} className={polje} />

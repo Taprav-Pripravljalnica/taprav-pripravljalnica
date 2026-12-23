@@ -21,7 +21,7 @@ export default async function OsnutekStran({ searchParams }: PageProps<"/teden/o
   const zavihek = "flex min-h-14 items-center border-b-2 px-4 text-lg font-bold";
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-col items-center">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <h1 className="text-2xl font-bold">{B.osnutek.naslov}</h1>
         <Link href={`/?od=${pon}`} className="text-lg text-green-900 underline">{B.seznam.nazajNaPlan}</Link>
       </div>

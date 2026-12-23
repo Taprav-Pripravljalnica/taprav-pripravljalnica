@@ -38,8 +38,8 @@ export function ObrazecObhoda({ nalogaId, skupine }: { nalogaId: string; skupine
     >
       <p className="text-lg text-gray-700">{B.zaloga.pojasnilo}</p>
       {skupine.map((s) => (
-        <fieldset key={s.ime} className="flex flex-col gap-2">
-          <legend className="mb-2 text-2xl font-bold">{s.ime}</legend>
+        <fieldset key={s.ime} className="flex flex-col gap-2 lg:grid lg:grid-cols-2 lg:items-start">
+          <legend className="mb-2 text-xl font-bold">{s.ime}</legend>
           {s.izdelki.map((i) => (
             <label key={i.kljuc} className={`flex justify-between gap-3 rounded-xl border border-gray-300 p-3 ${imaStopnje(i) ? "flex-col" : "items-center"}`}>
               <span className="flex flex-col">
@@ -55,7 +55,7 @@ export function ObrazecObhoda({ nalogaId, skupine }: { nalogaId: string; skupine
                 value={vpisano[i.kljuc] ?? ""}
                 placeholder={String(i.stanje)}
                 onChange={(e) => setVpisano({ ...vpisano, [i.kljuc]: e.target.value })}
-                className="h-14 w-24 shrink-0 rounded-xl border-2 border-gray-300 text-center text-2xl font-bold"
+                className="h-14 w-24 shrink-0 rounded-xl border border-gray-300 text-center text-2xl font-bold"
               />
               )}
             </label>

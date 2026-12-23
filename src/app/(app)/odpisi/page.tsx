@@ -91,7 +91,7 @@ export default async function Odpisi({ searchParams }: PageProps<"/odpisi">) {
                 .join(" + ")}
             </p>
           )}
-          <ul className="flex flex-col divide-y divide-gray-200 rounded-xl border border-gray-300 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:divide-y-0 lg:border-0 2xl:grid-cols-3">
+          <ul className="flex flex-col divide-y divide-gray-200 rounded-xl border border-gray-300 bg-white lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:divide-y-0 lg:border-0 lg:bg-transparent 2xl:grid-cols-3">
             {prikazani.map((o) => (
               <li key={o.id} className="flex flex-col gap-1 p-4 lg:rounded-xl lg:border lg:border-gray-300 lg:bg-white">
                 <div className="flex justify-between gap-3 text-xl">

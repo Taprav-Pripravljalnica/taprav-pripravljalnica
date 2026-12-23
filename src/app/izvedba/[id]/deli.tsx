@@ -163,7 +163,7 @@ export function GlavniGumb({
         onClick(e);
       }}
       disabled={disabled}
-      className="flex min-h-14 flex-1 basis-full items-center justify-center gap-2 rounded-2xl bg-green-800 sm:basis-0 px-3 text-2xl font-bold text-white active:bg-green-900 disabled:bg-gray-300 disabled:text-gray-600"
+      className="flex min-h-14 flex-1 basis-full items-center justify-center gap-2 rounded-2xl bg-green-800 sm:basis-0 px-3 text-2xl font-bold text-white active:bg-green-900 disabled:opacity-40"
     >
       {children}
     </button>
@@ -231,7 +231,7 @@ function UrediKorak({ s, korak, zapri }: { s: Skupno; korak: Skupno["koraki"][nu
           type="button"
           disabled={shranjujem}
           onClick={shrani}
-          className="min-h-14 rounded-xl bg-green-800 px-6 text-xl font-bold text-white active:bg-green-900 disabled:bg-gray-300"
+          className="min-h-14 rounded-xl bg-green-800 px-6 text-xl font-bold text-white active:bg-green-900 disabled:opacity-40"
         >
           {B.izvedba.shraniKorak}
         </button>

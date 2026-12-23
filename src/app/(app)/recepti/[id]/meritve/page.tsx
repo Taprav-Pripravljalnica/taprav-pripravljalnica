@@ -43,7 +43,7 @@ export default async function Meritve({ params }: PageProps<"/recepti/[id]/merit
       </Link>
       <h1 className="text-2xl font-bold">{B.meritve.naslov}</h1>
       <p className="text-lg text-gray-700">{B.meritve.pojasnilo}</p>
-      <ol className="flex flex-col gap-3">
+      <ol className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start">
         {recept.koraki.map((k, i) => {
           const m = povzetekKoraka(k, verzije, zPomocniki, oprema, uvozene);
           return (

@@ -48,7 +48,7 @@ export function ObrazecInventure({ skupine, izdelki }: { skupine: Skupina[]; izd
             enterKeyHint="next"
             value={vpisano[v.id] ?? ""}
             onChange={(e) => set({ ...vpisano, [v.id]: e.target.value })}
-            className="h-14 w-24 rounded-xl border-2 border-gray-300 text-center text-2xl font-bold"
+            className="h-14 w-24 rounded-xl border border-gray-300 text-center text-2xl font-bold"
           />
           <span className="w-8 text-gray-600">{v.enota}</span>
         </span>
@@ -73,15 +73,15 @@ export function ObrazecInventure({ skupine, izdelki }: { skupine: Skupina[]; izd
     >
       <p className="text-lg text-gray-700">{B.zaloga.inventuraPojasnilo}</p>
       {skupine.map((s) => (
-        <fieldset key={s.ime} className="flex flex-col gap-2">
-          <legend className="mb-2 text-2xl font-bold">{s.ime}</legend>
+        <fieldset key={s.ime} className="flex flex-col gap-2 lg:grid lg:grid-cols-2 lg:items-start">
+          <legend className="mb-2 text-xl font-bold">{s.ime}</legend>
           {polja(s.vrstice, surovine, setSurovine, "decimal")}
         </fieldset>
       ))}
       {izdelki.length > 0 && (
         <details>
-          <summary className="min-h-14 cursor-pointer text-2xl font-bold">{B.zaloga.izdelki}</summary>
-          <div className="mt-2 flex flex-col gap-2">{polja(izdelki, vpisaniIzdelki, setVpisaniIzdelki, "numeric")}</div>
+          <summary className="min-h-14 cursor-pointer text-xl font-bold">{B.zaloga.izdelki}</summary>
+          <div className="mt-2 flex flex-col gap-2 lg:grid lg:grid-cols-2 lg:items-start">{polja(izdelki, vpisaniIzdelki, setVpisaniIzdelki, "numeric")}</div>
         </details>
       )}
       {sporocilo && (

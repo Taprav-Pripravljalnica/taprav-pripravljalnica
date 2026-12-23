@@ -82,7 +82,7 @@ export function VnosIzplena({
 
   return (
     <section className="flex flex-col gap-3 rounded-xl border-2 border-green-900 p-4">
-      <h2 className="text-2xl font-bold">{B.izvedba.izplen}</h2>
+      <h2 className="text-xl font-bold">{B.izvedba.izplen}</h2>
       {imaEmbalazo ? (
         preracun.embalaza.map((e) => {
           const pak = pakOd(recept.embalaza.find((x) => x.kljuc === e.kljuc) ?? {});
