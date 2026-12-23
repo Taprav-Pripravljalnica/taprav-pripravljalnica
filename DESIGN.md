@@ -19,7 +19,7 @@ Določajo se samo v `src/app/globals.css`; v zaslonih brez `#…`.
 | Namen | Barva | V kodi |
 |---|---|---|
 | Ozadje strani, kartice, vrstice | `#FFFFFF` | `bg-background`, `bg-white` |
-| Mirna ploskev | `#EFF3F3` | `gray-100` |
+| Mirna ploskev | `#EFF3F3` | `bg-gray-100` |
 | Črte in obrobe | `#DCE3E4` | `border-gray-300` |
 | Besedilo / drugotno | `#182022` / `#525C5F` | `gray-900` / `gray-600` |
 | Glavni gumb, izbrano, znaki (bel napis) | `#1B6F7A` | `bg-green-800` |
@@ -35,11 +35,10 @@ Atkinson Hyperlegible (prek `next/font`), rezerva system-ui. Samo debelini 400 i
 
 | | Telefon in tablica | Računalnik (od 1024 px) |
 |---|---|---|
-| Naslov strani | 34 | 32 |
-| Naslov razdelka, dan | 26 | 22 |
-| Ime naloge, sestavine | 20 | 18 |
-| Besedilo, gumbi, polja | 18 | 16–18 |
-| Drugotno besedilo, napisi pod ikonami | 16–17 | 16 |
+| Naslov strani (`text-2xl`) | 28 | 28 |
+| Naslov razdelka, dan, napis na glavnem gumbu (`text-xl`) | 22 | 20 |
+| Besedilo, gumbi, polja (`text-lg`) | 18 | 17 |
+| Drugotno besedilo, napisi pod ikonami (`text-base`) | 16 | 16 |
 | Med receptom: grami | 46 | 56 |
 | Med receptom: navodilo | 28 | 46 |
 

@@ -24,8 +24,8 @@ export function Glava({ prijavljen, ime }: { prijavljen: boolean; ime?: string }
   const naslov = najden ? B.zavihki[najden.ime] : B.zavihki.plan;
 
   return (
-    <header className="sticky top-0 z-10 flex min-h-16 items-center justify-between gap-3 border-b border-gray-300 bg-white px-4 text-gray-900">
-      <span className="min-w-0 truncate text-[1.375rem] font-extrabold lg:text-2xl">{naslov}</span>
+    <header className="sticky top-0 z-10 flex min-h-16 items-center justify-between gap-3 border-b border-gray-300 bg-white pr-2 pl-4 text-gray-900">
+      <span className="min-w-0 truncate text-2xl font-bold">{naslov}</span>
       <div className="flex items-center gap-2">
         {prijavljen ? (
           <>
@@ -33,14 +33,14 @@ export function Glava({ prijavljen, ime }: { prijavljen: boolean; ime?: string }
               type="button"
               popoverTarget="meni-uporabnik"
               aria-label={ime ?? B.prijava.odjava}
-              className="flex min-h-14 min-w-10 items-center justify-center rounded-xl text-gray-700 active:bg-gray-100"
+              className="flex min-h-14 min-w-14 items-center justify-center rounded-xl text-gray-700 active:bg-gray-100"
             >
               <UserRound size={26} aria-hidden />
             </button>
             <div
               id="meni-uporabnik"
               popover="auto"
-              className="fixed inset-auto top-16 right-3 m-0 w-48 rounded-md border border-gray-300 bg-white p-2 shadow-lg"
+              className="fixed inset-auto top-16 right-3 m-0 w-64 rounded-md border-2 border-gray-300 bg-white p-2"
             >
               <p className="truncate px-2 py-1 text-lg font-bold">{ime}</p>
               <div className="flex min-h-14 items-center justify-between px-2 text-lg">

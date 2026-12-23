@@ -238,7 +238,7 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <Vrstica onClick={urediVrstico("koraki", i, `${B.urejevalnik.korakSestavine} ${i + 1}`)}>
-                  <span className="block text-sm font-semibold uppercase tracking-wide text-gray-600">
+                  <span className="block text-base font-semibold text-gray-600">
                     {B.recepti.faze[k.faza]}
                     {k.timerMin ? ` · ${B.recepti.timer(k.timerMin)}` : ""}
                   </span>
@@ -308,7 +308,7 @@ function GumbUredi({ naslov, onClick }: { naslov: string; onClick?: () => void }
   const B = useB();
   if (!onClick) return null;
   return (
-    <button type="button" onClick={onClick} aria-label={B.urejevalnik.urediSklop(naslov)} className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300 lg:size-8">
+    <button type="button" onClick={onClick} aria-label={B.urejevalnik.urediSklop(naslov)} className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300 lg:size-8">
       <Pencil size={22} aria-hidden />
     </button>
   );

@@ -31,7 +31,7 @@ const ZAVIHKI: Zavihek[] = [
 
 const V_VRSTICI = 4;
 
-/** Lebdeča spodnja vrstica na telefonu in tablici, stranski meni na računalniku. */
+/** Spodnja vrstica čez celo širino na telefonu in tablici, stranski meni na računalniku. */
 export function Navigacija({ vloga, pravice }: { vloga: "admin" | "uporabnik" | null; pravice: Pravica[] }) {
   const B = useB();
   const pot = usePathname();
@@ -44,8 +44,8 @@ export function Navigacija({ vloga, pravice }: { vloga: "admin" | "uporabnik" | 
 
   const jeAktiven = (href: string) =>
     href === "/" ? pot === "/" || pot.startsWith("/teden") || pot.startsWith("/plan") : pot.startsWith(href);
-  const vrstica = "relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-full px-1 text-center text-xs font-medium leading-tight lg:rounded-md lg:py-3 lg:text-sm";
-  const barva = (aktiven: boolean) => (aktiven ? "bg-poudarek-podlaga text-poudarek" : "text-gray-600");
+  const vrstica = "relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-center text-base leading-tight lg:py-3";
+  const barva = (aktiven: boolean) => (aktiven ? "font-bold text-green-800 lg:bg-green-100" : "text-gray-600");
 
   const povezava = ({ pot: href, ime, ikona: Ikona }: Zavihek, razred: string) => {
     const aktiven = jeAktiven(href);
@@ -68,8 +68,8 @@ export function Navigacija({ vloga, pravice }: { vloga: "admin" | "uporabnik" | 
   return (
     <>
       <nav
-        className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-20 flex gap-1 rounded-full border border-gray-300 bg-white p-1 shadow-lg
-                   lg:inset-y-0 lg:right-auto lg:bottom-0 lg:left-0 lg:w-28 lg:flex-col lg:rounded-none lg:border-0 lg:border-r lg:px-2 lg:py-4 lg:shadow-none"
+        className="fixed inset-x-0 bottom-0 z-20 flex gap-1 border-t border-gray-300 bg-white p-1 pb-[calc(env(safe-area-inset-bottom)+0.25rem)]
+                   lg:inset-y-0 lg:right-auto lg:left-0 lg:w-28 lg:flex-col lg:border-t-0 lg:border-r lg:px-2 lg:py-4"
       >
         {zavihki.map((z) =>
           povezava(
@@ -95,10 +95,10 @@ export function Navigacija({ vloga, pravice }: { vloga: "admin" | "uporabnik" | 
           key={pot}
           id="meni-vec"
           popover="auto"
-          className="fixed inset-auto right-3 bottom-[calc(env(safe-area-inset-bottom)+5rem)] m-0 w-48 rounded-md border border-gray-300 bg-white p-1 shadow-lg"
+          className="fixed inset-auto right-3 bottom-[calc(var(--visina-menija)+0.5rem)] m-0 w-56 rounded-md border-2 border-gray-300 bg-white p-1"
         >
           <div className="flex flex-col gap-1">
-            {vec.map((z) => povezava(z, "relative flex min-h-14 items-center gap-3 rounded-md px-3 text-lg"))}
+            {vec.map((z) => povezava(z, "relative flex min-h-14 items-center gap-3 rounded-xl px-3 text-lg"))}
           </div>
         </div>
       )}

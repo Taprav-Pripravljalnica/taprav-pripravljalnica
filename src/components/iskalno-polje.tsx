@@ -28,7 +28,7 @@ export function IskalnoPolje({
         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
         aria-label={besedilo}
         placeholder={besedilo}
-        className="min-h-14 w-full rounded-xl border border-gray-300 pr-3 pl-11 text-xl lg:min-h-10 lg:text-lg"
+        className="min-h-14 w-full rounded-xl border border-gray-300 pr-3 pl-11 text-xl lg:min-h-11 lg:text-lg"
       />
     </div>
   );

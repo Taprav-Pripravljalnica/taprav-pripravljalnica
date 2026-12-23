@@ -27,11 +27,11 @@ export function SeSpodaj({ odmik = 0 }: { odmik?: number }) {
       {/* višina 0: pojav znaka ne premakne vsebine */}
       <div className="sticky z-10 h-0 shrink-0" style={{ bottom: odmik ? `calc(${odmik}px + env(safe-area-inset-bottom))` : 0 }}>
         {skrito && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-background to-transparent pt-8">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-2">
             <button
               type="button"
               onClick={() => konec.current?.scrollIntoView({ behavior: "smooth", block: "end" })}
-              className="pointer-events-auto flex min-h-14 items-center gap-2 rounded-full border border-gray-300 bg-white px-6 text-lg font-semibold text-green-900 shadow-md"
+              className="pointer-events-auto flex min-h-14 items-center gap-2 rounded-full border-2 border-green-800 bg-white px-6 text-lg font-semibold text-green-900"
             >
               {B.izvedba.seSpodaj} <ChevronDown size={24} aria-hidden />
             </button>

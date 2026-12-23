@@ -128,7 +128,7 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
                           defaultValue={zalogaVnos(v)}
                           aria-label={`${B.seznam.imamo}: ${v.ime}`}
                           onBlur={(e) => e.target.value !== zalogaVnos(v) && shrani(v.surovinaId!, e.target.value)}
-                          className="h-11 w-24 rounded-lg border border-gray-300 px-2 text-right text-lg lg:h-10"
+                          className="h-11 w-24 rounded-lg border border-gray-300 px-2 text-right text-lg lg:h-11"
                         />
                         <span className="text-base text-gray-600">{v.enota === "g" ? "kg" : "kos"}</span>
                       </span>
@@ -223,7 +223,7 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
                       inputMode="decimal"
                       value={prejeto[v.surovinaId!] ?? ""}
                       onChange={(e) => setPrejeto({ ...prejeto, [v.surovinaId!]: e.target.value })}
-                      className="h-11 w-24 rounded-lg border border-gray-300 px-2 text-right text-lg lg:h-10"
+                      className="h-11 w-24 rounded-lg border border-gray-300 px-2 text-right text-lg lg:h-11"
                     />
                     <span className="w-8 text-base text-gray-600">{v.enota === "g" ? "kg" : "kos"}</span>
                   </span>

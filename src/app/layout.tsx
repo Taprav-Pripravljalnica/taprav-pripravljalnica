@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Sofia_Sans } from "next/font/google";
+import { Atkinson_Hyperlegible } from "next/font/google";
 import "./globals.css";
 import { JezikPonudnik } from "@/components/jezik";
 import { trenutniJezik } from "@/lib/jezik";
 
-const osnovna = Sofia_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--font-osnovna" });
+const osnovna = Atkinson_Hyperlegible({ subsets: ["latin", "latin-ext"], weight: ["400", "700"], variable: "--font-osnovna" });
 
 export const metadata: Metadata = {
   title: "Taprav Pripravljalnica",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#b85c3a",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

@@ -54,7 +54,7 @@ export function Glava({ s, faza, desno }: { s: Skupno; faza: string; desno?: Rea
     <header className="flex items-center justify-between gap-3 bg-green-900 px-4 py-2 text-white">
       <div className="flex min-w-0 flex-col">
         <span className="truncate text-lg font-semibold">{s.recept.ime}</span>
-        <span className="text-sm font-bold uppercase tracking-wide text-green-200">
+        <span className="text-base text-white">
           {faza}
           {desno}
         </span>

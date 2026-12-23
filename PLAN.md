@@ -260,7 +260,7 @@ Sestavine v kosih (sprememba baze), označen predlagan batch. (Čiščenje kot p
 
 **Namen:** aplikacija je berljiva z razdalje, enotna in ne deluje amatersko. **Meja:** samo videz in razporeditev; baza, pravice, izračuni in potek dela ostanejo. Brez nove knjižnice.
 
-- [ ] **V1. Temelj:** pisava, barve, velikosti, vogali v `globals.css` in `layout.tsx`; glava, spodnja vrstica, stranski meni, trak »V teku«, »Razveljavi«, »Javi težavo«. Zadene vse zaslone hkrati, zato ogled vseh, da se nič ne prelomi.
+- [x] **V1. Temelj** (23. 12. 2026): pisava, barve, velikosti, vogali v `globals.css` in `layout.tsx`; glava, spodnja vrstica, stranski meni, trak »V teku«, »Razveljavi«, »Javi težavo«. Zadene vse zaslone hkrati, zato ogled vseh, da se nič ne prelomi.
 - [ ] **V2. Recept med delom:** priprava, korak, čakanje, premor, zaključek. Grami v seznamu.
 - [ ] **V3. Plan dela:** telefon z vrstico dni, računalnik z delovnimi dnevi, »Nadaljuj« na vrhu.
 - [ ] **V4. Recepti in prijava:** seznam, pregled recepta, okna za urejanje, tipkovnica za PIN.

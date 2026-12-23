@@ -58,7 +58,7 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
             inputMode="decimal"
             value={poraba}
             onChange={(e) => setPoraba(e.target.value)}
-            className="h-12 w-full rounded-xl border border-gray-300 text-center text-xl font-bold lg:h-10"
+            className="h-12 w-full rounded-xl border border-gray-300 text-center text-xl font-bold lg:h-11"
           />
         </label>
         {imaStopnje(pak) ? (
@@ -73,7 +73,7 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
               inputMode="numeric"
               value={najvec.ostanek}
               onChange={(e) => setNajvec({ ...najvec, ostanek: e.target.value })}
-              className="h-12 w-full rounded-xl border border-gray-300 text-center text-xl font-bold lg:h-10"
+              className="h-12 w-full rounded-xl border border-gray-300 text-center text-xl font-bold lg:h-11"
             />
           </label>
         )}
@@ -90,11 +90,11 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
                 inputMode="numeric"
                 value={meja.ostanek}
                 onChange={(e) => setMeja({ ...meja, ostanek: e.target.value })}
-                className="h-12 w-full max-w-40 rounded-xl border border-gray-300 text-center text-xl font-bold lg:h-10"
+                className="h-12 w-full max-w-40 rounded-xl border border-gray-300 text-center text-xl font-bold lg:h-11"
               />
             </label>
           ))}
-        <button disabled={poteka} className="h-12 rounded-xl bg-green-800 px-4 font-bold text-white disabled:opacity-40 lg:h-10">
+        <button disabled={poteka} className="h-12 rounded-xl bg-green-800 px-4 font-bold text-white disabled:opacity-40 lg:h-11">
           {B.cilji.shrani}
         </button>
       </form>

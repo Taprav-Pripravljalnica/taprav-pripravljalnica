@@ -7,7 +7,7 @@ import { formatCas } from "@/lib/izvedba";
 import type { Cakajoca } from "@/components/opozorilnik";
 import { useZdaj } from "./cakajoce";
 
-const cip = "flex min-h-14 min-w-[40%] flex-1 items-center gap-2 rounded-full border-2 px-4 text-lg font-semibold";
+const cip = "flex min-h-14 min-w-[40%] flex-1 items-center gap-2 rounded-xl border-2 px-4 text-lg font-semibold";
 
 /**
  * Kot »Zdaj predvaja« v Spotifyju: odprti recepti nad spodnjo vrstico na vsakem zaslonu,
@@ -33,7 +33,7 @@ export function TrakVTeku({
       <nav
         data-trak-v-teku
         aria-label={B.plan.vTeku}
-        className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 flex gap-2 overflow-x-auto lg:hidden"
+        className="fixed inset-x-3 bottom-[calc(var(--visina-menija)+0.5rem)] z-20 flex gap-2 overflow-x-auto lg:hidden"
       >
         {delo.map((d) => (
           <Link key={d.izvedbaId} href={`/izvedba/${d.izvedbaId}`} className={`${cip} border-green-800 bg-green-50 text-green-900`}>

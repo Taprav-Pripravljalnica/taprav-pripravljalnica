@@ -29,7 +29,7 @@ function Kartica({ kljuc, ime, onemogoceno, children }: { kljuc: string; ime: st
   const B = useB();
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: kljuc, disabled: onemogoceno });
   return (
-    <div ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform) }} className={`flex gap-2 rounded-lg border-2 border-green-700 bg-white p-2 ${isDragging ? "relative z-10 shadow-xl" : ""}`}>
+    <div ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform) }} className={`flex gap-2 rounded-lg border-2 border-green-700 bg-white p-2 ${isDragging ? "relative z-10" : ""}`}>
       <button
         type="button"
         {...attributes}

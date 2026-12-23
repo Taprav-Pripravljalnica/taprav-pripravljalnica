@@ -42,7 +42,7 @@ export function TrakRazveljavi() {
   return (
     <div
       role="status"
-      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-30 flex items-center gap-3 rounded-full bg-gray-900 p-1 pl-4 text-white lg:right-auto lg:bottom-4 lg:left-32 lg:w-[32rem]"
+      className="fixed inset-x-3 bottom-[calc(var(--visina-menija)+0.5rem)] z-30 flex items-center gap-3 rounded-xl bg-gray-900 p-1 pl-4 text-white lg:right-auto lg:bottom-4 lg:left-32 lg:w-[32rem]"
     >
       <Check size={24} className="shrink-0" aria-hidden />
       <span className="min-w-0 flex-1 truncate text-lg">{napaka ?? `${r.ime} · ${B.plan.koncano}`}</span>
@@ -57,7 +57,7 @@ export function TrakRazveljavi() {
             router.refresh();
           })
         }
-        className="flex min-h-14 shrink-0 items-center gap-2 rounded-full bg-white/20 px-4 text-lg font-semibold disabled:opacity-40"
+        className="flex min-h-14 shrink-0 items-center gap-2 rounded-lg bg-white/20 px-4 text-lg font-semibold disabled:opacity-40"
       >
         <Undo2 size={22} aria-hidden /> {B.plan.razveljavi}
       </button>
