@@ -18,8 +18,8 @@ import {
 
 const polje = "h-10 min-w-0 rounded-xl border border-gray-300 bg-white px-3 text-lg";
 const gumb = "flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold";
-const glavni = `${gumb} bg-green-800 text-white disabled:opacity-40`;
-const razdelek = "flex flex-col gap-3 rounded-xl border border-gray-300 p-4";
+const dodatni = `${gumb} bg-gray-200 disabled:opacity-40`;
+const razdelek = "flex flex-col gap-3 border-t border-gray-300 pt-4";
 const vrstica = "flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 pt-2 text-lg";
 
 const datum = (d: string) => new Intl.DateTimeFormat("sl-SI", { timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
@@ -57,7 +57,7 @@ export function VlogeInUrnik({ uporabniki, vloge, urniki, odsotnosti }: StanjeUr
   const imeOsebe = (id: string) => uporabniki.find((u) => u.id === id)?.ime ?? "?";
 
   return (
-    <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2 2xl:items-start">
+    <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2 2xl:items-start 2xl:gap-x-8">
       <section className={razdelek}>
         <h2 className="text-xl font-bold">{B.urnik.vloge}</h2>
         {vloge.map((v) => (
@@ -65,7 +65,7 @@ export function VlogeInUrnik({ uporabniki, vloge, urniki, odsotnosti }: StanjeUr
             {urejam?.id === v.id ? (
               <>
                 <input value={urejam.ime} onChange={(e) => setUrejam({ id: v.id, ime: e.target.value })} aria-label={B.urnik.imeVloge} className={`${polje} flex-1`} />
-                <button type="button" disabled={poteka} onClick={() => izvedi("vloge", () => urediVlogoAkcija(v.id, { ime: urejam.ime }), () => setUrejam(null))} className={glavni}>
+                <button type="button" disabled={poteka} onClick={() => izvedi("vloge", () => urediVlogoAkcija(v.id, { ime: urejam.ime }), () => setUrejam(null))} className={dodatni}>
                   {B.urnik.shrani}
                 </button>
               </>
@@ -95,7 +95,7 @@ export function VlogeInUrnik({ uporabniki, vloge, urniki, odsotnosti }: StanjeUr
         ))}
         <div className="flex gap-2">
           <input value={novaVloga} onChange={(e) => setNovaVloga(e.target.value)} placeholder={B.urnik.novaVloga} aria-label={B.urnik.novaVloga} className={`${polje} flex-1`} />
-          <button type="button" disabled={poteka} onClick={() => izvedi("vloge", () => dodajVlogoAkcija(novaVloga), () => setNovaVloga(""))} className={glavni}>
+          <button type="button" disabled={poteka} onClick={() => izvedi("vloge", () => dodajVlogoAkcija(novaVloga), () => setNovaVloga(""))} className={dodatni}>
             <Plus size={22} /> {B.urnik.dodaj}
           </button>
         </div>
@@ -111,7 +111,7 @@ export function VlogeInUrnik({ uporabniki, vloge, urniki, odsotnosti }: StanjeUr
             <div key={u.id} className={vrstica}>
               <span className="flex-1">
                 <b>{ime}</b>: {u.dnevi.map((d) => B.fiksne.dnevi[d - 1].slice(0, 3)).join(", ")}
-                {(u.od || u.do_) && ` · ${u.od ?? ""}–${u.do_ ?? ""}`}
+                {(u.od || u.do_) && `, ${u.od ?? ""}–${u.do_ ?? ""}`}
               </span>
               <button type="button" disabled={poteka} aria-label={`${B.urnik.odstrani}: ${ime}`} onClick={() => izvedi("urnik", () => arhivirajUrnikAkcija(u.id))} className={`${gumb} bg-gray-200 text-red-800 disabled:opacity-40`}>
                 <Trash2 size={20} />
@@ -155,7 +155,7 @@ export function VlogeInUrnik({ uporabniki, vloge, urniki, odsotnosti }: StanjeUr
           <span>–</span>
           <input type="time" value={do_} onChange={(e) => setDo(e.target.value)} aria-label={B.urnik.do} className={`${polje} flex-1`} />
         </div>
-        <button type="button" disabled={poteka} onClick={() => izvedi("urnik", () => dodajUrnikAkcija({ kdo, dnevi, od, do_ }), () => setKdo(""))} className={glavni}>
+        <button type="button" disabled={poteka} onClick={() => izvedi("urnik", () => dodajUrnikAkcija({ kdo, dnevi, od, do_ }), () => setKdo(""))} className={dodatni}>
           <Plus size={22} /> {B.urnik.dodajUrnik}
         </button>
         {napakaPri("urnik")}
@@ -168,7 +168,7 @@ export function VlogeInUrnik({ uporabniki, vloge, urniki, odsotnosti }: StanjeUr
           <div key={o.id} className={vrstica}>
             <span className="flex-1">
               <b>{imeOsebe(o.uporabnikId)}</b>: {datum(o.od)}
-              {o.do_ !== o.od && `–${datum(o.do_)}`} · {B.urnik.vrste[o.vrsta]}
+              {o.do_ !== o.od && `–${datum(o.do_)}`}, {B.urnik.vrste[o.vrsta]}
             </span>
             <button type="button" disabled={poteka} aria-label={`${B.urnik.preklici}: ${imeOsebe(o.uporabnikId)}`} onClick={() => izvedi("odsotnosti", () => prekliciOdsotnostAkcija(o.id))} className={`${gumb} bg-gray-200 text-red-800 disabled:opacity-40`}>
               <Trash2 size={20} />
@@ -204,7 +204,7 @@ export function VlogeInUrnik({ uporabniki, vloge, urniki, odsotnosti }: StanjeUr
               setOdsDo("");
             })
           }
-          className={glavni}
+          className={dodatni}
         >
           <Plus size={22} /> {B.urnik.dodajOdsotnost}
         </button>

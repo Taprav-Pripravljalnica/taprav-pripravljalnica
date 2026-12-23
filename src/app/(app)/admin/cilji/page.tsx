@@ -16,7 +16,7 @@ export default async function Cilji() {
       <h1 className="text-2xl font-bold">{B.cilji.naslov}</h1>
       <p className="text-lg text-gray-700">{B.cilji.pojasnilo}</p>
       {izdelki.length === 0 && <p className="text-lg text-gray-500">{B.niVnosov}</p>}
-      <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+      <ul className="grid gap-x-8 gap-y-6 lg:grid-cols-2 2xl:grid-cols-3">
         {izdelki.map((i) => (
           // ključ z vrednostmi: po potrjenem predlogu polja pokažejo nove številke
           <KarticaCilja key={`${i.kljuc}|${JSON.stringify(i.cilj)}`} izdelek={i} />

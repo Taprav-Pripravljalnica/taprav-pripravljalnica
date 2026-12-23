@@ -15,7 +15,7 @@ export default async function UrnikStran() {
     <section className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold">{B.admin.urnik}</h1>
       <p className="text-lg text-gray-700">{B.urnik.pojasnilo}</p>
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:items-start">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:items-start xl:gap-x-8">
         <Koledar zaprtja={await seznamZaprtij()} danes={danes()} />
         <VlogeInUrnik {...stanje} />
       </div>

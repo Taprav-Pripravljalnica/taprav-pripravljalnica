@@ -32,12 +32,12 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
     });
 
   return (
-    <li className="flex flex-col gap-2 rounded-xl border border-gray-300 p-3 text-lg">
+    <li className="flex flex-col gap-2 border-t border-gray-300 pt-4 text-lg">
       <b className="text-xl">
-        {i.recept} · {i.embalaza}
+        {i.recept}, {i.embalaza}
       </b>
-      <span className="flex flex-wrap gap-x-3">
-        <span>{B.zaloga.naZalogi(i.stanje)}{vOklepaju(i.stanje, pak, B.skatle)}</span>
+      <span className="flex flex-wrap items-baseline gap-x-3">
+        <span className="text-2xl font-bold">{B.zaloga.naZalogi(i.stanje)}{vOklepaju(i.stanje, pak, B.skatle)}</span>
         {i.povprecje !== null && <span>{B.cilji.povprecje(i.povprecje)}</span>}
         {i.nujno && <b className="text-red-700">{B.cilji.nujno}</b>}
         {i.manjka > 0 && <b>{B.cilji.manjka(i.manjka)}{vOklepaju(i.manjka, pak, B.skatle)}</b>}
@@ -94,7 +94,7 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
               />
             </label>
           ))}
-        <button disabled={poteka} className="h-12 rounded-xl bg-green-800 px-4 font-bold text-white disabled:opacity-40 lg:h-11">
+        <button disabled={poteka} className="h-12 rounded-xl bg-gray-200 px-4 font-bold disabled:opacity-40 lg:h-11">
           {B.cilji.shrani}
         </button>
       </form>
@@ -123,7 +123,7 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
               type="button"
               disabled={poteka}
               onClick={() => poslji(() => predlogAkcija(i.kljuc, true))}
-              className="min-h-11 flex-1 rounded-xl bg-green-800 font-bold text-white disabled:opacity-40"
+              className="min-h-11 flex-1 rounded-xl bg-gray-200 font-bold disabled:opacity-40"
             >
               {B.cilji.potrdi}
             </button>
@@ -163,7 +163,7 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
         <button
           type="button"
           onClick={() => setPotrdiOdstranitev(true)}
-          className="min-h-11 self-start rounded-xl border border-gray-300 px-4 font-semibold text-gray-700"
+          className="min-h-11 self-start rounded-xl bg-gray-200 px-4 font-semibold text-gray-700"
         >
           {B.cilji.odstrani}
         </button>
