@@ -23,7 +23,7 @@ export default async function OsnutekStran({ searchParams }: PageProps<"/teden/o
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <h1 className="text-2xl font-bold">{B.osnutek.naslov}</h1>
-        <Link href={`/?od=${pon}`} className="text-lg text-green-900 underline">{B.seznam.nazajNaPlan}</Link>
+        <Link href={`/?od=${pon}`} className="flex min-h-14 items-center text-lg text-green-900 underline lg:min-h-11">{B.seznam.nazajNaPlan}</Link>
       </div>
       <div className="flex justify-center border-b border-gray-300 bg-transparent">
         {[ta, dodajDni(ta, 7)].map((t) => (

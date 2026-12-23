@@ -251,7 +251,7 @@ function ObrazecFiksne({
       </label>
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
       <SpodnjaVrstica>
-        <button type="button" onClick={shrani} disabled={poteka} className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}>
+        <button type="button" onClick={shrani} disabled={poteka} className={`${gumb} order-last flex-1 bg-green-800 text-white disabled:opacity-40`}>
           {tednov ? B.cikel.shraniNalogo : B.fiksne.shrani}
         </button>
         <button type="button" onClick={zapri} className={`${gumb} bg-gray-200`}>

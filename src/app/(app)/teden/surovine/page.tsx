@@ -18,13 +18,13 @@ export default async function SeznamTedna({ searchParams }: PageProps<"/teden/su
   if (!d) redirect("/");
 
   const fmt = (x: string) => new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", timeZone: "UTC" }).format(new Date(`${x}T12:00:00Z`));
-  const puscica = "flex h-14 w-14 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300";
+  const puscica = "flex h-14 w-14 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300 print:hidden";
   return (
     <section className="flex flex-col gap-4">
       {/* naslov in povezave v eni vrstici, menjava tedna pod njimi (kot na planu) */}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <h1 className="text-2xl font-bold">{B.seznam.naslov}</h1>
-        <div className="flex gap-x-4 text-lg">
+        <div className="flex gap-x-4 text-lg print:hidden *:flex *:min-h-14 *:items-center lg:*:min-h-11">
           {d.smePrejeti && (
             <Link href="/inventura" className="text-green-900 underline">{B.zaloga.inventura}</Link>
           )}

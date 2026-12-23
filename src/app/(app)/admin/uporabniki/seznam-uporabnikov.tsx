@@ -60,7 +60,7 @@ export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov
     });
 
   const pinPolje = (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap gap-2">
       <input
         value={pin}
         onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
@@ -68,7 +68,7 @@ export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov
         autoComplete="off"
         placeholder={B.uporabniki.pin}
         aria-label={B.uporabniki.pin}
-        className={`${polje} w-40 text-center font-mono text-2xl tracking-widest`}
+        className={`${polje} min-w-48! flex-1 text-center font-mono text-2xl tracking-widest placeholder:text-lg placeholder:tracking-normal`}
       />
       <button type="button" onClick={() => setPin(nakljucenPin())} className={`${gumb} bg-gray-200`}>
         <Shuffle size={22} /> {B.uporabniki.nakljucen}
@@ -134,7 +134,7 @@ export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov
               type="button"
               disabled={poteka}
               onClick={() => izvedi(() => dodajUporabnikaAkcija({ ime, vloga, pin, delovneVloge: delovne }), B.uporabniki.dodano)}
-              className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}
+              className={`${gumb} order-last flex-1 bg-green-800 text-white disabled:opacity-40`}
             >
               {B.uporabniki.shrani}
             </button>
@@ -179,7 +179,7 @@ export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov
                       type="button"
                       disabled={poteka}
                       onClick={() => izvedi(() => urediUporabnikaAkcija(u.id, { ime, vloga, delovneVloge: delovne }))}
-                      className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}
+                      className={`${gumb} order-last flex-1 bg-green-800 text-white disabled:opacity-40`}
                     >
                       {B.uporabniki.shrani}
                     </button>
@@ -200,7 +200,7 @@ export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov
                       type="button"
                       disabled={poteka || pin.length !== 4}
                       onClick={() => izvedi(() => zamenjajPinAkcija(u.id, pin), B.uporabniki.pinZamenjan)}
-                      className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}
+                      className={`${gumb} order-last flex-1 bg-green-800 text-white disabled:opacity-40`}
                     >
                       {B.uporabniki.shraniPin}
                     </button>
@@ -238,7 +238,7 @@ export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov
                         type="button"
                         disabled={poteka}
                         onClick={() => izvedi(() => nastaviPraviceAkcija(u.id, pravice), B.uporabniki.praviceShranjene)}
-                        className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}
+                        className={`${gumb} order-last flex-1 bg-green-800 text-white disabled:opacity-40`}
                       >
                         {B.uporabniki.shrani}
                       </button>

@@ -237,7 +237,7 @@ export function SeznamSurovin({ naslov, surovine, cene }: { naslov: string; suro
           onClick={() =>
             izvedi(() => (id ? posodobiSurovinoAkcija(id, vPodatke(osnutek)) : dodajSurovinoAkcija(vPodatke(osnutek))))
           }
-          className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}
+          className={`${gumb} order-last flex-1 bg-green-800 text-white disabled:opacity-40`}
         >
           {B.surovine.shrani}
         </button>

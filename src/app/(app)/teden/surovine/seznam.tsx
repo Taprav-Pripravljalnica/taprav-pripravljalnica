@@ -247,7 +247,7 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
 
       {podatki.potrditve.length > 0 && (
         <details className="print:hidden">
-          <summary className="cursor-pointer text-lg font-semibold">{B.seznam.zgodovina} ({podatki.potrditve.length})</summary>
+          <summary className="min-h-14 cursor-pointer content-center text-lg font-semibold lg:min-h-11">{B.seznam.zgodovina} ({podatki.potrditve.length})</summary>
           <ul className="mt-2 flex flex-col gap-2">
             {podatki.potrditve.map((p) => {
               const s = p.posnetek as PosnetekSeznama;

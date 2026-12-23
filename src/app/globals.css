@@ -247,3 +247,16 @@ p:is(.bg-amber-100, .bg-gray-100):not(.flex)::before {
     --text-xl: 1.25rem;
   }
 }
+
+/* Tisk (seznam surovin): samo vsebina, brez glave, menija, trakov in »Javi težavo« */
+@media print {
+  header,
+  nav,
+  [data-javi-tezavo],
+  [data-spodnja-vrstica] {
+    display: none !important;
+  }
+  div:has(> main) {
+    padding: 0 !important;
+  }
+}
