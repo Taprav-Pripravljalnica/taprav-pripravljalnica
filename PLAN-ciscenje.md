@@ -9,9 +9,9 @@ Odločitev Jake (22. 12. 2026): čiščenje se ne šteje pri vsaki nalogi posebe
 - Vrednost je nastavitev v Admin → Nastavitve (privzeto 5), ne konstanta v kodi.
 - Ni blok v planu in ni pravilo »6 od 8 ur« (`maxUrNaDan` ostane, kot je).
 
-## Kaj je odprto (odloči Jaka)
-- Ali pavšal **nadomesti** čas »pospravljanje« v receptih (`stdCasPospravljanjeMin` in koraki s fazo pospravljanje) ali se mu **prišteje**? Predlog: nadomesti (sicer se čiščenje šteje dvakrat).
-- Skupine receptov: pospravljanje se danes šteje enkrat na skupino. Ali pavšal velja tudi enkrat na skupino? Predlog: da.
+## Odločeno (Jaka, 23. 12. 2026)
+- Pavšal **nadomesti** čas »pospravljanje« v receptih (`stdCasPospravljanjeMin` in koraki s fazo pospravljanje), da se čiščenje ne šteje dvakrat.
+- Pri skupini receptov velja pavšal **enkrat na skupino** (kot doslej pospravljanje).
 
 ## Kje je koda
 - `src/lib/standard.ts`: `standardIzvedbe` (faza »pospravljanje«, `osebaMin`); ga kličejo `osnutek.ts`, `ceniki.ts`, `rezultati.ts`, `stroski-izvedb-streznik.ts`, `pregled-recepta.tsx`, `v-teku.tsx`, `izvedba-zaslon.tsx`, `zaslon-zakljucek.tsx`.
@@ -23,7 +23,7 @@ Odločitev Jake (22. 12. 2026): čiščenje se ne šteje pri vsaki nalogi posebe
 Poskus, da standardIzvedbe fazo pospravljanje preprosto nadomesti s 5 min, je podrl 13 testov (`oprema.test.ts`, `osnutek.test.ts`, `rezultati.test.ts`, `rezultati-streznik.test.ts`, `stroski-izvedb-streznik.test.ts`). Testi opisujejo staro delovanje; po odločitvi zgoraj jih je treba posodobiti, ne zaobiti.
 
 ## Koraki
-1. Odločitvi zgoraj.
+1. Odločitvi zgoraj (sprejeti 23. 12. 2026).
 2. Migracija: stolpec za pavšal v nastavitvah (privzeto 5), nastavitev v Admin → Nastavitve (sl in en besedila).
 3. `standardIzvedbe` vzame pavšal kot parameter; vsi klici ga dobijo iz nastavitev.
 4. Meritve: izmerjena faza pospravljanje se ne primerja s standardom.
