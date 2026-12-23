@@ -422,3 +422,13 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 - **Stalna naloga »po potrebi«** (Admin → Fiksne naloge, kljukica): v planu ima oznako »po potrebi«. Na Ciljni zalogi se pri takem izdelku vpiše meja »Izpusti, če je ob štetju vsaj«. Po štetju, če je zaloga vsaj toliko, predlog »Izpusti« (Da/Ne); naloga se arhivira, nič se ne izbriše. Brez meje naloga ostane.
 - **Omejitev:** količina nad največjo šaržo recepta ostane ena naloga.
 
+
+## Popravki iz prve uporabe (23. 12. 2026)
+
+- **Nalepke** se v vmesniku ne kažejo več (pregled in urejanje recepta, priprava). Podatek pri embalaži ostane; zgornje omembe nalepk v receptu, pripravi in preračunu za zaslone ne veljajo.
+- **Plan dela** nima več izbirnika »Dodeli …« na nalogi (osnutek plana in nova naloga ostaneta).
+- **Priprava:** »Prekliči izvedbo« je na vrhu zaslona. **Med delom:** »Prejšnji korak« je majhen gumb levo od »Naprej« (na zaključku ostane z napisom).
+- **Obvestila:** ob odprtju aplikacije prijavljeni dobi okno »Vklopim obvestila?«, dokler jih ne vklopi ali izbere »Ne zdaj« (zapomni se na napravi).
+- **Ciljna zaloga:** recept se odstrani s smetnjakom zgoraj desno na kartici (z vprašanjem).
+- **Okno »Embalaža«:** polje »Vsebina (g)« se imenuje »Teža enega kosa (g)«.
+- **Izvedba** bere embalažo iz recepta, če je shranjena verzija recepta nima (embalaža, vpisana naravnost v bazo).

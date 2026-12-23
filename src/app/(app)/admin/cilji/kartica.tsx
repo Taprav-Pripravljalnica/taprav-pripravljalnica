@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { IzdelekSCiljem } from "@/lib/zaloga-streznik";
 import { PoljeSkatle } from "@/components/polje-skatle";
@@ -33,9 +34,42 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
 
   return (
     <li className="flex flex-col gap-2 rounded-xl border border-gray-300 p-3 text-lg">
-      <b className="text-xl">
-        {i.recept} · {i.embalaza}
-      </b>
+      <div className="flex items-start gap-2">
+        <b className="min-w-0 flex-1 text-xl">
+          {i.recept} · {i.embalaza}
+        </b>
+        <button
+          type="button"
+          onClick={() => setPotrdiOdstranitev(true)}
+          aria-label={B.cilji.odstrani}
+          title={B.cilji.odstrani}
+          className="-mt-2 -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-gray-600 active:bg-gray-100"
+        >
+          <Trash2 size={22} aria-hidden />
+        </button>
+      </div>
+      {potrdiOdstranitev && (
+        <div className="flex flex-col gap-2 rounded-lg bg-gray-100 p-2">
+          <p className="font-semibold">{B.cilji.odstraniVprasanje(i.recept)}</p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={poteka}
+              onClick={() => poslji(() => odstraniReceptAkcija(i.receptId))}
+              className="min-h-11 flex-1 rounded-xl bg-red-800 font-bold text-white disabled:opacity-40"
+            >
+              {B.cilji.odstraniDa}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPotrdiOdstranitev(false)}
+              className="min-h-11 flex-1 rounded-xl bg-gray-200 font-bold"
+            >
+              {B.cilji.preklici}
+            </button>
+          </div>
+        </div>
+      )}
       <span className="flex flex-wrap gap-x-3">
         <span>{B.zaloga.naZalogi(i.stanje)}{vOklepaju(i.stanje, pak, B.skatle)}</span>
         {i.povprecje !== null && <span>{B.cilji.povprecje(i.povprecje)}</span>}
@@ -137,36 +171,6 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
             </button>
           </div>
         </div>
-      )}
-      {potrdiOdstranitev ? (
-        <div className="flex flex-col gap-2 rounded-lg bg-gray-100 p-2">
-          <p className="font-semibold">{B.cilji.odstraniVprasanje(i.recept)}</p>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              disabled={poteka}
-              onClick={() => poslji(() => odstraniReceptAkcija(i.receptId))}
-              className="min-h-11 flex-1 rounded-xl bg-red-800 font-bold text-white disabled:opacity-40"
-            >
-              {B.cilji.odstraniDa}
-            </button>
-            <button
-              type="button"
-              onClick={() => setPotrdiOdstranitev(false)}
-              className="min-h-11 flex-1 rounded-xl bg-gray-200 font-bold"
-            >
-              {B.cilji.preklici}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setPotrdiOdstranitev(true)}
-          className="min-h-11 self-start rounded-xl border border-gray-300 px-4 font-semibold text-gray-700"
-        >
-          {B.cilji.odstrani}
-        </button>
       )}
       {napaka && <p className="rounded-lg bg-red-100 p-2 font-semibold text-red-900">{napaka}</p>}
     </li>

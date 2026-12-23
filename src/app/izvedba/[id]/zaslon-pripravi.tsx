@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { SeSpodaj } from "@/components/se-spodaj";
 import { pakOd, vOklepaju } from "@/lib/pakiranje";
@@ -24,10 +24,9 @@ export function ZaslonPripravi(s: Skupno) {
   const embalaza = embalazaKoraka(recept, preracun, null).filter((e) => e.kosi > 0);
   // Sledljivost: v zapis gre vsa embalaža, na zaslonu priprave pa samo tista brez koraka.
   const vsaEmbalaza = preracun.embalaza.filter((e) => e.kosi > 0);
-  const embalazaBesedilo = [
-    ...embalaza.map((e) => `${fmt(e.kosi)}${vOklepaju(e.kosi, pakOd(recept.embalaza.find((x) => x.kljuc === e.kljuc) ?? {}), B.skatle)} × ${e.ime}`),
-    `${fmt(preracun.nalepke)} ${B.splosno.nalepk}`,
-  ].join(", ");
+  const embalazaBesedilo = embalaza
+    .map((e) => `${fmt(e.kosi)}${vOklepaju(e.kosi, pakOd(recept.embalaza.find((x) => x.kljuc === e.kljuc) ?? {}), B.skatle)} × ${e.ime}`)
+    .join(", ");
   const kktPred: Kkt[] = recept.kktPredZacetkom.map((besedilo, kktSt) => ({ korakSt: null, kktSt, besedilo, meja: null }));
 
   function zacniDelo() {
@@ -40,7 +39,7 @@ export function ZaslonPripravi(s: Skupno) {
         ...(recept.pripomocki.length ? [`${B.recepti.pripomocki}: ${recept.pripomocki.join(", ")}`] : []),
         ...kktPred.map((k) => `KKT: ${stanjeKkt(iz, k).zapis}`),
         ...(vsaEmbalaza.length
-          ? [`${B.recepti.embalaza}: ${[...vsaEmbalaza.map((e) => `${fmt(e.kosi)} × ${e.ime}`), `${fmt(preracun.nalepke)} ${B.splosno.nalepk}`].join(", ")}`]
+          ? [`${B.recepti.embalaza}: ${vsaEmbalaza.map((e) => `${fmt(e.kosi)} × ${e.ime}`).join(", ")}`]
           : []),
       ],
     };
@@ -52,6 +51,14 @@ export function ZaslonPripravi(s: Skupno) {
     <div className="flex min-h-0 flex-1 flex-col">
       <Glava s={s} faza={B.izvedba.priprava} />
       <main className="flex flex-1 flex-col gap-4 overflow-y-auto py-3 pr-7 pl-5 md:px-10">
+        {/* na vrhu, da ga opazi, kdor je odprl napačen recept */}
+        <button
+          type="button"
+          onClick={() => setPreklic(true)}
+          className="flex min-h-14 shrink-0 items-center gap-2 self-start rounded-xl border border-gray-300 px-4 text-lg font-semibold text-red-800 active:bg-red-50"
+        >
+          <X size={22} /> {B.izvedba.preklici}
+        </button>
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-16">
           <div className="flex flex-col gap-4 empty:hidden">
             <SeznamSestavin preracun={zacetne} pripomocki={[]} />
@@ -70,13 +77,6 @@ export function ZaslonPripravi(s: Skupno) {
           </div>
         </div>
         <SeSpodaj />
-        <button
-          type="button"
-          onClick={() => setPreklic(true)}
-          className="min-h-14 shrink-0 self-center rounded-xl px-4 text-lg text-red-800 underline"
-        >
-          {B.izvedba.preklici}
-        </button>
       </main>
       <SpodnjaVrstica s={s}>
         <GlavniGumb onClick={zacniDelo}>

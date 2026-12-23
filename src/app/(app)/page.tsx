@@ -35,10 +35,9 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
   // Podpis stanja PRED branjem podatkov: če se kaj spremeni med branjem, bo osvežitev kvečjemu odvečna, zaslon pa nikoli star.
   const podpis = await p.podpisPlana(veljavenDatum(od) ? od : dan);
   // Neodvisna branja hkrati. Neopravljene naloge iz prejšnjih dni (zadnjih 30) so v tem tednu na vrhu kot »nujno«.
-  const [naloge, zamujeneVse, uporabnikiVsi, nastavitve, zaprtja, opozorila, fiksne] = await Promise.all([
+  const [naloge, zamujeneVse, nastavitve, zaprtja, opozorila, fiksne] = await Promise.all([
     p.planNaloge(pon, ned).then((x) => zLastniki(x)),
     jeTaTeden ? p.planNaloge(dodajDni(dan, -30), dodajDni(dan, -1)).then((x) => zLastniki(x)) : Promise.resolve([]),
-    u?.vloga === "admin" ? p.seznamUporabnikov() : Promise.resolve([]),
     p.nastavitve(),
     p.seznamZaprtij(pon),
     u ? opozorilaRoka(vJeziku) : Promise.resolve([]),
@@ -46,7 +45,6 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
   ]);
   const poPotrebi = new Set(fiksne.filter((f) => f.poPotrebi).map((f) => f.id));
   const zamujene = zamujeneVse.filter((n) => n.status !== "koncano");
-  const uporabniki = uporabnikiVsi.filter((x) => x.aktiven);
 
   // Količine kot besedilo (potrebujemo recepte)
   const idjiReceptov = [...new Set([...naloge, ...zamujene].map((n) => n.receptId).filter((x): x is string => !!x))];
@@ -119,7 +117,6 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
         <NalogaKartica
           naloga={prikaz}
           jaz={u ? { id: u.id, vloga: u.vloga } : null}
-          uporabniki={uporabniki.map((x) => ({ id: x.id, ime: x.ime }))}
         />
       ),
     };

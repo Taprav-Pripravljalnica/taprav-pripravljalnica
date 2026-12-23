@@ -98,7 +98,6 @@ export const sl = {
     shraniIzplen: "Shrani popravek",
     potrdiIzplen: "Potrdi izplen",
     narejenoOpomba: "Narejeno brez aplikacije: vpiši, koliko je nastalo. Čas se ne meri.",
-    dodeli: "Dodeli …",
     status: {
       odprto: "Odprto",
       prevzeto: "Prevzeto",
@@ -148,7 +147,6 @@ export const sl = {
     pripomocki: "Pripomočki",
     kktPred: "KKT pred začetkom",
     embalaza: "Embalaža",
-    nalepke: "Nalepke",
     koraki: "Koraki",
     kkt: "KKT",
     preskocen: "Ta korak se pri tej količini preskoči.",
@@ -166,6 +164,9 @@ export const sl = {
   },
 
   obvestila: {
+    vabiloNaslov: "Vklopim obvestila?",
+    vabiloBesedilo: "Telefon te opozori, ko poteče čakanje, tudi če aplikacija ni odprta.",
+    neZdaj: "Ne zdaj",
     vklopi: "Vklopi obvestila na tej napravi",
     zavrnjeno: "Obvestila so v tej napravi blokirana (vklopi jih v nastavitvah telefona).",
     napaka: "Ni uspelo – poskusi znova",
@@ -344,7 +345,7 @@ export const sl = {
   strosek: {
     naslov: "Planirani strošek (za izbrano količino)",
     surovine: "Surovine",
-    embalaza: "Embalaža in nalepke",
+    embalaza: "Embalaža",
     delo: "Delo",
     rezija: "Režija",
     skupaj: "Skupaj",
@@ -542,7 +543,7 @@ export const sl = {
     rezija: "Režijski pribitek (%)",
     pojasnilo:
       "Režija (energija, najemnina, ostalo) se prišteje kot pribitek v % na surovine, embalažo in delo. Delo = čas × urna postavka.",
-    pavsal: "Embalaža in nalepka (€ na pakiranje)",
+    pavsal: "Embalaža (€ na pakiranje)",
     pavsalPojasnilo: "Velja za embalažo brez vpisanega materiala. Pakiranje je vrečka; če vrečke ni, kos.",
     ciscenje: "Čiščenje (minut na nalogo z receptom)",
     ciscenjePojasnilo: "Šteje v plan dela in strošek dela namesto pospravljanja v receptu; pri skupini receptov enkrat. V primerjavo časov ne gre.",
@@ -950,12 +951,11 @@ export const sl = {
     kktPred: "KKT pred začetkom",
     embalaza: "Embalaža (vrstni red = vrstni red polnjenja; zadnja dobi ostanek)",
     embIme: "Ime embalaže (neobvezno)",
-    embVsebina: "Vsebina (g)",
+    embVsebina: "Teža enega kosa (g)",
     embKosov: "Kosov v vrečki (prazno = brez vrečke)",
     embVSkatli: "Kosov v škatli (prazno = brez škatle)",
-    embVecMoznosti: "Več možnosti (nalepka, korak, material)",
-    embNalepka: "Nalepka",
-    embMaterial: "Material na 1 enoto (embalaža, nalepka …) – iz šifranta surovin",
+    embVecMoznosti: "Več možnosti (korak, material)",
+    embMaterial: "Material na 1 enoto (npr. omačnica, vrečka) – iz šifranta surovin",
     matKolicina: "Količina (kos)",
     dodajMaterial: "Dodaj material",
     dodajEmbalazo: "Dodaj embalažo",
@@ -1033,7 +1033,7 @@ export const sl = {
     ],
   },
 
-  splosno: { brezPovezave: "Ni povezave. Vpisano je ostalo, poskusi znova.", verjetnoShranjeno: "Prejšnji poskus se je verjetno shranil. Osvežil sem stran; preveri, preden vpišeš znova.", preklici: "Prekliči", manj: "manj", vec: "več", sarza: "batch", pogledPlana: "Pogled plana", stoparica: "Štoparica", premakni: "Premakni", nalepk: "nalepk", kos: "kos" },
+  splosno: { brezPovezave: "Ni povezave. Vpisano je ostalo, poskusi znova.", verjetnoShranjeno: "Prejšnji poskus se je verjetno shranil. Osvežil sem stran; preveri, preden vpišeš znova.", preklici: "Prekliči", manj: "manj", vec: "več", sarza: "batch", pogledPlana: "Pogled plana", stoparica: "Štoparica", premakni: "Premakni", kos: "kos" },
   nalaganje: "Nalaganje …",
   niVnosov: "Tukaj še ni ničesar.",
   sesutje: { naslov: "Nekaj je šlo narobe.", namig: "Preveri povezavo in poskusi znova.", znova: "Poskusi znova" },

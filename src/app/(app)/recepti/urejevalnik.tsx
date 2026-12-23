@@ -368,10 +368,6 @@ export function Urejevalnik({
                 <input inputMode="numeric" value={e.vSkatli} onChange={(ev) => spremeni({ vSkatli: ev.target.value })} className={`${polje} md:w-28`} />
               </Polje>
               <RedkaPolja naslov={B.urejevalnik.embVecMoznosti}>
-              <label className="flex min-h-10 items-center gap-2 text-lg">
-                <input type="checkbox" checked={e.nalepka} onChange={(ev) => spremeni({ nalepka: ev.target.checked })} className="h-7 w-7" />
-                {B.urejevalnik.embNalepka}
-              </label>
               <Polje oznaka={B.urejevalnik.korakSestavine}>
                 <select value={vKoraku(e)} onChange={(ev) => spremeni({ korakKljuc: ev.target.value })} className={`${polje} md:w-56`}>
                   <option value="">{B.urejevalnik.predZacetkom}</option>

@@ -13,7 +13,6 @@ import { pokaziRazveljavi } from "@/components/trak-razveljavi";
 import type { NalogaZLastnikom } from "@/lib/urnik";
 import type { PosebnaNaloga } from "@/lib/zaloga-streznik";
 import {
-  dodeliNalogo,
   izdanoAkcija,
   koncajNalogo,
   prevzemiNalogo,
@@ -30,11 +29,9 @@ const gumb = "flex min-h-14 items-center justify-center gap-2 rounded-xl px-4 te
 export function NalogaKartica({
   naloga: n,
   jaz,
-  uporabniki,
 }: {
   naloga: NalogaPrikaz;
   jaz: { id: string; vloga: "admin" | "uporabnik" } | null;
-  uporabniki: { id: string; ime: string }[];
 }) {
   const B = useB();
   const router = useRouter();
@@ -100,25 +97,6 @@ export function NalogaKartica({
             >
               <Undo2 size={22} /> {B.plan.sprosti}
             </button>
-          )}
-
-          {admin && (n.status === "odprto" || n.status === "prevzeto") && (
-            <select
-              aria-label={B.plan.dodeli}
-              value=""
-              disabled={poteka}
-              onChange={(e) => e.target.value && izvedi(() => dodeliNalogo(n.id, e.target.value))}
-              className="min-h-14 rounded-xl border-2 border-gray-300 bg-white px-3 text-lg"
-            >
-              <option value="">{B.plan.dodeli}</option>
-              {uporabniki
-                .filter((x) => x.id !== n.prevzelId)
-                .map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.ime}
-                  </option>
-                ))}
-            </select>
           )}
 
           {admin && n.receptId && (n.status === "odprto" || n.status === "prevzeto") && (

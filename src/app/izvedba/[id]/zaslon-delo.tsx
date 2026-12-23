@@ -181,16 +181,18 @@ export function ZaslonDelo(s: Skupno) {
         )}
 
         <div className="flex flex-wrap gap-2 empty:hidden">
-          {i > 0 && <Nazaj s={s} korak={koraki[i - 1]} />}
           <UrediGumb s={s} />
         </div>
       </main>
 
       <SpodnjaVrstica s={s} vDelu>
-        <GlavniGumb onClick={naprej}>
-          {konecDneva ? B.izvedba.zaDanesKoncano : naslednji ? B.izvedba.naprej : B.izvedba.zakljuci}{" "}
-          {konecDneva ? <Moon size={28} /> : <ChevronRight size={32} />}
-        </GlavniGumb>
+        <div className="flex flex-1 basis-full gap-2 sm:basis-0">
+          {i > 0 && <Nazaj s={s} korak={koraki[i - 1]} majhen />}
+          <GlavniGumb onClick={naprej}>
+            {konecDneva ? B.izvedba.zaDanesKoncano : naslednji ? B.izvedba.naprej : B.izvedba.zakljuci}{" "}
+            {konecDneva ? <Moon size={28} /> : <ChevronRight size={32} />}
+          </GlavniGumb>
+        </div>
       </SpodnjaVrstica>
     </div>
   );
@@ -213,7 +215,7 @@ function Kolicina({ ime, vrednost, enota, dolg }: { ime: string; vrednost: strin
 }
 
 /** Vrnitev na prejšnji korak (po nesreči preskočen): v dnevnik se zapiše nov začetek, nič se ne briše. */
-export function Nazaj({ s, korak }: { s: Skupno; korak: Skupno["koraki"][number] }) {
+export function Nazaj({ s, korak, majhen }: { s: Skupno; korak: Skupno["koraki"][number]; majhen?: boolean }) {
   const B = useB();
   // Dvojni dotik ne sme iti dva koraka nazaj (gumb ostane na istem mestu)
   const prikazan = useRef(0);
@@ -224,9 +226,10 @@ export function Nazaj({ s, korak }: { s: Skupno; korak: Skupno["koraki"][number]
     <button
       type="button"
       onClick={(e) => e.timeStamp - prikazan.current >= 700 && s.iz.dodaj({ vrsta: "zacni_korak", korakSt: korak.korakSt, faza: korak.faza })}
-      className="flex min-h-14 shrink-0 items-center gap-1 rounded-xl bg-gray-200 pr-4 pl-2 text-lg font-semibold active:bg-gray-300"
+      aria-label={majhen ? B.izvedba.korakNazaj : undefined}
+      className={`flex shrink-0 items-center gap-1 bg-gray-200 text-lg font-semibold active:bg-gray-300 ${majhen ? "min-h-16 w-16 justify-center rounded-2xl" : "min-h-14 rounded-xl pr-4 pl-2"}`}
     >
-      <ChevronLeft size={24} /> {B.izvedba.korakNazaj}
+      <ChevronLeft size={majhen ? 32 : 24} /> {!majhen && B.izvedba.korakNazaj}
     </button>
   );
 }

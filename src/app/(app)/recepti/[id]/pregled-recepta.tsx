@@ -166,10 +166,6 @@ export function PregledRecepta({
                 <b className="tabular-nums">{fmt(e.kosi)} kos{vOklepaju(e.kosi, pakOd(r.embalaza.find((x) => x.kljuc === e.kljuc) ?? {}), B.skatle)}</b>
               </li>
             ))}
-            <li className="flex justify-between gap-4 py-2 text-lg">
-              <span>{B.recepti.nalepke}</span>
-              <b className="tabular-nums">{fmt(p.nalepke)} kos</b>
-            </li>
           </ul>}
           {p.neporabljenoG > 0 && (
             <p className="mt-2 text-gray-600">{B.recepti.neporabljeno(fmt(p.neporabljenoG))}</p>

@@ -810,7 +810,11 @@ export class PostgresPodatki implements Podatki {
       receptId,
       verzija,
     ]);
-    return v ? (v.vsebina as ReceptVsebina) : null;
+    if (!v) return null;
+    const vsebina = v.vsebina as ReceptVsebina;
+    // Embalaža, vpisana naravnost v tabelo, v posnetku verzije manjka; brez nje bi bile količine po embalaži 0.
+    if (!vsebina.embalaza?.length) vsebina.embalaza = (await this.receptPoId(receptId))?.embalaza ?? [];
+    return vsebina;
   }
 
   // --- Surovine ------------------------------------------------------------

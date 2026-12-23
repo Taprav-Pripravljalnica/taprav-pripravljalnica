@@ -136,3 +136,14 @@ describe("prvi zagon v produkciji", () => {
     expect(await p.seznamReceptov()).toHaveLength(0);
   });
 });
+
+describe("embalaža, vpisana mimo aplikacije", () => {
+  it("verzija recepta brez embalaže jo vzame iz tabele (sicer so količine po embalaži 0)", async () => {
+    const odjemalec = await lokalniOdjemalec(":memory:");
+    const p = new PostgresPodatki(odjemalec);
+    await vnesiTestnePodatke(p);
+    const r = (await p.receptPoId((await p.seznamReceptov())[0].id))!;
+    await odjemalec.q("update recept_verzije set vsebina = vsebina - 'embalaza' where recept_id = $1", [r.id]);
+    expect((await p.receptVerzija(r.id, r.trenutnaVerzija))!.embalaza).toEqual(r.embalaza);
+  });
+});
