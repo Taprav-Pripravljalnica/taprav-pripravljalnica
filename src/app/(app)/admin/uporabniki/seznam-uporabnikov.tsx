@@ -23,7 +23,7 @@ const nakljucenPin = () => String(crypto.getRandomValues(new Uint16Array(1))[0] 
 
 type Odprto = { vrsta: "nov" } | { vrsta: "uredi"; id: string } | { vrsta: "pin"; id: string } | { vrsta: "pravice"; id: string } | null;
 
-export function SeznamUporabnikov({ uporabniki, vloge, jazId }: { uporabniki: Uporabnik[]; vloge: DelovnaVloga[]; jazId: string }) {
+export function SeznamUporabnikov({ naslov, uporabniki, vloge, jazId }: { naslov: string; uporabniki: Uporabnik[]; vloge: DelovnaVloga[]; jazId: string }) {
   const B = useB();
   const router = useRouter();
   const [odprto, setOdprto] = useState<Odprto>(null);
@@ -108,15 +108,22 @@ export function SeznamUporabnikov({ uporabniki, vloge, jazId }: { uporabniki: Up
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">{naslov}</h1>
+        {odprto?.vrsta !== "nov" && (
+          <button type="button" onClick={() => odpri({ vrsta: "nov" })} className={`${gumb} bg-green-800 text-white max-md:w-full`}>
+            <Plus size={24} /> {B.uporabniki.nov}
+          </button>
+        )}
+      </div>
       {sporocilo && (
         <p className="flex items-center gap-2 rounded-xl bg-green-100 p-3 text-lg font-semibold text-green-900">
           <CheckCircle2 size={24} /> {sporocilo}
         </p>
       )}
-
-      {odprto?.vrsta === "nov" ? (
+      {odprto?.vrsta === "nov" && (
         <section className="flex flex-col gap-3 rounded-xl border-2 border-green-900 p-4">
-          <h2 className="text-2xl font-bold">{B.uporabniki.nov}</h2>
+          <h2 className="text-xl font-bold">{B.uporabniki.nov}</h2>
           {obrazecImeVloga}
           {pinPolje}
           <p className="text-gray-700">{B.uporabniki.pinNamig}</p>
@@ -135,10 +142,6 @@ export function SeznamUporabnikov({ uporabniki, vloge, jazId }: { uporabniki: Up
             </button>
           </div>
         </section>
-      ) : (
-        <button type="button" onClick={() => odpri({ vrsta: "nov" })} className={`${gumb} self-stretch bg-green-800 text-white md:self-end`}>
-          <Plus size={24} /> {B.uporabniki.nov}
-        </button>
       )}
 
       <label className="flex min-h-10 items-center gap-2 text-lg">
@@ -247,7 +250,7 @@ export function SeznamUporabnikov({ uporabniki, vloge, jazId }: { uporabniki: Up
               )}
 
               {!urejam && (
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {u.aktiven && (
                     <>
                       <button type="button" onClick={() => odpri({ vrsta: "uredi", id: u.id }, u)} className={`${gumb} bg-gray-200`}>

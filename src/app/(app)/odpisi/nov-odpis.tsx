@@ -39,7 +39,7 @@ export function NovOdpis({ moznosti }: { moznosti: MoznostiOdpisa }) {
   return (
     <section className="flex flex-col gap-3 rounded-xl border-2 border-green-900 p-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold">{B.odpis.nov}</h2>
+        <h2 className="text-xl font-bold">{B.odpis.nov}</h2>
         <button
           type="button"
           onClick={() => setOdprt(false)}

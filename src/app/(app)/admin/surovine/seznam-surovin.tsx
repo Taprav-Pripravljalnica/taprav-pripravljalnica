@@ -116,7 +116,7 @@ function CenaPanel({ s, cene }: { s: Surovina; cene: CenaSurovine[] }) {
   );
 }
 
-export function SeznamSurovin({ surovine, cene }: { surovine: Surovina[]; cene: CenaSurovine[] }) {
+export function SeznamSurovin({ naslov, surovine, cene }: { naslov: string; surovine: Surovina[]; cene: CenaSurovine[] }) {
   const B = useB();
   /** Zadnja (najnovejša) cena vsake surovine; seznam je že urejen najnovejše najprej. */
   const trenutna = new Map<string, CenaSurovine>();
@@ -250,9 +250,9 @@ export function SeznamSurovin({ surovine, cene }: { surovine: Surovina[]; cene: 
 
   return (
     <div className="flex flex-col gap-4">
-      {urejam === "nova" ? (
-        obrazec(null)
-      ) : (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">{naslov}</h1>
+        {urejam !== "nova" && (
         <button
           type="button"
           onClick={() => {
@@ -260,11 +260,13 @@ export function SeznamSurovin({ surovine, cene }: { surovine: Surovina[]; cene: 
             setNapake([]);
             setUrejam("nova");
           }}
-          className={`${gumb} self-stretch bg-green-800 text-white md:self-end`}
+          className={`${gumb} bg-green-800 text-white max-md:w-full`}
         >
           <Plus size={24} /> {B.surovine.nova}
         </button>
-      )}
+        )}
+      </div>
+      {urejam === "nova" && obrazec(null)}
 
       <div className="flex flex-wrap items-center gap-3">
         <IskalnoPolje vrednost={iskanje} naSpremembo={setIskanje} besedilo={B.surovine.iskanje} className="flex-1" />

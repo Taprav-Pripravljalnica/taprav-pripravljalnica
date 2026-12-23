@@ -86,7 +86,7 @@ export function Izdaje({ podatki, danes }: { podatki: PodatkiIzdaj; danes: strin
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
 
       <div className="flex flex-col gap-3 rounded-xl border-2 border-green-800 p-4">
-        <h2 className="text-2xl font-bold">{naNarocilo ? B.izdaje.izdajIzNarocila : B.izdaje.novaIzdaja}</h2>
+        <h2 className="text-xl font-bold">{naNarocilo ? B.izdaje.izdajIzNarocila : B.izdaje.novaIzdaja}</h2>
         <div className="flex flex-wrap items-end gap-3">
           <label className={oznaka}>{B.izdaje.kupec}{izbiraKupca(naKupec, setNaKupec)}</label>
           <label className={oznaka}>{B.izdaje.izdelek}{izbiraIzdelka(naIzdelek, setNaIzdelek)}</label>
@@ -138,7 +138,7 @@ export function Izdaje({ podatki, danes }: { podatki: PodatkiIzdaj; danes: strin
       </details>
 
       <div className="flex flex-col gap-2">
-        <h2 className="text-2xl font-bold">{B.izdaje.odprtaNarocila}</h2>
+        <h2 className="text-xl font-bold">{B.izdaje.odprtaNarocila}</h2>
         {odprta.length === 0 && <p className="text-gray-600">{B.izdaje.brezNarocil}</p>}
         <ul className="flex flex-col gap-2">
           {odprta.map((n) => (
@@ -179,7 +179,7 @@ export function Izdaje({ podatki, danes }: { podatki: PodatkiIzdaj; danes: strin
       </div>
 
       <div className="flex flex-col gap-3 rounded-xl border border-gray-300 p-4">
-        <h2 className="text-2xl font-bold">{B.izdaje.novoNarocilo}</h2>
+        <h2 className="text-xl font-bold">{B.izdaje.novoNarocilo}</h2>
         <div className="flex flex-wrap items-end gap-3">
           <label className={oznaka}>{B.izdaje.kupec}{izbiraKupca(nKupec, setNKupec)}</label>
           <label className={oznaka}>{B.izdaje.izdelek}{izbiraIzdelka(nIzdelek, setNIzdelek)}</label>
@@ -212,7 +212,7 @@ export function Izdaje({ podatki, danes }: { podatki: PodatkiIzdaj; danes: strin
       </div>
 
       <div className="flex flex-col gap-2">
-        <h2 className="text-2xl font-bold">{B.izdaje.zadnjeIzdaje}</h2>
+        <h2 className="text-xl font-bold">{B.izdaje.zadnjeIzdaje}</h2>
         {podatki.izdaje.length === 0 && <p className="text-gray-600">{B.izdaje.brezIzdaj}</p>}
         <ul className="flex flex-col gap-2">
           {podatki.izdaje.map((i) => {

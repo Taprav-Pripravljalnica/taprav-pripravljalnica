@@ -76,7 +76,7 @@ export function Koledar({ zaprtja, danes }: { zaprtja: Zaprtje[]; danes: string 
           <button type="button" aria-label={B.koledar.prejsnjiMesec} onClick={() => setMesec(mesecNazaj)} className={puscica}>
             <ChevronLeft size={22} />
           </button>
-          <h2 className="text-2xl font-bold first-letter:uppercase">{naslovMeseca}</h2>
+          <h2 className="text-xl font-bold first-letter:uppercase">{naslovMeseca}</h2>
           <button type="button" aria-label={B.koledar.naslednjiMesec} onClick={() => setMesec(mesecNaprej)} className={puscica}>
             <ChevronRight size={22} />
           </button>
@@ -158,7 +158,7 @@ export function Koledar({ zaprtja, danes }: { zaprtja: Zaprtje[]; danes: string 
       </section>
 
       <section className={razdelek}>
-        <h2 className="text-2xl font-bold">{B.koledar.seznam}</h2>
+        <h2 className="text-xl font-bold">{B.koledar.seznam}</h2>
         <IskalnoPolje vrednost={iskanje} naSpremembo={setIskanje} besedilo={B.koledar.iskanje} />
         {zaprtja.length === 0 && <p className="text-lg text-gray-600">{B.koledar.ni}</p>}
         {zaprtja.length > 0 && seznam.length === 0 && <p className="text-lg text-gray-600">{B.koledar.niZadetkov}</p>}

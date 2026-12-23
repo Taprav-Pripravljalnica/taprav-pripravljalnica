@@ -78,14 +78,15 @@ function Vrstica({ n, rocaj }: { n: NalogaVTednu; rocaj?: React.ReactNode }) {
     <div className="flex flex-wrap items-start border-t border-gray-200">
       {rocaj}
       {n.podrobnosti ? (
-        <button type="button" aria-expanded={odprta} onClick={() => setOdprta(!odprta)} className={`${glava} min-w-[9rem] flex-1 cursor-pointer text-left`}>
-          <ChevronRight size={20} className={`shrink-0 text-gray-500 ${odprta ? "rotate-90" : ""}`} />
+        <button type="button" aria-expanded={odprta} onClick={() => setOdprta(!odprta)} className={`${glava} min-w-[9rem] flex-1 cursor-pointer text-left xl:min-w-0`}>
+          <ChevronRight size={20} className={`shrink-0 text-gray-500 xl:hidden ${odprta ? "rotate-90" : ""}`} />
           {besedilo}
         </button>
       ) : (
-        <div className={`${glava} min-w-[9rem] flex-1 pl-7`}>{besedilo}</div>
+        <div className={`${glava} min-w-[9rem] flex-1 pl-7 xl:min-w-0 xl:pl-0`}>{besedilo}</div>
       )}
-      {n.gumbi}
+      {/* ozek stolpec: ▶ in ✓ v svoji vrstici desno, besedilo ostane v eni liniji z ročajem */}
+      <div className="ml-auto flex xl:w-full xl:justify-end">{n.gumbi}</div>
       {n.podrobnosti && odprta && <div className="order-last w-full pb-3">{n.podrobnosti}</div>}
     </div>
   );
@@ -100,14 +101,14 @@ function PremakljivaVrstica({ n, onemogoceno, admin }: { n: NalogaVTednu; onemog
         n={n}
         rocaj={
           onemogoceno ? (
-            admin && <span className="w-8 shrink-0" />
+            admin && <span className="w-8 shrink-0 xl:w-5" />
           ) : (
             <button
               type="button"
               {...attributes}
               {...listeners}
               aria-label={`${B.splosno.premakni}: ${n.ime}`}
-              className="flex h-14 w-8 shrink-0 cursor-grab touch-none items-center justify-center text-gray-400 active:cursor-grabbing"
+              className="flex h-14 w-8 shrink-0 cursor-grab touch-none items-center justify-center text-gray-400 active:cursor-grabbing xl:w-5 xl:justify-start"
             >
               <GripVertical size={22} />
             </button>
@@ -122,9 +123,10 @@ function Razdelek({ dan, ids, naloge, admin, zapri }: { dan: Dan; ids: string[];
   const B = useB();
   const { setNodeRef, isOver } = useDroppable({ id: dan.datum, disabled: !admin || dan.preteklo });
   const naslov = (
-    <h2 className="text-xl font-bold first-letter:uppercase">
-      {dan.ime}
-      {dan.danes && <span className="ml-2 text-green-900">· {B.plan.pogledDanes}</span>}
+    <h2 className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xl font-bold">
+      <span className="inline-block whitespace-nowrap first-letter:uppercase">{dan.ime}</span>
+      {/* v 7 stolpcih dan označi samo obroba, da so glave enako visoke */}
+      {dan.danes && <span className="rounded-full bg-green-100 px-2 py-0.5 text-sm text-green-900 xl:sr-only">{B.plan.pogledDanes}</span>}
     </h2>
   );
   const vsebina = (
@@ -138,7 +140,8 @@ function Razdelek({ dan, ids, naloge, admin, zapri }: { dan: Dan; ids: string[];
       </ul>
     </SortableContext>
   );
-  const okvir = `rounded-xl border px-3 py-1 ${dan.danes ? "border-2 border-green-800 bg-white" : "border-gray-300 bg-white"} ${isOver ? "ring-4 ring-green-600" : ""}`;
+  // danes: obroba + ring namesto debelejše obrobe, da se vsebina ne zamakne za 1 px
+  const okvir = `rounded-xl border bg-white px-3 py-1 ${dan.danes ? "border-green-800 ring-1 ring-green-800" : "border-gray-300"} ${isOver ? "ring-4 ring-green-600" : ""}`;
   const oznaka = dan.zaprtje.length > 0 && (
     <p className={`mb-1 flex items-center gap-2 rounded-lg px-2 py-1 text-base font-semibold ${dan.zaprto ? "bg-red-100 text-red-900" : "bg-amber-100 text-amber-900"}`}>
       <CalendarOff size={18} className="shrink-0" /> {dan.zaprtje.join("; ")}
@@ -147,8 +150,8 @@ function Razdelek({ dan, ids, naloge, admin, zapri }: { dan: Dan; ids: string[];
   if (zapri && dan.preteklo)
     return (
       <details className={`${okvir} text-gray-500`}>
-        <summary className="flex min-h-14 cursor-pointer items-center gap-2">
-          {naslov} <span>({ids.length})</span>
+        <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-2">
+          {naslov} <span className="text-base tabular-nums">{ids.length}</span>
         </summary>
         {oznaka}
         {vsebina}
@@ -159,8 +162,9 @@ function Razdelek({ dan, ids, naloge, admin, zapri }: { dan: Dan; ids: string[];
       <div className="flex min-h-14 items-center justify-between gap-2">
         {naslov}
         {admin && !dan.preteklo && (
-          <Link href={`/plan/nova?datum=${dan.datum}`} aria-label={`${B.plan.dodaj} ${dan.ime}`} className="flex h-14 items-center gap-1 px-2 text-base text-green-900">
-            <Plus size={22} /> {B.plan.dodaj}
+          <Link href={`/plan/nova?datum=${dan.datum}`} aria-label={`${B.plan.dodaj} ${dan.ime}`} className="-mr-2 flex h-14 min-w-14 shrink-0 items-center justify-center gap-1 px-2 text-base text-green-900">
+            {/* v 7 ozkih stolpcih samo +, sicer se napis lomi */}
+            <Plus size={22} aria-hidden /> <span className="xl:sr-only">{B.plan.dodaj}</span>
           </Link>
         )}
       </div>

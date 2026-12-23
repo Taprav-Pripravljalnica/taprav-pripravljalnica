@@ -23,28 +23,28 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
           <ChevronLeft size={28} /> {B.recepti.nazaj}
         </Link>
         {u.vloga === "admin" && (
-          <div className="flex flex-wrap gap-2">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
             <Link
               href={`/recepti/${r.id}/zgodovina`}
-              className="flex min-h-14 items-center gap-2 rounded-xl bg-gray-200 px-4 text-lg font-bold"
+              className="flex min-h-10 items-center gap-2 rounded-xl bg-gray-200 px-3 text-lg font-semibold"
             >
               <History size={22} /> {B.urejevalnik.zgodovina}
             </Link>
             <Link
               href={`/recepti/${r.id}/meritve`}
-              className="flex min-h-14 items-center gap-2 rounded-xl bg-gray-200 px-4 text-lg font-bold"
+              className="flex min-h-10 items-center gap-2 rounded-xl bg-gray-200 px-3 text-lg font-semibold"
             >
               <Timer size={22} /> {B.meritve.naslov}
             </Link>
             <Link
               href={`/recepti/${r.id}/prevodi`}
-              className="flex min-h-14 items-center gap-2 rounded-xl bg-gray-200 px-4 text-lg font-bold"
+              className="flex min-h-10 items-center gap-2 rounded-xl bg-gray-200 px-3 text-lg font-semibold"
             >
               <Languages size={22} /> {B.prevodi.gumb}
             </Link>
             <Link
               href={`/recepti/nov?iz=${r.id}`}
-              className="flex min-h-14 items-center gap-2 rounded-xl bg-gray-200 px-4 text-lg font-bold"
+              className="flex min-h-10 items-center gap-2 rounded-xl bg-gray-200 px-3 text-lg font-semibold"
             >
               <Copy size={22} /> {B.novRecept.podvoji}
             </Link>

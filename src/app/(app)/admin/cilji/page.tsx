@@ -13,7 +13,7 @@ export default async function Cilji() {
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{B.cilji.naslov}</h1>
+      <h1 className="text-2xl font-bold">{B.cilji.naslov}</h1>
       <p className="text-lg text-gray-700">{B.cilji.pojasnilo}</p>
       {izdelki.length === 0 && <p className="text-lg text-gray-500">{B.niVnosov}</p>}
       <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">

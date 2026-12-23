@@ -59,7 +59,7 @@ export function VlogeInUrnik({ uporabniki, vloge, urniki, odsotnosti }: StanjeUr
   return (
     <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2 2xl:items-start">
       <section className={razdelek}>
-        <h2 className="text-2xl font-bold">{B.urnik.vloge}</h2>
+        <h2 className="text-xl font-bold">{B.urnik.vloge}</h2>
         {vloge.map((v) => (
           <div key={v.id} className={vrstica}>
             {urejam?.id === v.id ? (
@@ -103,7 +103,7 @@ export function VlogeInUrnik({ uporabniki, vloge, urniki, odsotnosti }: StanjeUr
       </section>
 
       <section className={razdelek}>
-        <h2 className="text-2xl font-bold">{B.urnik.urnik}</h2>
+        <h2 className="text-xl font-bold">{B.urnik.urnik}</h2>
         {urniki.length === 0 && <p className="text-lg text-gray-600">{B.urnik.niUrnika}</p>}
         {urniki.map((u) => {
           const ime = u.uporabnikId ? imeOsebe(u.uporabnikId) : (vloge.find((v) => v.id === u.vlogaId)?.ime ?? "?");
@@ -162,7 +162,7 @@ export function VlogeInUrnik({ uporabniki, vloge, urniki, odsotnosti }: StanjeUr
       </section>
 
       <section className={razdelek}>
-        <h2 className="text-2xl font-bold">{B.urnik.odsotnosti}</h2>
+        <h2 className="text-xl font-bold">{B.urnik.odsotnosti}</h2>
         {odsotnosti.length === 0 && <p className="text-lg text-gray-600">{B.urnik.niOdsotnosti}</p>}
         {odsotnosti.map((o) => (
           <div key={o.id} className={vrstica}>

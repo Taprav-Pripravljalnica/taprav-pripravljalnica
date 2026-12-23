@@ -41,7 +41,7 @@ export default async function Meritve({ params }: PageProps<"/recepti/[id]/merit
       <Link href={`/recepti/${id}`} className="flex min-h-10 items-center gap-1 self-start text-lg font-semibold text-green-900">
         <ChevronLeft size={28} /> {recept.ime}
       </Link>
-      <h1 className="text-3xl font-bold">{B.meritve.naslov}</h1>
+      <h1 className="text-2xl font-bold">{B.meritve.naslov}</h1>
       <p className="text-lg text-gray-700">{B.meritve.pojasnilo}</p>
       <ol className="flex flex-col gap-3">
         {recept.koraki.map((k, i) => {

@@ -12,7 +12,7 @@ import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import { isci } from "@/lib/iskanje";
 import { dodajFiksnoAkcija, nastaviFiksnoAkcija, urediFiksnoAkcija } from "../../plan-akcije";
 
-const izbira = (a: boolean) => `min-h-10 rounded-xl px-4 text-lg font-semibold text-left ${a ? "bg-green-800 text-white" : "bg-gray-200"}`;
+const izbira = (a: boolean) => `min-h-10 rounded-xl px-2 text-center text-lg leading-tight font-semibold ${a ? "bg-green-800 text-white" : "bg-gray-200"}`;
 const gumb = "flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold";
 
 type Fiksna = FiksnaNaloga & { kolicina: string | null };
@@ -102,7 +102,7 @@ export function FiksneNaloge({ fiksne: vse, recepti, tednov }: { tednov?: number
       {fiksne.length === 0 && <p className="lg:col-span-full text-xl text-gray-600">{tednov ? B.cikel.ni : B.fiksne.ni}</p>}
       {tednov
         ? Array.from({ length: tednov }, (_, i) => (
-            <section key={i} className="flex flex-col gap-4 rounded-xl border border-gray-300 p-4 lg:grid lg:grid-cols-2 lg:items-start 2xl:grid-cols-3"><h2 className="text-2xl font-bold lg:col-span-full">{B.cikel.tedenSt(i + 1)}</h2>
+            <section key={i} className="flex flex-col gap-4 rounded-xl border border-gray-300 p-4 lg:grid lg:grid-cols-2 lg:items-start 2xl:grid-cols-3"><h2 className="text-xl font-bold lg:col-span-full">{B.cikel.tedenSt(i + 1)}</h2>
               {[1, 2, 3, 4, 5, 6, 7].map((d) => dan(d, i + 1))}
             </section>
           ))

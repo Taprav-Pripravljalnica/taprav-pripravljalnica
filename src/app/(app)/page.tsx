@@ -134,7 +134,7 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
           <Eye size={28} className="shrink-0" /> {B.ogled.pasica}
         </p>
       )}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-center gap-4">
         <Link href={`/?od=${dodajDni(pon, -7)}`} aria-label={B.plan.prejsnjiTeden} className={puscica}>
           <ChevronLeft size={30} />
         </Link>

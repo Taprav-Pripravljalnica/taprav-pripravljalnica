@@ -142,6 +142,24 @@ select {
   background-color: var(--background);
 }
 
+/* izbira datoteke: gumb kot drugotni gumb (namesto sivega gumba brskalnika) */
+input[type="file"] {
+  font-size: inherit;
+  font-weight: 400;
+}
+input[type="file"]::file-selector-button {
+  min-height: 2.5rem;
+  margin-right: 0.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--obroba);
+  border-radius: var(--radius-xl);
+  background-color: #fff;
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
 /* tabela */
 table {
   background-color: #fff;

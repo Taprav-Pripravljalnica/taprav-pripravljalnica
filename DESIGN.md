@@ -32,7 +32,7 @@ Sofia Sans, rezerva system-ui. Brez krepkejše od 600.
 | Gumbi in polja | 10,5 / 500 | 16 / 500 | 15 / 500 |
 | Napisi v spodnji vrstici | – | 12 | 12 |
 
-Uporabi Tailwind `text-lg` za besedilo, `text-xl` za podnaslov, `text-2xl` za naslov: računalnik jih zmanjša sam. Zaslon med receptom (`.delovni`) ostane velik (besedilo 16).
+Uporabi Tailwind `text-lg` za besedilo, `text-xl` za podnaslov, `text-2xl` za naslov: računalnik jih zmanjša sam. Naslov strani (`h1`) je vedno `text-2xl`, naslov razdelka ali okna (`h2`) `text-xl`; `text-3xl` in večje samo na zaslonu med receptom. Zaslon med receptom (`.delovni`) ostane velik (besedilo 16).
 
 ## Oblike in višine
 
@@ -51,7 +51,9 @@ Uporabi Tailwind `text-lg` za besedilo, `text-xl` za podnaslov, `text-2xl` za na
 - Iskanje: polje čez širino z lupo na levi, desno filtri. Vsako iskanje uporablja `IskalnoPolje` (`src/components/`) in `isci` (`src/lib/iskanje.ts`: brez razlike v šumnikih in črkah, več besed, odpusti tipkarsko napako, najboljši zadetki prvi); nobenih lastnih različic.
 - Filtri po oddelkih: segmentni trak v enem okvirju, aktivni del turkizen. Zavihki znotraj strani: podčrtani.
 - Obrazec z gumbi Shrani/Prekliči: gumbi so v `SpodnjaVrstica` (`src/components/`), vedno vidni na dnu zaslona nad spodnjo vrstico; ni treba drseti do konca. Velja za vsak obrazec, ki je lahko daljši od zaslona.
-- Kartica: bela, obroba, naslov in kratek siv opis, nato vsebina.
+- Kartica: bela, obroba, naslov in kratek siv opis, nato vsebina. Tudi ploščice v Adminu (ikona v majhnem turkiznem kvadratu, naslov takoj pod njo, da so naslovi v isti liniji).
+- Skupina gumbov (npr. Uredi, Nov PIN, Pravice, V arhiv): na telefonu enakomerna mreža v 2 stolpcih, ne lomljenje v neenake vrstice.
+- Vrstica z napisom in vnosom (števec, polje): če je ozko, gre napis čez celo vrstico, vnos pod njim desno, da so vsi vnosi v isti liniji.
 - Seznam skupin: zložljive vrstice s puščico, ime, ure, ikona dejanja desno.
 - Tabela: bela, tanke črte, vrstica približno 40 px, urejanje in brisanje kot ikoni desno.
 - Značke: majhna pilula, svetlo ozadje in barven napis (mesto: turkizna).
@@ -63,7 +65,7 @@ Uporabi Tailwind `text-lg` za besedilo, `text-xl` za podnaslov, `text-2xl` za na
 ## Postavitev
 
 - Računalnik: leva stranska vrstica (ikona in napis, Nastavitve na dnu), zgoraj zvonec s številko in uporabniški meni.
-- Glava strani: naslov levo, dejanja desno, primarno čisto desno.
+- Glava strani: naslov levo, dejanja desno, primarno čisto desno, v isti vrstici (na telefonu gre glavni gumb pod naslov čez celo širino).
 - Menjava obdobja: puščica, mesec, puščica na sredini.
 - Meja za telefon: pod 768 px.
 - Računalnik (od 1024 px) je za urejanje: zaslon je nadzorna plošča, ki izkoristi širino (več stolpcev, kartice ob kartici, brez ozkega stolpca `max-w-3xl`); telefon je za delo. Plan: dnevi v stolpcih (7 od 1280 px).

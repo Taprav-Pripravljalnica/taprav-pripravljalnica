@@ -26,12 +26,12 @@ export default async function Odstopanja({ searchParams }: PageProps<"/admin/ods
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{B.admin.odstopanja}</h1>
+      <h1 className="text-2xl font-bold">{B.admin.odstopanja}</h1>
       <div className="flex items-center justify-center gap-4">
         <Link href={`/admin/odstopanja?mesec=${dodajMesece(mesec, -1)}`} aria-label={B.odpis.prejsnji} className={puscica}>
           <ChevronLeft size={30} />
         </Link>
-        <h2 className="text-center text-2xl font-bold first-letter:uppercase">{imeMeseca(mesec, B.locale)}</h2>
+        <h2 className="text-center text-xl font-bold first-letter:uppercase">{imeMeseca(mesec, B.locale)}</h2>
         {mesec === taMesec() ? (
           <span className="h-10 w-11" />
         ) : (

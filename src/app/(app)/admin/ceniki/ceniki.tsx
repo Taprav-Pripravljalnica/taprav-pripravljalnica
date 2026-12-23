@@ -43,7 +43,7 @@ export function Ceniki({ podatki, danes, ureja }: { podatki: PodatkiCenikov; dan
       {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
 
       <div className="flex flex-col gap-3 rounded-xl border border-gray-300 p-4">
-        <h2 className="text-2xl font-bold">{B.ceniki.kupci}</h2>
+        <h2 className="text-xl font-bold">{B.ceniki.kupci}</h2>
         <ul className="flex flex-col gap-2">
           {podatki.kupci.map((k) => (
             <li key={k.id} className="flex items-center gap-3">

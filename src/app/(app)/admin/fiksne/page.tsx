@@ -18,7 +18,7 @@ export default async function Fiksne() {
   });
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{B.admin.fiksne}</h1>
+      <h1 className="text-2xl font-bold">{B.admin.fiksne}</h1>
       <p className="text-lg text-gray-700">{B.fiksne.pojasnilo}</p>
       <UvozPlana />
       <FiksneNaloge fiksne={fiksne} recepti={recepti} />

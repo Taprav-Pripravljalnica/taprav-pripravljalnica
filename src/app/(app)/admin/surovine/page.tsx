@@ -11,8 +11,7 @@ export default async function Surovine() {
   const cene = await ceneSurovin(u);
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{B.admin.surovine}</h1>
-      <SeznamSurovin surovine={surovine} cene={cene} />
+      <SeznamSurovin naslov={B.admin.surovine} surovine={surovine} cene={cene} />
     </section>
   );
 }

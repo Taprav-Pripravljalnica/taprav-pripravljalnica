@@ -48,9 +48,10 @@ export default async function Odpisi({ searchParams }: PageProps<"/odpisi">) {
         <Link href={`/odpisi?mesec=${dodajMesece(mesec, -1)}`} aria-label={B.odpis.prejsnji} className={puscica}>
           <ChevronLeft size={30} />
         </Link>
-        <h2 className="text-center text-2xl font-bold first-letter:uppercase">
-          {admin ? B.odpis.vsi : B.odpis.moji} · {imeMeseca(mesec, B.locale)}
-        </h2>
+        <div className="flex min-w-0 flex-col items-center text-center">
+          <span className="text-base text-gray-600">{admin ? B.odpis.vsi : B.odpis.moji}</span>
+          <h2 className="text-xl font-bold first-letter:uppercase">{imeMeseca(mesec, B.locale)}</h2>
+        </div>
         {jeTaMesec ? (
           <span className="h-14 w-14" />
         ) : (

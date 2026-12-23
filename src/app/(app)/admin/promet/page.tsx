@@ -57,7 +57,7 @@ export default async function Promet({ searchParams }: PageProps<"/admin/promet"
   );
   const naslov = (t: string, pogled: string) => (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-2xl font-bold">{t}</h2>
+      <h2 className="text-xl font-bold">{t}</h2>
       <Link href={csv(pogled)} className="flex min-h-11 items-center gap-1 rounded-lg bg-gray-200 px-3 text-base font-semibold">
         <Download size={18} /> {B.promet.izvoz}
       </Link>
@@ -66,7 +66,7 @@ export default async function Promet({ searchParams }: PageProps<"/admin/promet"
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{B.admin.promet}</h1>
+      <h1 className="text-2xl font-bold">{B.admin.promet}</h1>
       <form className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-base font-semibold">
           {B.promet.od}

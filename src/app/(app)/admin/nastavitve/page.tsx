@@ -9,7 +9,7 @@ export default async function Nastavitve() {
   const n = (await preberiNastavitve(u))!;
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{B.admin.nastavitve}</h1>
+      <h1 className="text-2xl font-bold">{B.admin.nastavitve}</h1>
       <ObrazecNastavitev zacetne={n} />
     </section>
   );

@@ -111,12 +111,13 @@ export function IzbiraKolicine({
 
 function Vrstica({ oznaka, dodatek, children }: { oznaka: string; dodatek?: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-2">
-      <span className="min-w-0 text-lg font-semibold">
+    // ozko: napis čez celo vrstico, števec pod njim desno (vsi števci v isti liniji)
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-gray-200 pt-2">
+      <span className="min-w-0 flex-1 basis-48 text-lg font-semibold">
         {oznaka}
         {dodatek && <span className="block text-base font-normal text-gray-600">{dodatek}</span>}
       </span>
-      {children}
+      <div className="ml-auto">{children}</div>
     </div>
   );
 }

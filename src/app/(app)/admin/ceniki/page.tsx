@@ -10,7 +10,7 @@ export default async function CenikiStran() {
   const d = (await podatkiCenikov(u))!;
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{B.admin.ceniki}</h1>
+      <h1 className="text-2xl font-bold">{B.admin.ceniki}</h1>
       <Ceniki podatki={d} danes={danes()} ureja={u.vloga === "admin"} />
     </section>
   );

@@ -153,7 +153,7 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
 
       {povprecja.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h2 className="text-2xl font-bold">{B.rezultati.povprecja}</h2>
+          <h2 className="text-xl font-bold">{B.rezultati.povprecja}</h2>
           <div className="overflow-x-auto rounded-xl border border-gray-300">
             <table className="w-full min-w-[560px] text-lg">
               <thead className="bg-gray-100 text-left">
@@ -192,7 +192,7 @@ export default async function Rezultati({ searchParams }: PageProps<"/rezultati"
 
       {vrstice.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h2 className="text-2xl font-bold">{admin ? B.rezultati.vse : B.rezultati.moji}</h2>
+          <h2 className="text-xl font-bold">{admin ? B.rezultati.vse : B.rezultati.moji}</h2>
 
           {/* Računalnik: široka tabela */}
           <div className="hidden overflow-x-auto rounded-xl border border-gray-300 lg:block">

@@ -30,7 +30,7 @@ export default async function Zgodovina({ params }: PageProps<"/recepti/[id]/zgo
       <Link href={`/recepti/${id}`} className="flex min-h-10 items-center gap-1 self-start text-lg font-semibold text-green-900">
         <ChevronLeft size={28} /> {recept.ime}
       </Link>
-      <h1 className="text-3xl font-bold">{B.urejevalnik.zgodovina}</h1>
+      <h1 className="text-2xl font-bold">{B.urejevalnik.zgodovina}</h1>
       <ol className="flex flex-col gap-3">
         {verzije.map((v, i) => (
           <li key={v.verzija} className="flex flex-col gap-2 rounded-xl border border-gray-300 p-4">

@@ -26,17 +26,19 @@ export default async function Admin() {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="sr-only">{B.zavihki.admin}</h1>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 2xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
         {ploscice.filter((p) => !p.skrito).map(({ href, ikona: Ikona, naslov, opis }) => (
           <Link
             key={href}
             href={href}
-            className="flex min-h-44 flex-col lg:min-h-36 justify-between gap-3 rounded-3xl bg-green-100 p-4 text-black active:brightness-95"
+            className="flex flex-col gap-3 rounded-md border border-gray-300 bg-white p-4 active:bg-gray-100 lg:hover:border-green-400"
           >
-            <Ikona size={36} strokeWidth={2.25} />
-            <span className="flex flex-col">
-              <span className="font-display text-2xl font-semibold leading-tight">{naslov}</span>
-              <span className="text-base leading-snug text-black/70">{opis}</span>
+            <span className="flex size-10 items-center justify-center rounded-md bg-green-50 text-green-800">
+              <Ikona size={22} aria-hidden />
+            </span>
+            <span className="flex flex-col gap-1">
+              <span className="text-xl leading-tight font-semibold">{naslov}</span>
+              <span className="text-base leading-snug text-gray-600">{opis}</span>
             </span>
           </Link>
         ))}

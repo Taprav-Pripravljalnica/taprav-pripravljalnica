@@ -11,8 +11,7 @@ export default async function Uporabniki() {
   const vloge = (await p.seznamVlog()).filter((v) => v.aktivna);
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{B.admin.uporabniki}</h1>
-      <SeznamUporabnikov uporabniki={uporabniki} vloge={vloge} jazId={u.id} />
+      <SeznamUporabnikov naslov={B.admin.uporabniki} uporabniki={uporabniki} vloge={vloge} jazId={u.id} />
     </section>
   );
 }

@@ -15,7 +15,7 @@ export default async function NovaNaloga({ searchParams }: PageProps<"/plan/nova
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{B.plan.novaNaslov}</h1>
+      <h1 className="text-2xl font-bold">{B.plan.novaNaslov}</h1>
       <ObrazecNaloge
         recepti={recepti}
         zacetniDatum={veljavenDatum(datum) ? datum : danes()}

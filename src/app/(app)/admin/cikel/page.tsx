@@ -22,7 +22,7 @@ export default async function CikelStran() {
   });
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{B.cikel.naslov}</h1>
+      <h1 className="text-2xl font-bold">{B.cikel.naslov}</h1>
       <p className="text-lg text-gray-700">{B.cikel.pojasnilo}</p>
       <NastavitveCikla cikel={cikel} trenutni={tedenCikla(danes(), cikel)} />
       <FiksneNaloge fiksne={naloge} recepti={recepti} tednov={cikel.tednov} />

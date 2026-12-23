@@ -22,7 +22,7 @@ export default async function PopraviIzplen({ params }: PageProps<"/plan/[id]/iz
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{recept.ime}</h1>
+      <h1 className="text-2xl font-bold">{recept.ime}</h1>
       <p className="text-lg text-gray-700">{B.plan.popraviIzplenOpomba}</p>
       <ObrazecIzplena
         nalogaId={id}

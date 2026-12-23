@@ -75,7 +75,7 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
       )}
       <header>
         <div className="flex items-start justify-between gap-2">
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-2xl font-bold">
             {r.stevilka !== null && <span className="text-green-900">{r.stevilka}. </span>}
             {r.ime}
           </h1>
@@ -281,7 +281,7 @@ export function PregledRecepta({ recept: r, strosek, urejanje }: { recept: Recep
           className="mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-t-3xl bg-white px-4 pt-4 backdrop:bg-black/50 md:mb-auto md:rounded-3xl"
         >
           <div className="mb-3 flex items-center justify-between gap-4">
-            <h2 className="text-2xl font-bold">{okno.naslov}</h2>
+            <h2 className="text-xl font-bold">{okno.naslov}</h2>
             <button type="button" onClick={() => setOkno(null)} aria-label={B.izvedba.zapri} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl active:bg-gray-100">
               <X size={26} aria-hidden />
             </button>
@@ -308,7 +308,7 @@ function GumbUredi({ naslov, onClick }: { naslov: string; onClick?: () => void }
   const B = useB();
   if (!onClick) return null;
   return (
-    <button type="button" onClick={onClick} aria-label={B.urejevalnik.urediSklop(naslov)} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300">
+    <button type="button" onClick={onClick} aria-label={B.urejevalnik.urediSklop(naslov)} className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gray-200 active:bg-gray-300 lg:size-8">
       <Pencil size={22} aria-hidden />
     </button>
   );
@@ -318,7 +318,7 @@ function Razdelek({ naslov, naUredi, children }: { naslov: string; naUredi?: () 
   return (
     <section className="rounded-xl border border-gray-300 p-4">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="text-2xl font-bold">{naslov}</h2>
+        <h2 className="text-xl font-bold">{naslov}</h2>
         <GumbUredi naslov={naslov} onClick={naUredi} />
       </div>
       {children}

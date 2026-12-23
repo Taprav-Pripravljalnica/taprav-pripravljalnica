@@ -13,7 +13,7 @@ import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import { dodajNalogo } from "../../plan-akcije";
 
 const izbira = (aktivna: boolean) =>
-  `min-h-14 rounded-xl px-4 text-lg font-semibold text-left ${aktivna ? "bg-green-800 text-white" : "bg-gray-200"}`;
+  `min-h-14 rounded-xl px-2 text-center text-lg leading-tight font-semibold ${aktivna ? "bg-green-800 text-white" : "bg-gray-200"}`;
 
 export function ObrazecNaloge({
   recepti,

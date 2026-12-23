@@ -21,7 +21,7 @@ export default async function Narejeno({ params }: PageProps<"/plan/[id]/narejen
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{recept.ime}</h1>
+      <h1 className="text-2xl font-bold">{recept.ime}</h1>
       <p className="text-lg text-gray-700">{B.plan.narejenoOpomba}</p>
       <ObrazecIzplena
         narejeno

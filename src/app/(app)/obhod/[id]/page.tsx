@@ -30,7 +30,7 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{B.zaloga.obhod}</h1>
+      <h1 className="text-2xl font-bold">{B.zaloga.obhod}</h1>
       {skupine.length === 0 && <p className="text-lg text-gray-500">{B.niVnosov}</p>}
       {!n.stetje ? (
         <ObrazecObhoda nalogaId={n.id} skupine={skupine} />
@@ -44,7 +44,7 @@ export default async function Obhod({ params }: PageProps<"/obhod/[id]">) {
           )}
           {skupine.map((s) => (
             <div key={s.ime} className="flex flex-col gap-2">
-              <h2 className="text-2xl font-bold">{s.ime}</h2>
+              <h2 className="text-xl font-bold">{s.ime}</h2>
               <ul className="flex flex-col gap-1">
                 {s.izdelki.map((i) => (
                   <li key={i.kljuc} className="flex justify-between gap-3 rounded-xl border border-gray-300 p-3 text-lg">

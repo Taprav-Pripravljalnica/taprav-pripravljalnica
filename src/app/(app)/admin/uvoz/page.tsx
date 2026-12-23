@@ -7,7 +7,7 @@ export default async function UvozStran() {
   await zahtevajAdmina();
   return (
     <section className="flex max-w-3xl flex-col gap-4">
-      <h1 className="text-3xl font-bold">{B.uvoz.naslov}</h1>
+      <h1 className="text-2xl font-bold">{B.uvoz.naslov}</h1>
       <p className="text-lg text-gray-700">{B.uvoz.navodilo}</p>
       <ObrazecUvoza />
     </section>

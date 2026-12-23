@@ -42,7 +42,7 @@ function Vrstica({ izvirnik, vrednost, onChange, dolgo }: { izvirnik: string; vr
 function Razdelek({ naslov, children }: { naslov: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2 rounded-xl border border-gray-300 p-4">
-      <h2 className="text-2xl font-bold">{naslov}</h2>
+      <h2 className="text-xl font-bold">{naslov}</h2>
       {children}
     </section>
   );
