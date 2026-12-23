@@ -254,6 +254,28 @@ Odločitev (Jaka prepustil Claudu, 22. 12. 2026): čas se ob odhodu iz aplikacij
 ### Ne zdaj (odločitev Jaka, posebej)
 Sestavine v kosih (sprememba baze), označen predlagan batch. (Čiščenje kot pavšal je narejeno 23. 12. 2026.)
 
+## Prenova videza (23. 12. 2026, veja `prenova-videza`)
+
+> Smer izbrana (A »tehtalni list« + vrstica dni iz B). Pravila: `DESIGN.md`. En zaslon naenkrat: naredi → preveri → commit → Jaka pogleda. Na `main` samo po Jakovem OK.
+
+**Namen:** aplikacija je berljiva z razdalje, enotna in ne deluje amatersko. **Meja:** samo videz in razporeditev; baza, pravice, izračuni in potek dela ostanejo. Brez nove knjižnice.
+
+- [ ] **V1. Temelj:** pisava, barve, velikosti, vogali v `globals.css` in `layout.tsx`; glava, spodnja vrstica, stranski meni, trak »V teku«, »Razveljavi«, »Javi težavo«. Zadene vse zaslone hkrati, zato ogled vseh, da se nič ne prelomi.
+- [ ] **V2. Recept med delom:** priprava, korak, čakanje, premor, zaključek. Grami v seznamu.
+- [ ] **V3. Plan dela:** telefon z vrstico dni, računalnik z delovnimi dnevi, »Nadaljuj« na vrhu.
+- [ ] **V4. Recepti in prijava:** seznam, pregled recepta, okna za urejanje, tipkovnica za PIN.
+- [ ] **Objava 1** (po Jakovem OK): V1–V4 skupaj, da v živo ni pol starega in pol novega videza.
+- [ ] **V5. Odpisi, obhod, inventura, izplen.**
+- [ ] **V6. Naslednji teden:** osnutek, seznam surovin, nova naloga.
+- [ ] **V7. Admin.**
+- [ ] **Objava 2** (po Jakovem OK).
+
+Skriti zasloni (Izdaja, Rezultati, Ceniki, Promet, Uvoz) dobijo samo temelj iz V1.
+
+**Grami v koraku (V2):** besedilo koraka ima količine kot oznake (`{kisla_smetana}`). Seznam = sestavine iz oznak v besedilu + sestavine, vezane na korak (vsaka enkrat). V navodilu ostane ime brez gramov; tri ali več sestavin zapored nadomesti »sestavine s seznama«. Količine, ki so v besedilo vpisane na roko, ostanejo v navodilu. Shranjeno besedilo recepta se ne spremeni. Test: nobena količina ne izgine.
+
+**Preverjanje vsakega koraka:** `npm test`, lint, `tsc`, build; 375, 768 in 1280 px; slovensko in angleško; admin in zaposleni. Pred vsakim korakom se v vejo prevzame svež `origin/main` (popravki iz `/tezave`).
+
 ## KASNEJE
 
 - Poslovni pregled (`/pregled`): Claude ročno prebere odstopanja časov, odpise »Drugo« in zalogo ter predlaga popravke receptov in plana; samo bere. Smiselno šele, ko je v aplikaciji nekaj tednov podatkov po resetu 18. 12. 2026 (zapisano 21. 12. 2026, Jaka je pri povratni zanki izbral obe smeri).
