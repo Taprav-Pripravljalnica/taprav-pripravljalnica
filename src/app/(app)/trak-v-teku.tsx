@@ -31,6 +31,7 @@ export function TrakVTeku({
       {/* prostor, da trak ne prekrije konca strani */}
       <div className="h-16 shrink-0 lg:hidden" aria-hidden />
       <nav
+        data-trak-v-teku
         aria-label={B.plan.vTeku}
         className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 flex gap-2 overflow-x-auto lg:hidden"
       >

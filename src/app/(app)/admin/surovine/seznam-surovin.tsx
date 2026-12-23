@@ -278,17 +278,17 @@ export function SeznamSurovin({ naslov, surovine, cene }: { naslov: string; suro
 
       {prikaz.length === 0 && <p className="text-xl text-gray-600">{B.surovine.ni}</p>}
 
-      {/* Na računalniku tabela, na telefonu kartice */}
-      <table className="hidden w-full text-lg md:table">
+      {/* Na računalniku tabela, na telefonu in tablici kartice */}
+      <table className="hidden w-full text-lg lg:table">
         <thead>
           <tr className="border-b-2 border-gray-300 text-left text-gray-600">
-            <th className="py-2">{B.surovine.ime}</th>
-            <th className="py-2">{B.surovine.enota}</th>
-            <th className="py-2">{B.surovine.vrsta}</th>
-            <th className="py-2">{B.surovine.kategorija}</th>
-            <th className="py-2">{B.surovine.cena}</th>
-            <th className="py-2">Alergeni</th>
-            <th className="py-2" />
+            <th className="py-2 pr-3">{B.surovine.ime}</th>
+            <th className="py-2 pr-3">{B.surovine.enota}</th>
+            <th className="py-2 pr-3">{B.surovine.vrsta}</th>
+            <th className="py-2 pr-3">{B.surovine.kategorija}</th>
+            <th className="py-2 pr-3">{B.surovine.cena}</th>
+            <th className="py-2 pr-3">Alergeni</th>
+            <th className="py-2 pr-3" />
           </tr>
         </thead>
         <tbody>
@@ -301,7 +301,7 @@ export function SeznamSurovin({ naslov, surovine, cene }: { naslov: string; suro
               </tr>
             ) : (
               <tr key={s.id} className={`border-b border-gray-200 ${s.aktivna ? "" : "text-gray-400"}`}>
-                <td className="py-2 font-semibold">
+                <td className="py-2 pr-3 font-semibold">
                   {s.ime} {!s.aktivna && <span className="text-sm">({B.surovine.vArhivu})</span>}
                   {s.prevodi.en && (
                     <span className="block text-sm font-normal text-gray-600">
@@ -309,12 +309,12 @@ export function SeznamSurovin({ naslov, surovine, cene }: { naslov: string; suro
                     </span>
                   )}
                 </td>
-                <td className="py-2">{s.enota}</td>
-                <td className="py-2">{B.surovine.vrste[s.vrsta]}</td>
-                <td className="py-2">{s.kategorija}</td>
-                <td className="py-2">{prikaziCeno(s) ?? <span className="text-gray-500">{B.surovine.brezCene}</span>}</td>
-                <td className="py-2">{s.alergeni.join(", ")}</td>
-                <td className="py-2">
+                <td className="py-2 pr-3">{s.enota}</td>
+                <td className="py-2 pr-3">{B.surovine.vrste[s.vrsta]}</td>
+                <td className="py-2 pr-3">{s.kategorija}</td>
+                <td className="py-2 pr-3">{prikaziCeno(s) ?? <span className="text-gray-500">{B.surovine.brezCene}</span>}</td>
+                <td className="py-2 pr-3">{s.alergeni.join(", ")}</td>
+                <td className="py-2 pr-3">
                   {gumbi(s)}
                 </td>
               </tr>
@@ -323,7 +323,7 @@ export function SeznamSurovin({ naslov, surovine, cene }: { naslov: string; suro
         </tbody>
       </table>
 
-      <ul className="flex flex-col gap-3 md:hidden">
+      <ul className="flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start lg:hidden">
         {prikaz.map((s) => (
           <li key={s.id}>
             {urejam === s.id ? (

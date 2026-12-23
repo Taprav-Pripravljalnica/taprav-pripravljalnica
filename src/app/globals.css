@@ -215,6 +215,13 @@ p:is(.bg-amber-100, .bg-gray-100):not(.flex)::before {
   }
 }
 
+/* Trak »V teku« (5,5rem od dna, 3,5rem visok) je nad spodnjo vrstico: gumbi obrazca gredo nad trak, sicer jih prekrije */
+@media (max-width: 63.999rem) {
+  body:has([data-trak-v-teku]) [data-spodnja-vrstica] {
+    bottom: calc(env(safe-area-inset-bottom) + 9.5rem);
+  }
+}
+
 /* Računalnik (od 1024 px): manjše mere po Oddu. Tablica ostane pri večjih. */
 @media (min-width: 64rem) {
   :root {
