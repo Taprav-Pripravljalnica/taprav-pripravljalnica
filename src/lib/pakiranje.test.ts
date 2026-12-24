@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { besedilaZa } from "./slovarji";
-import { pakOd, razdeli, sestavi, vOklepaju, zapisSkatel, type Vnos } from "./pakiranje";
+import { pakOd, razdeli, sestavi, vOklepaju, zapisSkatel, type Vnos, vrecaZaSkatlo } from "./pakiranje";
 
 const sl = besedilaZa("sl").skatle;
 const en = besedilaZa("en").skatle;
@@ -69,5 +69,15 @@ describe("sestavi", () => {
     expect(Number(sestavi(vnos("1,5"), skatla))).toBeNaN();
     expect(Number(sestavi(vnos("-1"), skatla))).toBeNaN();
     expect(Number(sestavi(vnos("", "1.5", "2"), ostrigar))).toBeNaN();
+  });
+});
+
+describe("vrecaZaSkatlo", () => {
+  it("v vrečkah samo, ko je vrečka vpisana in se škatla izide", () => {
+    expect(vrecaZaSkatlo("16", "112")).toBe(16);
+    expect(vrecaZaSkatlo("16", "")).toBe(16);
+    expect(vrecaZaSkatlo("", "112")).toBeNull();
+    expect(vrecaZaSkatlo("16", "150")).toBeNull();
+    expect(vrecaZaSkatlo("0", "112")).toBeNull();
   });
 });

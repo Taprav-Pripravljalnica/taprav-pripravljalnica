@@ -255,3 +255,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 23. 12. 2026 – Plan dela na računalniku: gumba ▶ in ✓ zaposlenemu ne prekrivata več besedila naloge (sta v svoji vrstici pod njim). Objavljeno na `main`. Brez spremembe baze.
 - [x] 23. 12. 2026 – Težave iz prve uporabe (`/tezave`): količine 0 pri delu po embalaži (shranjena verzija recepta brez embalaže), »Prekliči izvedbo« na vrhu priprave, manjši »Prejšnji korak« ob »Naprej«, brez »Dodeli …« v planu, brez nalepk, »Teža enega kosa (g)«, okno za obvestila ob odprtju, smetnjak na kartici ciljne zaloge. Brez spremembe baze.
 - [x] 24. 12. 2026 – Iz težav: zaprtje prestavi naloge na dan pred njim; recept v plan brez štetja z »Naslednji teden«; velike mere samo po »Začni«.
+- [x] 24. 12. 2026 – Iz težav: pri embalaži z vrečko se vpiše število vrečk v škatli.

@@ -223,3 +223,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 24. 12. 2026 | Na »Naslednji teden« se lahko recept doda v plan brez štetja. |
 | 24. 12. 2026 | Velike mere (naslovi, gumbi 56 px) samo po »Začni«; povsod drugje običajne (gumbi 44 px), ker se tam telefon bere v miru. Zamenja »vsaj 56 px tudi v planu« (12. 12.) in mere zunaj dela (23. 12.). |
 | 24. 12. 2026 | Embalaža ostane, nalepke ne. |
+| 24. 12. 2026 | Embalaža: ko je vpisana vrečka, se pri receptu vpiše število vrečk v škatli (kose izračuna aplikacija). Škatla je za štetje zaloge, vrečka za pakiranje. |

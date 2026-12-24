@@ -55,3 +55,9 @@ export function vnosOd(n: number, p: Pak): Vnos {
   const { skatel, vrecek, ostanek } = razdeli(n, p);
   return { skatle: String(skatel || ""), vrecke: String(vrecek || ""), ostanek: String(ostanek || "") };
 }
+
+/** Velikost vrečke, če se škatla vpisuje v vrečkah (shranjeno ostane v kosih); sicer null. */
+export function vrecaZaSkatlo(kosov: string, vSkatli: string): number | null {
+  const v = Number(kosov.trim());
+  return Number.isInteger(v) && v > 0 && Number(vSkatli.trim() || 0) % v === 0 ? v : null;
+}

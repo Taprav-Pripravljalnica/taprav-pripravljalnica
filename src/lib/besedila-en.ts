@@ -917,6 +917,7 @@ export const en: DelniPrevod = {
     embVsebina: "Weight of one piece (g)",
     embKosov: "Pieces per bag (empty = no bag)",
     embVSkatli: "Pieces per box (empty = no box)",
+    embVreckVSkatli: (kosov: string) => (kosov ? `Bags per box (pieces: ${kosov})` : "Bags per box (empty = no box)"),
     embVecMoznosti: "More options (step, material)",
     embMaterial: "Material per 1 unit (e.g. cup, bag) – from the raw materials list",
     matKolicina: "Quantity (pcs)",

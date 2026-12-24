@@ -10,6 +10,7 @@ import { enostavno, isci } from "@/lib/iskanje";
 import { DRUGI_IZDELKI, SKALIRANJA, SKLADISCA, TIPI_KORAKA, type DelovnaVloga, type Faza, type Oprema, type Recept, type ReceptVsebina, type Skaliranje, type TipKoraka, type Surovina } from "@/lib/podatki/tipi";
 import { fmt, razpolozljiveSpremenljivke } from "@/lib/preracun";
 import { uid, vVsebino, zacetnoStanje, type EmbalazaU, type KorakU, type MaterialU, type MejaU, type SestavinaU, type Stanje, type Vrsta } from "@/lib/recept-obrazec";
+import { vrecaZaSkatlo } from "@/lib/pakiranje";
 import { NapakaRecepta, kljucIzImena, novKljucKoraka, preveriRecept, samodejnoIme } from "@/lib/recept-urejanje";
 import { dodajSurovinoAkcija, shraniReceptAkcija } from "./akcije";
 
@@ -347,6 +348,7 @@ export function Urejevalnik({
     const i = s.embalaza.indexOf(e);
           const spremeni = (v: Partial<EmbalazaU>) =>
             nastavi("embalaza", s.embalaza.map((y) => (y.uid === e.uid ? { ...y, ...v } : y)));
+          const vreca = vrecaZaSkatlo(e.kosov, e.vSkatli);
           return (
             <div key={e.uid} className="flex flex-col gap-2 rounded-xl bg-gray-50 p-3 md:flex-row md:flex-wrap md:items-end">
               <Polje oznaka={B.urejevalnik.embIme}>
@@ -364,8 +366,17 @@ export function Urejevalnik({
               <Polje oznaka={B.urejevalnik.embKosov}>
                 <input inputMode="numeric" value={e.kosov} onChange={(ev) => spremeni({ kosov: ev.target.value })} className={`${polje} md:w-28`} />
               </Polje>
-              <Polje oznaka={B.urejevalnik.embVSkatli}>
-                <input inputMode="numeric" value={e.vSkatli} onChange={(ev) => spremeni({ vSkatli: ev.target.value })} className={`${polje} md:w-28`} />
+              <Polje oznaka={vreca ? B.urejevalnik.embVreckVSkatli(e.vSkatli) : B.urejevalnik.embVSkatli}>
+                <input
+                  inputMode="numeric"
+                  value={vreca && e.vSkatli ? String(Number(e.vSkatli) / vreca) : e.vSkatli}
+                  onChange={(ev) => {
+                    if (!vreca) return spremeni({ vSkatli: ev.target.value });
+                    const vreck = ev.target.value.replace(/\D/g, "");
+                    spremeni({ vSkatli: vreck ? String(Number(vreck) * vreca) : "" });
+                  }}
+                  className={`${polje} md:w-28`}
+                />
               </Polje>
               <RedkaPolja naslov={B.urejevalnik.embVecMoznosti}>
               <Polje oznaka={B.urejevalnik.korakSestavine}>

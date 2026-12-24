@@ -438,3 +438,7 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 - Ko admin vpiše zaprtje (zaprto, praznik), se odprte in prevzete naloge z zaprtih dni (od danes naprej) prestavijo na konec zadnjega delovnega dne pred zaprtjem; zaslon pove, koliko in kam. Če takega dne ni več, ostanejo. Preklic zaprtja jih ne vrne.
 - »Naslednji teden« ima gumb »Dodaj recept brez štetja«: obrazec nove naloge za ponedeljek, po shranjevanju se odpre plan tistega tedna.
 - Velike mere so samo na zaslonu izvedbe; drugje običajne (`DESIGN.md`).
+
+## Vrečke v škatli (24. 12. 2026)
+
+Pri embalaži z vrečko se vpiše »Vrečk v škatli«; shrani se kot prej v kosih (vrečk × kosov v vrečki). Brez vrečke ali če se stari vpis ne izide na cele vrečke, ostane »Kosov v škatli«.

@@ -956,6 +956,7 @@ export const sl = {
     embVsebina: "Teža enega kosa (g)",
     embKosov: "Kosov v vrečki (prazno = brez vrečke)",
     embVSkatli: "Kosov v škatli (prazno = brez škatle)",
+    embVreckVSkatli: (kosov: string) => (kosov ? `Vrečk v škatli (kosov: ${kosov})` : "Vrečk v škatli (prazno = brez škatle)"),
     embVecMoznosti: "Več možnosti (korak, material)",
     embMaterial: "Material na 1 enoto (npr. omačnica, vrečka) – iz šifranta surovin",
     matKolicina: "Količina (kos)",
