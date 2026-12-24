@@ -19,6 +19,12 @@ export function zaprtiDnevi(zaprtja: readonly Zaprtje[], od: string, do_: string
 /** Zaprtja in posebni dnevi, ki so ta dan. */
 export const zaprtjaNaDan = (zaprtja: readonly Zaprtje[], datum: string) => zaprtja.filter((z) => z.od <= datum && datum <= z.do_);
 
+/** Zadnji delovni, odprt dan pred `od`, ne prej kot `danes`; null, če ga ni. */
+export function delovniDanPred(od: string, danes: string, zaprti: ReadonlySet<string>, delovniDnevi: readonly number[]): string | null {
+  for (let d = dodajDni(od, -1); d >= danes; d = dodajDni(d, -1)) if (!zaprti.has(d) && delovniDnevi.includes(danVTednu(d))) return d;
+  return null;
+}
+
 const NAPREJ_DNI = 7;
 const NAJVEC_DNI = 14;
 

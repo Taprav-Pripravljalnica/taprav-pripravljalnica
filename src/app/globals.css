@@ -248,6 +248,31 @@ p:is(.bg-amber-100, .bg-gray-100):not(.flex)::before {
   }
 }
 
+/* Zunaj dela (na zaslonu ni [data-delo]) so naslovi in gumbi običajnih mer; veliko je šele po »Začni«.
+   Spodnji meni in trak »V teku« ostaneta, ker je po njiju odmerjen prostor pod vsebino. */
+body:not(:has([data-delo])) {
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: 1.625rem;
+  --text-4xl: 2rem;
+}
+body:not(:has([data-delo])) :is(button, a, summary, label, input, select, textarea, div, span).min-h-14:not(nav.fixed *, [data-trak-v-teku] *) {
+  min-height: 2.75rem;
+}
+body:not(:has([data-delo])) :is(input, select, button, a, div).h-14 {
+  height: 2.75rem;
+}
+body:not(:has([data-delo])) :is(button, a).h-14.w-14 {
+  width: 2.75rem;
+}
+body:not(:has([data-delo])) :is(button, a, summary, input, span).min-h-16 {
+  min-height: 3rem;
+}
+body:not(:has([data-delo])) :is(button, a).text-2xl {
+  font-size: 1.125rem;
+}
+
 /* Tisk (seznam surovin): samo vsebina, brez glave, menija, trakov in »Javi težavo« */
 @media print {
   header,

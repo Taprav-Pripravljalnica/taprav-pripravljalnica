@@ -29,6 +29,10 @@ Določajo se samo v `src/app/globals.css`; v zaslonih brez `#…`.
 
 Opečnata ostane samo v ikoni aplikacije. Pomenske barve samo za stanje. Bledejšega besedila od drugotnega ni.
 
+## Med delom in zunaj dela
+
+Velike mere spodaj veljajo samo na zaslonih **po »Začni«** (izvedba recepta; ovoj z `data-delo`). Povsod drugje so običajne (Jaka, 24. 12. 2026): naslov strani 22, razdelek 18, besedilo in gumbi 16; gumbi 44 px (`min-h-14` se tam sam pomanjša, v `globals.css`). Spodnji meni in trak »V teku« ostaneta 56 px. Nič pod 16 px.
+
 ## Pisava
 
 Atkinson Hyperlegible (prek `next/font`), rezerva system-ui. Samo debelini 400 in 700. Številke enako široke. **Nič ni manjše od 16 px, tudi na računalniku.**
@@ -45,7 +49,7 @@ Atkinson Hyperlegible (prek `next/font`), rezerva system-ui. Samo debelini 400 i
 ## Oblike in višine
 
 - Vogali: gumbi in polja 14 px, ploskve 20 px, značke okrogle.
-- Gumbi med delom (plan, teden, recept, izvedba, odpisi, obhod, inventura, izdaje, spodnji meni) vsaj 56 px, `min-h-14`; glavni gumb 60–64 px.
+- Gumbi med delom (izvedba recepta) vsaj 56 px, `min-h-14`; glavni gumb 60–64 px. Spodnji meni 56 px.
 - Drugje vsaj 44 px, tudi ▶ in ✓ v planu na računalniku.
 - Drugotni gumb: bel, obroba 2 px.
 - Razmiki 4 / 8 / 12 / 16 / 24 / 32 px; rob strani na telefonu 20 px.

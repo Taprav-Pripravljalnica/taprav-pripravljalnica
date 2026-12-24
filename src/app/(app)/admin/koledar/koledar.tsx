@@ -28,6 +28,7 @@ export function Koledar({ zaprtja, danes }: { zaprtja: Zaprtje[]; danes: string 
   const [opis, setOpis] = useState("");
   const [iskanje, setIskanje] = useState("");
   const [napaka, setNapaka] = useState<string | null>(null);
+  const [obvestilo, setObvestilo] = useState<string | null>(null);
   const [poteka, zacni] = useTransition();
 
   const izvedi = (fn: () => Promise<Rezultat>, potem?: () => void) =>
@@ -35,6 +36,7 @@ export function Koledar({ zaprtja, danes }: { zaprtja: Zaprtje[]; danes: string 
       const r = await fn();
       if (!r.ok) return setNapaka(r.napaka);
       setNapaka(null);
+      setObvestilo(r.prestavljene ? B.koledar.prestavljene(r.prestavljene.st, dan(r.prestavljene.na)) : null);
       potem?.();
       router.refresh();
     });
@@ -136,6 +138,7 @@ export function Koledar({ zaprtja, danes }: { zaprtja: Zaprtje[]; danes: string 
         </div>
         <input value={opis} maxLength={120} onChange={(e) => setOpis(e.target.value)} placeholder={B.koledar.opis} aria-label={B.koledar.opis} className={polje} />
         {napaka && <p className="rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napaka}</p>}
+        {obvestilo && <p role="status" className="rounded-lg bg-amber-100 p-3 text-lg text-amber-900">{obvestilo}</p>}
         <SpodnjaVrstica>
           <button
             type="button"

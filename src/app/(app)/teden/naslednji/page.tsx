@@ -90,6 +90,8 @@ export default async function NaslednjiTeden() {
           ) : (
             <Link href={`/teden/osnutek?od=${d.teden}`} className={naVrsti === 2 && !zastarel ? glavni : drugi}>{t.odpriPlan}</Link>
           )}
+          {/* brez štetja: recept in količina naravnost v plan */}
+          <Link href={`/plan/nova?datum=${d.teden}&nazaj=${encodeURIComponent(`/?od=${d.teden}`)}`} className={drugi}>{t.dodajRecept}</Link>
         </Korak>
         <Korak st={3} naslov={t.nabava} narejen={false}>
           {!seznam ? (

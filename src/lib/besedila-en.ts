@@ -478,6 +478,7 @@ export const en: DelniPrevod = {
     pripravljen: (n: number) => `The plan is ready (new tasks: ${n}). Check and confirm it.`,
     potrjen: "The plan is confirmed.",
     odpriPlan: "Open the plan",
+    dodajRecept: "Add a recipe without counting",
     nabava: "Send to the buyer",
     cakaPotrditev: "The list appears here once you confirm the plan.",
     preveriImamo: "If ingredients are not counted, the list holds everything the plan uses. Check the full list.",
@@ -670,6 +671,7 @@ export const en: DelniPrevod = {
     niZadetkov: "No results.",
     dnevi: (n: number) => (n === 1 ? "1 day" : `${n} days`),
     zaradiZaprtja: (n: number) => `+${n} because of closure`,
+    prestavljene: (n: number, datum: string) => `Tasks on closed days (${n}) were moved to ${datum}`,
   },
 
   skatle: {

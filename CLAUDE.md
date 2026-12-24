@@ -219,3 +219,7 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 23. 12. 2026 | Prenova videza po načinu Receptuarja, smer »tehtalni list« (A) z vrstico dni iz smeri B; izbiro je Jaka prepustil Claudu. Zamenja videz po Oddu (13. 12.). Belo, Atkinson Hyperlegible, najmanj 16 px povsod (tudi računalnik), turkizna ostane, opečnata samo v ikoni. Brez spremembe baze in brez nove knjižnice. Pravila v `DESIGN.md`, koraki v `PLAN.md`. |
 | 23. 12. 2026 | Plan (Jaka): na telefonu so vse naloge enake, vsaka z ▶ in ✓; na računalniku samo delovni dnevi, vikend le, če je na njem naloga. Med receptom so največji grami sestavin. |
 | 23. 12. 2026 | Iz prve uporabe (težave): v planu ni izbirnika »Dodeli …«, nalepk v vmesniku ni več, ob odprtju aplikacije se ponudi vklop obvestil. Podatki ostanejo. |
+| 24. 12. 2026 | Ob vpisu zaprtja (zaprto, praznik) gredo odprte naloge z zaprtih dni na zadnji delovni dan pred njim, da zaloga vseeno je. |
+| 24. 12. 2026 | Na »Naslednji teden« se lahko recept doda v plan brez štetja. |
+| 24. 12. 2026 | Velike mere (naslovi, gumbi 56 px) samo po »Začni«; povsod drugje običajne (gumbi 44 px), ker se tam telefon bere v miru. Zamenja »vsaj 56 px tudi v planu« (12. 12.) in mere zunaj dela (23. 12.). |
+| 24. 12. 2026 | Embalaža ostane, nalepke ne. |

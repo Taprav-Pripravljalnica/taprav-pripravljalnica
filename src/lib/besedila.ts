@@ -489,6 +489,7 @@ export const sl = {
     pripravljen: (n: number) => `Plan je pripravljen (novih nalog: ${n}). Preglej ga in potrdi.`,
     potrjen: "Plan je potrjen.",
     odpriPlan: "Odpri plan",
+    dodajRecept: "Dodaj recept brez štetja",
     nabava: "Pošlji nabavniku",
     cakaPotrditev: "Seznam bo tu, ko potrdiš plan.",
     preveriImamo: "Če surovine niso preštete, je na seznamu vse, kar plan porabi. Preveri v celotnem seznamu.",
@@ -701,6 +702,7 @@ export const sl = {
     niZadetkov: "Ni zadetkov.",
     dnevi: (n: number) => (n === 1 ? "1 dan" : `${n} dni`),
     zaradiZaprtja: (n: number) => `+${n} zaradi zaprtja`,
+    prestavljene: (n: number, datum: string) => `Naloge z zaprtih dni (${n}) so prestavljene na ${datum}`,
   },
 
   skatle: {

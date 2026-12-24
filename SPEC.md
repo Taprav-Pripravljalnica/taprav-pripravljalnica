@@ -432,3 +432,9 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 - **Ciljna zaloga:** recept se odstrani s smetnjakom zgoraj desno na kartici (z vprašanjem).
 - **Okno »Embalaža«:** polje »Vsebina (g)« se imenuje »Teža enega kosa (g)«.
 - **Izvedba** bere embalažo iz recepta, če je shranjena verzija recepta nima (embalaža, vpisana naravnost v bazo).
+
+## Zaprtja, plan brez štetja, mere (24. 12. 2026)
+
+- Ko admin vpiše zaprtje (zaprto, praznik), se odprte in prevzete naloge z zaprtih dni (od danes naprej) prestavijo na konec zadnjega delovnega dne pred zaprtjem; zaslon pove, koliko in kam. Če takega dne ni več, ostanejo. Preklic zaprtja jih ne vrne.
+- »Naslednji teden« ima gumb »Dodaj recept brez štetja«: obrazec nove naloge za ponedeljek, po shranjevanju se odpre plan tistega tedna.
+- Velike mere so samo na zaslonu izvedbe; drugje običajne (`DESIGN.md`).

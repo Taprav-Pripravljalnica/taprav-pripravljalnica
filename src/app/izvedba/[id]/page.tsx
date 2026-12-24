@@ -23,17 +23,20 @@ export default async function Izvedba({ params }: PageProps<"/izvedba/[id]">) {
     .map((x) => ({ id: x.id, ime: x.ime }));
 
   return (
-    <IzvedbaZaslon
-      izvedba={izvedba}
-      recept={await vJeziku(recept)}
-      dnevnik={dnevnik}
-      odpisi={odpisi}
-      oprema={oprema}
-      moznostiOdpisa={await moznostiOdpisa()}
-      casStreznika={casStreznika}
-      admin={u.vloga === "admin"}
-      smeUrejati={imaPravico(u, "ureja_recepte")}
-      sodelavci={sodelavci}
-    />
+    // data-delo: zaslon med delom, z velikimi merami (globals.css)
+    <div data-delo className="contents">
+      <IzvedbaZaslon
+        izvedba={izvedba}
+        recept={await vJeziku(recept)}
+        dnevnik={dnevnik}
+        odpisi={odpisi}
+        oprema={oprema}
+        moznostiOdpisa={await moznostiOdpisa()}
+        casStreznika={casStreznika}
+        admin={u.vloga === "admin"}
+        smeUrejati={imaPravico(u, "ureja_recepte")}
+        sodelavci={sodelavci}
+      />
+    </div>
   );
 }

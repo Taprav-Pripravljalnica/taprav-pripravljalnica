@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { delovniDniZaprtja, dodatnaZaloga, zaprtiDnevi } from "./zaprtja";
+import { delovniDanPred, delovniDniZaprtja, dodatnaZaloga, zaprtiDnevi } from "./zaprtja";
 import type { Zaprtje } from "./podatki/tipi";
 
 const z = (od: string, do_: string, vrsta: Zaprtje["vrsta"] = "zaprto"): Zaprtje => ({ id: od, od, do_, vrsta, opis: "" });
@@ -24,6 +24,17 @@ describe("delovniDniZaprtja", () => {
   });
   it("brez zaprtja je 0", () => {
     expect(delovniDniZaprtja(new Set(), "2026-12-17", PON_PET)).toBe(0);
+  });
+});
+
+describe("delovniDanPred", () => {
+  const s = zaprtiDnevi([z("2026-12-25", "2026-12-27")], "2026-12-01", "2027-01-31");
+  it("zadnji delovni odprt dan pred zaprtjem", () => {
+    expect(delovniDanPred("2026-12-25", "2026-12-21", s, PON_PET)).toBe("2026-12-24");
+    expect(delovniDanPred("2026-12-28", "2026-12-21", s, PON_PET)).toBe("2026-12-24");
+  });
+  it("nikoli v preteklost", () => {
+    expect(delovniDanPred("2026-12-25", "2026-12-25", s, PON_PET)).toBeNull();
   });
 });
 

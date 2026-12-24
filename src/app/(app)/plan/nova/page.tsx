@@ -20,7 +20,7 @@ export default async function NovaNaloga({ searchParams }: PageProps<"/plan/nova
         recepti={recepti}
         zacetniDatum={veljavenDatum(datum) ? datum : danes()}
         zacetniRecept={typeof recept === "string" ? recept : undefined}
-        nazaj={typeof nazaj === "string" && /^\/obhod\/[\w-]+$/.test(nazaj) ? nazaj : undefined}
+        nazaj={typeof nazaj === "string" && /^(\/obhod\/[\w-]+|\/\?od=\d{4}-\d{2}-\d{2})$/.test(nazaj) ? nazaj : undefined}
       />
     </section>
   );

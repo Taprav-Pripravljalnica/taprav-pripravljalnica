@@ -2,7 +2,7 @@ import "server-only";
 import { podatki, type Podatki } from "@/lib/podatki";
 import { VRSTE_ZAPRTIJ, type Uporabnik, type VrstaZaprtja } from "@/lib/podatki/tipi";
 import { danes, dodajDni, veljavenDatum } from "@/lib/datum";
-import { zaprtiDnevi } from "@/lib/zaprtja";
+import { ZAPIRA, delovniDanPred, zaprtiDnevi } from "@/lib/zaprtja";
 
 // Koledar zaprtij in posebnih dni – ureja samo admin. Nič se ne briše, samo prekliče.
 
@@ -25,7 +25,22 @@ export async function dodajZaprtje(u: Uporabnik, v: { od: unknown; do_: unknown;
   if (do_ < v.od) throw new NapakaKoledarja("Datum »do« je pred datumom »od«.");
   if (!VRSTE_ZAPRTIJ.includes(v.vrsta as VrstaZaprtja)) throw new NapakaKoledarja("Izberi vrsto.");
   const opis = typeof v.opis === "string" ? v.opis.trim().slice(0, 120) : "";
-  await (await podatki()).dodajZaprtje({ od: v.od, do_, vrsta: v.vrsta as VrstaZaprtja, opis, vneselId: u.id });
+  const p = await podatki();
+  await p.dodajZaprtje({ od: v.od, do_, vrsta: v.vrsta as VrstaZaprtja, opis, vneselId: u.id });
+  return ZAPIRA.includes(v.vrsta as VrstaZaprtja) ? prestaviPredZaprtje(p, v.od, do_) : null;
+}
+
+/** Odprte naloge z zaprtih dni gredo na zadnji delovni dan pred zaprtjem, da zaloga vseeno je. */
+async function prestaviPredZaprtje(p: Podatki, od: string, do_: string) {
+  const dan = danes();
+  const naloge = (await p.planNaloge(od < dan ? dan : od, do_)).filter((n) => n.status === "odprto" || n.status === "prevzeto");
+  if (!naloge.length) return null;
+  const { delovniDnevi = [1, 2, 3, 4, 5] } = await p.nastavitve();
+  const na = delovniDanPred(od, dan, await zaprtiNaOknu(p, dan, do_), delovniDnevi);
+  if (!na) return null;
+  const ze = await p.planNaloge(na, na);
+  await p.razporediDan(na, [...ze, ...naloge].map((n) => n.id));
+  return { st: naloge.length, na };
 }
 
 export async function prekliciZaprtje(u: Uporabnik, id: string) {
