@@ -232,3 +232,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 25. 12. 2026 | Ko vodilni pogovor postane predrag, to sam pove po dokončani nalogi, posodobi predajo in predlaga `/clear` v istem pogovoru. |
 | 25. 12. 2026 | Zaenkrat se vse dela na Sonnetu (isti model kot vodilni pogovor), tudi baza. Vodja sme popravljene težave po objavi v živi bazi sam označiti kot rešene, tudi v prihodnje; vse drugo z bazo samo z OK in kopijo. |
 | 25. 12. 2026 | Na receptu se vloga lastnika ter najmanjši in največji batch ne uporabljajo (polja skrita, podatki ostanejo). Recept se sme shraniti brez količine sestavine; manjkajoče mora biti vidno kot nepopolno. |
+| 25. 12. 2026 | Brownie: v vrečki je 9 kosov. |

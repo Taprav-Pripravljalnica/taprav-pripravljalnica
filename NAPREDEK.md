@@ -18,7 +18,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 - [ ] **Sestavine po korakih v pravih receptih** (kopija 22. 12. 2026): od 337 korakov ima samo 1 količine sestavin z oznakami, 11 od 424 sestavin je vezanih na korak (2 recepta). Dokler niso povezane, je seznam z velikimi grami med delom skoraj povsod prazen; grami so pri pripravi in pod gumbom »Sestavine«. 35 korakov ima grame vpisane na roko (ne preračunajo se s količino).
 - [ ] Jaka: pri falaflu (in drugih večdnevnih receptih) označi korake, po katerih se nadaljuje naslednji dan (svinčnik pri koraku).
-- [ ] **Brownie** (težava 25. 12.): teža pred peko in koliko kosov gre v vrečko (javljeno 16, `PLAN.md` pravi 9): čaka Jaka.
+- [ ] **Brownie** (težava 25. 12.): 9 kosov v vrečki; vpis embalaže v recept čaka Jakov OK in delujočo varnostno kopijo.
 - [ ] **Podatki v živi bazi** (branje 22. 12. 2026): 61 aktivnih receptov: 40 brez časa dela, vsi brez vloge, 22 brez roka uporabe, 13 s težo embalaže 1 g, 9 s sestavino 0 g, 0 prevodov; 5 ciljnih zalog, 0 štetij, 0 surovin s ceno ali pakiranjem. Brez teh podatkov samodejni plan in nabavni seznam ne dasta pravih rezultatov; vpisuje Jaka (spodaj).
 - [ ] **Odpis ob izgubljenem odgovoru strežnika:** če odgovor ne pride nazaj in oseba odpis pritisne znova, se lahko podvoji (pri izvedbi in nalogi je to že preprečeno). Odpis je treba popraviti ročno (»Razveljavi«, admin).
 - [ ] **Pot štetje → plan → nabava v živo še ni preizkušena** (v bazi ni nobenega štetja). Prvi teden: Jaka prešteje, pregleda osnutek, pošlje mail nabavi.
