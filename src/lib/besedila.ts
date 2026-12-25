@@ -914,7 +914,7 @@ export const sl = {
     iz: "Kopiraj iz recepta",
     zamenjaj: "Zamenjaj",
     ustvari: "Ustvari kopijo",
-    neaktiven: "Recept ni aktiven: zaposleni ga ne vidijo. Vklopiš ga v »Osnovni podatki«.",
+    neaktiven: "Recept ni aktiven: zaposleni ga ne vidijo. Vklopiš ga z gumbom »Neaktiven« ob naslovu.",
   },
 
   urejevalnik: {

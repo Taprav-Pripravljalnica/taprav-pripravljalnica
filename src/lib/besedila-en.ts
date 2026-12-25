@@ -877,7 +877,7 @@ export const en: DelniPrevod = {
     iz: "Copy from recipe",
     zamenjaj: "Change",
     ustvari: "Create copy",
-    neaktiven: "This recipe is not active: employees cannot see it. Turn it on in “Basic data”.",
+    neaktiven: "This recipe is not active: employees cannot see it. Turn it on with the “Inactive” button next to the title.",
   },
 
   urejevalnik: {
