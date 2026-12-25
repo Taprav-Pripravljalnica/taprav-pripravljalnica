@@ -48,7 +48,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 ## Na kaj paziti
 
 - `npm run build` na računalniku občasno pade z »could not create file« ali »Aborted()«: več procesov gradnje hkrati odpre isto lokalno testno bazo (PGlite). Ponovi gradnjo; na Vercelu tega ni (Supabase).
-- **Supabase CLI na Jakovem računalniku** (23. 12. 2026, še 25. 12.; zadnja uspešna kopija 22. 12. ob 19.57) je prijavljen v račun, ki projekta »pripravljalnica« ne vidi: `npm run kopija` (dnevna kopija ob 14.30) in `/tezave` po CLI ne delujeta. Jaka: `npx --yes supabase@2 login` z računom, ki vidi pripravljalnico, nato `npm run kopija` za preizkus.
+- **Varnostna kopija** (25. 12. 2026): skripta uporablja ključ samo za ta projekt (`npm run kljuc-kopije`, vpiše ga Jaka). Dokler ga ni, `npm run kopija` in `/tezave` po CLI ne delujeta; zadnja uspešna kopija 22. 12. ob 19.57. Pred tem nobene spremembe baze.
 
 - Potisna obvestila: strežnik je nastavljen (Matej, 22. 12.; preverjeno: ključi v Vercelu, javni ključ vgrajen v aplikacijo, urnik v Supabase kliče aplikacijo vsako minuto, odgovor OK). Na nobenem telefonu obvestila še niso vklopljena. Odprto: Jaka vklopi na telefonih (ikona osebe → »Vklopi obvestila na tej napravi«) in preizkusi (`PREDAJA.md`, razdelek 8, točki 6–7).
 - 13. 12. 2026: spletni plan je obvisel na »Nalagam …«. Izklopljeno cevljenje poizvedb (`postgres/povezava.ts`), vzrok še ni potrjen. Če se ponovi: dnevniki na Vercelu in Supabase.
