@@ -442,3 +442,11 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 ## Vrečke v škatli (24. 12. 2026)
 
 Pri embalaži z vrečko se vpiše »Vrečk v škatli«; shrani se kot prej v kosih (vrečk × kosov v vrečki). Brez vrečke ali če se stari vpis ne izide na cele vrečke, ostane »Kosov v škatli«.
+
+## Popravki iz prve uporabe (25. 12. 2026)
+
+- **Recept:** na zaslonu ni več izbirnika »Vloga lastnika naloge« ter polj »Najmanjši batch« in »Največji batch«; vrednosti v bazi ostanejo in se ob shranjevanju ne spremenijo.
+- **Količina sestavine** je lahko prazna ali 0: recept se shrani, sestavina je označena »nepopolno« (urejevalnik, pregled recepta), strošek je »nepopoln« in našteje sestavino. Negativna količina se zavrne.
+- **Pregled recepta:** ob naslovu je gumb »Aktiven« / »Neaktiven« (samo admin, strežnik preveri pravico); en pritisk preklopi stanje (nova verzija recepta).
+- **Ciljna zaloga:** gumb »Shrani« je na kartici vedno v svoji vrstici čez vso širino.
+- Neveljaven vnos količine (npr. »12a«) se zavrne. Sestavina brez količine: med delom in v pripravi piše »ni količine« (v besedilu koraka »? g«), na seznamu surovin, v opozorilu pri nabavi in v besedilu naročila je del »Brez količine (nepopolno): surovina (recept)«.

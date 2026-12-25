@@ -28,6 +28,16 @@ describe("ključi spremenljivk", () => {
   });
 });
 
+describe("količina sestavine", () => {
+  const s0 = (kolicinaG: unknown) => ({ ...recept, sestavine: recept.sestavine.map((x, i) => (i === 0 ? { ...x, kolicinaG } : x)) });
+  it("0 (prazno polje) se shrani, neveljaven ali negativen vnos je napaka", () => {
+    expect(napake(s0(0))).toEqual([]);
+    expect(preveriRecept(s0(0), surovine).sestavine[0].kolicinaG).toBe(0);
+    for (const slab of [NaN, null, "12a"]) expect(napake(s0(slab)).join(" ")).toMatch(/mora biti število/);
+    expect(napake(s0(-5)).join(" ")).toMatch(/mora biti število/);
+  });
+});
+
 describe("material pri embalaži", () => {
   const sVrecko = (material: unknown) => ({
     ...recept,
@@ -113,7 +123,6 @@ describe("preverjanje recepta", () => {
     expect(n).toEqual([
       "Vpiši ime recepta.",
       "Sestavina 1: izberi surovino s seznama.",
-      "Sestavina 1: količina mora biti večja od 0.",
       "Spremenljivka »sol« je uporabljena dvakrat.",
       "Korak 1: neznana spremenljivka {kisla_smetana}.",
       "Korak 1: pogoj »st_vrecka_kt >> 0« ni razumljiv (primer: st_vrecka_kt > 0).",

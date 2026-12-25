@@ -84,6 +84,14 @@ describe("strošek izdelka", () => {
     expect(s.manjka.sort()).toEqual(["B", "Nalepka"]);
   });
 
+  it("manjkajoča količina sestavine ni 0 €: strošek je nepopoln", () => {
+    const r = { ...recept, sestavine: [recept.sestavine[0], { ...recept.sestavine[1], kolicinaG: 0 }] };
+    const p = preracunaj(r, { nacin: "sarze", sarze: 1, kosi: { vrecka: 1 } });
+    const s = izracunajStrosek({ recept: r, preracun: p, cene, nastavitve, imenaSurovin: imena, delovniMin: 0 });
+    expect(s.nepopoln).toBe(true);
+    expect(s.manjka).toEqual(["B"]);
+  });
+
   it("odpis se prišteje, brez režije; ničelne nastavitve = brez dela in režije", () => {
     const p = preracunaj(recept, { nacin: "sarze", sarze: 1, kosi: { vrecka: 1 } });
     const s = izracunajStrosek({ recept, preracun: p, cene, nastavitve: { urnaPostavkaEur: 0, rezijaPct: 0 }, imenaSurovin: imena, delovniMin: 60, odpisEur: 2 });

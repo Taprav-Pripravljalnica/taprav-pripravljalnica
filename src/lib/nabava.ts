@@ -14,8 +14,8 @@ export const PRIVZETI_MAIL: MailNabave = {
 export const NAJVEC_WINDOWS = 2000;
 
 /** Zadeva (s tednom) in besedilo: pozdrav, seznam, podpis. */
-export function mailNabavi(m: MailNabave, vrstice: readonly VrsticaNarocila[], teden: string) {
-  const seznam = besediloNarocila(vrstice, `${m.pozdrav}\n`);
+export function mailNabavi(m: MailNabave, vrstice: readonly VrsticaNarocila[], teden: string, brezKolicine: readonly string[] = []) {
+  const seznam = besediloNarocila(vrstice, `${m.pozdrav}\n`, brezKolicine);
   return { zadeva: `${m.zadeva} (${teden})`, besedilo: `${seznam}\n\n${m.podpis}`.trim() };
 }
 

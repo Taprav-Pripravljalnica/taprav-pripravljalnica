@@ -180,7 +180,6 @@ export type PodatkiUrejanja = {
 export function Urejevalnik({
   recept,
   surovine: zacetneSurovine,
-  vloge,
   oprema,
   predlogi,
   sklop,
@@ -304,6 +303,7 @@ export function Urejevalnik({
             onChange={(e) => nastavi("sestavine", s.sestavine.map((y) => (y.uid === x.uid ? { ...y, kolicinaG: e.target.value } : y)))}
             className={`${polje} md:w-32`}
           />
+          {!(Number(x.kolicinaG.replace(",", ".")) > 0) && <span className="text-base font-semibold text-amber-900">{B.splosno.nepopolno}</span>}
           <select
             aria-label={B.urejevalnik.enotaSestavine}
             value={x.enota ?? "g"}
@@ -481,12 +481,7 @@ export function Urejevalnik({
             </select>
           </Polje>
           {/* »vrsta naloge« je skrita; vrednost ostane v stanju in se shrani nespremenjena */}
-          <Polje oznaka={B.vrsteNalog.min}>
-            <input inputMode="decimal" value={s.sarzaMinKg} onChange={(e) => nastavi("sarzaMinKg", e.target.value)} className={polje} />
-          </Polje>
-          <Polje oznaka={B.vrsteNalog.max}>
-            <input inputMode="decimal" value={s.sarzaMaxKg} onChange={(e) => nastavi("sarzaMaxKg", e.target.value)} className={polje} />
-          </Polje>
+          {/* najmanjši in največji batch sta skrita; vrednosti ostanejo v stanju in se shranijo nespremenjene */}
           <Polje oznaka={B.vrsteNalog.dan}>
             <select value={s.najzgodnejeDan} onChange={(e) => nastavi("najzgodnejeDan", e.target.value)} className={polje}>
               <option value="">{B.vrsteNalog.brezDneva}</option>
@@ -503,14 +498,7 @@ export function Urejevalnik({
           <Polje oznaka={B.urejevalnik.izgube}>
             <input inputMode="decimal" value={s.izgubePct} onChange={(e) => nastavi("izgubePct", e.target.value)} className={polje} />
           </Polje>
-          <Polje oznaka={B.urejevalnik.lastnik}>
-            <select value={s.lastnikVlogaId} onChange={(e) => nastavi("lastnikVlogaId", e.target.value)} className={polje}>
-              <option value="">{B.urejevalnik.brezLastnika}</option>
-              {vloge.map((v) => (
-                <option key={v.id} value={v.id}>{v.ime}</option>
-              ))}
-            </select>
-          </Polje>
+          {/* lastnik naloge je skrit; vrednost ostane v stanju in se shrani nespremenjena */}
           <Polje oznaka={B.urejevalnik.alergeni} siroko>
             <input value={s.alergeni} onChange={(e) => nastavi("alergeni", e.target.value)} className={polje} />
           </Polje>

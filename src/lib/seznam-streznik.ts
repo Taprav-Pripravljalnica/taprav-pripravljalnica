@@ -37,6 +37,8 @@ export interface PosnetekSeznama {
   vrstice: VrsticaNarocila[];
   brezKolicine: string[];
   brezRecepta: string[];
+  /** Manjka v starejših posnetkih. */
+  sestavineBrezKolicine?: string[];
 }
 
 export type StanjeTedna = "nepotrjen" | "potrjen" | "spremenjen";
@@ -47,6 +49,7 @@ export interface PodatkiTedna {
   vrstice: VrsticaNarocila[];
   brezKolicine: string[];
   brezRecepta: string[];
+  sestavineBrezKolicine: string[];
   /** Naloge, katerih lastnika (vloge) na ta dan ni – ostanejo odprte. */
   brezLastnika: { datum: string; ime: string; vloga: string }[];
   stanje: StanjeTedna;
@@ -86,7 +89,7 @@ async function sestavi(u: Uporabnik, teden: string) {
   const zaSeznam = naloge.map(vNalogo);
   const sifrant = new Map(surovine.map((s) => [s.id, { ime: s.ime, enota: s.enota }]));
   // končane naloge so zalogo že zmanjšale, zato niso več »potrebno«
-  const { potrebno, brezKolicine, brezRecepta } = potrebneSurovine(
+  const { potrebno, brezKolicine, brezRecepta, sestavineBrezKolicine } = potrebneSurovine(
     naloge.filter((n) => n.status !== "koncano").map(vNalogo),
     recepti,
     sifrant,
@@ -102,6 +105,7 @@ async function sestavi(u: Uporabnik, teden: string) {
     vrstice,
     brezKolicine,
     brezRecepta,
+    sestavineBrezKolicine,
   };
   const urnik = await stanjeUrnika(p);
   const brezLastnika = naloge
@@ -137,6 +141,7 @@ export async function pripraviTeden(u: Uporabnik, teden: unknown): Promise<Podat
     vrstice: posnetek.vrstice,
     brezKolicine: posnetek.brezKolicine,
     brezRecepta: posnetek.brezRecepta,
+    sestavineBrezKolicine: posnetek.sestavineBrezKolicine ?? [],
     brezLastnika,
     oprema,
     stanje,

@@ -142,7 +142,13 @@ export function ZaslonDelo(s: Skupno) {
           {imaSeznam && (
             <ul className="divide-y divide-gray-300 border-y border-gray-300 lg:border-t-0">
               {trenutni.sestavine.map((x) => (
-                <Kolicina key={x.kljuc} ime={x.ime} vrednost={fmt(x.g)} enota={x.enota === "kos" ? B.splosno.kos : "g"} dolg={dolgSeznam} />
+                <Kolicina
+                  key={x.kljuc}
+                  ime={x.ime}
+                  vrednost={x.manjka ? <span className="text-xl text-amber-900 md:text-2xl">{B.splosno.niKolicine}</span> : fmt(x.g)}
+                  enota={x.manjka ? "" : x.enota === "kos" ? B.splosno.kos : "g"}
+                  dolg={dolgSeznam}
+                />
               ))}
               {embalazaVzeti.map((x) => (
                 <Kolicina key={x.kljuc} ime={x.ime} vrednost={fmt(x.kosi)} enota="×" dolg={dolgSeznam} />
@@ -202,7 +208,7 @@ const gumbKoraka =
   "flex min-h-16 items-center justify-center gap-3 rounded-2xl border-2 border-green-800 bg-white px-2 text-lg font-bold text-green-900 active:bg-green-100 md:text-xl";
 
 /** Vrstica seznama: ime levo, velika količina desno v ravni liniji. */
-function Kolicina({ ime, vrednost, enota, dolg }: { ime: string; vrednost: string; enota: string; dolg: boolean }) {
+function Kolicina({ ime, vrednost, enota, dolg }: { ime: string; vrednost: React.ReactNode; enota: string; dolg: boolean }) {
   return (
     <li className="flex items-baseline justify-between gap-4 py-0.5">
       <span className="min-w-0 text-xl break-words md:text-2xl">{ime}</span>

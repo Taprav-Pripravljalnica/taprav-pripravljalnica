@@ -51,7 +51,7 @@ export default async function NaslednjiTeden() {
 
   const mail = (await preberiNastavitve(u))?.nabava ?? PRIVZETI_MAIL;
   // Mail je vedno v slovenščini (nabavnik), ne glede na jezik vmesnika.
-  const mailTeden = mailNabavi(mail, seznam?.vrstice ?? [], `${fmt(d.teden)}–${fmt(dodajDni(d.teden, 6))}`);
+  const mailTeden = mailNabavi(mail, seznam?.vrstice ?? [], `${fmt(d.teden)}–${fmt(dodajDni(d.teden, 6))}`, seznam?.sestavineBrezKolicine);
 
   return (
     <section className="flex flex-col gap-4">
@@ -94,6 +94,11 @@ export default async function NaslednjiTeden() {
           <Link href={`/plan/nova?datum=${d.teden}&nazaj=${encodeURIComponent(`/?od=${d.teden}`)}`} className={drugi}>{t.dodajRecept}</Link>
         </Korak>
         <Korak st={3} naslov={t.nabava} narejen={false}>
+          {seznam && seznam.sestavineBrezKolicine.length > 0 && (
+            <p className="rounded-lg bg-amber-100 p-3 text-amber-900">
+              <b>{B.seznam.sestavineBrezKolicine}:</b> {seznam.sestavineBrezKolicine.join(", ")}
+            </p>
+          )}
           {!seznam ? (
             <p className="text-gray-700">{t.cakaPotrditev}</p>
           ) : zaNarociti.length === 0 ? (

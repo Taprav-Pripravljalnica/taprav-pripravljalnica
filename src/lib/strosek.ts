@@ -82,6 +82,7 @@ export function izracunajStrosek(v: VhodStroska): Strosek {
     const kolicina = p.sestavine[i]?.g ?? 0;
     const ime = imeS(s.surovinaId ?? "", s.ime);
     const cena = cenaZa(s.surovinaId ?? null, ime);
+    if (!(s.kolicinaG > 0)) manjka.add(ime); // manjkajoča količina ni 0, strošek je nepopoln
     return { ime, kolicina, enota: s.enota ?? "g", cena, znesek: cena === null ? 0 : kolicina * cena };
   });
 

@@ -127,6 +127,8 @@ export const en: DelniPrevod = {
     skupinaNeaktivno: "Inactive",
     ostalo: "Other",
     nazaj: "All recipes",
+    aktivenGumb: "Active",
+    neaktivenGumb: "Inactive",
     kolicina: "Quantity",
     nacini: { sarze: "Batches", kg: "Total kg", embalaza: "By packaging" },
     steviloSarz: "Number of batches",
@@ -340,7 +342,7 @@ export const en: DelniPrevod = {
     skupaj: "Total",
     naKg: "Per kg",
     naEnoto: "Per packaging unit",
-    nepopoln: "Cost is incomplete, price missing for",
+    nepopoln: "Cost is incomplete, price or amount missing for",
     pojasnilo: (cas: string) =>
       `Labour = standard time of the run (${cas}) × hourly rate. Prices are the latest prices in the raw materials list.`,
   },
@@ -439,6 +441,7 @@ export const en: DelniPrevod = {
     spremenjen: "The plan changed after confirmation. The list is no longer valid, confirm again.",
     brezKolicine: "Tasks without quantity (not counted)",
     brezRecepta: "Tasks without recipe (not counted)",
+    sestavineBrezKolicine: "No amount (incomplete)",
     brezLastnika: "The owner of these tasks is away that day (they stay open)",
     prazno: "No tasks with a recipe and quantity in this week's plan.",
     surovina: "Ingredient",
@@ -875,7 +878,7 @@ export const en: DelniPrevod = {
     iz: "Copy from recipe",
     zamenjaj: "Change",
     ustvari: "Create copy",
-    neaktiven: "This recipe is not active: employees cannot see it. Turn it on in “Basic data”.",
+    neaktiven: "This recipe is not active: employees cannot see it. Turn it on with the “Inactive” button next to the title.",
   },
 
   urejevalnik: {
@@ -986,7 +989,7 @@ export const en: DelniPrevod = {
     pocasneje: "slower",
   },
 
-  splosno: { brezPovezave: "No connection. What you entered is still here, try again.", verjetnoShranjeno: "The previous attempt was probably saved. I refreshed the page; check before entering again.", preklici: "Cancel", manj: "less", vec: "more", sarza: "batch", pogledPlana: "Plan view", stoparica: "Stopwatch", premakni: "Move", kos: "pcs" },
+  splosno: { brezPovezave: "No connection. What you entered is still here, try again.", verjetnoShranjeno: "The previous attempt was probably saved. I refreshed the page; check before entering again.", preklici: "Cancel", manj: "less", vec: "more", sarza: "batch", pogledPlana: "Plan view", stoparica: "Stopwatch", premakni: "Move", kos: "pcs", nepopolno: "incomplete", niKolicine: "no amount" },
   nalaganje: "Loading …",
   niVnosov: "Nothing here yet.",
   sesutje: { naslov: "Something went wrong.", namig: "Check your connection and try again.", znova: "Try again" },

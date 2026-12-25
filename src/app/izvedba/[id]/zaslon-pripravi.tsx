@@ -35,7 +35,7 @@ export function ZaslonPripravi(s: Skupno) {
     const zacni = {
       vrsta: "zacni_delo" as const,
       kljukice: [
-        ...preracun.sestavine.map((x) => `${x.ime} ${fmt(x.g)} ${x.enota === "kos" ? B.splosno.kos : "g"}`),
+        ...preracun.sestavine.map((x) => `${x.ime} ${x.manjka ? B.splosno.niKolicine : `${fmt(x.g)} ${x.enota === "kos" ? B.splosno.kos : "g"}`}`),
         ...(recept.pripomocki.length ? [`${B.recepti.pripomocki}: ${recept.pripomocki.join(", ")}`] : []),
         ...kktPred.map((k) => `KKT: ${stanjeKkt(iz, k).zapis}`),
         ...(vsaEmbalaza.length

@@ -68,7 +68,8 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
     if (!KLJUC.test(kljuc)) napake.push(`Sestavina ${i + 1}: neveljavno ime spremenljivke »${kljuc}«.`);
     else if (kljuci.has(kljuc)) napake.push(`Spremenljivka »${kljuc}« je uporabljena dvakrat.`);
     kljuci.add(kljuc);
-    if (!(g > 0)) napake.push(`Sestavina ${su?.ime ?? i + 1}: količina mora biti večja od 0.`);
+    // 0 (prazno polje) je dovoljeno: recept je »nepopoln«; neveljaven vnos se ne sme tiho spremeniti v 0
+    if (!(g >= 0)) napake.push(`Sestavina ${su?.ime ?? i + 1}: količina mora biti število, 0 ali več.`);
     const skupina = besedilo(s.skupina, 40) || null;
     const korakKljuc = besedilo(s.korakKljuc, 60);
     const enota = s.enota === "kos" ? ("kos" as const) : undefined;

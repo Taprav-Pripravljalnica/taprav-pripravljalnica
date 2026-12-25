@@ -32,7 +32,7 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
   );
   const [poteka, zacni] = useTransition();
   const naslov = `${B.seznam.naslovNarocila} (${podatki.teden})`;
-  const besedilo = besediloNarocila(podatki.vrstice, naslov);
+  const besedilo = besediloNarocila(podatki.vrstice, naslov, podatki.sestavineBrezKolicine);
   const zaNarociti = podatki.vrstice.filter((v) => v.naroci > 0);
 
   const shrani = (surovinaId: string, vnos: string) =>
@@ -88,6 +88,11 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
       {podatki.brezKolicine.length > 0 && (
         <p className="rounded-lg bg-amber-100 p-3 text-lg text-amber-900">
           <b>{B.seznam.brezKolicine}:</b> {podatki.brezKolicine.join(", ")}
+        </p>
+      )}
+      {podatki.sestavineBrezKolicine.length > 0 && (
+        <p className="rounded-lg bg-amber-100 p-3 text-lg text-amber-900">
+          <b>{B.seznam.sestavineBrezKolicine}:</b> {podatki.sestavineBrezKolicine.join(", ")}
         </p>
       )}
       {podatki.brezRecepta.length > 0 && (

@@ -33,7 +33,7 @@ export interface EmbalazaIzracun {
 export interface Preracun {
   faktor: number;
   skupajG: number;
-  sestavine: { kljuc: string; ime: string; g: number; enota?: "g" | "kos"; skupina?: string | null }[];
+  sestavine: { kljuc: string; ime: string; g: number; enota?: "g" | "kos"; skupina?: string | null; manjka?: boolean }[];
   embalaza: EmbalazaIzracun[];
   nalepke: number;
   /** Ostanek v gramih, ki ne napolni cele embalaže. */
@@ -103,6 +103,8 @@ export function preracunaj(r: ReceptVsebina, n: Narocilo): Preracun {
     ime: s.ime,
     g: Math.round(s.kolicinaG * faktor),
     enota: s.enota ?? ("g" as "g" | "kos"),
+    // količina v receptu ni vpisana: zasloni ne smejo pokazati »0 g«
+    ...(s.kolicinaG > 0 ? {} : { manjka: true }),
     ...(s.skupina ? { skupina: s.skupina } : {}),
   }));
   const embalaza = embalaze.map((e) => ({
@@ -232,7 +234,10 @@ export function razlogCakanja(razlog: string, r: ReceptVsebina, p: Preracun): st
 function vrednostSpremenljivke(ime: string, imena: Map<string, string>, p: Preracun): string | null {
   const v = p.spremenljivke[ime];
   if (v === undefined) return null;
-  if (imena.has(ime)) return `${fmt(v)} g ${imena.get(ime)!.toLowerCase()}`;
+  if (imena.has(ime)) {
+    const manjka = p.sestavine?.some((s) => s.kljuc === ime && s.manjka);
+    return `${manjka ? "?" : fmt(v)} g ${imena.get(ime)!.toLowerCase()}`;
+  }
   if (ime === "skupaj_kg") return `${fmt(v, 2)} kg`;
   if (ime === "skupaj_g") return `${fmt(v)} g`;
   return fmt(v);

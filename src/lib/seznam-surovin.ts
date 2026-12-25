@@ -61,6 +61,8 @@ export function potrebneSurovine(
   const vsota = new Map<string, Potrebno>();
   const brezKolicine: string[] = [];
   const brezRecepta: string[] = [];
+  /** »surovina (recept)«: sestavina brez vpisane količine, ki je zato ni v seštevku. */
+  const sestavineBrezKolicine = new Set<string>();
   const dodaj = (surovinaId: string | null | undefined, ime: string, enotaRezerva: "g" | "kos", kolicina: number) => {
     const s = surovinaId ? surovine.get(surovinaId) : undefined;
     const kljuc = surovinaId && s ? surovinaId : `ime:${ime.trim().toLocaleLowerCase("sl")}`;
@@ -79,13 +81,16 @@ export function potrebneSurovine(
       brezKolicine.push(n.ime);
       continue;
     }
+    for (const s of r.sestavine) {
+      if (!(s.kolicinaG > 0)) sestavineBrezKolicine.add(`${surovine.get(s.surovinaId ?? "")?.ime ?? s.ime} (${n.ime})`);
+    }
     for (const m of porabaRecepta(r, n.narocilo)) dodaj(m.surovinaId, m.ime, m.enota, m.kolicina);
   }
   const potrebno = [...vsota.values()]
     .map((v) => ({ ...v, kolicina: r3(v.kolicina) }))
     .filter((v) => v.kolicina > 0)
     .sort((a, b) => a.ime.localeCompare(b.ime, "sl"));
-  return { potrebno, brezKolicine, brezRecepta };
+  return { potrebno, brezKolicine, brezRecepta, sestavineBrezKolicine: [...sestavineBrezKolicine] };
 }
 
 /** Naročilo: potrebno (in poraba do tedna) minus zaloga, zaokroženo navzgor na pakiranje (če je vpisano). */
@@ -124,11 +129,12 @@ export function izpisKolicine(kolicina: number, enota: "g" | "kos"): string {
 }
 
 /** Besedilo za kopiranje ali deljenje (samo to, kar je treba naročiti). */
-export function besediloNarocila(vrstice: readonly VrsticaNarocila[], naslov: string): string {
+export function besediloNarocila(vrstice: readonly VrsticaNarocila[], naslov: string, brezKolicine: readonly string[] = []): string {
   const potrebne = vrstice.filter((v) => v.naroci > 0);
   const deli = potrebne.map((v) => {
     const pak = v.pakiranje && v.pakiranj ? ` (${v.pakiranj} × ${izpisKolicine(v.pakiranje, v.enota)})` : "";
     return `- ${v.ime}: ${izpisKolicine(v.naroci, v.enota)}${pak}`;
   });
-  return [naslov, ...deli].join("\n");
+  const opozorilo = brezKolicine.length ? ["", `Brez količine (nepopolno): ${brezKolicine.join(", ")}`] : [];
+  return [naslov, ...deli, ...opozorilo].join("\n");
 }

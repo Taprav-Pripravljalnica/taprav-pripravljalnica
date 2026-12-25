@@ -27,7 +27,13 @@ export function SeznamSestavin({ preracun, pripomocki, brezNaslova = false }: { 
               <li key={x.kljuc} className="flex items-baseline justify-between gap-3 py-0.5">
                 <span className="min-w-0 break-words">{x.ime}</span>
                 <b className="shrink-0 text-2xl leading-snug whitespace-nowrap tabular-nums">
-                  {fmt(x.g)} <span className="inline-block w-6 text-right text-lg font-normal">{x.enota === "kos" ? B.splosno.kos : "g"}</span>
+                  {x.manjka ? (
+                    <span className="text-lg text-amber-900">{B.splosno.niKolicine}</span>
+                  ) : (
+                    <>
+                      {fmt(x.g)} <span className="inline-block w-6 text-right text-lg font-normal">{x.enota === "kos" ? B.splosno.kos : "g"}</span>
+                    </>
+                  )}
                 </b>
               </li>
             ))}
