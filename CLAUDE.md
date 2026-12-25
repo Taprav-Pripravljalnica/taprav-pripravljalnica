@@ -28,6 +28,8 @@ Za popravke brez baze veljajo pravila vodje (dnevnik, 25. 12. 2026), tudi če sp
 
 ## Kateri model
 
+**Zaenkrat vse na Sonnetu, tudi baza** (dnevnik, 25. 12. 2026); spodnje o Opusu zdaj ne velja.
+
 - **Večja naloga** (nova funkcija, več korakov, sprememba baze): glavni pogovor je Opus. Naredi `PLAN.md`, odloči o bazi in strukturi, korake izvede sam in po vsakem preveri teste.
 - **Manjši popravek**: glavni pogovor je Sonnet, medium (`.claude/settings.json`). Če se zatakne (isti preizkus ali napaka dvakrat ne uspe), to pove Jaku in predlaga nov pogovor z Opusom.
 - Če teče Sonnet, naloga pa je večja, to povej Jaku, preden začneš (model pogovora izbere on).
@@ -226,5 +228,6 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 24. 12. 2026 | Velike mere (naslovi, gumbi 56 px) samo po »Začni«; povsod drugje običajne (gumbi 44 px), ker se tam telefon bere v miru. Zamenja »vsaj 56 px tudi v planu« (12. 12.) in mere zunaj dela (23. 12.). |
 | 24. 12. 2026 | Embalaža ostane, nalepke ne. |
 | 24. 12. 2026 | Embalaža: ko je vpisana vrečka, se pri receptu vpiše število vrečk v škatli (kose izračuna aplikacija). Škatla je za štetje zaloge, vrečka za pakiranje. |
-| 25. 12. 2026 | Glavni pogovor je vodja, ne izvajalec: kode ne piše sam, vsako nalogo odda v svojo sejo in vejo (Haiku drobni popravki, Sonnet zasloni in logika, Opus baza, varnost, zahtevne odločitve), rezultat sam preveri. Popravke zaslonov in logike brez baze po preizkusih sam objavi na `main` in začne naslednjo nalogo. Baza in podatki v njej, večje funkcije zunaj `PLAN.md`, knjižnice, nakupi in pošta sodelavcem samo z OK. Jaku ne naroča preizkusov. |
+| 25. 12. 2026 | Glavni pogovor je vodja, ne izvajalec: kode ne piše sam, vsako nalogo odda v svojo sejo in vejo (Haiku drobni popravki, Sonnet zasloni in logika, Opus baza, varnost, zahtevne odločitve), rezultat sam preveri. Popravke zaslonov in logike brez baze po preizkusih sam objavi na `main` in začne naslednjo nalogo. Baza in podatki v njej, večje funkcije zunaj `PLAN.md`, knjižnice, nakupi in pošta sodelavcem samo z OK. Jaku ne naroča preizkusov. (modeli zamenjani, 25. 12. 2026) |
 | 25. 12. 2026 | Ko vodilni pogovor postane predrag, to sam pove po dokončani nalogi, posodobi predajo in predlaga `/clear` v istem pogovoru. |
+| 25. 12. 2026 | Zaenkrat se vse dela na Sonnetu (isti model kot vodilni pogovor), tudi baza. Vodja sme popravljene težave po objavi v živi bazi sam označiti kot rešene, tudi v prihodnje; vse drugo z bazo samo z OK in kopijo. |
