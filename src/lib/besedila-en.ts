@@ -918,6 +918,7 @@ export const en: DelniPrevod = {
     embalaza: "Packaging (order = filling order; the last one gets the remainder)",
     embIme: "Packaging name (optional)",
     embVsebina: "Weight of one piece (g)",
+    embVsebinaVrecke: "Grams in a bag or container (g)",
     embKosov: "Pieces per bag (empty = no bag)",
     embVSkatli: "Pieces per box (empty = no box)",
     embVreckVSkatli: (kosov: string) => (kosov ? `Bags per box (pieces: ${kosov})` : "Bags per box (empty = no box)"),

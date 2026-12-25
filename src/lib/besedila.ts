@@ -957,6 +957,7 @@ export const sl = {
     embalaza: "Embalaža (vrstni red = vrstni red polnjenja; zadnja dobi ostanek)",
     embIme: "Ime embalaže (neobvezno)",
     embVsebina: "Teža enega kosa (g)",
+    embVsebinaVrecke: "Gramov v vrečki ali posodi (g)",
     embKosov: "Kosov v vrečki (prazno = brez vrečke)",
     embVSkatli: "Kosov v škatli (prazno = brez škatle)",
     embVreckVSkatli: (kosov: string) => (kosov ? `Vrečk v škatli (kosov: ${kosov})` : "Vrečk v škatli (prazno = brez škatle)"),
