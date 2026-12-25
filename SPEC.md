@@ -430,7 +430,7 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 - **Priprava:** »Prekliči izvedbo« je na vrhu zaslona. **Med delom:** »Prejšnji korak« je majhen gumb levo od »Naprej« (na zaključku ostane z napisom).
 - **Obvestila:** ob odprtju aplikacije prijavljeni dobi okno »Vklopim obvestila?«, dokler jih ne vklopi ali izbere »Ne zdaj« (zapomni se na napravi).
 - **Ciljna zaloga:** recept se odstrani s smetnjakom zgoraj desno na kartici (z vprašanjem).
-- **Okno »Embalaža«:** polje »Vsebina (g)« se imenuje »Teža enega kosa (g)«.
+- **Okno »Embalaža«:** polje »Vsebina (g)« se imenuje »Teža enega kosa (g)«, kadar je vpisano »Kosov v vrečki«, sicer »Gramov v vrečki ali posodi (g)« (25. 12. 2026).
 - **Izvedba** bere embalažo iz recepta, če je shranjena verzija recepta nima (embalaža, vpisana naravnost v bazo).
 
 ## Zaprtja, plan brez štetja, mere (24. 12. 2026)

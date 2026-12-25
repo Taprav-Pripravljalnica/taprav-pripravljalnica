@@ -359,7 +359,7 @@ export function Urejevalnik({
                   className={`${polje} md:w-72`}
                 />
               </Polje>
-              <Polje oznaka={B.urejevalnik.embVsebina}>
+              <Polje oznaka={String(e.kosov).trim() ? B.urejevalnik.embVsebina : B.urejevalnik.embVsebinaVrecke}>
                 <input inputMode="decimal" value={e.vsebinaG} onChange={(ev) => spremeni({ vsebinaG: ev.target.value })} className={`${polje} md:w-28`} />
               </Polje>
               {/* »kupec« in »spremenljivka« sta skrita; vrednosti ostaneta v stanju in se shranita (nova embalaža: Taprav, ključ iz imena) */}
