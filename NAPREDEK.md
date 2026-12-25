@@ -18,7 +18,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 - [ ] **Sestavine po korakih v pravih receptih** (kopija 22. 12. 2026): od 337 korakov ima samo 1 količine sestavin z oznakami, 11 od 424 sestavin je vezanih na korak (2 recepta). Dokler niso povezane, je seznam z velikimi grami med delom skoraj povsod prazen; grami so pri pripravi in pod gumbom »Sestavine«. 35 korakov ima grame vpisane na roko (ne preračunajo se s količino).
 - [ ] Jaka: pri falaflu (in drugih večdnevnih receptih) označi korake, po katerih se nadaljuje naslednji dan (svinčnik pri koraku).
-- [ ] **Prenova videza** (veja `prenova-videza`; V1–V7 v živo od 23. 12. 2026; V8 (končni pregled) narejen, čaka pregled in objavo): načrt in stanje v `PLAN.md`, »Prenova videza«; pravila v `DESIGN.md`.
+- [ ] **Težave 24.–25. 12.** (25. 12. odprtih 7): šest jih popravlja veja `claude/popravki-tezave-25-12-4bd8dd` (gumb Shrani na Ciljni zalogi, vloga lastnika, min/max batch, shranjevanje nepopolne sestavine, gumb Aktiven). Brownie (teža pred peko, koliko kosov v vrečki) čaka Jaka.
 - [ ] **Podatki v živi bazi** (branje 22. 12. 2026): 61 aktivnih receptov: 40 brez časa dela, vsi brez vloge, 22 brez roka uporabe, 13 s težo embalaže 1 g, 9 s sestavino 0 g, 0 prevodov; 5 ciljnih zalog, 0 štetij, 0 surovin s ceno ali pakiranjem. Brez teh podatkov samodejni plan in nabavni seznam ne dasta pravih rezultatov; vpisuje Jaka (spodaj).
 - [ ] **Odpis ob izgubljenem odgovoru strežnika:** če odgovor ne pride nazaj in oseba odpis pritisne znova, se lahko podvoji (pri izvedbi in nalogi je to že preprečeno). Odpis je treba popraviti ročno (»Razveljavi«, admin).
 - [ ] **Pot štetje → plan → nabava v živo še ni preizkušena** (v bazi ni nobenega štetja). Prvi teden: Jaka prešteje, pregleda osnutek, pošlje mail nabavi.
@@ -48,7 +48,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 ## Na kaj paziti
 
 - `npm run build` na računalniku občasno pade z »could not create file« ali »Aborted()«: več procesov gradnje hkrati odpre isto lokalno testno bazo (PGlite). Ponovi gradnjo; na Vercelu tega ni (Supabase).
-- **Supabase CLI na Jakovem računalniku** (23. 12. 2026) je prijavljen v račun, ki projekta »pripravljalnica« ne vidi: `npm run kopija` (dnevna kopija ob 14.30) in `/tezave` po CLI ne delujeta. Jaka: `npx --yes supabase@2 login` z računom, ki vidi pripravljalnico, nato `npm run kopija` za preizkus.
+- **Supabase CLI na Jakovem računalniku** (23. 12. 2026, še 25. 12.; zadnja uspešna kopija 22. 12. ob 19.57) je prijavljen v račun, ki projekta »pripravljalnica« ne vidi: `npm run kopija` (dnevna kopija ob 14.30) in `/tezave` po CLI ne delujeta. Jaka: `npx --yes supabase@2 login` z računom, ki vidi pripravljalnico, nato `npm run kopija` za preizkus.
 
 - Potisna obvestila: strežnik je nastavljen (Matej, 22. 12.; preverjeno: ključi v Vercelu, javni ključ vgrajen v aplikacijo, urnik v Supabase kliče aplikacijo vsako minuto, odgovor OK). Na nobenem telefonu obvestila še niso vklopljena. Odprto: Jaka vklopi na telefonih (ikona osebe → »Vklopi obvestila na tej napravi«) in preizkusi (`PREDAJA.md`, razdelek 8, točki 6–7).
 - 13. 12. 2026: spletni plan je obvisel na »Nalagam …«. Izklopljeno cevljenje poizvedb (`postgres/povezava.ts`), vzrok še ni potrjen. Če se ponovi: dnevniki na Vercelu in Supabase.

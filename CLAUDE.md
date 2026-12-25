@@ -15,6 +15,8 @@ Aplikacija za pripravljalnico: plan dela, recepti po korakih, odpisi, rezultati,
 
 ## Kako delamo
 
+Za popravke brez baze veljajo pravila vodje (dnevnik, 25. 12. 2026), tudi če spodaj piše drugače.
+
 1. Pred nalogo preberi `CLAUDE.md` in `NAPREDEK.md`, po potrebi ustrezni del `SPEC.md`.
 2. Pred spremembo kode povej v 3–5 alinejah, kaj boš spremenil (**tudi v bazi**), in počakaj na Jakov »OK«. Izjema: `/tezave` manjše popravke brez baze naredi in objavi sam (glej skill).
 3. En korak naenkrat. Nič obstoječega ne podiraj.
@@ -151,7 +153,7 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 16. 12. 2026 | Nastavitve v Supabase in Vercel (migracije, urniki, objava) naredi Claude sam v brskalniku; Jaka samo tisto, česar Claude ne sme (gesla, ključi). |
 | 16. 12. 2026 | Potrditev za ▶ in ✓ v planu je okno čez zaslon (pop up), ne vrstica pod nalogo. |
 | 16. 12. 2026 | Sporočila programerju pripravi Claude sam (po OK ga pošlje iz Outlooka); Jaka jih ne posreduje ročno. |
-| 16. 12. 2026 | Vsaka sprememba se naredi v svoji veji; na `main` gre šele po Jakovem preizkusu in »OK«. |
+| 16. 12. 2026 | Vsaka sprememba se naredi v svoji veji; na `main` gre šele po Jakovem preizkusu in »OK«. (za popravke brez baze zamenjano, 25. 12. 2026) |
 | 17. 12. 2026 | Vsaka nova naloga se zažene kot ločena seja z lastno vejo (vidna v stranski vrstici Clauda z ikono veje), ne v istem pogovoru. |
 | 17. 12. 2026 | Gumb za shranjevanje v obrazcu je vedno viden (prilepljen na dnu zaslona), ne na koncu drsenja; velja povsod. |
 | 17. 12. 2026 | Fiksne naloge: pri vsakem dnevu svoj gumb »Dodaj«, urejanje in prestavljanje na drug dan; »✕« samo skrije nalogo (v ozadju arhiv), obnove ni. |
@@ -224,3 +226,5 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 24. 12. 2026 | Velike mere (naslovi, gumbi 56 px) samo po »Začni«; povsod drugje običajne (gumbi 44 px), ker se tam telefon bere v miru. Zamenja »vsaj 56 px tudi v planu« (12. 12.) in mere zunaj dela (23. 12.). |
 | 24. 12. 2026 | Embalaža ostane, nalepke ne. |
 | 24. 12. 2026 | Embalaža: ko je vpisana vrečka, se pri receptu vpiše število vrečk v škatli (kose izračuna aplikacija). Škatla je za štetje zaloge, vrečka za pakiranje. |
+| 25. 12. 2026 | Glavni pogovor je vodja, ne izvajalec: kode ne piše sam, vsako nalogo odda v svojo sejo in vejo (Haiku drobni popravki, Sonnet zasloni in logika, Opus baza, varnost, zahtevne odločitve), rezultat sam preveri. Popravke zaslonov in logike brez baze po preizkusih sam objavi na `main` in začne naslednjo nalogo. Baza in podatki v njej, večje funkcije zunaj `PLAN.md`, knjižnice, nakupi in pošta sodelavcem samo z OK. Jaku ne naroča preizkusov. |
+| 25. 12. 2026 | Ko vodilni pogovor postane predrag, to sam pove po dokončani nalogi, posodobi predajo in predlaga `/clear` v istem pogovoru. |

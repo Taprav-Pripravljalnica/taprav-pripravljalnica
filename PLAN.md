@@ -268,8 +268,8 @@ Sestavine v kosih (sprememba baze), označen predlagan batch. (Čiščenje kot p
 - [x] **V5. Odpisi, obhod, inventura, izplen** (23. 12. 2026). Na `main` skupaj z V6.
 - [x] **V6. Naslednji teden** (23. 12. 2026): osnutek, seznam surovin, nova naloga. V živo od 23. 12. 2026 (skupaj z V5).
 - [x] **V7. Admin** (23. 12. 2026): kartice zamenjale tanke črte, en poln gumb na zaslon, več stolpcev na računalniku. V živo od 23. 12. 2026.
-- [x] **V8. Končni pregled** (23. 12. 2026): vse zaslone na 375–1280 px, sl/en, admin in zaposleni; popravljene nizke povezave, polje za PIN, vrstni red gumbov Prekliči/Shrani v Adminu, tisk seznama surovin. Na veji `prenova-videza`, čaka pregled in objavo.
-- [ ] **Objave sproti:** po vsakem koraku na `main`; V5 gre v živo skupaj z V6.
+- [x] **V8. Končni pregled** (23. 12. 2026): vse zaslone na 375–1280 px, sl/en, admin in zaposleni; popravljene nizke povezave, polje za PIN, vrstni red gumbov Prekliči/Shrani v Adminu, tisk seznama surovin. V živo od 23. 12. 2026.
+- [x] **Objave sproti:** po vsakem koraku na `main`; V5 gre v živo skupaj z V6.
 
 Skriti zasloni (Izdaja, Rezultati, Ceniki, Promet, Uvoz) dobijo samo temelj iz V1.
 
