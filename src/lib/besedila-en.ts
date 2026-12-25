@@ -127,6 +127,8 @@ export const en: DelniPrevod = {
     skupinaNeaktivno: "Inactive",
     ostalo: "Other",
     nazaj: "All recipes",
+    aktivenGumb: "Active",
+    neaktivenGumb: "Inactive",
     kolicina: "Quantity",
     nacini: { sarze: "Batches", kg: "Total kg", embalaza: "By packaging" },
     steviloSarz: "Number of batches",

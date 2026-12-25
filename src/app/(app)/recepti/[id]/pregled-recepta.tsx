@@ -13,6 +13,8 @@ import { brezDvojnikov, aktivniKoraki, besediloKoraka, fmt, preracunaj, privzeto
 import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
 import { zacniPripravo } from "@/app/izvedba/akcije";
+import { useRouter } from "next/navigation";
+import { aktivnostReceptaAkcija } from "../akcije";
 import { Urejevalnik, type PodatkiUrejanja, type Sklop } from "../urejevalnik";
 
 /** `urejanje` (samo admin): izvirni slovenski recept in šifranti; brez njega je stran samo za branje. */
@@ -30,6 +32,8 @@ export function PregledRecepta({
 }) {
   const B = useB();
   const [poteka, zacni] = useTransition();
+  const router = useRouter();
+  const [napakaAktivnosti, setNapakaAktivnosti] = useState<string | null>(null);
   const [napakaZacetka, setNapakaZacetka] = useState<string | null>(null);
   const [okno, setOkno] = useState<{ sklop: Sklop; vrstica?: number; naslov: string } | null>(null);
   const uredi = (x: Sklop) => (urejanje ? () => setOkno({ sklop: x, naslov: naslovi[x] }) : undefined);
@@ -96,8 +100,28 @@ export function PregledRecepta({
             </h1>
             <GumbUredi naslov={naslovi.osnovno} onClick={uredi("osnovno")} />
           </div>
-          <div className="max-lg:hidden">{gumbZacni}</div>
+          <div className="flex shrink-0 items-start gap-3">
+            {urejanje && (
+              <button
+                type="button"
+                disabled={poteka}
+                aria-pressed={r.aktiven}
+                onClick={() =>
+                  zacni(async () => {
+                    const x = await aktivnostReceptaAkcija(r.id, !r.aktiven);
+                    setNapakaAktivnosti(x.ok ? null : x.napake.join(" "));
+                    if (x.ok) router.refresh();
+                  })
+                }
+                className={`min-h-11 rounded-xl px-4 text-lg font-bold disabled:opacity-40 ${r.aktiven ? "bg-green-100 text-green-950" : "bg-gray-200 text-gray-800"}`}
+              >
+                {r.aktiven ? B.recepti.aktivenGumb : B.recepti.neaktivenGumb}
+              </button>
+            )}
+            <div className="max-lg:hidden">{gumbZacni}</div>
+          </div>
         </div>
+        {napakaAktivnosti && <p role="alert" className="mt-2 rounded-lg bg-red-100 p-3 text-lg font-semibold text-red-900">{napakaAktivnosti}</p>}
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-lg text-gray-700">
           {r.alergeni.length > 0 && (
             <span>

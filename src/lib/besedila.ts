@@ -137,6 +137,8 @@ export const sl = {
     skupinaNeaktivno: "Neaktivno",
     ostalo: "Ostalo",
     nazaj: "Vsi recepti",
+    aktivenGumb: "Aktiven",
+    neaktivenGumb: "Neaktiven",
     kolicina: "Količina",
     nacini: { sarze: "Batch", kg: "Skupaj kg", embalaza: "Po embalaži" },
     steviloSarz: "Število batchev",
