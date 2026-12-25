@@ -257,3 +257,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 24. 12. 2026 – Iz težav: zaprtje prestavi naloge na dan pred njim; recept v plan brez štetja z »Naslednji teden«; velike mere samo po »Začni«.
 - [x] 24. 12. 2026 – Iz težav: pri embalaži z vrečko se vpiše število vrečk v škatli.
 - [x] 23. 12. 2026 – Prenova videza V1–V8 v živo (preverjeno 25. 12.: na `main`, testi in objava na Vercelu uspešni). Brez spremembe baze.
+- [x] 25. 12. 2026 – Iz težav: »Shrani« na Ciljni zalogi vedno v svoji vrstici; skriti vloga lastnika ter najmanjši in največji batch; recept se shrani tudi brez količine sestavine (vidno kot nepopolno, tudi na seznamu surovin, v nabavi in med delom); gumb »Aktiven/Neaktiven« ob naslovu recepta. Brez spremembe baze.
