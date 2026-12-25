@@ -7,7 +7,10 @@ Jaka ni programer: piši slovensko, kratko, brez kode.
 
 **Delaj samostojno** (Jakova odločitev, 21. 12. 2026): kar lahko narediš in odločiš sam, naredi brez vprašanja in brez čakanja na OK. Jaku se oglasiš šele s končnim povzetkom (korak 8). Za ta skill velja izjema od pravila »počakaj na OK« v `CLAUDE.md`.
 
-1. Oznako projekta poišči z `npx --yes supabase@2 projects list`. Repozitorij je javen, zato je (in vsebine težav) ne zapiši v nobeno datoteko, commit ali PR. Če ni prijave, naj Jaka sam zažene `npx --yes supabase@2 login`.
+Vsak ukaz `npx --yes supabase@2 …` spodaj poženi v Bashu s ključem tega projekta spredaj (v istem ukazu; ključa nikoli ne izpiši in datoteke ne beri):
+`set -a; . "$(git rev-parse --path-format=absolute --git-common-dir)/../.env.supabase" 2>/dev/null; set +a; npx --yes supabase@2 …`
+
+1. Oznako projekta poišči z `npx --yes supabase@2 projects list`. Repozitorij je javen, zato je (in vsebine težav) ne zapiši v nobeno datoteko, commit ali PR. Če projekta ni na seznamu ali ključ ne deluje, naj Jaka sam zažene `npm run kljuc-kopije` (`supabase login` in `logout` ne poganjaj).
 2. Preberi odprte težave in samodejno zabeležene zrušitve zaslona (samo branje):
    `npx --yes supabase@2 db query --linked --project-ref <oznaka> -o json "select t.*, u.ime from tezave t join uporabniki u on u.id = t.uporabnik_id where t.reseno is null order by t.cas"`
    `npx --yes supabase@2 db query --linked --project-ref <oznaka> -o json "select zaslon, sporocilo, count(*) as stevilo, count(distinct uporabnik_id) as oseb, min(cas) as prva, max(cas) as zadnja, max(razlicica) as razlicica, array_agg(id::text) as idji from napake where reseno is null group by zaslon, sporocilo order by max(cas) desc"`

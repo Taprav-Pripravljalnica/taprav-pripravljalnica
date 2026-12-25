@@ -1,23 +1,27 @@
 // Varnostna kopija žive baze (samo branje) v lokalni-podatki/kopije/<datum>.json.gz.
-// Uporaba: npm run kopija [mapa]. Brez novih paketov; potrebuje prijavo v Supabase CLI (npx supabase@2 login).
+// Uporaba: npm run kopija [mapa]. Brez novih paketov; ključ za ta projekt shrani `npm run kljuc-kopije` (brez njega velja prijava v Supabase CLI).
 import { spawnSync } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
+import { preberiKljuc } from "./kljuc.mjs";
 
 const IME_PROJEKTA = "pripravljalnica";
 const IZPUSTI = new Set(["prijava_poskusi"]);
 const mapa = resolve(process.argv[2] ?? join("lokalni-podatki", "kopije"));
 const delovna = join(tmpdir(), `kopija-${process.pid}`);
 let oznaka = "";
+// Ključ iz datoteke prevlada nad shranjeno prijavo CLI (CLI ga bere iz okolja).
+const kljuc = preberiKljuc();
+if (kljuc) process.env.SUPABASE_ACCESS_TOKEN = kljuc;
 
 function konec(sporocilo) {
   console.error(`NAPAKA: ${sporocilo}`);
   rmSync(delovna, { recursive: true, force: true });
   process.exit(1);
 }
-const skrij = (b) => (oznaka ? String(b).split(oznaka).join("***") : String(b));
+const skrij = (b) => [oznaka, kljuc, process.env.SUPABASE_ACCESS_TOKEN].reduce((s, x) => (x ? s.split(x).join("***") : s), String(b));
 
 /** Požene Supabase CLI; stdout gre v datoteko (dolg odgovor se ne odreže), stderr se ob napaki izpiše brez oznake. */
 function cli(args, izhod) {
@@ -38,10 +42,10 @@ let projekti;
 try {
   projekti = JSON.parse(readFileSync(sezn, "utf8"));
 } catch {
-  konec(`Prijava v Supabase manjka ali ne deluje. Zaženi: npx --yes supabase@2 login\n${r1.napaka}`);
+  konec(`Ključ za Supabase manjka ali ne deluje. Zaženi: npm run kljuc-kopije\n${r1.napaka}`);
 }
 const projekt = projekti.find((p) => p.name === IME_PROJEKTA);
-if (!projekt) konec(`Projekt z imenom »${IME_PROJEKTA}« ni najden v tvojem Supabase računu (prijavljen napačen račun? npx --yes supabase@2 login).`);
+if (!projekt) konec(`Projekt z imenom »${IME_PROJEKTA}« ni najden v tvojem Supabase računu (ključ ali prijava je od drugega računa). Zaženi: npm run kljuc-kopije`);
 oznaka = projekt.ref ?? projekt.id;
 
 /** Požene en select in vrne vrstice. */

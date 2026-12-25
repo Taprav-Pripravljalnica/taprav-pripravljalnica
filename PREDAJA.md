@@ -28,7 +28,7 @@ Pomembna načela iz speca (prosim upoštevaj):
 ## 2. Supabase
 
 1. Nov projekt, **regija EU – Frankfurt (eu-central-1)**. Geslo baze shrani v upravitelja gesel.
-2. Zaženi migracije **po vrstnem redu** (SQL Editor ali `supabase db query --file <datoteka>`). **Ne uporabljaj `supabase db push`**: na Supabase ni evidence zagnanih migracij, številki 028 in 029 pa sta dvojni, zato bi stare migracije poskusil zagnati znova:
+2. Zaženi migracije **po vrstnem redu** (SQL Editor ali `supabase db query --file <datoteka>`; ukaze CLI v Bashu zaženi s ključem projekta: `set -a; . ./.env.supabase; set +a; npx --yes supabase@2 …`). **Ne uporabljaj `supabase db push`**: na Supabase ni evidence zagnanih migracij, številki 028 in 029 pa sta dvojni, zato bi stare migracije poskusil zagnati znova:
    1. `supabase/migrations/20261209000001_zacetna_shema.sql`
    2. `…000002_arhiv_nalog.sql`
    3. `…000003_surovine.sql`
@@ -70,7 +70,7 @@ Pomembna načela iz speca (prosim upoštevaj):
 4. Povezava: **Project Settings → Database → Connection string → Transaction pooler (vrata 6543)**. To gre v `DATABASE_URL`. (Gonilnik uporablja `prepare: false`, kar transaction pooler zahteva.)
 5. Varnostne kopije: preveri, kaj ima izbrani paket (dnevne kopije / PITR). Podatki so HACCP evidenca – priporočam vsaj dnevne kopije.
    Brezplačni paket kopij nima, zato jih dela skripta na računalniku (samo branje žive baze, brez AI):
-   - `npm run kopija` shrani vse tabele sheme `public` (razen `prijava_poskusi`) v en posnetek: `lokalni-podatki/kopije/<leto-mesec-dan_ura-minuta>.json.gz` (mapa je v `.gitignore`; kopije vsebujejo prave podatke, nikoli v repozitorij). Projekt najde sama prek Supabase CLI (prijava: `npx --yes supabase@2 login`). Kopija se najprej preveri (število vrstic po tabelah), šele nato dobi končno ime; prazna ali nepopolna kopija = napaka (koda 1). Starih kopij ne briše; brisanje starih je ročno.
+   - `npm run kopija` shrani vse tabele sheme `public` (razen `prijava_poskusi`) v en posnetek: `lokalni-podatki/kopije/<leto-mesec-dan_ura-minuta>.json.gz` (mapa je v `.gitignore`; kopije vsebujejo prave podatke, nikoli v repozitorij). Projekt najde sama prek Supabase CLI. Ključ za ta projekt: `npm run kljuc-kopije` (ključ z <https://supabase.com/dashboard/account/tokens>, shrani se v `.env.supabase` v glavni mapi, v `.gitignore`); prevlada nad `supabase login`, ki ga lahko rabi drug projekt. Brez datoteke velja prijava CLI. Kopija se najprej preveri (število vrstic po tabelah), šele nato dobi končno ime; prazna ali nepopolna kopija = napaka (koda 1). Starih kopij ne briše; brisanje starih je ročno.
    - `npm run preveri-kopijo` vzame zadnjo kopijo (ali podano pot) in jo naloži v prazen Postgres v pomnilniku z migracijami iz `supabase/migrations`; primerja število vrstic in vsebino po tabelah ter izpiše razlike med živo shemo in migracijami. To je dokaz, da se iz kopije da obnoviti. Z `npm run preveri-kopijo -- --v-lokalno` isto naloži v lokalno razvojno bazo `lokalni-podatki/baza` (samo če ta še ne obstaja).
    - Obnova žive baze (samo po Jakovem OK): migracije na prazen projekt, nato vrstice iz kopije vstavi enako kot `preveri-kopijo` (`insert … overriding system value select * from json_populate_recordset(null::tabela, …)` s `session_replication_role = replica`).
    - Dnevni zagon ob 14.30 (Windows Razporejevalnik opravil, brez skrbniških pravic; če je računalnik takrat ugasnjen, se opravilo izvede ob prvem naslednjem vklopu). Enkrat zaženi v PowerShellu:
