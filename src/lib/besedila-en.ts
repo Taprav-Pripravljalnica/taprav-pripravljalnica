@@ -340,7 +340,7 @@ export const en: DelniPrevod = {
     skupaj: "Total",
     naKg: "Per kg",
     naEnoto: "Per packaging unit",
-    nepopoln: "Cost is incomplete, price missing for",
+    nepopoln: "Cost is incomplete, price or amount missing for",
     pojasnilo: (cas: string) =>
       `Labour = standard time of the run (${cas}) × hourly rate. Prices are the latest prices in the raw materials list.`,
   },
@@ -986,7 +986,7 @@ export const en: DelniPrevod = {
     pocasneje: "slower",
   },
 
-  splosno: { brezPovezave: "No connection. What you entered is still here, try again.", verjetnoShranjeno: "The previous attempt was probably saved. I refreshed the page; check before entering again.", preklici: "Cancel", manj: "less", vec: "more", sarza: "batch", pogledPlana: "Plan view", stoparica: "Stopwatch", premakni: "Move", kos: "pcs" },
+  splosno: { brezPovezave: "No connection. What you entered is still here, try again.", verjetnoShranjeno: "The previous attempt was probably saved. I refreshed the page; check before entering again.", preklici: "Cancel", manj: "less", vec: "more", sarza: "batch", pogledPlana: "Plan view", stoparica: "Stopwatch", premakni: "Move", kos: "pcs", nepopolno: "incomplete" },
   nalaganje: "Loading …",
   niVnosov: "Nothing here yet.",
   sesutje: { naslov: "Something went wrong.", namig: "Check your connection and try again.", znova: "Try again" },

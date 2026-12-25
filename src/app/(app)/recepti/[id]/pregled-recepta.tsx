@@ -145,7 +145,7 @@ export function PregledRecepta({
                 <span className="flex min-h-11 items-center justify-between gap-4">
                   <span className="min-w-0 break-words">{s.ime}</span>
                   <b className="shrink-0 text-2xl leading-none whitespace-nowrap tabular-nums">
-                    {fmt(s.g)}
+                    {(r.sestavine[i]?.kolicinaG ?? 0) > 0 ? fmt(s.g) : <span className="mr-1 rounded bg-amber-100 px-2 py-0.5 text-base font-semibold text-amber-900">{B.splosno.nepopolno}</span>}
                     <span className="inline-block w-6 text-right text-lg font-normal">{s.enota === "kos" ? B.splosno.kos : "g"}</span>
                   </b>
                 </span>

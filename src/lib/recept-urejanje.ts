@@ -63,12 +63,13 @@ export function preveriRecept(vhod: unknown, surovine: Surovina[]): ReceptVsebin
     const s = (x ?? {}) as Record<string, unknown>;
     const su = typeof s.surovinaId === "string" ? poId.get(s.surovinaId) : undefined;
     const kljuc = besedilo(s.kljuc, 40);
-    const g = stevilo(s.kolicinaG);
+    // prazna ali 0 je dovoljena (recept je »nepopoln«, strošek to pokaže); negativna ne
+    const g = Number.isNaN(stevilo(s.kolicinaG)) ? 0 : stevilo(s.kolicinaG);
     if (!su) napake.push(`Sestavina ${i + 1}: izberi surovino s seznama.`);
     if (!KLJUC.test(kljuc)) napake.push(`Sestavina ${i + 1}: neveljavno ime spremenljivke »${kljuc}«.`);
     else if (kljuci.has(kljuc)) napake.push(`Spremenljivka »${kljuc}« je uporabljena dvakrat.`);
     kljuci.add(kljuc);
-    if (!(g > 0)) napake.push(`Sestavina ${su?.ime ?? i + 1}: količina mora biti večja od 0.`);
+    if (g < 0) napake.push(`Sestavina ${su?.ime ?? i + 1}: količina ne sme biti negativna.`);
     const skupina = besedilo(s.skupina, 40) || null;
     const korakKljuc = besedilo(s.korakKljuc, 60);
     const enota = s.enota === "kos" ? ("kos" as const) : undefined;
