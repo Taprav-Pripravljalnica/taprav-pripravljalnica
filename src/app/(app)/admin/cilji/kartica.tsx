@@ -128,7 +128,7 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
               />
             </label>
           ))}
-        <button disabled={poteka} className="h-12 rounded-xl bg-gray-200 px-4 font-bold disabled:opacity-40 lg:h-11">
+        <button disabled={poteka} className="h-12 basis-full rounded-xl bg-gray-200 px-4 font-bold disabled:opacity-40 lg:h-11">
           {B.cilji.shrani}
         </button>
       </form>
