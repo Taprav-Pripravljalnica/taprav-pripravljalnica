@@ -10,6 +10,7 @@
     "test": "vitest run",
     "ponastavi": "node -e \"require('fs').rmSync('lokalni-podatki/baza',{recursive:true,force:true});console.log('Lokalna testna baza izbrisana. Ob naslednjem zagonu se testni podatki vnesejo znova.')\"",
     "kopija": "node scripts/kopija.mjs",
+    "kljuc-kopije": "node scripts/kljuc-kopije.mjs",
     "preveri-kopijo": "node scripts/preveri-kopijo.mjs"
   },
   "dependencies": {
