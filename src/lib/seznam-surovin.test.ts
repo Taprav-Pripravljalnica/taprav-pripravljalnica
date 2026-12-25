@@ -37,6 +37,13 @@ describe("seznam surovin", () => {
     expect(r.brezRecepta).toEqual(["naloga 2"]);
   });
 
+  it("sestavina brez količine je navedena z receptom, tudi v besedilu naročila", () => {
+    const brez = { ...recept, sestavine: [recept.sestavine[0], { ...recept.sestavine[1], kolicinaG: 0 }] };
+    const r = potrebneSurovine([n("1", { nacin: "sarze", sarze: 1, kosi: {} })], new Map([["R", brez]]), surovine);
+    expect(r.sestavineBrezKolicine).toEqual(["Sol (naloga 1)"]);
+    expect(besediloNarocila([], "Naročilo", r.sestavineBrezKolicine)).toContain("Brez količine (nepopolno): Sol (naloga 1)");
+  });
+
   it("naročilo = potrebno − zaloga, navzgor na pakiranje", () => {
     const pot = [
       { kljuc: "A", surovinaId: "A", ime: "Smetana", enota: "g" as const, kolicina: 1800 },

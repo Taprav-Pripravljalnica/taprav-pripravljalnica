@@ -441,6 +441,7 @@ export const en: DelniPrevod = {
     spremenjen: "The plan changed after confirmation. The list is no longer valid, confirm again.",
     brezKolicine: "Tasks without quantity (not counted)",
     brezRecepta: "Tasks without recipe (not counted)",
+    sestavineBrezKolicine: "No amount (incomplete)",
     brezLastnika: "The owner of these tasks is away that day (they stay open)",
     prazno: "No tasks with a recipe and quantity in this week's plan.",
     surovina: "Ingredient",
@@ -988,7 +989,7 @@ export const en: DelniPrevod = {
     pocasneje: "slower",
   },
 
-  splosno: { brezPovezave: "No connection. What you entered is still here, try again.", verjetnoShranjeno: "The previous attempt was probably saved. I refreshed the page; check before entering again.", preklici: "Cancel", manj: "less", vec: "more", sarza: "batch", pogledPlana: "Plan view", stoparica: "Stopwatch", premakni: "Move", kos: "pcs", nepopolno: "incomplete" },
+  splosno: { brezPovezave: "No connection. What you entered is still here, try again.", verjetnoShranjeno: "The previous attempt was probably saved. I refreshed the page; check before entering again.", preklici: "Cancel", manj: "less", vec: "more", sarza: "batch", pogledPlana: "Plan view", stoparica: "Stopwatch", premakni: "Move", kos: "pcs", nepopolno: "incomplete", niKolicine: "no amount" },
   nalaganje: "Loading …",
   niVnosov: "Nothing here yet.",
   sesutje: { naslov: "Something went wrong.", namig: "Check your connection and try again.", znova: "Try again" },

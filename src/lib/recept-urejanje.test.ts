@@ -30,10 +30,11 @@ describe("ključi spremenljivk", () => {
 
 describe("količina sestavine", () => {
   const s0 = (kolicinaG: unknown) => ({ ...recept, sestavine: recept.sestavine.map((x, i) => (i === 0 ? { ...x, kolicinaG } : x)) });
-  it("prazna ali 0 se shrani kot 0, negativna je napaka", () => {
+  it("0 (prazno polje) se shrani, neveljaven ali negativen vnos je napaka", () => {
     expect(napake(s0(0))).toEqual([]);
-    expect(preveriRecept(s0(null), surovine).sestavine[0].kolicinaG).toBe(0);
-    expect(napake(s0(-5)).join(" ")).toMatch(/negativna/);
+    expect(preveriRecept(s0(0), surovine).sestavine[0].kolicinaG).toBe(0);
+    for (const slab of [NaN, null, "12a"]) expect(napake(s0(slab)).join(" ")).toMatch(/mora biti število/);
+    expect(napake(s0(-5)).join(" ")).toMatch(/mora biti število/);
   });
 });
 

@@ -452,6 +452,7 @@ export const sl = {
     spremenjen: "Plan se je po potrditvi spremenil. Seznam ni več veljaven, potrdi znova.",
     brezKolicine: "Naloge brez količine (niso všteti)",
     brezRecepta: "Naloge brez recepta (niso všteti)",
+    sestavineBrezKolicine: "Brez količine (nepopolno)",
     brezLastnika: "Lastnika teh nalog na ta dan ni (ostanejo odprte)",
     prazno: "V planu tega tedna ni nalog z receptom in količino.",
     surovina: "Surovina",
@@ -1038,7 +1039,7 @@ export const sl = {
     ],
   },
 
-  splosno: { brezPovezave: "Ni povezave. Vpisano je ostalo, poskusi znova.", verjetnoShranjeno: "Prejšnji poskus se je verjetno shranil. Osvežil sem stran; preveri, preden vpišeš znova.", preklici: "Prekliči", manj: "manj", vec: "več", sarza: "batch", pogledPlana: "Pogled plana", stoparica: "Štoparica", premakni: "Premakni", kos: "kos", nepopolno: "nepopolno" },
+  splosno: { brezPovezave: "Ni povezave. Vpisano je ostalo, poskusi znova.", verjetnoShranjeno: "Prejšnji poskus se je verjetno shranil. Osvežil sem stran; preveri, preden vpišeš znova.", preklici: "Prekliči", manj: "manj", vec: "več", sarza: "batch", pogledPlana: "Pogled plana", stoparica: "Štoparica", premakni: "Premakni", kos: "kos", nepopolno: "nepopolno", niKolicine: "ni količine" },
   nalaganje: "Nalaganje …",
   niVnosov: "Tukaj še ni ničesar.",
   sesutje: { naslov: "Nekaj je šlo narobe.", namig: "Preveri povezavo in poskusi znova.", znova: "Poskusi znova" },

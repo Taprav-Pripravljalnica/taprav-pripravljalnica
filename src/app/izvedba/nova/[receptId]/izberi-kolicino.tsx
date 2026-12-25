@@ -56,7 +56,7 @@ export function IzberiKolicino({
                   )}
                   <span className="flex justify-between gap-3 py-1">
                     <span>{s.ime}</span>
-                    <b className="tabular-nums">{fmt(s.g)} {s.enota === "kos" ? B.splosno.kos : "g"}</b>
+                    <b className="tabular-nums">{s.manjka ? <span className="text-amber-900">{B.splosno.niKolicine}</span> : <>{fmt(s.g)} {s.enota === "kos" ? B.splosno.kos : "g"}</>}</b>
                   </span>
                 </li>
               ))}
