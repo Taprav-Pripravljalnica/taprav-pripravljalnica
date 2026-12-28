@@ -243,11 +243,17 @@ export function Urejevalnik({
     });
   }
 
+  // Oznaka embalaže da samo število, zato ob vstavljanju dodamo še ime (»{st_loncek} × Lonček«).
+  const zaVstavit = (v: string) => {
+    const e = vsebina.embalaza.find((x) => `st_${x.kljuc}` === v);
+    return e ? `{${v}} × ${e.ime.trim() || samodejnoIme(e.vsebinaG)}` : `{${v}}`;
+  };
+
   function vstavi(korakUid: string, kljuc: string) {
     const el = besedilaKorakov.current.get(korakUid);
     const k = s.koraki.find((x) => x.uid === korakUid)!;
     const z = el?.selectionStart ?? k.besedilo.length;
-    const novo = `${k.besedilo.slice(0, z)}{${kljuc}}${k.besedilo.slice(el?.selectionEnd ?? z)}`;
+    const novo = `${k.besedilo.slice(0, z)}${zaVstavit(kljuc)}${k.besedilo.slice(el?.selectionEnd ?? z)}`;
     nastavi("koraki", s.koraki.map((x) => (x.uid === korakUid ? { ...x, besedilo: novo } : x)));
     requestAnimationFrame(() => el?.focus());
   }
@@ -637,7 +643,7 @@ export function Urejevalnik({
               <div className="flex flex-wrap items-center gap-2">
                 {spremenljivke.map((v) => (
                   <button key={v} type="button" onClick={() => vstavi(k.uid, v)} className="min-h-10 rounded-lg bg-green-100 px-2 font-mono text-base text-green-900">
-                    {`{${v}}`}
+                    {zaVstavit(v)}
                   </button>
                 ))}
               </div>

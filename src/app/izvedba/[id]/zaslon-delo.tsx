@@ -64,7 +64,7 @@ export function ZaslonDelo(s: Skupno) {
     const v = vrsticeKoraka(t);
     return v.naslov ?? v.vrstice[0] ?? "";
   };
-  const trenutni = korakZaDelo(k, recept, preracun, B.izvedba.sSeznama);
+  const trenutni = korakZaDelo(k, recept, preracun);
   const embalazaVzeti = k.kljuc ? embalazaKoraka(recept, preracun, k.kljuc).filter((e) => e.kosi > 0) : [];
 
   const imaSeznam = trenutni.sestavine.length + embalazaVzeti.length > 0;

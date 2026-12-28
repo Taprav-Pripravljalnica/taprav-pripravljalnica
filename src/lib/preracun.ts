@@ -198,23 +198,18 @@ export function vrsticeKoraka(t: string): { naslov: string | null; vrstice: stri
 /**
  * Korak za zaslon med delom: grami so v seznamu, v navodilu ostane samo ime sestavine.
  * Seznam = sestavine iz oznak v besedilu + sestavine, vezane na korak (vsaka enkrat), zato se nobena količina ne izgubi.
- * Tri ali več sestavin zapored nadomesti `sSeznama` (»sestavine«). Količine, vpisane na roko, ostanejo.
+ * Količine, vpisane na roko, ostanejo.
  */
-export function korakZaDelo(k: { besedilo: string; kljuc?: string | null }, r: ReceptVsebina, p: Preracun, sSeznama: string) {
+export function korakZaDelo(k: { besedilo: string; kljuc?: string | null }, r: ReceptVsebina, p: Preracun) {
   const poKljucu = new Map(p.sestavine.map((x) => [x.kljuc, x]));
   const vBesedilu = [...k.besedilo.matchAll(/\{([a-z0-9_]+)\}/gi)].map((m) => poKljucu.get(m[1])).filter((x) => x !== undefined);
   const sestavine = [...new Set([...vBesedilu, ...(k.kljuc ? sestavineKoraka(r, p, k.kljuc) : [])])];
 
-  const skrajsano = k.besedilo.replace(/\{\w+\}(?:(?:,\s*(?:and\s+)?|\s+(?:in|ter|and)\s+)\{\w+\}){2,}/gi, (niz) =>
-    [...niz.matchAll(/\{(\w+)\}/g)].every((m) => poKljucu.has(m[1])) ? "{__seznam}" : niz,
-  );
-  // Neprevedeno (slovensko) besedilo dobi slovensko besedo tudi v angleškem vmesniku.
-  const seznam = /\}\s+(?:in|ter)\s+\{/i.test(k.besedilo) ? "sestavine" : sSeznama;
-  const { naslov, vrstice } = vrsticeKoraka(skrajsano);
+  const { naslov, vrstice } = vrsticeKoraka(k.besedilo);
   return {
     naslov,
     vrstice: vrstice.map((v) => {
-      const deli = besediloKoraka(v, r, p, (kljuc) => (kljuc === "__seznam" ? seznam : poKljucu.get(kljuc)?.ime.toLowerCase()));
+      const deli = besediloKoraka(v, r, p, (kljuc) => poKljucu.get(kljuc)?.ime.toLowerCase());
       return deli.map((d, i) => (i === 0 ? { ...d, vsebina: d.vsebina.charAt(0).toUpperCase() + d.vsebina.slice(1) } : d));
     }),
     sestavine,

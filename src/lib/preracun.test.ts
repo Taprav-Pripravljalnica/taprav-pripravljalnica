@@ -133,37 +133,31 @@ describe("vrsticeKoraka", () => {
 describe("korak za delo: grami v seznamu", () => {
   const p = preracunaj(R, { nacin: "sarze", sarze: 1, kosi: {} });
   const prikaz = (besedilo: string, kljuc: string | null = null, r = R) => {
-    const k = korakZaDelo({ besedilo, kljuc }, r, p, "sestavine");
+    const k = korakZaDelo({ besedilo, kljuc }, r, p);
     return { besedilo: k.vrstice.map((v) => v.map((d) => d.vsebina).join("")), kljuci: k.sestavine.map((x) => x.kljuc) };
   };
 
   it("nobena količina iz besedila ne izgine", () => {
     for (const k of R.koraki) {
-      const videno = korakZaDelo(k, R, p, "sestavine");
+      const videno = korakZaDelo(k, R, p);
       const zaslon = [...videno.vrstice.flat().map((d) => d.vsebina), ...videno.sestavine.map((x) => `${fmt(x.g)} g ${x.ime.toLowerCase()}`)].join(" ");
       for (const d of besediloKoraka(k.besedilo, R, p)) if (d.tip === "vrednost") expect(zaslon).toContain(d.vsebina);
     }
   });
 
-  it("tri ali več sestavin zapored gre v seznam, v vrstnem redu besedila", () => {
+  it("vse sestavine ostanejo z imenom, v seznamu so v vrstnem redu besedila", () => {
     const k = prikaz(R.koraki[0].besedilo);
-    expect(k.besedilo).toEqual(["V veliko posodo natehtaj sestavine.", "Drobnjak po potrebi zdrobi v rokah."]);
+    expect(k.besedilo[0]).toBe("V veliko posodo natehtaj kisla smetana, majoneza, grški jogurt, drobnjak suh, peteršilj suh, koper suh, česen v prahu, sol in poper.");
     expect(k.kljuci).toHaveLength(9);
     expect(k.kljuci[0]).toBe("kisla_smetana");
   });
 
-  it("beseda za seznam je v jeziku besedila", () => {
-    const beseda = (t: string) => korakZaDelo({ besedilo: t }, R, p, "the ingredients").vrstice[0].map((d) => d.vsebina).join("");
-    expect(beseda("Weigh {sol}, {koper} and {poper}.")).toBe("Weigh the ingredients.");
-    expect(beseda("Natehtaj {sol}, {koper} in {poper}.")).toBe("Natehtaj sestavine.");
-  });
-
-  it("ena ali dve sestavini ostaneta z imenom, ročno vpisane količine ostanejo", () => {
+  it("ime namesto gramov, ročno vpisane količine ostanejo", () => {
     expect(prikaz("Dodaj {sol} in {poper}, prilij 200 g vode.")).toEqual({ besedilo: ["Dodaj sol in poper, prilij 200 g vode."], kljuci: ["sol", "poper"] });
     expect(prikaz("{sol} dodaj na koncu. {sol} raztopi.")).toEqual({ besedilo: ["Sol dodaj na koncu.", "Sol raztopi."], kljuci: ["sol"] });
   });
 
-  it("niz z embalažo se ne skrije", () => {
+  it("embalaža ostane kot število", () => {
     expect(prikaz("Pripravi {sol}, {poper} in {st_omacnica} omačnic.").besedilo[0]).toBe(`Pripravi sol, poper in ${p.spremenljivke.st_omacnica} omačnic.`);
   });
 

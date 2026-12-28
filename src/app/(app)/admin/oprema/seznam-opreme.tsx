@@ -62,6 +62,7 @@ function Obrazec({ stroj, oprema }: { stroj: Oprema | null; oprema: Oprema[] }) 
         <label className="flex flex-col text-base text-gray-700">
           {B.oprema.kapaciteta}
           <input inputMode="decimal" value={v.kapaciteta} onChange={(e) => setV({ ...v, kapaciteta: e.target.value })} className={polje} />
+          <span className="text-base text-gray-600">{B.oprema.kapacitetaNamig}</span>
         </label>
         <label className="flex flex-col text-base text-gray-700">
           {B.oprema.enota}

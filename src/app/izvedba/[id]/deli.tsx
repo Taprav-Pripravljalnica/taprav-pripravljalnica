@@ -273,6 +273,14 @@ function UrediKorak({ s, korak, zapri }: { s: Skupno; korak: Skupno["koraki"][nu
         className="w-full rounded-xl border border-gray-300 p-3 text-xl"
       />
       {napaka && <p role="alert" className="font-semibold text-red-700">{napaka}</p>}
+      {s.admin && (
+        <p className="text-gray-600">
+          {B.izvedba.urediSestavine}{" "}
+          <a href={`/recepti/${s.izvedba.receptId}`} target="_blank" className="inline-flex min-h-10 items-center font-semibold text-green-900 underline">
+            {B.izvedba.odpriRecept}
+          </a>
+        </p>
+      )}
     </Dialog>
   );
 }
