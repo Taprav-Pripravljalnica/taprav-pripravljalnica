@@ -161,6 +161,14 @@ describe("korak za delo: grami v seznamu", () => {
     expect(prikaz("Pripravi {sol}, {poper} in {st_omacnica} omačnic.").besedilo[0]).toBe(`Pripravi sol, poper in ${p.spremenljivke.st_omacnica} omačnic.`);
   });
 
+  it("ime embalaže doda samostojni oznaki, brez podvajanja", () => {
+    const { kosi, ime } = p.embalaza[1];
+    const besedilo = `  {st_omacnica}.\r\n{st_omacnica} × ${ime}\nJe še {st_omacnica}?\n{st_nalepk}`;
+    const pricakovano = [`${kosi} × ${ime}.`, `${kosi} × ${ime}`, `Je še ${kosi}?`, String(p.nalepke)];
+    expect(prikaz(besedilo).besedilo).toEqual(pricakovano);
+    expect(besediloKoraka(besedilo, R, p).map((d) => d.vsebina).join("").trim().split(/\r?\n/)).toEqual(pricakovano);
+  });
+
   it("doda sestavine, vezane na korak, brez podvajanja", () => {
     const r = {
       ...R,

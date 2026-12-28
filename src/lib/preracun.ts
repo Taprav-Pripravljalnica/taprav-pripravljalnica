@@ -176,11 +176,16 @@ export type DelBesedila = { tip: "besedilo"; vsebina: string } | { tip: "vrednos
  */
 export function besediloKoraka(besedilo: string, r: ReceptVsebina, p: Preracun, zamenjaj?: (kljuc: string) => string | undefined): DelBesedila[] {
   const imena = new Map(r.sestavine.map((s) => [s.kljuc, s.ime]));
+  const samostojne = new Set([...besedilo.matchAll(/(?<=^[^\S\r\n]*)\{st_[a-z0-9_]+\}(?=\.?[^\S\r\n]*$)/gm)].map((m) => m.index));
   const deli: DelBesedila[] = [];
   let zadnji = 0;
   for (const m of besedilo.matchAll(/\{([a-z0-9_]+)\}/gi)) {
     if (m.index! > zadnji) deli.push({ tip: "besedilo", vsebina: besedilo.slice(zadnji, m.index) });
-    deli.push({ tip: "vrednost", vsebina: zamenjaj?.(m[1]) ?? vrednostSpremenljivke(m[1], imena, p) ?? m[0] });
+    const imeEmbalaze = samostojne.has(m.index)
+      ? p.embalaza.find((e) => `st_${e.kljuc}` === m[1])?.ime.trim()
+      : undefined;
+    const vrednost = zamenjaj?.(m[1]) ?? vrednostSpremenljivke(m[1], imena, p) ?? m[0];
+    deli.push({ tip: "vrednost", vsebina: imeEmbalaze ? `${vrednost} × ${imeEmbalaze}` : vrednost });
     zadnji = m.index! + m[0].length;
   }
   if (zadnji < besedilo.length) deli.push({ tip: "besedilo", vsebina: besedilo.slice(zadnji) });
