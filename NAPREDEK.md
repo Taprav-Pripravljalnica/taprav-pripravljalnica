@@ -16,7 +16,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Odprto
 
-- [ ] Težave z 28. 12., še odprte: odvečna sestavina v koraku (odgovorjeno), samo številka pri embalaži v že napisanih besedilih, zaslon Priprava (odločitev), privzeta količina na receptu (odločitev).
+- [ ] Težave z 28. 12., še odprte: odvečna sestavina v koraku (odgovorjeno), samo številka pri embalaži v že napisanih besedilih, privzeta količina na receptu (odločitev).
 - [ ] **Sestavine po korakih v pravih receptih** (kopija 22. 12. 2026): od 337 korakov ima samo 1 količine sestavin z oznakami, 11 od 424 sestavin je vezanih na korak (2 recepta). Dokler niso povezane, je seznam z velikimi grami med delom skoraj povsod prazen; grami so pri pripravi in pod gumbom »Sestavine«. 35 korakov ima grame vpisane na roko (ne preračunajo se s količino).
 - [ ] Jaka: pri falaflu (in drugih večdnevnih receptih) označi korake, po katerih se nadaljuje naslednji dan (svinčnik pri koraku).
 - [ ] **Brownie** (težava 25. 12.): 9 kosov v vrečki; vpis embalaže v recept čaka Jakov OK in delujočo varnostno kopijo.
