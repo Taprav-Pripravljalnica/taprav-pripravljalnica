@@ -4,7 +4,6 @@ import { useMemo, useState, useTransition } from "react";
 import { CheckCircle2, Clock, Moon, Pencil, Play, PlayCircle, X } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { Recept } from "@/lib/podatki/tipi";
-import { pakOd, vOklepaju } from "@/lib/pakiranje";
 import type { PodatkiStroska } from "@/lib/stroski-streznik";
 import { izracunajStrosek } from "@/lib/strosek";
 import { standardIzvedbe } from "@/lib/standard";
@@ -190,7 +189,7 @@ export function PregledRecepta({
                 <span>
                   {e.ime}<span className="text-gray-600">, {e.kupec}</span>
                 </span>
-                <b className="tabular-nums">{fmt(e.kosi)} kos{vOklepaju(e.kosi, pakOd(r.embalaza.find((x) => x.kljuc === e.kljuc) ?? {}), B.skatle)}</b>
+                <b className="tabular-nums">{fmt(e.kosi)} kos</b>
               </li>
             ))}
           </ul>}

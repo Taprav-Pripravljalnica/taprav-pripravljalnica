@@ -261,3 +261,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 25. 12. 2026 – Embalaža: polje teže se imenuje »Teža enega kosa«, kadar so vpisani kosi v vrečki, sicer »Gramov v vrečki ali posodi«. Brez spremembe baze.
 - [x] 28. 12. 2026 – Iz težav: iskanje po receptih na Ciljni zalogi; ciljno zalogo admin vidi in shrani tudi v pregledu recepta. Brez spremembe baze.
 - [x] 28. 12. 2026 – Iz težav: v navodilu koraka so imena sestavin (ne beseda »sestavine«); ob vstavljanju embalaže v korak se doda ime; pri urejanju koraka in pri kapaciteti opreme je kratko pojasnilo. Brez spremembe baze.
+- [x] 28. 12. 2026: težava iz kuhinje – ciljna zaloga (tudi na receptu) in embalaža na pregledu recepta sta samo v kosih; pakiranje ostane pri štetju in vpisu izplena.
