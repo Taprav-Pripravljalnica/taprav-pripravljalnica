@@ -1,4 +1,3 @@
-import { Prevajanje } from "./prevajanje";
 import { SeznamReceptov } from "./seznam";
 import { besedila, trenutniJezik } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
@@ -20,7 +19,6 @@ export default async function Recepti() {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="sr-only">{B.zavihki.recepti}</h1>
-      {u.vloga === "admin" && <Prevajanje />}
       {recepti.length === 0 ? (
         <p className="text-xl text-gray-600">{B.recepti.prazno}</p>
       ) : (

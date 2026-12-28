@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Languages } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { varenPrevod } from "@/lib/prevod-recepta";
@@ -54,6 +54,7 @@ async function prevediVarno(t: Prevajalnik, sl: string, predpomnilnik: Map<strin
 export function Prevajanje() {
   const B = useB();
   const router = useRouter();
+  const pot = usePathname();
   const [manjka, setManjka] = useState<Manjkajoce | null>(null);
   const [napredek, setNapredek] = useState<string | null>(null);
   const [sporocilo, setSporocilo] = useState<string | null>(null);
@@ -83,6 +84,10 @@ export function Prevajanje() {
       setTece(false);
       setNapredek(null);
       if (!preklic.current) setSporocilo(B.prevodi.niZagnan);
+      return;
+    }
+    if (preklic.current) {
+      t.destroy();
       return;
     }
     prevajalnik.current = t;
@@ -119,9 +124,13 @@ export function Prevajanje() {
       setSporocilo(B.prevodi.konec(prevedeno, skupaj - prevedeno));
       setManjka(null);
       router.refresh();
+    } catch {
+      if (!preklic.current) setSporocilo(B.prevodi.niZagnan);
     } finally {
-      t.destroy();
-      prevajalnik.current = null;
+      if (prevajalnik.current === t) {
+        t.destroy();
+        prevajalnik.current = null;
+      }
       if (!preklic.current) {
         setTece(false);
         setNapredek(null);
@@ -137,8 +146,8 @@ export function Prevajanje() {
       if (!T) return;
       const stanje = await T.availability(PAR).catch(() => "unavailable");
       if (preklicano || stanje === "unavailable") return;
-      const r = await manjkajociPrevodiAkcija();
-      if (preklicano || !r.ok || !stevilo(r.vrednost)) return;
+      const r = await manjkajociPrevodiAkcija().catch(() => null);
+      if (preklicano || !r?.ok || !stevilo(r.vrednost)) return;
       setManjka(r.vrednost);
       if (stanje === "available" && !samodejnoZagnano) {
         samodejnoZagnano = true;
@@ -149,13 +158,14 @@ export function Prevajanje() {
       preklicano = true;
       preklic.current = true;
       prevajalnik.current?.destroy();
+      prevajalnik.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- zažene se enkrat ob prikazu
   }, []);
 
-  if (!manjka && !sporocilo && !tece) return null;
+  if (pot !== "/recepti" || (!manjka && !sporocilo && !tece)) return null;
   return (
-    <div className="flex flex-col gap-2 rounded-xl bg-amber-100 p-3 text-amber-950">
+    <div className="mx-4 mt-4 flex flex-col gap-2 rounded-xl bg-amber-100 p-3 text-amber-950 lg:ml-32">
       {manjka && !tece && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-lg font-semibold">{B.prevodi.brez(stevilo(manjka))}</p>
