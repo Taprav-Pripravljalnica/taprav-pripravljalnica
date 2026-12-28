@@ -234,3 +234,5 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 25. 12. 2026 | Na receptu se vloga lastnika ter najmanjši in največji batch ne uporabljajo (polja skrita, podatki ostanejo). Recept se sme shraniti brez količine sestavine; manjkajoče mora biti vidno kot nepopolno. |
 | 25. 12. 2026 | Brownie: v vrečki je 9 kosov. |
 | 25. 12. 2026 | Embalaža: pri izdelkih po kosih se vpiše teža enega kosa, pri ostalih, koliko gramov je v vrečki ali posodi. |
+| 28. 12. 2026 | Izjema z 25. 12. ostane: vodja po objavi sam označi popravljene težave v živi bazi kot rešene. |
+| 28. 12. 2026 | Poleg Clauda lahko dela tudi Codex (na drugem računalniku), da varčujemo porabo. Nikoli dva na istih datotekah hkrati; Codex objavi na `main` samo po Jakovem OK (`AGENTS.md`). |

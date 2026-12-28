@@ -15,3 +15,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Za Codex in druge agente (ne Claude)
+
+- Pred delom preberi `CLAUDE.md` (pravila in dnevnik odločitev) in `NAPREDEK.md`. Kar tam piše o modelih in Claudovih orodjih, zate ne velja; pravila vodje so samo za vodilni pogovor v Claudu.
+- Uporabnik ni programer: piši slovensko, kratko, brez žargona.
+- Vsaka naloga na svoji veji; vejo pošlji na GitHub. Na `main` (objava v živo) samo po uporabnikovem izrecnem OK in uspešnih preizkusih.
+- Pred delom `git fetch`; ne spreminjaj datotek, ki jih spreminja druga, še neobjavljena veja.
+- Brez sprememb baze in brez dostopa do žive baze. Repozitorij je javen: vanj ne gre nič o vsebini receptov, dostopih ali osebnih podatkih.
