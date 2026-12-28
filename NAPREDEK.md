@@ -16,6 +16,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Odprto
 
+- [ ] Težavi z 28. 12. (iskanje, ciljna zaloga na receptu) sta objavljeni, v aplikaciji ju je treba še označiti kot rešeni (čaka Jakov odgovor).
 - [ ] **Sestavine po korakih v pravih receptih** (kopija 22. 12. 2026): od 337 korakov ima samo 1 količine sestavin z oznakami, 11 od 424 sestavin je vezanih na korak (2 recepta). Dokler niso povezane, je seznam z velikimi grami med delom skoraj povsod prazen; grami so pri pripravi in pod gumbom »Sestavine«. 35 korakov ima grame vpisane na roko (ne preračunajo se s količino).
 - [ ] Jaka: pri falaflu (in drugih večdnevnih receptih) označi korake, po katerih se nadaljuje naslednji dan (svinčnik pri koraku).
 - [ ] **Brownie** (težava 25. 12.): 9 kosov v vrečki; vpis embalaže v recept čaka Jakov OK in delujočo varnostno kopijo.
@@ -48,7 +49,7 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 ## Na kaj paziti
 
 - `npm run build` na računalniku občasno pade z »could not create file« ali »Aborted()«: več procesov gradnje hkrati odpre isto lokalno testno bazo (PGlite). Ponovi gradnjo; na Vercelu tega ni (Supabase).
-- **Varnostna kopija** (25. 12. 2026): skripta uporablja ključ samo za ta projekt (`npm run kljuc-kopije`, vpiše ga Jaka). Dokler ga ni, `npm run kopija` in `/tezave` po CLI ne delujeta; zadnja uspešna kopija 22. 12. ob 19.57. Pred tem nobene spremembe baze.
+- **Varnostna kopija** (25. 12. 2026): skripta uporablja ključ samo za ta projekt (`npm run kljuc-kopije`, vpiše ga Jaka). Dokler ga ni, `npm run kopija` in `/tezave` po CLI ne delujeta; zadnja uspešna kopija 22. 12. ob 19.57 (28. 12.: ključ še ni shranjen). Pred tem nobene spremembe baze.
 
 - Potisna obvestila: strežnik je nastavljen (Matej, 22. 12.; preverjeno: ključi v Vercelu, javni ključ vgrajen v aplikacijo, urnik v Supabase kliče aplikacijo vsako minuto, odgovor OK). Na nobenem telefonu obvestila še niso vklopljena. Odprto: Jaka vklopi na telefonih (ikona osebe → »Vklopi obvestila na tej napravi«) in preizkusi (`PREDAJA.md`, razdelek 8, točki 6–7).
 - 13. 12. 2026: spletni plan je obvisel na »Nalagam …«. Izklopljeno cevljenje poizvedb (`postgres/povezava.ts`), vzrok še ni potrjen. Če se ponovi: dnevniki na Vercelu in Supabase.
