@@ -13,14 +13,14 @@ export default async function Admin() {
     { href: "/admin/cilji", ikona: Target, naslov: B.cilji.naslov, opis: B.cilji.opis },
     { href: "/admin/uporabniki", ikona: Users, naslov: B.admin.uporabniki, opis: B.admin.uporabnikiOpis },
     { href: "/admin/urnik", ikona: CalendarDays, naslov: B.admin.urnik, opis: B.admin.urnikOpis },
-    { href: "/admin/surovine", ikona: Wheat, naslov: B.admin.surovine, opis: B.admin.surovineOpis },
+    { href: "/admin/surovine", ikona: Wheat, naslov: B.admin.surovine, opis: B.admin.surovineOpis, skrito: true },
     { href: "/admin/nastavitve", ikona: Settings, naslov: B.admin.nastavitve, opis: B.admin.nastavitveOpis },
     { href: "/admin/ceniki", ikona: Tag, naslov: B.admin.ceniki, opis: B.admin.cenikiOpis, skrito: true },
     { href: "/admin/promet", ikona: BarChart3, naslov: B.admin.promet, opis: B.admin.prometOpis, skrito: true },
     { href: "/admin/fiksne", ikona: Repeat, naslov: B.admin.fiksne, opis: B.admin.fiksneOpis },
     { href: "/admin/cikel", ikona: CalendarRange, naslov: B.cikel.naslov, opis: B.cikel.opis },
     { href: "/admin/oprema", ikona: CookingPot, naslov: B.admin.oprema, opis: B.admin.opremaOpis },
-    { href: "/admin/odstopanja", ikona: TriangleAlert, naslov: B.admin.odstopanja, opis: B.admin.odstopanjaOpis },
+    { href: "/admin/odstopanja", ikona: TriangleAlert, naslov: B.admin.odstopanja, opis: B.admin.odstopanjaOpis, skrito: true },
     { href: "/admin/uvoz", ikona: FileUp, naslov: B.uvoz.naslov, opis: B.uvoz.opis, skrito: true },
   ];
   return (
