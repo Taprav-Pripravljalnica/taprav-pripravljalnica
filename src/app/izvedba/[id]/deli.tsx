@@ -6,13 +6,13 @@ import { Coffee, List, ListTodo, Pencil, Trash2, X } from "lucide-react";
 import { useB, useJezik } from "@/components/jezik";
 import { besediloKorakaAkcija } from "@/app/(app)/recepti/akcije";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
-import { brezDvojnikov, fmt } from "@/lib/preracun";
+import { fmt } from "@/lib/preracun";
 import { odziv } from "@/lib/alarm";
 import type { Skupno } from "./izvedba-zaslon";
 import { OdpisDialog } from "./odpis-dialog";
 
 /** Sestavine z gramaturami in pripomočki, samo za branje. */
-export function SeznamSestavin({ preracun, pripomocki, brezNaslova = false }: { preracun: Skupno["preracun"]; pripomocki: string[]; brezNaslova?: boolean }) {
+export function SeznamSestavin({ preracun, brezNaslova = false }: { preracun: Skupno["preracun"]; brezNaslova?: boolean }) {
   const B = useB();
   return (
     <>
@@ -40,20 +40,7 @@ export function SeznamSestavin({ preracun, pripomocki, brezNaslova = false }: { 
           </ul>
         </section>
       )}
-      <Pripomocki pripomocki={pripomocki} />
     </>
-  );
-}
-
-export function Pripomocki({ pripomocki }: { pripomocki: string[] }) {
-  const B = useB();
-  const orodje = brezDvojnikov(pripomocki);
-  if (!orodje.length) return null;
-  return (
-    <section>
-      <h2 className="text-xl font-bold">{B.recepti.pripomocki}</h2>
-      <p className="text-lg">{orodje.join(", ")}</p>
-    </section>
   );
 }
 
@@ -166,7 +153,7 @@ export function SpodnjaVrstica({ s, vDelu = false, children }: { s: Skupno; vDel
       </footer>
       {dialog === "sestavine" && (
         <Dialog naslov={B.recepti.sestavine} zapri={() => setDialog(null)}>
-          <SeznamSestavin preracun={s.preracun} pripomocki={s.recept.pripomocki} brezNaslova />
+          <SeznamSestavin preracun={s.preracun} brezNaslova />
         </Dialog>
       )}
       {dialog === "odpis" && <OdpisDialog s={s} zapri={() => setDialog(null)} />}

@@ -7,7 +7,7 @@ import { SeSpodaj } from "@/components/se-spodaj";
 import { pakOd, vOklepaju } from "@/lib/pakiranje";
 import { embalazaKoraka, fmt, sestavineKoraka } from "@/lib/preracun";
 import type { Skupno } from "./izvedba-zaslon";
-import { Dialog, GlavniGumb, Glava, Pripomocki, SeznamSestavin, SpodnjaVrstica } from "./deli";
+import { Dialog, GlavniGumb, Glava, SeznamSestavin, SpodnjaVrstica } from "./deli";
 import { KktVrstica, stanjeKkt, type Kkt } from "./kkt";
 import { useBudenZaslon } from "./use-izvedba";
 
@@ -36,7 +36,6 @@ export function ZaslonPripravi(s: Skupno) {
       vrsta: "zacni_delo" as const,
       kljukice: [
         ...preracun.sestavine.map((x) => `${x.ime} ${x.manjka ? B.splosno.niKolicine : `${fmt(x.g)} ${x.enota === "kos" ? B.splosno.kos : "g"}`}`),
-        ...(recept.pripomocki.length ? [`${B.recepti.pripomocki}: ${recept.pripomocki.join(", ")}`] : []),
         ...kktPred.map((k) => `KKT: ${stanjeKkt(iz, k).zapis}`),
         ...(vsaEmbalaza.length
           ? [`${B.recepti.embalaza}: ${vsaEmbalaza.map((e) => `${fmt(e.kosi)} × ${e.ime}`).join(", ")}`]
@@ -61,10 +60,9 @@ export function ZaslonPripravi(s: Skupno) {
         </button>
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-16">
           <div className="flex flex-col gap-4 empty:hidden">
-            <SeznamSestavin preracun={zacetne} pripomocki={[]} />
+            <SeznamSestavin preracun={zacetne} />
           </div>
           <div className="flex flex-col gap-4">
-            <Pripomocki pripomocki={recept.pripomocki} />
             {embalaza.length > 0 && (
               <section>
                 <h2 className="text-xl font-bold">{B.recepti.embalaza}</h2>
