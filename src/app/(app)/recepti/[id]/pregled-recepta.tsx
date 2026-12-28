@@ -4,9 +4,6 @@ import { useMemo, useState, useTransition } from "react";
 import { CheckCircle2, Clock, Moon, Pencil, Play, PlayCircle, X } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { Recept } from "@/lib/podatki/tipi";
-import type { PodatkiStroska } from "@/lib/stroski-streznik";
-import { izracunajStrosek } from "@/lib/strosek";
-import { standardIzvedbe } from "@/lib/standard";
 import { opisMeje } from "@/lib/kkt";
 import { brezDvojnikov, aktivniKoraki, besediloKoraka, fmt, preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
 import type { NarociloKolicine } from "@/lib/podatki/tipi";
@@ -22,7 +19,6 @@ export function PregledRecepta({
   recept: r,
   zacetna,
   imaPrivzeto,
-  strosek,
   urejanje,
   zaloga,
   children,
@@ -30,7 +26,6 @@ export function PregledRecepta({
   recept: Recept;
   zacetna: NarociloKolicine | null;
   imaPrivzeto: boolean;
-  strosek: PodatkiStroska | null;
   urejanje: (PodatkiUrejanja & { recept: Recept }) | null;
   /** Kartice ciljne zaloge (samo admin). */
   zaloga?: React.ReactNode;
@@ -65,23 +60,6 @@ export function PregledRecepta({
     });
   const p = useMemo(() => preracunaj(r, narocilo), [r, narocilo]);
   const koraki = aktivniKoraki(r, p);
-  const std = useMemo(() => standardIzvedbe(r, narocilo, strosek?.oprema, strosek?.nastavitve.ciscenjeMin), [r, narocilo, strosek]);
-  const s = useMemo(
-    () =>
-      strosek &&
-      izracunajStrosek({
-        recept: r,
-        preracun: p,
-        cene: new Map(strosek.cene),
-        nastavitve: strosek.nastavitve,
-        imenaSurovin: new Map(strosek.imena),
-        delovniMin: std.osebaMin,
-        brezCasa: std.brezCasa,
-      }),
-    [r, p, strosek, std],
-  );
-  const evro = (n: number) =>
-    new Intl.NumberFormat(B.locale, { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
   const stdSkupaj = r.stdCasPripravaMin + r.stdCasDeloMin + r.stdCasPospravljanjeMin;
 
   // Telefon in tablica: vedno viden na dnu zaslona; računalnik: ob naslovu.
@@ -226,58 +204,6 @@ export function PregledRecepta({
       )}
 
       {zaloga && <Razdelek naslov={B.cilji.naslov}>{zaloga}</Razdelek>}
-
-      {s && (
-        <Razdelek naslov={B.strosek.naslov}>
-          {s.nepopoln && (
-            <p className="mb-3 rounded-lg bg-amber-100 p-3 text-lg font-semibold text-amber-900">
-              {B.strosek.nepopoln}: {s.manjka.join(", ")}
-            </p>
-          )}
-          <ul className="divide-y divide-gray-200 text-lg">
-            {(
-              [
-                [B.strosek.surovine, s.surovine],
-                [B.strosek.embalaza, s.embalaza],
-                [B.strosek.delo, s.delo],
-                [B.strosek.rezija, s.rezija],
-              ] as const
-            ).map(([ime, znesek]) => (
-              <li key={ime} className="flex justify-between gap-4 py-2">
-                <span>{ime}</span>
-                <b className="tabular-nums">{evro(znesek)}</b>
-              </li>
-            ))}
-            <li className="flex justify-between gap-4 py-2 text-xl">
-              <span className="font-bold">{B.strosek.skupaj}</span>
-              <b className="tabular-nums">{evro(s.skupaj)}</b>
-            </li>
-            {s.naKg !== null && (
-              <li className="flex justify-between gap-4 py-2">
-                <span>{B.strosek.naKg}</span>
-                <b className="tabular-nums">{evro(s.naKg)}</b>
-              </li>
-            )}
-          </ul>
-          {s.naEnoto.length > 0 && (
-            <>
-              <h3 className="mt-3 text-xl font-bold">{B.strosek.naEnoto}</h3>
-              <ul className="divide-y divide-gray-200 text-lg">
-                {s.naEnoto.map((e) => (
-                  <li key={e.kljuc} className="flex justify-between gap-4 py-2">
-                    <span>
-                      {e.ime}<span className="text-gray-600">, {e.kupec}</span>
-                    </span>
-                    <b className="tabular-nums">{evro(e.naKos)}</b>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-          <p className="mt-2 text-gray-600">{B.strosek.pojasnilo(B.recepti.min(Math.round(std.osebaMin * 10) / 10))}
-            {std.ocena.length > 0 && ` ${B.standard.ocena(std.manjka)}.`}</p>
-        </Razdelek>
-      )}
 
       {(urejanje || brezDvojnikov(r.pripomocki).length > 0) && (
         <Razdelek naslov={naslovi.pripomocki} naUredi={uredi("pripomocki")}>

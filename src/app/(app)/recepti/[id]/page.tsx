@@ -5,7 +5,6 @@ import { vJeziku } from "@/lib/prevod-streznik";
 import { besedila } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
 import { zahtevajPrijavo } from "@/lib/seja";
-import { podatkiStroska } from "@/lib/stroski-streznik";
 import { cilji } from "@/lib/zaloga-streznik";
 import { KarticaCilja } from "@/app/(app)/admin/cilji/kartica";
 import { podatkiUrejanja } from "../podatki-urejanja";
@@ -41,7 +40,6 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
         recept={await vJeziku(r)}
         zacetna={zacetna}
         imaPrivzeto={!!privzeta}
-        strosek={await podatkiStroska(u)}
         zaloga={
           izdelki.length > 0 && (
             <ul className="flex flex-col gap-6">
