@@ -22,4 +22,5 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Uporabnik ni programer: piši slovensko, kratko, brez žargona.
 - Vsaka naloga na svoji veji; vejo pošlji na GitHub. Na `main` (objava v živo) samo po uporabnikovem izrecnem OK in uspešnih preizkusih.
 - Pred delom `git fetch`; ne spreminjaj datotek, ki jih spreminja druga, še neobjavljena veja.
-- Brez sprememb baze in brez dostopa do žive baze. Repozitorij je javen: vanj ne gre nič o vsebini receptov, dostopih ali osebnih podatkih.
+- Brez sprememb baze. Edina izjema pri dostopu do žive baze je branje odprtih prijav težav in zabeleženih zrušitev za `/tezave`. Tudi po objavi jih ne označuj kot rešene.
+- Repozitorij je javen. Vanj ne zapisuj vsebine prijav, zrušitev, receptov, podatkov o dostopih ali osebnih podatkov.
