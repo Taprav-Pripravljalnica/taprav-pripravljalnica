@@ -260,3 +260,4 @@ Vrstni red: 1 pravice → 2 surovine s cenami + uvoz RVC → 3 strošek izdelka 
 - [x] 25. 12. 2026 – Iz težav: »Shrani« na Ciljni zalogi vedno v svoji vrstici; skriti vloga lastnika ter najmanjši in največji batch; recept se shrani tudi brez količine sestavine (vidno kot nepopolno, tudi na seznamu surovin, v nabavi in med delom); gumb »Aktiven/Neaktiven« ob naslovu recepta. Brez spremembe baze.
 - [x] 25. 12. 2026 – Embalaža: polje teže se imenuje »Teža enega kosa«, kadar so vpisani kosi v vrečki, sicer »Gramov v vrečki ali posodi«. Brez spremembe baze.
 - [x] 28. 12. 2026 – Iz težav: iskanje po receptih na Ciljni zalogi; ciljno zalogo admin vidi in shrani tudi v pregledu recepta. Brez spremembe baze.
+- [x] 28. 12. 2026 – Iz težav: v navodilu koraka so imena sestavin (ne beseda »sestavine«); ob vstavljanju embalaže v korak se doda ime; pri urejanju koraka in pri kapaciteti opreme je kratko pojasnilo. Brez spremembe baze.

@@ -273,7 +273,7 @@ Sestavine v kosih (sprememba baze), označen predlagan batch. (Čiščenje kot p
 
 Skriti zasloni (Izdaja, Rezultati, Ceniki, Promet, Uvoz) dobijo samo temelj iz V1.
 
-**Grami v koraku (V2):** besedilo koraka ima količine kot oznake (`{kisla_smetana}`). Seznam = sestavine iz oznak v besedilu + sestavine, vezane na korak (vsaka enkrat). V navodilu ostane ime brez gramov; tri ali več sestavin zapored nadomesti beseda »sestavine«. Količine, ki so v besedilo vpisane na roko, ostanejo v navodilu. Shranjeno besedilo recepta se ne spremeni. Test: nobena količina ne izgine.
+**Grami v koraku (V2):** besedilo koraka ima količine kot oznake (`{kisla_smetana}`). Seznam = sestavine iz oznak v besedilu + sestavine, vezane na korak (vsaka enkrat). V navodilu ostanejo imena brez gramov (beseda »sestavine« namesto imen je opuščena, 28. 12. 2026). Količine, ki so v besedilo vpisane na roko, ostanejo v navodilu. Shranjeno besedilo recepta se ne spremeni. Test: nobena količina ne izgine.
 
 **Preverjanje vsakega koraka:** `npm test`, lint, `tsc`, build; 375, 768 in 1280 px; slovensko in angleško; admin in zaposleni. Pred vsakim korakom se v vejo prevzame svež `origin/main` (popravki iz `/tezave`).
 
