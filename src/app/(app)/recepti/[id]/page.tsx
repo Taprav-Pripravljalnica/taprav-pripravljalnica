@@ -6,6 +6,8 @@ import { besedila } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
 import { zahtevajPrijavo } from "@/lib/seja";
 import { podatkiStroska } from "@/lib/stroski-streznik";
+import { cilji } from "@/lib/zaloga-streznik";
+import { KarticaCilja } from "@/app/(app)/admin/cilji/kartica";
 import { podatkiUrejanja } from "../podatki-urejanja";
 import { PregledRecepta } from "./pregled-recepta";
 
@@ -18,6 +20,10 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
   const r = await (await podatki()).receptPoId(id);
   if (!r || (!r.aktiven && u.vloga !== "admin")) notFound();
 
+  // ista ciljna zaloga kot na /admin/cilji; neaktiven recept ali recept brez embalaže je nima
+  // shortcut: `cilji` računa vse recepte; če bo stran počasna, dodaj filter po receptu
+  const izdelki = u.vloga === "admin" ? (await cilji(vJeziku)).filter((i) => i.receptId === r.id) : [];
+
   return (
     <section className="flex flex-col gap-4">
       <Link href="/recepti" className="flex min-h-14 items-center gap-1 self-start text-lg font-semibold text-green-900 lg:min-h-11">
@@ -29,6 +35,15 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
         key={r.trenutnaVerzija}
         recept={await vJeziku(r)}
         strosek={await podatkiStroska(u)}
+        zaloga={
+          izdelki.length > 0 && (
+            <ul className="flex flex-col gap-6">
+              {izdelki.map((i) => (
+                <KarticaCilja key={`${i.kljuc}|${JSON.stringify(i.cilj)}`} izdelek={i} naReceptu />
+              ))}
+            </ul>
+          )
+        }
         urejanje={u.vloga === "admin" ? { recept: r, ...(await podatkiUrejanja(r.lastnikVlogaId)) } : null}
       >
         {u.vloga === "admin" && (

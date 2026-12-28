@@ -22,11 +22,14 @@ export function PregledRecepta({
   recept: r,
   strosek,
   urejanje,
+  zaloga,
   children,
 }: {
   recept: Recept;
   strosek: PodatkiStroska | null;
   urejanje: (PodatkiUrejanja & { recept: Recept }) | null;
+  /** Kartice ciljne zaloge (samo admin). */
+  zaloga?: React.ReactNode;
   /** Pod vsebino recepta (povezave za admina). */
   children?: React.ReactNode;
 }) {
@@ -196,6 +199,8 @@ export function PregledRecepta({
           )}
         </Razdelek>
       )}
+
+      {zaloga && <Razdelek naslov={B.cilji.naslov}>{zaloga}</Razdelek>}
 
       {s && (
         <Razdelek naslov={B.strosek.naslov}>

@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { trenutniUporabnik } from "@/lib/seja";
 import type { Uporabnik } from "@/lib/podatki/tipi";
@@ -12,6 +13,9 @@ async function izvedi(dejanje: (u: Uporabnik) => Promise<void>) {
   if (!u) redirect("/prijava?nazaj=%2Fadmin%2Fcilji");
   try {
     await dejanje(u);
+    // ciljna zaloga je na dveh zaslonih
+    revalidatePath("/admin/cilji");
+    revalidatePath("/recepti/[id]", "page");
     return { ok: true as const };
   } catch (e) {
     if (e instanceof NapakaZaloge || e instanceof NapakaRecepta) return { ok: false as const, napaka: e.message };

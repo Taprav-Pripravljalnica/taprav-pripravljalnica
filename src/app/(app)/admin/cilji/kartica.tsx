@@ -6,11 +6,34 @@ import { Trash2 } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { IzdelekSCiljem } from "@/lib/zaloga-streznik";
 import { PoljeSkatle } from "@/components/polje-skatle";
+import { IskalnoPolje } from "@/components/iskalno-polje";
+import { isci } from "@/lib/iskanje";
 import { danVTednu, imeDneva } from "@/lib/datum";
 import { imaStopnje, sestavi, vnosOd, vOklepaju, type Pak } from "@/lib/pakiranje";
 import { odstraniReceptAkcija, predlogAkcija, shraniCiljAkcija } from "./akcije";
 
-export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
+/** Iskanje po seznamu. Nezadetki se samo skrijejo, da se vpisane, še neshranjene vrednosti ne izgubijo. */
+export function SeznamCiljev({ izdelki }: { izdelki: IzdelekSCiljem[] }) {
+  const B = useB();
+  const [iskanje, setIskanje] = useState("");
+  const zadetki = isci(izdelki, iskanje, (i) => `${i.recept} ${i.embalaza}`);
+  const skriti = izdelki.filter((i) => !zadetki.includes(i));
+  return (
+    <>
+      <IskalnoPolje vrednost={iskanje} naSpremembo={setIskanje} besedilo={B.recepti.isci} />
+      {zadetki.length === 0 && <p className="text-lg text-gray-500">{B.recepti.niZadetkov}</p>}
+      <ul className="grid gap-x-8 gap-y-6 lg:grid-cols-2 2xl:grid-cols-3">
+        {[...zadetki, ...skriti].map((i) => (
+          // ključ z vrednostmi: po potrjenem predlogu polja pokažejo nove številke
+          <KarticaCilja key={`${i.kljuc}|${JSON.stringify(i.cilj)}`} izdelek={i} skrita={skriti.includes(i)} />
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** `naReceptu`: ime recepta in gumb za odstranitev sta že na strani recepta. */
+export function KarticaCilja({ izdelek: i, skrita, naReceptu }: { izdelek: IzdelekSCiljem; skrita?: boolean; naReceptu?: boolean }) {
   const B = useB();
   const router = useRouter();
   const pak: Pak = { vSkatli: i.vSkatli, vVrecki: i.vVrecki };
@@ -33,12 +56,12 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
     });
 
   return (
-    <li className="flex flex-col gap-2 border-t border-gray-300 pt-4 text-lg">
+    <li hidden={skrita} className={`flex flex-col gap-2 border-t border-gray-300 pt-4 text-lg ${naReceptu ? "first:border-t-0 first:pt-0" : ""}`}>
       <div className="flex items-start gap-2">
         <b className="min-w-0 flex-1 text-xl">
-          {i.recept}, {i.embalaza}
+          {naReceptu ? i.embalaza : `${i.recept}, ${i.embalaza}`}
         </b>
-        <button
+        {!naReceptu && <button
           type="button"
           onClick={() => setPotrdiOdstranitev(true)}
           aria-label={B.cilji.odstrani}
@@ -46,7 +69,7 @@ export function KarticaCilja({ izdelek: i }: { izdelek: IzdelekSCiljem }) {
           className="-mt-2 -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-gray-600 active:bg-gray-100"
         >
           <Trash2 size={22} aria-hidden />
-        </button>
+        </button>}
       </div>
       {potrdiOdstranitev && (
         <div className="flex flex-col gap-2 rounded-lg bg-gray-100 p-2">
