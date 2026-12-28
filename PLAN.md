@@ -285,4 +285,7 @@ Skriti zasloni (Izdaja, Rezultati, Ceniki, Promet, Uvoz) dobijo samo temelj iz V
 - Mail brez pritiska, če se po nekaj tednih izkaže, da seznama ni treba popravljati.
 - Izdaja, Rezultati, Ceniki, Promet, Uvoz cen.
 - Pakiranja surovin (brez njih je naročilo v točnih gramih, ne v škatlah).
+- Izbira sestavin, ki se vidijo na izvedbi (zaslon »Priprava«): nova funkcija, dodana 28. 12. 2026 iz težave.
+- Embalaža po kosih (vodenje vsega po kosih; obhod samo za nastimat količine): nova funkcija, dodana 28. 12. 2026 iz težave.
+- Dodajanje nalog (čiščenje, pranje lončkov) na Recepti: nova funkcija, dodana 28. 12. 2026 iz težave.
 - Zvonec, iskanje s filtri, »Razveljavi« za recept brez naloge, potisna obvestila (čakajo ključe v Vercelu).

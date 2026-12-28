@@ -238,3 +238,5 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 28. 12. 2026 | Poleg Clauda lahko dela tudi Codex (na drugem računalniku), da varčujemo porabo. Nikoli dva na istih datotekah hkrati; Codex objavi na `main` samo po Jakovem OK (`AGENTS.md`). |
 | 28. 12. 2026 | Zaslon Priprava na začetku dela ostane (kljub javljeni težavi, da ni potreben). |
 | 28. 12. 2026 | Privzeta količina recepta je tista, ki jo nastavi admin na receptu, sicer zadnja narejena. |
+| 28. 12. 2026 | Razdelek »Pripomočki« se na zaslonih izvedbe ne prikazuje več (Priprava, seznam sestavin med delom, zapis začetka dela); podatki na receptu ostanejo. |
+| 28. 12. 2026 | Nov recept: poleg kopiranja obstoječega naj bo tudi možnost praznega recepta. Odločitev iz 20. 12. se s tem spremeni; implementacija še ni narejena. |
