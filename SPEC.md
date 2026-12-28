@@ -451,3 +451,8 @@ Pri embalaži z vrečko se vpiše »Vrečk v škatli«; shrani se kot prej v kos
 - **Pregled recepta:** ob naslovu je gumb »Aktiven« / »Neaktiven« (samo admin, strežnik preveri pravico); en pritisk preklopi stanje (nova verzija recepta).
 - **Ciljna zaloga:** gumb »Shrani« je na kartici vedno v svoji vrstici čez vso širino.
 - Neveljaven vnos količine (npr. »12a«) se zavrne. Sestavina brez količine: med delom in v pripravi piše »ni količine« (v besedilu koraka »? g«), na seznamu surovin, v opozorilu pri nabavi in v besedilu naročila je del »Brez količine (nepopolno): surovina (recept)«.
+
+
+## Privzeta količina recepta (28. 12. 2026)
+
+Na receptu je izbrana količina, ki jo je nastavil admin (»Nastavi kot privzeto količino«), sicer zadnja narejena, sicer 1 batch. Enako predlaga zaslon za začetek priprave (količina iz plana ima prednost).

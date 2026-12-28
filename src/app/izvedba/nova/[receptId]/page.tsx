@@ -24,6 +24,7 @@ export default async function NovaIzvedba({ params, searchParams }: PageProps<"/
     typeof nalogaId === "string" ? await p.planNalogaPoId(nalogaId) : null;
   const izPlana = naloga && naloga.receptId === receptId ? naloga : null;
   const zadnja = await p.zadnjaIzvedbaRecepta(receptId);
+  const privzeta = await p.privzetaKolicina(receptId);
   // Ta recept (ta naloga) že teče: ponudi nadaljevanje, da se ne začne še enkrat.
   const vTeku = (await p.odprteIzvedbeUporabnika(u.id)).filter((i) => i.receptId === receptId && i.planNalogaId === (izPlana?.id ?? null));
   const ura = new Intl.DateTimeFormat("sl-SI", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "numeric", timeZone: "Europe/Ljubljana" });
@@ -62,8 +63,8 @@ export default async function NovaIzvedba({ params, searchParams }: PageProps<"/
       ))}
       <IzberiKolicino
         recept={recept}
-        predlog={izPlana?.narocilo ?? izbrana ?? zadnja?.narocilo ?? null}
-        izvorPredloga={izPlana?.narocilo ? "plan" : izbrana ? null : zadnja ? "zadnja" : null}
+        predlog={izPlana?.narocilo ?? izbrana ?? privzeta ?? zadnja?.narocilo ?? null}
+        izvorPredloga={izPlana?.narocilo ? "plan" : izbrana ? null : privzeta ? "privzeta" : zadnja ? "zadnja" : null}
         planNalogaId={izPlana?.id ?? null}
         opomba={izPlana?.opomba ?? null}
       />

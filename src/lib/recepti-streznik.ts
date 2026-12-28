@@ -8,6 +8,9 @@ import { dopolniPrevod, manjkajociNizi, preveriPrevod, prenesiPrevode, varenPrev
 
 // Urejanje receptov in surovin – samo admin. Vse se preveri na strežniku.
 
+import { preracunaj } from "@/lib/preracun";
+import type { NarociloKolicine } from "@/lib/podatki/tipi";
+
 function samoAdmin(u: Uporabnik) {
   if (u.vloga !== "admin") throw new NapakaRecepta(["To lahko naredi samo admin."]);
 }
@@ -39,6 +42,16 @@ export async function podvojiRecept(u: Uporabnik, id: string, novoIme: unknown) 
   void _v;
   const nova = { ...vsebina, ime, stevilka: null, aktiven: false };
   return (await p.shraniRecept({ ...nova, prevodi: prenesiPrevode(r, nova) }, u.id)).id;
+}
+
+/** Ročno nastavljena privzeta količina (null = odstrani). */
+export async function nastaviPrivzetoKolicino(u: Uporabnik, id: string, narocilo: NarociloKolicine | null) {
+  samoAdmin(u);
+  const p = await podatki();
+  const r = await p.receptPoId(id);
+  if (!r) throw new NapakaRecepta(["Recept ne obstaja."]);
+  if (narocilo && !(preracunaj(r, narocilo).skupajG > 0)) throw new NapakaRecepta(["Količina mora biti večja od 0."]);
+  await p.shraniPrivzetoKolicino(id, narocilo, u.id);
 }
 
 /** Izklop ali vklop recepta (nova verzija); nič se ne izbriše. */

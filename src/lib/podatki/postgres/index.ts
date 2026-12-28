@@ -27,6 +27,7 @@ import type { PushNarocnina,
   NarociloKupca,
   StatusNarocila,
   Kupec,
+  NarociloKolicine,
   Nastavitve,
   PosnetekStroska,
   PodatkiSurovine,
@@ -1205,6 +1206,20 @@ export class PostgresPodatki implements Podatki {
       );
     }
     return this.nastavitve();
+  }
+
+  // v tabeli nastavitve (brez migracije); "" = odstranjena
+  async privzetaKolicina(receptId: string) {
+    const [v] = await this.db.q("select vrednost from nastavitve where kljuc = $1", [`kolicina:${receptId}`]);
+    return v?.vrednost ? (JSON.parse(v.vrednost as string) as NarociloKolicine) : null;
+  }
+
+  async shraniPrivzetoKolicino(receptId: string, narocilo: NarociloKolicine | null, uporabnikId: string) {
+    await this.db.q(
+      `insert into nastavitve (kljuc, vrednost, spremenil_id, spremenjeno) values ($1,$2,$3, now())
+       on conflict (kljuc) do update set vrednost=excluded.vrednost, spremenil_id=excluded.spremenil_id, spremenjeno=now()`,
+      [`kolicina:${receptId}`, narocilo ? JSON.stringify(narocilo) : "", uporabnikId],
+    );
   }
 
   private static readonly CENE_SQL = `select c.*, u.ime as vnesel_ime from surovine_cene c

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { trenutniUporabnik } from "@/lib/seja";
 import { NapakaRecepta } from "@/lib/recept-urejanje";
 import * as r from "@/lib/recepti-streznik";
-import type { Surovina } from "@/lib/podatki/tipi";
+import type { NarociloKolicine, Surovina } from "@/lib/podatki/tipi";
 
 export type Rezultat<T> = { ok: true; vrednost: T } | { ok: false; napake: string[] };
 
@@ -26,6 +26,13 @@ export async function shraniReceptAkcija(id: string | null, vsebina: unknown) {
 export async function aktivnostReceptaAkcija(id: string, aktiven: boolean): Promise<Rezultat<null>> {
   return izvedi(async (u) => {
     await r.nastaviAktivnostRecepta(u, id, aktiven);
+    return null;
+  });
+}
+
+export async function privzetaKolicinaAkcija(id: string, narocilo: NarociloKolicine | null): Promise<Rezultat<null>> {
+  return izvedi(async (u) => {
+    await r.nastaviPrivzetoKolicino(u, id, narocilo);
     return null;
   });
 }

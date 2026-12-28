@@ -20,6 +20,11 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
   const r = await (await podatki()).receptPoId(id);
   if (!r || (!r.aktiven && u.vloga !== "admin")) notFound();
 
+  // privzeta količina: ročno nastavljena, sicer zadnja narejena
+  const baza = await podatki();
+  const privzeta = await baza.privzetaKolicina(id);
+  const zacetna = privzeta ?? (await baza.zadnjaIzvedbaRecepta(id))?.narocilo ?? null;
+
   // ista ciljna zaloga kot na /admin/cilji; neaktiven recept ali recept brez embalaže je nima
   // shortcut: `cilji` računa vse recepte; če bo stran počasna, dodaj filter po receptu
   const izdelki = u.vloga === "admin" ? (await cilji(vJeziku)).filter((i) => i.receptId === r.id) : [];
@@ -34,6 +39,8 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
       <PregledRecepta
         key={r.trenutnaVerzija}
         recept={await vJeziku(r)}
+        zacetna={zacetna}
+        imaPrivzeto={!!privzeta}
         strosek={await podatkiStroska(u)}
         zaloga={
           izdelki.length > 0 && (

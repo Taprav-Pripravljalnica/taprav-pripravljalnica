@@ -9,22 +9,27 @@ import { izracunajStrosek } from "@/lib/strosek";
 import { standardIzvedbe } from "@/lib/standard";
 import { opisMeje } from "@/lib/kkt";
 import { brezDvojnikov, aktivniKoraki, besediloKoraka, fmt, preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
+import type { NarociloKolicine } from "@/lib/podatki/tipi";
 import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
 import { zacniPripravo } from "@/app/izvedba/akcije";
 import { useRouter } from "next/navigation";
-import { aktivnostReceptaAkcija } from "../akcije";
+import { aktivnostReceptaAkcija, privzetaKolicinaAkcija } from "../akcije";
 import { Urejevalnik, type PodatkiUrejanja, type Sklop } from "../urejevalnik";
 
 /** `urejanje` (samo admin): izvirni slovenski recept in šifranti; brez njega je stran samo za branje. */
 export function PregledRecepta({
   recept: r,
+  zacetna,
+  imaPrivzeto,
   strosek,
   urejanje,
   zaloga,
   children,
 }: {
   recept: Recept;
+  zacetna: NarociloKolicine | null;
+  imaPrivzeto: boolean;
   strosek: PodatkiStroska | null;
   urejanje: (PodatkiUrejanja & { recept: Recept }) | null;
   /** Kartice ciljne zaloge (samo admin). */
@@ -48,8 +53,16 @@ export function PregledRecepta({
     embalaza: B.recepti.embalaza,
     koraki: B.recepti.koraki,
   };
-  // Kasneje: privzeto zadnja narejena šarža tega recepta.
-  const [narocilo, setNarocilo] = useState<Narocilo>(() => privzetoNarocilo(r));
+  // Količina, ki da 0 (npr. v receptu je zamenjana embalaža), ne velja.
+  const [narocilo, setNarocilo] = useState<Narocilo>(() => (zacetna && preracunaj(r, zacetna).skupajG > 0 ? zacetna : privzetoNarocilo(r)));
+  const [kolicinaShranjena, setKolicinaShranjena] = useState(false);
+  const shraniKolicino = (n: Narocilo | null) =>
+    zacni(async () => {
+      const x = await privzetaKolicinaAkcija(r.id, n);
+      setNapakaAktivnosti(x.ok ? null : x.napake.join(" "));
+      setKolicinaShranjena(x.ok && !!n);
+      if (x.ok) router.refresh();
+    });
   const p = useMemo(() => preracunaj(r, narocilo), [r, narocilo]);
   const koraki = aktivniKoraki(r, p);
   const std = useMemo(() => standardIzvedbe(r, narocilo, strosek?.oprema, strosek?.nastavitve.ciscenjeMin), [r, narocilo, strosek]);
@@ -157,7 +170,20 @@ export function PregledRecepta({
         </div>
       </header>
 
-      <IzbiraKolicine recept={r} narocilo={narocilo} onChange={setNarocilo} preracun={p} />
+      <IzbiraKolicine recept={r} narocilo={narocilo} onChange={(n) => { setNarocilo(n); setKolicinaShranjena(false); }} preracun={p} />
+      {urejanje && (
+        <div className="-mt-4 flex flex-wrap items-center gap-2">
+          <button type="button" disabled={poteka || p.skupajG <= 0} onClick={() => shraniKolicino(narocilo)} className="min-h-11 rounded-xl bg-gray-200 px-4 text-lg font-bold disabled:opacity-40">
+            {B.recepti.nastaviPrivzeto}
+          </button>
+          {imaPrivzeto && (
+            <button type="button" disabled={poteka} onClick={() => shraniKolicino(null)} className="min-h-11 rounded-xl px-3 text-lg font-semibold text-gray-700 underline disabled:opacity-40">
+              {B.recepti.odstraniPrivzeto}
+            </button>
+          )}
+          {kolicinaShranjena && <span role="status" className="text-lg font-semibold text-green-900">{B.recepti.privzetoShranjeno}</span>}
+        </div>
+      )}
 
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-16"><div className="flex flex-col gap-6">
       <Razdelek naslov={naslovi.sestavine} naUredi={uredi("sestavine")}>

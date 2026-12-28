@@ -240,6 +240,13 @@ export function pogodbaPodatkov(ime: string, nova: () => Promise<Podatki>) {
     it("nastavitve stroškov: privzeto 0, shrani in prebere; material pri embalaži se shrani v recept", async () => {
       const p = await nova();
       const jaka = (await p.uporabnikPoPinu(TESTNI_UPORABNIKI[0].pin))!;
+      const [prvi] = await p.seznamReceptov();
+      expect(await p.privzetaKolicina(prvi.id)).toBeNull();
+      const kolicina = { nacin: "sarze" as const, sarze: 2, kosi: {} };
+      await p.shraniPrivzetoKolicino(prvi.id, kolicina, jaka.id);
+      expect(await p.privzetaKolicina(prvi.id)).toEqual(kolicina);
+      await p.shraniPrivzetoKolicino(prvi.id, null, jaka.id);
+      expect(await p.privzetaKolicina(prvi.id)).toBeNull();
       expect(await p.nastavitve()).toEqual({ urnaPostavkaEur: 0, rezijaPct: 0, opozoriloRokDni: 2, maxUrNaDan: 6, mejaSkupineDni: 5, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null, embalazaPavsalEur: 0, ciscenjeMin: 5 });
       expect(await p.shraniNastavitve({ urnaPostavkaEur: 12.5, rezijaPct: 15 }, jaka.id)).toEqual({ urnaPostavkaEur: 12.5, rezijaPct: 15, opozoriloRokDni: 2, maxUrNaDan: 6, mejaSkupineDni: 5, delovniDnevi: [1, 2, 3, 4, 5], javiTezavo: true, cikel: null, embalazaPavsalEur: 0, ciscenjeMin: 5 });
       await p.shraniNastavitve({ urnaPostavkaEur: 14, rezijaPct: 10 }, jaka.id); // prepis, ne podvojitev

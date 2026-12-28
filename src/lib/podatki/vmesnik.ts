@@ -224,6 +224,9 @@ export interface Podatki {
   posnetkiStroskov(izvedbaIds: string[]): Promise<Record<string, PosnetekStroska>>;
   nastavitve(): Promise<Nastavitve>;
   shraniNastavitve(v: Nastavitve, uporabnikId: string): Promise<Nastavitve>;
+  /** Ročno nastavljena privzeta količina recepta; null = ni nastavljena (velja zadnja narejena). */
+  privzetaKolicina(receptId: string): Promise<NarociloKolicine | null>;
+  shraniPrivzetoKolicino(receptId: string, narocilo: NarociloKolicine | null, uporabnikId: string): Promise<void>;
   /** Vse cene vseh surovin, najnovejše (po datumu veljavnosti, nato vnosu) najprej. */
   ceneSurovin(): Promise<CenaSurovine[]>;
   /** Doda novo ceno (stare ostanejo). cenaNaEnoto = € na g ali € na kos. */

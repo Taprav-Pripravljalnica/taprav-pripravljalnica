@@ -19,7 +19,7 @@ export function IzberiKolicino({
 }: {
   recept: Recept;
   predlog: NarociloKolicine | null;
-  izvorPredloga: "plan" | "zadnja" | null;
+  izvorPredloga: "plan" | "privzeta" | "zadnja" | null;
   planNalogaId: string | null;
   opomba: string | null;
 }) {
@@ -36,7 +36,7 @@ export function IzberiKolicino({
     <>
       {uporaben && izvorPredloga && (
         <p className="rounded-lg bg-green-100 px-3 py-2 text-base font-semibold text-green-950">
-          {izvorPredloga === "plan" ? B.izvedba.predlogPlan : B.izvedba.predlogZadnja}
+          {izvorPredloga === "plan" ? B.izvedba.predlogPlan : izvorPredloga === "privzeta" ? B.izvedba.predlogPrivzeta : B.izvedba.predlogZadnja}
         </p>
       )}
       {opomba && <p className="rounded-xl bg-amber-100 p-3 text-lg font-semibold text-amber-950">{opomba}</p>}
