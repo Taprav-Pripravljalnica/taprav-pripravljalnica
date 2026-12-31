@@ -4,6 +4,8 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Stanje
 
+- 31. 12. 2026: kopija aplikacije pri Jaku (veja `poenostavitev-meni`): Vercel projekt `pripravljalnica-kopija` (https://pripravljalnica-kopija.vercel.app), nova baza Supabase `pripravljalnica-kopija` (ref `qepvesqtgfixpyiqkhfd`, Frankfurt). Podatki iz kopije 22. 12. 2026 19:57 (41 tabel, 2673 vrstic). Gesla in povezava so v `lokalni-podatki/kopija-pri-jaku.env` (ni v gitu).
+
 - 31. 12. 2026: poenostavitev obstoječe aplikacije po načrtu Pripravljalnica (veja `poenostavitev-meni`): korak 1 (skrij odvečno, poenostavi meni) narejen, čaka Jakov preizkus in OK za `main`.
 
 - Narejeno: vseh 9 korakov gradnje iz `SPEC.md`, Dopolnilo 1, večjezičnost (sl/en), stroški–ceniki–promet–seznam surovin, Dopolnilo 3 (deli A–H, G2, U), razdelitev recepta na dva dni.
