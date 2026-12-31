@@ -8,8 +8,12 @@ import { useB } from "@/components/jezik";
 import { IzbiraJezika } from "@/components/izbira-jezika";
 import { PotisnaObvestila } from "@/components/potisna-obvestila";
 
-const NASLOVI: { predpona: string; ime: "plan" | "recepti" | "odpisi" | "izdaje" | "rezultati" | "admin" }[] = [
+const NASLOVI: {
+  predpona: string;
+  ime: "plan" | "recepti" | "odpisi" | "izdaje" | "rezultati" | "narocanje" | "admin";
+}[] = [
   { predpona: "/recepti", ime: "recepti" },
+  { predpona: "/teden/surovine", ime: "narocanje" },
   { predpona: "/odpisi", ime: "odpisi" },
   { predpona: "/izdaje", ime: "izdaje" },
   { predpona: "/rezultati", ime: "rezultati" },

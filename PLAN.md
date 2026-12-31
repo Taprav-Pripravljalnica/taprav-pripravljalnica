@@ -1,5 +1,16 @@
 # Načrt: start v kuhinji (MVP)
 
+## Poenostavitev obstoječe aplikacije (31. 12. 2026)
+
+Odločitev Jake: obstoječa aplikacija (mapa `C:\Prep-manager`) ostane, poenostavi se po načrtu Pripravljalnica. Prijava, videz in baza ostanejo. Podatki se ne brišejo. Skrito = ni gumba, stran in podatki ostanejo.
+
+1. [x] Skrij odvečno in poenostavi meni (31. 12. 2026): meni ima samo Plan dela, Recepti, Naročanje in Admin; v Adminu samo Uporabniki; brez povezav na skrite strani na planu in seznamu surovin.
+2. [ ] Tedenski plan: samo seznam nalog po dnevih, brez prevzema.
+3. [ ] Recepti: prikaz po novem načrtu (sestavine v gramih, pakiranje surovine, količina na enoto, postopek kot eno besedilo).
+4. [ ] Naročanje surovin: odkljukaš, kar imamo; kar ostane, je seznam za naročilo.
+
+---
+
 > Prejšnji načrt (gumb »Javi težavo«) je končan; ostane v zgodovini gita.
 > En korak = ena naloga. Opus vodi in izvede korake sam (pomočnik `izvajalec` je opuščen od 21. 12. 2026, glej `CLAUDE.md`). Stanje: potrjen (Jaka, 20. 12. 2026); koraka 1 in 4 čakata na Jakove podatke.
 

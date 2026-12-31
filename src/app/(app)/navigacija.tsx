@@ -3,29 +3,32 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BarChart3,
   BookOpen,
   CalendarDays,
   Lock,
   Menu,
-  PackageCheck,
   Settings,
-  Trash2,
+  ShoppingCart,
   type LucideIcon,
 } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { imaPravico } from "@/lib/pravice";
 import type { Pravica } from "@/lib/podatki/tipi";
 
-type Zavihek = { pot: string; ime: keyof ReturnType<typeof useB>["zavihki"]; ikona: LucideIcon; samoAdmin?: boolean; pravica?: Pravica; skrito?: boolean };
+type Zavihek = {
+  pot: string;
+  ime: keyof ReturnType<typeof useB>["zavihki"];
+  ikona: LucideIcon;
+  samoAdmin?: boolean;
+  pravice?: Pravica[];
+  skrito?: boolean;
+};
 
-// skrito: ob startu brez gumba (PLAN.md), stran in podatki ostanejo
+// skrito: brez gumba (PLAN.md), stran in podatki ostanejo
 const ZAVIHKI: Zavihek[] = [
   { pot: "/", ime: "plan", ikona: CalendarDays },
   { pot: "/recepti", ime: "recepti", ikona: BookOpen },
-  { pot: "/odpisi", ime: "odpisi", ikona: Trash2 },
-  { pot: "/izdaje", ime: "izdaje", ikona: PackageCheck, pravica: "ureja_zalogo", skrito: true },
-  { pot: "/rezultati", ime: "rezultati", ikona: BarChart3, pravica: "vidi_cene", skrito: true },
+  { pot: "/teden/surovine", ime: "narocanje", ikona: ShoppingCart, pravice: ["potrdi_plan", "ureja_zalogo"] },
   { pot: "/admin", ime: "admin", ikona: Settings, samoAdmin: true },
 ];
 
@@ -36,14 +39,19 @@ export function Navigacija({ vloga, pravice }: { vloga: "admin" | "uporabnik" | 
   const B = useB();
   const pot = usePathname();
   const zavihki = ZAVIHKI.filter(
-    (z) => !z.skrito && (!z.samoAdmin || vloga === "admin") && (!z.pravica || (vloga !== null && imaPravico({ vloga, pravice }, z.pravica))),
+    (z) =>
+      !z.skrito &&
+      (!z.samoAdmin || vloga === "admin") &&
+      (!z.pravice || (vloga !== null && z.pravice.some((p) => imaPravico({ vloga, pravice }, p)))),
   );
 
   // Največ 5 mest: če je zavihkov več, so zadnji pod »Več« (na računalniku so vsi v stranskem meniju).
   const vec = zavihki.length > V_VRSTICI + 1 ? zavihki.slice(V_VRSTICI) : [];
 
   const jeAktiven = (href: string) =>
-    href === "/" ? pot === "/" || pot.startsWith("/teden") || pot.startsWith("/plan") : pot.startsWith(href);
+    href === "/"
+      ? pot === "/" || pot.startsWith("/plan") || (pot.startsWith("/teden") && !pot.startsWith("/teden/surovine"))
+      : pot.startsWith(href);
   const vrstica = "relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-center text-base leading-tight lg:py-3";
   const barva = (aktiven: boolean) => (aktiven ? "font-bold text-green-800 lg:bg-green-100" : "text-gray-600");
 

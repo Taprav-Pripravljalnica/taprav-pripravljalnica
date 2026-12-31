@@ -44,6 +44,7 @@ export const sl = {
     odpisi: "Odpisi",
     izdaje: "Izdaja",
     rezultati: "Rezultati",
+    narocanje: "Naročanje",
     admin: "Admin",
     vec: "Več",
   },

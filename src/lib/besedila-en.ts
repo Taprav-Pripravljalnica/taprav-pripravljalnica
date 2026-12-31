@@ -43,6 +43,7 @@ export const en: DelniPrevod = {
     odpisi: "Write-offs",
     izdaje: "Issue",
     rezultati: "Results",
+    narocanje: "Ordering",
     admin: "Admin",
     vec: "More",
   },

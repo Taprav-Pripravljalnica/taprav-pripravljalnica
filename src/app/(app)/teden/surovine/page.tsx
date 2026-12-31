@@ -25,9 +25,6 @@ export default async function SeznamTedna({ searchParams }: PageProps<"/teden/su
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <h1 className="text-2xl font-bold">{B.seznam.naslov}</h1>
         <div className="flex gap-x-4 text-lg print:hidden *:flex *:min-h-14 *:items-center lg:*:min-h-11">
-          {d.smePrejeti && (
-            <Link href="/inventura" className="text-green-900 underline">{B.zaloga.inventura}</Link>
-          )}
           <Link href={`/?od=${pon}`} className="text-green-900 underline">{B.seznam.nazajNaPlan}</Link>
         </div>
       </div>

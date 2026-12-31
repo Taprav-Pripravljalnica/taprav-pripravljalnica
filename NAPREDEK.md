@@ -4,6 +4,8 @@ Tu je samo stanje in odprto delo. Končano je v `NAPREDEK-arhiv.md`.
 
 ## Stanje
 
+- 31. 12. 2026: poenostavitev obstoječe aplikacije po načrtu Pripravljalnica (veja `poenostavitev-meni`): korak 1 (skrij odvečno, poenostavi meni) narejen, čaka Jakov preizkus in OK za `main`.
+
 - Narejeno: vseh 9 korakov gradnje iz `SPEC.md`, Dopolnilo 1, večjezičnost (sl/en), stroški–ceniki–promet–seznam surovin, Dopolnilo 3 (deli A–H, G2, U), razdelitev recepta na dva dni.
 - Stanje 22. 12. 2026: aplikacija je v živo (Vercel + Supabase, od 13. 12. 2026) in je v fazi priprave na start v kuhinji (`PLAN.md`). Pregled celega projekta (22. 12. 2026) je popravljen (devet popravkov, glej arhiv): ena podatkovna plast, varnejša prijava, osveževanje plana, varnostna kopija, testi na GitHubu.
 - Navodila za Dopolnilo 3: Google Drive, mapa »Dopolnilo 3 – prompti za Claude Code«, en dokument na del. Starejši skupni dokument »2026-12-11_pripravljalnica_app-dopolnilo-3« ima zastarele dele D, E, F in H.

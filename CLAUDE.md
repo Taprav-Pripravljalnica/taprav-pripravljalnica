@@ -240,3 +240,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 28. 12. 2026 | Privzeta količina recepta je tista, ki jo nastavi admin na receptu, sicer zadnja narejena. |
 | 28. 12. 2026 | Razdelek »Pripomočki« se na zaslonih izvedbe ne prikazuje več (Priprava, seznam sestavin med delom, zapis začetka dela); podatki na receptu ostanejo. |
 | 28. 12. 2026 | Nov recept: poleg kopiranja obstoječega naj bo tudi možnost praznega recepta. Odločitev iz 20. 12. se s tem spremeni; implementacija še ni narejena. |
+| 31. 12. 2026 | Poenostavitev obstoječe aplikacije po načrtu Pripravljalnica: obstoječa aplikacija ostane (prijava, videz, baza in podatki), skrije pa se vse razen receptov, tedenskega plana, naročanja surovin in Admin → Uporabniki. Skrito = ni gumba, stran in podatki ostanejo. Na `main` šele po Jakovem OK. |

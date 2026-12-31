@@ -1,8 +1,8 @@
 import { vJeziku } from "@/lib/prevod-streznik";
 import Link from "next/link";
-import { AlertTriangle, ChevronLeft, ChevronRight, Eye } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import { besedila } from "@/lib/jezik";
-import { danes, danVTednu, dodajDni, imeDneva, veljavenDatum, zacetekTedna } from "@/lib/datum";
+import { danes, danVTednu, dodajDni, veljavenDatum, zacetekTedna } from "@/lib/datum";
 import { podatki, type PlanNaloga } from "@/lib/podatki";
 import { datumiRecepta } from "@/lib/osnutek";
 import { nalogeZaNadaljevanje } from "@/lib/izvedbe-streznik";
@@ -11,8 +11,8 @@ import { povzetekKolicine } from "@/lib/povzetek-kolicine";
 import { trenutniUporabnik } from "@/lib/seja";
 import { zagotoviFiksne } from "@/lib/plan-streznik";
 import { zLastniki } from "@/lib/vloge-streznik";
-import { opozorilaRoka, posebneNaloge } from "@/lib/zaloga-streznik";
-import { imaPravico, smePopravitiIzplen } from "@/lib/pravice";
+import { posebneNaloge } from "@/lib/zaloga-streznik";
+import { smePopravitiIzplen } from "@/lib/pravice";
 import { HitriGumbi, NalogaKartica, type NalogaPrikaz } from "./naloga-kartica";
 import { Osvezevalec } from "./osvezevalec";
 import { VTeku } from "./v-teku";
@@ -35,12 +35,11 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
   // Podpis stanja PRED branjem podatkov: če se kaj spremeni med branjem, bo osvežitev kvečjemu odvečna, zaslon pa nikoli star.
   const podpis = await p.podpisPlana(veljavenDatum(od) ? od : dan);
   // Neodvisna branja hkrati. Neopravljene naloge iz prejšnjih dni (zadnjih 30) so v tem tednu na vrhu kot »nujno«.
-  const [naloge, zamujeneVse, nastavitve, zaprtja, opozorila, fiksne] = await Promise.all([
+  const [naloge, zamujeneVse, nastavitve, zaprtja, fiksne] = await Promise.all([
     p.planNaloge(pon, ned).then((x) => zLastniki(x)),
     jeTaTeden ? p.planNaloge(dodajDni(dan, -30), dodajDni(dan, -1)).then((x) => zLastniki(x)) : Promise.resolve([]),
     p.nastavitve(),
     p.seznamZaprtij(pon),
-    u ? opozorilaRoka(vJeziku) : Promise.resolve([]),
     p.seznamFiksnih(),
   ]);
   const poPotrebi = new Set(fiksne.filter((f) => f.poPotrebi).map((f) => f.id));
@@ -149,7 +148,6 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
   const naslednji = `/?od=${dodajDni(pon, 7)}`;
   const admin = u?.vloga === "admin";
   const puscica = "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl active:bg-gray-100";
-  const povezava = "flex min-h-14 items-center text-lg text-green-900 underline";
 
   return (
     <section className="mx-auto flex w-full max-w-3xl flex-col gap-4 lg:max-w-none">
@@ -168,52 +166,14 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
           <ChevronRight size={26} />
         </Link>
         {!jeTaTeden && (
-          <Link href="/" className={`${povezava} ml-auto lg:ml-2`}>
+          <Link href="/" className="ml-auto flex min-h-14 items-center text-lg text-green-900 underline lg:ml-2">
             {B.plan.taTedenGumb}
-          </Link>
-        )}
-        {admin && (
-          <Link href="/teden/naslednji" className="ml-auto flex min-h-13 items-center rounded-xl bg-green-800 px-6 text-lg font-bold text-white max-lg:hidden">
-            {B.naslednji.naslov}
           </Link>
         )}
       </div>
 
       <TedenPlan dnevi={dnevi} nujne={nujne.map((n) => vrstica(n))} admin={admin} zapriPretekle={jeTaTeden} prejsnji={prejsnji} naslednji={naslednji}>
         {u && <VTeku u={u} />}
-
-        {admin && (
-          <Link href="/teden/naslednji" className="flex min-h-14 items-center justify-center rounded-xl bg-gray-200 px-4 text-lg font-bold lg:hidden">
-            {B.naslednji.naslov}
-          </Link>
-        )}
-        {/* Admin ima vse pod »Naslednji teden«; kdor ima samo pravico, potrebuje seznam tu. */}
-        {u?.vloga !== "admin" && (imaPravico(u, "potrdi_plan") || imaPravico(u, "ureja_zalogo")) && (
-          <div className="flex flex-wrap justify-center gap-x-6">
-            <Link href={`/teden/surovine?od=${pon}`} className={povezava}>
-              {B.seznam.gumbSeznam}
-            </Link>
-          </div>
-        )}
-
-        {opozorila.length > 0 && (
-          <details className="rounded-3xl bg-red-50 px-4">
-            <summary className="flex min-h-14 cursor-pointer items-center gap-2 text-lg font-bold text-red-800">
-              <AlertTriangle size={24} /> {B.zaloga.opozorila} ({opozorila.length})
-            </summary>
-            <ul className="flex flex-col gap-1 text-lg">
-              {opozorila.map((o) => (
-                <li key={`${o.kljuc}|${o.izdelano}|${o.kolicina}`}>
-                  <b>{o.recept} · {o.embalaza}</b>: {o.kolicina} ×,{" "}
-                  {(o.pretecena ? B.zaloga.pretekla : B.zaloga.potece)(imeDneva(o.izteka!, false, B.locale))}
-                </li>
-              ))}
-            </ul>
-            <Link href="/odpisi" className={povezava}>
-              {B.zaloga.odpisi}
-            </Link>
-          </details>
-        )}
       </TedenPlan>
     </section>
   );
