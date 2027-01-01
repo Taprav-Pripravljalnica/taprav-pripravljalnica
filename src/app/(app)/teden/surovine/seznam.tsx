@@ -6,7 +6,7 @@ import { AlertTriangle, CheckCircle2, Copy, Printer, Share2 } from "lucide-react
 import { useB } from "@/components/jezik";
 import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import type { PodatkiTedna, PosnetekSeznama } from "@/lib/seznam-streznik";
-import { besediloNarocila, izpisKolicine, type VrsticaNarocila } from "@/lib/seznam-surovin";
+import { besediloSeznamaNarocila, izpisKolicine, type VrsticaNarocila } from "@/lib/seznam-surovin";
 import { nastaviZalogoAkcija, potrdiTedenAkcija, shraniPrejemAkcija } from "./akcije";
 
 const gumb = "flex min-h-14 items-center gap-2 rounded-xl px-4 text-lg font-bold disabled:opacity-40";
@@ -30,10 +30,14 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
   const [prejeto, setPrejeto] = useState<Record<string, string>>(() =>
     Object.fromEntries((podatki.prejem?.vrstice ?? []).map((v) => [v.surovinaId!, vPolje(v.naroci, v.enota)])),
   );
+  // kljukica »Imamo«: samo za prikaz seznama za naročilo, nič se ne shrani; kjer zaloga že zadošča, je odkljukana
+  const [imamo, setImamo] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(podatki.vrstice.map((v) => [v.kljuc, v.manjka <= 0])),
+  );
   const [poteka, zacni] = useTransition();
   const naslov = `${B.seznam.naslovNarocila} (${podatki.teden})`;
-  const besedilo = besediloNarocila(podatki.vrstice, naslov, podatki.sestavineBrezKolicine);
-  const zaNarociti = podatki.vrstice.filter((v) => v.naroci > 0);
+  const zaNarociti = podatki.vrstice.filter((v) => !imamo[v.kljuc]);
+  const besedilo = besediloSeznamaNarocila(zaNarociti, naslov, podatki.sestavineBrezKolicine);
 
   const shrani = (surovinaId: string, vnos: string) =>
     zacni(async () => {
@@ -113,6 +117,8 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
       {podatki.vrstice.length === 0 ? (
         <p className="text-lg text-gray-600">{B.seznam.prazno}</p>
       ) : (
+        <>
+        <p className="text-gray-700 print:hidden">{B.seznam.kljukicaNamig}</p>
         <div className="overflow-x-auto">
           <table className="w-full text-lg telefon:block">
             <thead className="bg-gray-100 text-left telefon:hidden">
@@ -135,8 +141,16 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
                     </div>
                   </td>
                   <td data-oznaka={B.seznam.imamo} className={`${celica} telefon:items-center`}>
+                    <span className="inline-flex items-center justify-end gap-2">
+                    <input
+                      type="checkbox"
+                      checked={!!imamo[v.kljuc]}
+                      onChange={(e) => setImamo({ ...imamo, [v.kljuc]: e.target.checked })}
+                      aria-label={`${B.seznam.imamoKljukica}: ${v.ime}`}
+                      className="h-7 w-7 shrink-0 accent-green-800"
+                    />
                     {v.surovinaId ? (
-                      <span className="inline-flex items-center gap-1">
+                      <>
                         <input
                           inputMode="decimal"
                           defaultValue={zalogaVnos(v)}
@@ -145,10 +159,11 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
                           className="h-14 w-24 rounded-lg border border-gray-300 px-2 text-right text-lg lg:h-11"
                         />
                         <span className="text-base text-gray-600">{v.enota === "g" ? "kg" : "kos"}</span>
-                      </span>
+                      </>
                     ) : (
                       <span className="text-sm text-gray-500">{B.seznam.brezPovezave}</span>
                     )}
+                    </span>
                   </td>
                   <td data-oznaka={B.seznam.manjka} className={celica}>{v.manjka > 0 ? izpisKolicine(v.manjka, v.enota) : "–"}</td>
                   <td data-oznaka={B.seznam.naroci} className={`${celica} font-bold`}>
@@ -169,6 +184,32 @@ export function SeznamSurovin({ podatki }: { podatki: PodatkiTedna }) {
             </tbody>
           </table>
         </div>
+
+        <section className="flex flex-col gap-2">
+          <h2 className="text-xl font-bold">
+            {B.seznam.seznamZaNarocilo} ({zaNarociti.length})
+          </h2>
+          {zaNarociti.length === 0 ? (
+            <p className="text-lg text-gray-600">{B.seznam.nicZaNarociti}</p>
+          ) : (
+            <ul className="flex flex-col text-lg">
+              {zaNarociti.map((v) => (
+                <li key={v.kljuc} className="flex items-baseline justify-between gap-3 border-t border-gray-300 py-2">
+                  <span className="font-semibold">{v.ime}</span>
+                  <span className="text-right font-bold tabular-nums">
+                    {izpisKolicine(v.kolicina, v.enota)}
+                    {v.pakiranje && v.pakiranj ? (
+                      <span className="block text-sm font-normal text-gray-600">
+                        {v.pakiranj} × {izpisKolicine(v.pakiranje, v.enota)}
+                      </span>
+                    ) : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        </>
       )}
 
       {podatki.oprema.length > 0 && (

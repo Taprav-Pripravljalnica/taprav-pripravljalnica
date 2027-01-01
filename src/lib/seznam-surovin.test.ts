@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { besediloNarocila, izpisKolicine, kanonicniPlan, narociloSurovin, potrebneSurovine } from "./seznam-surovin";
+import { besediloNarocila, besediloSeznamaNarocila, izpisKolicine, kanonicniPlan, narociloSurovin, potrebneSurovine } from "./seznam-surovin";
 import type { ReceptVsebina } from "./podatki/tipi";
 
 // Recept: 1 šarža = 1000 g; sestavina A 600 g, sestavina B (brez povezave) 400 g; embalaža 100 g z 1 nalepko (kos).
@@ -70,6 +70,14 @@ describe("seznam surovin", () => {
     expect(besediloNarocila(v, "Naročilo")).toBe("Naročilo\n- Smetana: 2 kg (4 × 500 g)");
     expect(izpisKolicine(1500, "g")).toBe("1,5 kg");
     expect(izpisKolicine(250, "g")).toBe("250 g");
+  });
+
+  it("seznam za naročilo pokaže celotno količino Potrebno, tudi ko je del zaloge", () => {
+    const pot = [{ kljuc: "A", surovinaId: "A", ime: "Smetana", enota: "g" as const, kolicina: 1800 }];
+    const v = narociloSurovin(pot, {}, new Map([["A", 500]]));
+    expect(besediloSeznamaNarocila(v, "Naročilo")).toBe("Naročilo\n- Smetana: 1,8 kg (4 × 500 g)");
+    const delna = narociloSurovin(pot, { A: 500 }, new Map([["A", 500]]));
+    expect(besediloSeznamaNarocila(delna, "Naročilo")).toContain("- Smetana: 1,8 kg");
   });
 
   it("odtis plana se spremeni ob drugi količini, datumu ali verziji recepta", () => {

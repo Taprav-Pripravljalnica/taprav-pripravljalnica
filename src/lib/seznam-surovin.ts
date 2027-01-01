@@ -128,6 +128,16 @@ export function izpisKolicine(kolicina: number, enota: "g" | "kos"): string {
   return kolicina >= 1000 ? `${stevilo(kolicina / 1000)} kg` : `${stevilo(kolicina, 0)} g`;
 }
 
+/** Besedilo seznama za naročilo: izbrane surovine s celotno količino »Potrebno« (in pakiranjem). */
+export function besediloSeznamaNarocila(vrstice: readonly VrsticaNarocila[], naslov: string, brezKolicine: readonly string[] = []): string {
+  const deli = vrstice.map((v) => {
+    const pak = v.pakiranje && v.pakiranj ? ` (${v.pakiranj} × ${izpisKolicine(v.pakiranje, v.enota)})` : "";
+    return `- ${v.ime}: ${izpisKolicine(v.kolicina, v.enota)}${pak}`;
+  });
+  const opozorilo = brezKolicine.length ? ["", `Brez količine (nepopolno): ${brezKolicine.join(", ")}`] : [];
+  return [naslov, ...deli, ...opozorilo].join("\n");
+}
+
 /** Besedilo za kopiranje ali deljenje (samo to, kar je treba naročiti). */
 export function besediloNarocila(vrstice: readonly VrsticaNarocila[], naslov: string, brezKolicine: readonly string[] = []): string {
   const potrebne = vrstice.filter((v) => v.naroci > 0);

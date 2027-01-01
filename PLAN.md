@@ -7,7 +7,7 @@ Odločitev Jake: obstoječa aplikacija (mapa `C:\Prep-manager`) ostane, poenosta
 1. [x] Skrij odvečno in poenostavi meni (31. 12. 2026): meni ima samo Plan dela, Recepti, Naročanje in Admin; v Adminu samo Uporabniki; brez povezav na skrite strani na planu in seznamu surovin.
 2. [x] Tedenski plan: samo seznam nalog po dnevih, brez prevzema (1. 1. 2027): na planu ni gumba »Prevzemi«, »Sprosti«, imena osebe ali »Prosto/Tvoja«; navadna naloga se konča neposredno s ✓. Koda prevzema in podatki ostanejo.
 3. [x] Recepti: prikaz po novem načrtu (1. 1. 2027): sestavine v gramih (kosi ostanejo v kosih), pri vsaki sestavini pakiranje surovine (npr. 1,5 × 1 kg) in količina na 1 kos izdelka, postopek kot eno golo besedilo (brez številk, faz, časovnikov, opozoril in videa; urejanje korakov ostane pod svinčnikom).
-4. [ ] Naročanje surovin: odkljukaš, kar imamo; kar ostane, je seznam za naročilo.
+4. [x] Naročanje surovin (1. 1. 2027): pri vsaki surovini je kljukica »Imamo« (samo za prikaz, nič se ne shrani); vnos količine »Imamo« ostane za delno zalogo. Odkljukane surovine (privzeto tiste, ki jih zaloga že pokrije) niso na seznamu za naročilo; kar ostane neodkljukano, je seznam za naročilo s celotno količino »Potrebno« (in pakiranjem). Kopiraj/Deli uporabita ta seznam.
 
 ---
 
