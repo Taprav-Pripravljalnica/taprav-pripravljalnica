@@ -119,11 +119,15 @@ export function stanjeIzDnevnika(zacetek: number, dnevnik: Dogodek[]): StanjeIzv
           k.kkt = d.kljukice ?? null;
         }
         s.status = "delo";
+        // Delo brez korakov: od začetka dela do zaključka (ali preklica) teče en sam interval dela.
+        s.koraki.push({ korakSt: null, faza: "delo", zacetek: d.cas, konec: null, kkt: null });
         break;
       }
       case "zacni_korak": {
         const k = odprt();
-        if (k) k.konec = d.cas;
+        // Stari zapisi: prvi korak se začne hkrati z delom; vmesni interval dela je dolg 0 in odpade.
+        if (k && k.korakSt === null && k.faza === "delo" && k.zacetek === d.cas) s.koraki.pop();
+        else if (k) k.konec = d.cas;
         s.koraki.push({ korakSt: d.korakSt, faza: d.faza, zacetek: d.cas, konec: null, kkt: null });
         s.trenutniKorakSt = d.korakSt;
         s.status = "delo";
@@ -255,16 +259,11 @@ export function casiPoFazah(
 }
 
 /**
- * Izvedba stoji med dvema dnevoma recepta (»Za danes končano« ali čakanje na koraku, ki konča dan):
- * nadaljuje jo lahko kdorkoli. `dnevi` = dan vsakega koraka (`dneviKorakov`).
+ * Izvedba je med delom na premoru (npr. večdnevni recept): v planu dobi ▶ »Nadaljuj« in jo
+ * lahko nadaljuje kdorkoli.
  */
-export function stojiCezNoc(s: StanjeIzvedbe, dnevi: readonly number[]): boolean {
-  const p = s.vPavzi;
-  const zdaj = s.koraki.at(-1)?.korakSt;
-  if (!p || s.status !== "delo" || zdaj == null) return false;
-  if (p.vrsta === "cakanje") return dnevi[zdaj + 1] > dnevi[zdaj];
-  const prej = s.koraki.at(-2)?.korakSt;
-  return prej != null && dnevi[zdaj] > dnevi[prej] && p.zacetek === s.koraki.at(-1)!.zacetek;
+export function cakaNadaljevanje(s: StanjeIzvedbe): boolean {
+  return s.status === "delo" && s.vPavzi !== null;
 }
 
 /** Ali je izvedba zdaj na čakanju (in kdaj poteče timer). */

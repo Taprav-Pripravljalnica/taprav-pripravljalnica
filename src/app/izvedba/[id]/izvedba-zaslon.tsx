@@ -25,6 +25,8 @@ export interface SkupnoIzvedbe {
   odpisi: Odpis[];
   oprema: Oprema[];
   moznostiOdpisa: MoznostiOdpisa;
+  /** Pakiranje surovin (velikost enega pakiranja in enota), po id-ju surovine. */
+  pakiranja?: Record<string, { pakiranje: number; enota: "g" | "kos" }>;
   admin: boolean;
   smeUrejati: boolean;
   sodelavci: { id: string; ime: string }[];
@@ -37,28 +39,22 @@ export function IzvedbaZaslon(props: SkupnoIzvedbe & { dnevnik: Dogodek[]; casSt
   return <Izvedba {...props} />;
 }
 
-function Izvedba({ izvedba, recept: izvirniRecept, dnevnik, odpisi: zacetniOdpisi, oprema, moznostiOdpisa, casStreznika, admin, smeUrejati, sodelavci }: SkupnoIzvedbe & {
+function Izvedba({ izvedba, recept, dnevnik, odpisi: zacetniOdpisi, oprema, moznostiOdpisa, pakiranja, casStreznika, admin, smeUrejati, sodelavci }: SkupnoIzvedbe & {
   dnevnik: Dogodek[];
   casStreznika: number;
 }) {
   const B = useB();
   const iz = useIzvedba(izvedba.id, izvedba.zacetek, dnevnik, casStreznika);
   const [odpisi, setOdpisi] = useState(zacetniOdpisi);
-  // Vpisano na zaključku je tu, da preživi »Prejšnji korak« in vrnitev.
+  // Vpisano na zaključku je tu, da preživi vrnitev.
   const vnosZakljucka = useState<VnosZakljucka>({});
-  // Popravljena besedila korakov (shortcut: veljajo do ponovnega nalaganja, nova verzija je že shranjena)
-  const [popravki, setPopravki] = useState<Record<number, string>>({});
-  const recept = useMemo(
-    () => ({ ...izvirniRecept, koraki: izvirniRecept.koraki.map((k, i) => (i in popravki ? { ...k, besedilo: popravki[i] } : k)) }),
-    [izvirniRecept, popravki],
-  );
   const preracun = useMemo(() => preracunaj(recept, izvedba.narocilo), [recept, izvedba.narocilo]);
   // Koraki, ki pri tej količini veljajo (pogojni koraki so izpuščeni)
   const koraki = useMemo(
     () => recept.koraki.map((k, korakSt) => ({ ...k, korakSt })).filter((k) => pogojVelja(k.pogoj, preracun)),
     [recept, preracun],
   );
-  const skupno = { izvedba, recept, odpisi, oprema, moznostiOdpisa, admin, sodelavci, smeUrejati, popraviBesedilo: (korakSt: number, t: string) => setPopravki((x) => ({ ...x, [korakSt]: t })), preracun, koraki, iz, dodanOdpis: (o: Odpis) => setOdpisi((x) => [...x, o]) };
+  const skupno = { izvedba, recept, odpisi, oprema, moznostiOdpisa, pakiranja, admin, sodelavci, smeUrejati, preracun, koraki, iz, dodanOdpis: (o: Odpis) => setOdpisi((x) => [...x, o]) };
 
   const { status } = iz.stanje;
   const vOzadju = cakanjeVOzadju(iz.stanje, iz.zdaj);
@@ -166,5 +162,4 @@ export type Skupno = SkupnoIzvedbe & {
   koraki: (ReceptVsebina["koraki"][number] & { korakSt: number })[];
   iz: ReturnType<typeof useIzvedba>;
   dodanOdpis: (o: Odpis) => void;
-  popraviBesedilo: (korakSt: number, besedilo: string) => void;
 };
