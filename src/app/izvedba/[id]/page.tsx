@@ -17,10 +17,17 @@ export default async function Izvedba({ params }: PageProps<"/izvedba/[id]">) {
     throw e;
   }
   const { izvedba, recept, dnevnik, odpisi, oprema, casStreznika } = podatki;
+  const baza0 = await baza();
   // Za »Je kdo pomagal?«: samo id in ime (brez ostalih podatkov o osebi).
-  const sodelavci = (await (await baza()).seznamUporabnikov())
+  const sodelavci = (await baza0.seznamUporabnikov())
     .filter((x) => x.aktiven && x.id !== u.id)
     .map((x) => ({ id: x.id, ime: x.ime }));
+  // pakiranje surovin (npr. 1 kg) za prikaz pri sestavinah
+  const pakiranja = Object.fromEntries(
+    (await baza0.seznamSurovin())
+      .filter((s) => s.pakiranje && s.pakiranje > 0)
+      .map((s) => [s.id, { pakiranje: s.pakiranje!, enota: s.enota }]),
+  );
 
   return (
     // data-delo: zaslon med delom, z velikimi merami (globals.css)
@@ -32,6 +39,7 @@ export default async function Izvedba({ params }: PageProps<"/izvedba/[id]">) {
         odpisi={odpisi}
         oprema={oprema}
         moznostiOdpisa={await moznostiOdpisa()}
+        pakiranja={pakiranja}
         casStreznika={casStreznika}
         admin={u.vloga === "admin"}
         smeUrejati={imaPravico(u, "ureja_recepte")}

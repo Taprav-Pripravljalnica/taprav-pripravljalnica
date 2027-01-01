@@ -30,10 +30,10 @@ export function ZaslonPripravi(s: Skupno) {
   const kktPred: Kkt[] = recept.kktPredZacetkom.map((besedilo, kktSt) => ({ korakSt: null, kktSt, besedilo, meja: null }));
 
   function zacniDelo() {
-    const prvi = s.koraki[0];
     // Sledljivost: v izvedbo se zapiše, kaj je bilo prikazano ob začetku dela.
-    const zacni = {
-      vrsta: "zacni_delo" as const,
+    // Delo brez korakov: po »Naprej« se odpre stran recepta; čas dela teče do »Končaj«.
+    iz.dodaj({
+      vrsta: "zacni_delo",
       kljukice: [
         ...preracun.sestavine.map((x) => `${x.ime} ${x.manjka ? B.splosno.niKolicine : `${fmt(x.g)} ${x.enota === "kos" ? B.splosno.kos : "g"}`}`),
         ...kktPred.map((k) => `KKT: ${stanjeKkt(iz, k).zapis}`),
@@ -41,9 +41,7 @@ export function ZaslonPripravi(s: Skupno) {
           ? [`${B.recepti.embalaza}: ${vsaEmbalaza.map((e) => `${fmt(e.kosi)} × ${e.ime}`).join(", ")}`]
           : []),
       ],
-    };
-    if (prvi) iz.dodaj(zacni, { vrsta: "zacni_korak", korakSt: prvi.korakSt, faza: prvi.faza });
-    else iz.dodaj(zacni, { vrsta: "zakljucek" });
+    });
   }
 
   return (

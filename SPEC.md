@@ -426,6 +426,8 @@ Zamenja ločena pogleda »Danes« in »Teden« ter razdelke »Moje / Prosto / De
 
 ## Popravki iz prve uporabe (23. 12. 2026)
 
+- **Delo brez korakov (1. 1. 2027):** med delom ni več korakov, KKT, časovnikov in »Na čakanje«. Delovni zaslon je stran recepta (sestavine z grami in pakiranjem, embalaža, postopek kot eno besedilo); zgoraj štoparica in »Prekliči izvedbo«, spodaj Premor, Odpis in Končaj (brez Sestavine, Prekini in Uredi). Čas dela teče od začetka dela do Končaja; premor ga ustavi. Premor med delom pusti izvedbo odprto, naloga v planu dobi ▶ Nadaljuj in jo lahko nadaljuje kdo drug. Vse starejše omembe korakov med delom, KKT med delom, »Na čakanje«, »Prejšnji korak« in »Uredi korak« ne veljajo več; podatki in urejanje korakov na receptu ostanejo.
+
 - **Nalepke** se v vmesniku ne kažejo več (pregled in urejanje recepta, priprava). Podatek pri embalaži ostane; zgornje omembe nalepk v receptu, pripravi in preračunu za zaslone ne veljajo.
 - **Plan dela** nima več izbirnika »Dodeli …« na nalogi (osnutek plana in nova naloga ostaneta).
 - **Priprava:** »Prekliči izvedbo« je na vrhu zaslona. **Med delom:** »Prejšnji korak« je majhen gumb levo od »Naprej« (na zaključku ostane z napisom).

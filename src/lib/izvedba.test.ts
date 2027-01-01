@@ -80,6 +80,35 @@ describe("izvedba iz dnevnika", () => {
   });
 });
 
+describe("delo brez korakov", () => {
+  it("delo je en sam interval od začetka dela do zaključka; premor ga ustavi", () => {
+    const s = stanjeIzDnevnika(0, [
+      d(5, { vrsta: "zacni_delo" }),
+      d(10, { vrsta: "pavza", tip: "pavza" }),
+      d(15, { vrsta: "nadaljuj" }),
+      d(20, { vrsta: "zakljucek" }),
+    ]);
+    expect(s.status).toBe("zakljucek");
+    const c = casiPoFazah(s, 100 * MIN);
+    expect([c.priprava, c.delo, c.pavze]).toEqual([5 * MIN, 10 * MIN, 5 * MIN]);
+  });
+
+  it("stari zapis s koraki se izračuna enako kot prej (brez praznega intervala dela)", () => {
+    const s = stanjeIzDnevnika(0, [
+      d(5, { vrsta: "zacni_delo" }),
+      d(5, { vrsta: "zacni_korak", korakSt: 0, faza: "delo" }),
+      d(10, { vrsta: "koncaj_korak", korakSt: 0, kkt: [] }),
+      d(10, { vrsta: "zacni_korak", korakSt: 1, faza: "delo" }),
+      d(20, { vrsta: "zakljucek" }),
+    ]);
+    expect(s.koraki.map((k) => [k.korakSt, k.faza, k.zacetek, k.konec])).toEqual([
+      [null, "priprava", 0, 5 * MIN],
+      [0, "delo", 5 * MIN, 10 * MIN],
+      [1, "delo", 10 * MIN, 20 * MIN],
+    ]);
+  });
+});
+
 describe("na čakanju", () => {
   it("čakanje (hlajenje) ni delo, šteje se posebej, timer ve, kdaj poteče", () => {
     const x = stanjeIzDnevnika(0, [

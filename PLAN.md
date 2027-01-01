@@ -13,11 +13,11 @@ Odločitev Jake: obstoječa aplikacija (mapa `C:\Prep-manager`) ostane, poenosta
 
 Odločitev Jake (1. 1. 2027): med delom recepta ni več korakov. Dela se po eni strani recepta, kot je prikazan v pregledu recepta (sestavine z grami in pakiranjem, postopek kot eno besedilo). Med delom so gumbi Premor, Odpis in Končaj (zgoraj še Prekliči izvedbo). Preverjanja (KKT), časovniki in čakanje se med delom ne uporabljajo več. Večdnevni recept: prekineš in naslednji dan začneš znova; čas se šteje le, ko delaš.
 
-1. [ ] **Delovni zaslon po receptu:** ko na pripravi pritisneš »Naprej« (ali nadaljuješ recept), se odpre ista stran kot recept (sestavine, embalaža, postopek kot eno besedilo), zgoraj štoparica in »Prekliči izvedbo«, spodaj Premor, Odpis in Končaj. Brez gumbov »Naprej« po korakih, brez KKT, časovnikov in »Na čakanje«. Priprava in zaslon za izplen ostaneta.
-2. [ ] **En čas dela:** čas teče od začetka dela do »Končaj« (ali »Prekliči«), premor ga ustavi. Ob »Končaj« ostane vprašanje o predolgem času in primerjava s standardnim časom recepta. Meritve po korakih in odstopanja »Ni OK« se med delom ne zbirajo več (koda in podatki ostanejo).
-3. [ ] **Večdnevni recept:** »Premor« pusti izvedbo odprto; naloga v planu dobi ▶ »Nadaljuj« in nadaljuje isto izvedbo (lahko jo nadaljuje kdo drug). Čas med dnem in naslednjim dnem se ne šteje. Oznaka »po tem koraku se nadaljuje naslednji dan« se ne uporablja več (podatki ostanejo).
-4. [ ] **Stare odprte izvedbe s koraki:** ob nadaljevanju tečejo po novem zaslonu; prejšnji koraki se ne prikazujejo več. Dokončane izvedbe in njihovi podatki se ne spremenijo.
-5. [ ] **Preverjanje:** testi, pregled kode in gradnja; ogled na telefonu, tablici in računalniku v slovenščini in angleščini; preizkus: začni recept, premor, nadaljuj, odpis, končaj, prekini, večdnevni recept.
+1. [x] **Delovni zaslon po receptu** (1. 1. 2027): ko na pripravi pritisneš »Naprej« (ali nadaljuješ recept), se odpre ista stran kot recept (sestavine, embalaža, postopek kot eno besedilo), zgoraj štoparica in »Prekliči izvedbo«, spodaj Premor, Odpis in Končaj. Brez gumbov »Naprej« po korakih, brez KKT, časovnikov in »Na čakanje«. Priprava in zaslon za izplen ostaneta.
+2. [x] **En čas dela** (1. 1. 2027): čas teče od začetka dela do »Končaj« (ali »Prekliči«), premor ga ustavi. Ob »Končaj« ostane vprašanje o predolgem času in primerjava s standardnim časom recepta. Meritve po korakih in odstopanja »Ni OK« se med delom ne zbirajo več (koda in podatki ostanejo).
+3. [x] **Večdnevni recept** (1. 1. 2027): »Premor« pusti izvedbo odprto; naloga v planu dobi ▶ »Nadaljuj« in nadaljuje isto izvedbo (lahko jo nadaljuje kdo drug). Čas med dnem in naslednjim dnem se ne šteje. Oznaka »po tem koraku se nadaljuje naslednji dan« se ne uporablja več (podatki in urejevalnik korakov ostanejo).
+4. [x] **Stare odprte izvedbe s koraki** (1. 1. 2027): ob nadaljevanju tečejo po novem zaslonu; prejšnji koraki se ne prikazujejo več. Dokončane izvedbe in njihovi podatki se ne spremenijo.
+5. [ ] **Preverjanje:** testi, lint, tsc in gradnja (webpack) uspeli; pregled v brskalniku (375, 768, 1280 px, sl in en) in preizkus na telefonu še nista bila narejena.
 
 ---
 

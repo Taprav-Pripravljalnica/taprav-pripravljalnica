@@ -11,7 +11,6 @@ import { izplenIzVnosa, type IzplenVnos } from "@/lib/izplen";
 import type { Pomocnik } from "@/lib/izvedba";
 import type { Skupno } from "./izvedba-zaslon";
 import { GlavniGumb, Glava, SpodnjaVrstica } from "./deli";
-import { Nazaj } from "./zaslon-delo";
 
 // Zaslon 4: zaključek. Izplen, odpis, komentar in čas proti standardu.
 export interface VnosZakljucka {
@@ -196,11 +195,6 @@ export function ZaslonZakljucek(s: Skupno & { vnos: [VnosZakljucka, Dispatch<Set
             </p>
           )}
         </section>
-        )}
-        {s.koraki.length > 0 && (
-          <div className="flex">
-            <Nazaj s={s} korak={s.koraki[s.koraki.length - 1]} />
-          </div>
         )}
       </main>
 

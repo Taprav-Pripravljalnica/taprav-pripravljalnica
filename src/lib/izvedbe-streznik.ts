@@ -4,15 +4,14 @@ import { danes, polnocLjubljana } from "@/lib/datum";
 import { podatki, vTransakciji } from "@/lib/podatki";
 import type { IzvedbaPodatki, Uporabnik, VrstaOdpisa } from "@/lib/podatki/tipi";
 import {
+  cakaNadaljevanje,
   casDogodkaNaStrezniku,
   naCakanju,
   stanjeIzDnevnika,
-  stojiCezNoc,
   vDogodek,
   type Dogodek,
   type DogodekVsebina,
 } from "@/lib/izvedba";
-import { dneviKorakov } from "@/lib/osnutek";
 import { zabeleziPrivzetega } from "@/lib/vloge-streznik";
 import { preracunaj, razlogCakanja, type Narocilo } from "@/lib/preracun";
 import { SL as B } from "@/lib/besedila";
@@ -279,16 +278,15 @@ export async function narejenoBrezAplikacije(u: Uporabnik, planNalogaId: string,
   return id;
 }
 
-/** Odprta izvedba naloge, ki stoji med dvema dnevoma recepta (sicer null). */
+/** Odprta izvedba naloge, ki je med delom na premoru in čaka na nadaljevanje (sicer null). */
 async function izvedbaCezNoc(p: Awaited<ReturnType<typeof podatki>>, planNalogaId: string) {
   const i = await p.odprtaIzvedbaNaloge(planNalogaId);
-  const recept = i && (await p.receptVerzija(i.receptId, i.receptVerzija));
-  if (!i || !recept) return null;
+  if (!i) return null;
   const stanje = stanjeIzDnevnika(i.zacetek, (await p.dogodkiIzvedbe(i.id)).map(vDogodek));
-  return stojiCezNoc(stanje, dneviKorakov(recept.koraki)) ? i : null;
+  return cakaNadaljevanje(stanje) ? i : null;
 }
 
-/** Naloge večdnevnih receptov, ki čakajo na nadaljevanje: v planu dobijo ▶ za vse prijavljene. */
+/** Naloge, ki čakajo na nadaljevanje (premor med delom, npr. večdnevni recept): v planu dobijo ▶ za vse prijavljene. */
 export async function nalogeZaNadaljevanje(planNalogaIds: readonly string[]): Promise<Set<string>> {
   const p = await podatki();
   const cakajo = await Promise.all(planNalogaIds.map(async (id) => ((await izvedbaCezNoc(p, id)) ? [id] : [])));

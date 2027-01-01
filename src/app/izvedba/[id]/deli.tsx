@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Coffee, List, ListTodo, Pencil, Trash2, X } from "lucide-react";
-import { useB, useJezik } from "@/components/jezik";
-import { besediloKorakaAkcija } from "@/app/(app)/recepti/akcije";
+import { Coffee, Trash2, X } from "lucide-react";
+import { useB } from "@/components/jezik";
 import { casiPoFazah, formatCas } from "@/lib/izvedba";
 import { fmt } from "@/lib/preracun";
 import { odziv } from "@/lib/alarm";
@@ -73,56 +71,14 @@ export function Glava({ s, faza, napredek }: { s: Skupno; faza?: string; naprede
 const GUMB_VRSTICE =
   "flex min-h-16 flex-auto flex-col items-center justify-center gap-0.5 rounded-2xl bg-gray-200 text-base active:bg-gray-300 sm:min-w-24 sm:flex-none sm:px-3";
 
-/** »Uredi« popravi besedilo trenutnega koraka. Samo v slovenščini: prikazano besedilo je sicer prevod, shranilo bi se čez izvirnik. */
-export function UrediGumb({ s }: { s: Skupno }) {
-  const B = useB();
-  const jezik = useJezik();
-  const [odprto, setOdprto] = useState(false);
-  const korak = s.smeUrejati && jezik === "sl" ? s.koraki.find((k) => k.korakSt === s.iz.stanje.trenutniKorakSt) : undefined;
-  if (!korak) return null;
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => {
-          s.iz.dodaj({ vrsta: "pavza", tip: "pavza" }); // med urejanjem se čas ne šteje
-          setOdprto(true);
-        }}
-        className="flex min-h-14 items-center gap-2 rounded-xl bg-gray-200 px-4 text-lg font-semibold active:bg-gray-300"
-      >
-        <Pencil size={22} /> {B.izvedba.uredi}
-      </button>
-      {odprto && (
-        <UrediKorak
-          s={s}
-          korak={korak}
-          zapri={() => {
-            setOdprto(false);
-            s.iz.dodaj({ vrsta: "nadaljuj" });
-          }}
-        />
-      )}
-    </>
-  );
-}
-
-/** Odpis + glavni gumb (na telefonu v svoji vrstici); med delom še Sestavine in Premor. »Na čakanje« je samo v koraku. */
+/** Odpis + glavni gumb (na telefonu v svoji vrstici); med delom še Premor. */
 export function SpodnjaVrstica({ s, vDelu = false, children }: { s: Skupno; vDelu?: boolean; children: React.ReactNode }) {
   const B = useB();
-  const router = useRouter();
-  const [dialog, setDialog] = useState<"sestavine" | "odpis" | null>(null);
+  const [odpis, setOdpis] = useState(false);
   return (
     <>
       <footer className="flex flex-wrap gap-2 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {vDelu && (
-          <>
-            <button
-              type="button"
-              onClick={() => setDialog("sestavine")}
-              className={GUMB_VRSTICE}
-            >
-              <List size={26} /> {B.recepti.sestavine}
-            </button>
           <button
             type="button"
             onClick={() => s.iz.dodaj({ vrsta: "pavza", tip: "pavza" })}
@@ -130,33 +86,17 @@ export function SpodnjaVrstica({ s, vDelu = false, children }: { s: Skupno; vDel
           >
             <Coffee size={26} /> {B.izvedba.pavza}
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              s.iz.dodaj({ vrsta: "pavza", tip: "pavza" }); // čas se ustavi, naloga ostane v teku
-              router.push("/");
-            }}
-            className={GUMB_VRSTICE}
-          >
-            <ListTodo size={26} /> {B.izvedba.prekini}
-          </button>
-          </>
         )}
         <button
           type="button"
-          onClick={() => setDialog("odpis")}
+          onClick={() => setOdpis(true)}
           className={GUMB_VRSTICE}
         >
           <Trash2 size={26} /> {B.izvedba.odpis}
         </button>
         {children}
       </footer>
-      {dialog === "sestavine" && (
-        <Dialog naslov={B.recepti.sestavine} zapri={() => setDialog(null)}>
-          <SeznamSestavin preracun={s.preracun} brezNaslova />
-        </Dialog>
-      )}
-      {dialog === "odpis" && <OdpisDialog s={s} zapri={() => setDialog(null)} />}
+      {odpis && <OdpisDialog s={s} zapri={() => setOdpis(false)} />}
     </>
   );
 }
@@ -221,53 +161,3 @@ export function Dialog({ naslov, zapri, gumb, children }: { naslov: string; zapr
   );
 }
 
-/** Popravek besedila trenutnega koraka med delom; premor teče, dokler je okno odprto. */
-function UrediKorak({ s, korak, zapri }: { s: Skupno; korak: Skupno["koraki"][number]; zapri: () => void }) {
-  const B = useB();
-  const [besedilo, setBesedilo] = useState(korak.besedilo);
-  const [napaka, setNapaka] = useState("");
-  const [shranjujem, setShranjujem] = useState(false);
-  async function shrani() {
-    setShranjujem(true);
-    setNapaka("");
-    const r = await besediloKorakaAkcija(s.izvedba.receptId, korak.korakSt, korak.besedilo, besedilo).catch(() => null);
-    setShranjujem(false);
-    if (!r) return setNapaka(B.izvedba.urediNapaka);
-    if (!r.ok) return setNapaka(r.napake.join(" "));
-    s.popraviBesedilo(korak.korakSt, besedilo.trim());
-    zapri();
-  }
-  return (
-    <Dialog
-      naslov={B.izvedba.urediKorak}
-      zapri={zapri}
-      gumb={
-        <button
-          type="button"
-          disabled={shranjujem}
-          onClick={shrani}
-          className="min-h-14 rounded-xl bg-green-800 px-6 text-xl font-bold text-white active:bg-green-900 disabled:opacity-40"
-        >
-          {B.izvedba.shraniKorak}
-        </button>
-      }
-    >
-      <p className="text-gray-600">{B.izvedba.urediPojasnilo}</p>
-      <textarea
-        value={besedilo}
-        onChange={(e) => setBesedilo(e.target.value)}
-        rows={6}
-        className="w-full rounded-xl border border-gray-300 p-3 text-xl"
-      />
-      {napaka && <p role="alert" className="font-semibold text-red-700">{napaka}</p>}
-      {s.admin && (
-        <p className="text-gray-600">
-          {B.izvedba.urediSestavine}{" "}
-          <a href={`/recepti/${s.izvedba.receptId}`} target="_blank" className="inline-flex min-h-10 items-center font-semibold text-green-900 underline">
-            {B.izvedba.odpriRecept}
-          </a>
-        </p>
-      )}
-    </Dialog>
-  );
-}
