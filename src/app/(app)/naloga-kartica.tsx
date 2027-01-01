@@ -15,10 +15,8 @@ import type { PosebnaNaloga } from "@/lib/zaloga-streznik";
 import {
   izdanoAkcija,
   koncajNalogo,
-  prevzemiNalogo,
   odstraniNalogo,
   razveljaviNalogo,
-  sprostiNalogo,
   type RezultatPlana,
 } from "./plan-akcije";
 
@@ -88,17 +86,6 @@ export function NalogaKartica({
 
       {jaz && n.status !== "koncano" && (
         <div className="flex flex-wrap gap-2">
-          {(moja || admin) && n.status === "prevzeto" && !n.samodejni && (
-            <button
-              type="button"
-              disabled={poteka}
-              onClick={() => izvedi(() => sprostiNalogo(n.id))}
-              className={`${gumb} bg-gray-200 disabled:opacity-40`}
-            >
-              <Undo2 size={22} /> {B.plan.sprosti}
-            </button>
-          )}
-
           {admin && n.receptId && (n.status === "odprto" || n.status === "prevzeto") && (
             <Link href={`/plan/${n.id}`} className={`${gumb} bg-gray-200`}>
               <Pencil size={22} /> {B.plan.kolicina}
@@ -153,10 +140,9 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
   const svoja = n.prevzelId === jaz.id || jaz.vloga === "admin";
   const odprta = n.status === "odprto";
 
-  // ▶: recept se začne, obhod se odpre, navadna naloga se prevzame
+  // ▶: recept se začne, obhod se odpre; navadne naloge nimajo ▶ (brez prevzema)
   const recept = n.receptId && (odprta || (n.prevzelId === jaz.id && n.status === "prevzeto")) ? `/izvedba/nova/${n.receptId}?naloga=${n.id}` : null;
   const obhod = n.posebna?.smeObhod ? `/obhod/${n.id}` : null;
-  const prevzem = !n.receptId && !n.vrsta && (odprta || (!!n.samodejni && n.prevzelId !== jaz.id));
   const play = recept ?? obhod;
 
   // ✓: recept = »Narejeno« brez aplikacije, izdaja = izdan preostanek, ostalo = »Končano«
@@ -190,13 +176,13 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
     });
   };
 
-  const imePlay = n.nadaljuj ? B.plan.nadaljujRecept : recept ? B.plan.zacniRecept : obhod ? B.zaloga.zacni : B.plan.prevzemi;
+  const imePlay = n.nadaljuj ? B.plan.nadaljujRecept : recept ? B.plan.zacniRecept : B.zaloga.zacni;
   const imeKljukice = n.posebna?.smeIzdati ? B.zaloga.izdano : n.receptId ? B.plan.narejeno : B.plan.koncano;
 
   return (
     <>
       <div className="flex shrink-0 gap-2">
-        {(play || prevzem || n.nadaljuj) && (
+        {(play || n.nadaljuj) && (
           <button type="button" aria-label={imePlay} title={imePlay} disabled={poteka} onClick={() => setVprasanje("play")} className={znak}>
             <Play size={24} fill="currentColor" />
           </button>
@@ -218,14 +204,14 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
             <Check size={26} strokeWidth={2.75} />
           </button>
         ) : (
-          (play || prevzem || n.nadaljuj) && <span className="w-14 shrink-0 lg:w-11" />
+          (play || n.nadaljuj) && <span className="w-14 shrink-0 lg:w-11" />
         )}
       </div>
 
       {vprasanje && (
         <Dialog naslov={n.vrsta === "obhod" ? B.zaloga.obhod : (n.receptIme ?? n.besedilo ?? "")} zapri={() => setVprasanje(null)}>
           <p className="text-xl font-semibold">
-            {vprasanje === "kljukica" ? kljukica?.vprasanje : n.nadaljuj ? B.plan.nadaljujVprasanje : recept ? B.plan.zacniVprasanje : obhod ? `${B.zaloga.zacni}?` : B.plan.prevzemiVprasanje}
+            {vprasanje === "kljukica" ? kljukica?.vprasanje : n.nadaljuj ? B.plan.nadaljujVprasanje : recept ? B.plan.zacniVprasanje : `${B.zaloga.zacni}?`}
           </p>
           <div className="flex gap-2" onClickCapture={odziv}>
           {vprasanje === "play" && (n.nadaljuj || (recept && n.receptId && n.narocilo)) ? (
@@ -255,7 +241,7 @@ export function HitriGumbi({ naloga: n, jaz }: { naloga: NalogaPrikaz; jaz: { id
             <button
               type="button"
               disabled={poteka}
-              onClick={() => izvedi(vprasanje === "play" ? () => prevzemiNalogo(n.id) : kljukica!.izvedi)}
+              onClick={() => izvedi(kljukica!.izvedi)}
               className={`${gumb} flex-1 bg-green-800 text-white disabled:opacity-40`}
             >
               {B.plan.da}

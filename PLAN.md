@@ -5,7 +5,7 @@
 Odločitev Jake: obstoječa aplikacija (mapa `C:\Prep-manager`) ostane, poenostavi se po načrtu Pripravljalnica. Prijava, videz in baza ostanejo. Podatki se ne brišejo. Skrito = ni gumba, stran in podatki ostanejo.
 
 1. [x] Skrij odvečno in poenostavi meni (31. 12. 2026): meni ima samo Plan dela, Recepti, Naročanje in Admin; v Adminu samo Uporabniki; brez povezav na skrite strani na planu in seznamu surovin.
-2. [ ] Tedenski plan: samo seznam nalog po dnevih, brez prevzema.
+2. [x] Tedenski plan: samo seznam nalog po dnevih, brez prevzema (1. 1. 2027): na planu ni gumba »Prevzemi«, »Sprosti«, imena osebe ali »Prosto/Tvoja«; navadna naloga se konča neposredno s ✓. Koda prevzema in podatki ostanejo.
 3. [ ] Recepti: prikaz po novem načrtu (sestavine v gramih, pakiranje surovine, količina na enoto, postopek kot eno besedilo).
 4. [ ] Naročanje surovin: odkljukaš, kar imamo; kar ostane, je seznam za naročilo.
 

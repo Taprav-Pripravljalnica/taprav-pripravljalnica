@@ -108,7 +108,8 @@ export default async function PlanDela({ searchParams }: PageProps<"/">) {
       poPotrebi: !!n.fiksnaNalogaId && poPotrebi.has(n.fiksnaNalogaId),
       kolicina: prikaz.kolicina,
       status: n.samoOgled ? "odprto" : n.status,
-      oseba: n.status === "koncano" ? prikaz.koncalIme : (u && n.prevzelId === u.id ? B.plan.tvoja : (prikaz.prevzelIme ?? prikaz.zaVlogo ?? null)),
+      // brez prevzema: imena tistega, ki je nalogo prevzel, ne kažemo; pri končani ostane, kdo jo je končal
+      oseba: n.status === "koncano" ? prikaz.koncalIme : null,
       moja: !!u && n.status !== "koncano" && (n.prevzelId === u.id || !!prikaz.kandidati?.includes(u.id)),
       poznejsiDan: !!n.danRecepta,
       gumbi: u && !n.samoOgled && <HitriGumbi naloga={prikaz} jaz={{ id: u.id, vloga: u.vloga }} />,

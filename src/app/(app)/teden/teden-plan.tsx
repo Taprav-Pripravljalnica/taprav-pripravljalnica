@@ -65,7 +65,8 @@ function Vrstica({ n, rocaj }: { n: NalogaVTednu; rocaj?: React.ReactNode }) {
   const B = useB();
   const koncano = n.status === "koncano";
   const [odprta, setOdprta] = useState(false);
-  const stanje = n.status === "odprto" ? (n.oseba ?? B.plan.prosto) : n.status === "prevzeto" ? n.oseba : `${B.plan.status[n.status]}${n.oseba ? `, ${n.oseba}` : ""}`;
+  // brez prevzema: odprta in prevzeta naloga sta prikazani enako (brez imena osebe)
+  const stanje = n.status === "odprto" || n.status === "prevzeto" ? null : `${B.plan.status[n.status]}${n.oseba ? `, ${n.oseba}` : ""}`;
   const opis = [n.kolicina, n.poPotrebi && B.fiksne.poPotrebi, stanje].filter((x): x is string => !!x);
   const ime = `text-xl leading-tight break-words lg:text-lg lg:leading-tight ${n.moja ? "font-bold" : ""}`;
   return (
