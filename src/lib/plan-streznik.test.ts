@@ -143,11 +143,11 @@ describe("plan dela – pravila", () => {
     expect(await p.planNalogaPoId(id)).toMatchObject({ status: "koncano", koncalIme: "Ana" });
   });
 
-  it("preklicana izvedba vrne nalogo med prevzete", async () => {
+  it("preklicana izvedba vrne nalogo nazaj v plan kot odprto", async () => {
     const id = await nova({ receptId });
     const izvedbaId = await izv.zacniIzvedbo(marko, receptId, { nacin: "sarze", sarze: 1, kosi: {} }, id);
     await izv.zapisiDogodke(marko, izvedbaId, [{ id: randomUUID(), zapSt: 1, cas: Date.now(), vrsta: "preklici" }]);
-    expect(await (await podatki()).planNalogaPoId(id)).toMatchObject({ status: "prevzeto", prevzelIme: "Marko" });
+    expect(await (await podatki()).planNalogaPoId(id)).toMatchObject({ status: "odprto", prevzelId: null });
   });
 });
 

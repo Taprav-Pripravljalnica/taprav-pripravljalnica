@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Hourglass, Moon, PlayCircle, Timer } from "lucide-react";
+import { ChevronLeft, ChevronRight, Hourglass, Moon, PlayCircle, Timer, X } from "lucide-react";
 import { useB } from "@/components/jezik";
 import { cakanjeVOzadju, formatCas } from "@/lib/izvedba";
 import { besediloKoraka, embalazaKoraka, fmt, korakZaDelo, vrsticeKoraka } from "@/lib/preracun";
@@ -11,7 +11,7 @@ import { dneviKorakov } from "@/lib/osnutek";
 import { lahkoZacne } from "@/lib/meritve";
 import { alarm } from "@/lib/alarm";
 import type { Skupno } from "./izvedba-zaslon";
-import { GlavniGumb, Glava, SpodnjaVrstica, UrediGumb } from "./deli";
+import { Dialog, GlavniGumb, Glava, SpodnjaVrstica, UrediGumb } from "./deli";
 import { KktVrstica, stanjeKkt, type Kkt } from "./kkt";
 import { useBudenZaslon } from "./use-izvedba";
 
@@ -21,6 +21,7 @@ export function ZaslonDelo(s: Skupno) {
   const router = useRouter();
   useBudenZaslon(true);
   const { iz, koraki, recept, preracun } = s;
+  const [preklic, setPreklic] = useState(false);
   const i = Math.max(0, koraki.findIndex((k) => k.korakSt === iz.stanje.trenutniKorakSt));
   const k = koraki[i];
   const naslednji = koraki[i + 1];
@@ -93,6 +94,14 @@ export function ZaslonDelo(s: Skupno) {
       <Glava s={s} napredek={{ i, n: koraki.length }} />
 
       <main ref={vsebina} className={`flex flex-1 flex-col overflow-y-auto pr-7 pl-5 md:gap-5 md:px-10 md:py-6 ${dolgSeznam ? "gap-3 py-2" : "gap-5 py-4"}`}>
+        {/* na vrhu, da ga opazi, kdor je med delom ugotovil, da dela ne rabi */}
+        <button
+          type="button"
+          onClick={() => setPreklic(true)}
+          className="flex min-h-14 shrink-0 items-center gap-2 self-start rounded-xl border border-gray-300 px-4 text-lg font-semibold text-red-800 active:bg-red-50"
+        >
+          <X size={22} /> {B.izvedba.preklici}
+        </button>
         <div className={`flex flex-col md:gap-5 ${dolgSeznam ? "gap-3" : "gap-5"} ${imaSeznam ? "lg:grid lg:grid-cols-[1fr_1.3fr] lg:items-start lg:gap-16" : ""}`}>
           <section className="flex flex-col gap-4">
             <div className={`flex flex-col md:gap-3 ${dolgSeznam ? "gap-1" : "gap-3"}`}>
@@ -200,6 +209,28 @@ export function ZaslonDelo(s: Skupno) {
           </GlavniGumb>
         </div>
       </SpodnjaVrstica>
+
+      {preklic && (
+        <Dialog naslov={B.izvedba.preklici} zapri={() => setPreklic(false)}>
+          <p className="text-xl">{B.izvedba.preklicVprasanje}</p>
+          <div className="flex flex-row-reverse gap-2">
+            <button
+              type="button"
+              onClick={() => iz.dodaj({ vrsta: "preklici" })}
+              className="min-h-14 flex-1 rounded-xl bg-red-700 px-8 text-xl font-bold text-white md:flex-none"
+            >
+              {B.izvedba.da}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreklic(false)}
+              className="min-h-14 flex-1 rounded-xl bg-gray-200 px-8 text-xl font-bold md:flex-none"
+            >
+              {B.izvedba.ne}
+            </button>
+          </div>
+        </Dialog>
+      )}
     </div>
   );
 }
