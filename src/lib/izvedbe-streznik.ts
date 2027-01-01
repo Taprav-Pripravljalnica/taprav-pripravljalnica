@@ -443,7 +443,8 @@ export async function zapisiDogodke(u: Uporabnik, izvedbaId: string, prejeti: un
       const n = await p.planNalogaPoId(izvedba.planNalogaId);
       if (n && (n.status === "v_delu" || n.status === "na_cakanju")) {
         if (s.status === "koncano") await p.posodobiNalogo(n.id, { status: "koncano", koncalId: u.id });
-        else if (s.status === "preklicano") await p.posodobiNalogo(n.id, { status: "prevzeto" });
+        // prekinjena naloga gre nazaj v plan kot odprta (brez prevzema), da jo lahko vzame kdorkoli
+        else if (s.status === "preklicano") await p.posodobiNalogo(n.id, { status: "odprto", prevzelId: null });
         else {
           const nov = cakanje ? "na_cakanju" : "v_delu";
           if (n.status !== nov) await p.posodobiNalogo(n.id, { status: nov });

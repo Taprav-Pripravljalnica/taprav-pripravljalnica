@@ -246,3 +246,5 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 1. 1. 2027 | Naročanje surovin: kljukica »Imamo« ob surovini (samo za prikaz seznama, nič se ne shrani), vnos količine »Imamo« ostane za delno zalogo. Kar ostane neodkljukano, je seznam za naročilo s celotno količino »Potrebno«. |
 | 1. 1. 2027 | Ukaz `/pripravljalnica` (skill v `.claude/skills/pripravljalnica/`): ob zagonu prebere načrt in stanje, pregleda odprte težave v Supabase, naredi naslednji korak in ga po uspešnih preizkusih objavi na `main` brez dodatnega OK, da Jaka sproti preizkusi v živo. Spremembe baze in podatkov še vedno samo z OK. |
 | 1. 1. 2027 | Odzive uporabnikov (težave in zrušitve) `/pripravljalnica` bere iz projekta `pripravljalnica-kopija` (testna kopija), ne iz žive baze. |
+| 1. 1. 2027 | `/pripravljalnica` odprte težave rešuje po eno in vsako popravljeno v bazi kopije označi kot rešeno. |
+| 1. 1. 2027 | Prekinitev sredi dela: gumb »Prekliči izvedbo« je tudi na vrhu delovnega zaslona recepta (z vprašanjem »Res prekličeš to izvedbo?«). Naloga gre nazaj v plan kot odprta, čas se ne šteje. |
