@@ -157,6 +157,7 @@ export const en: DelniPrevod = {
     timer: (m: number) => `Timer ${m} min`,
     video: "Video / picture of the procedure",
     kupec: "Customer",
+    naKos: "per piece",
   },
 
   obvestila: {

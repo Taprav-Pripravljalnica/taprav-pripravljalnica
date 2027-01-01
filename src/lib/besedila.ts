@@ -167,6 +167,7 @@ export const sl = {
     timer: (m: number) => `Timer ${m} min`,
     video: "Video / slika postopka",
     kupec: "Kupec",
+    naKos: "na kos",
   },
 
   obvestila: {

@@ -1,16 +1,16 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { CheckCircle2, Clock, Moon, Pencil, Play, PlayCircle, X } from "lucide-react";
+import { CheckCircle2, Clock, Pencil, Play, X } from "lucide-react";
 import { useB } from "@/components/jezik";
 import type { Recept } from "@/lib/podatki/tipi";
-import { opisMeje } from "@/lib/kkt";
-import { brezDvojnikov, aktivniKoraki, besediloKoraka, fmt, preracunaj, privzetoNarocilo, type Narocilo } from "@/lib/preracun";
+import { brezDvojnikov, aktivniKoraki, besediloKoraka, fmt, preracunaj, privzetoNarocilo, type Narocilo, type Preracun } from "@/lib/preracun";
 import type { NarociloKolicine } from "@/lib/podatki/tipi";
 import { SpodnjaVrstica } from "@/components/spodnja-vrstica";
 import { IzbiraKolicine } from "@/components/izbira-kolicine";
 import { zacniPripravo } from "@/app/izvedba/akcije";
 import { useRouter } from "next/navigation";
+import { izpisKolicine } from "@/lib/seznam-surovin";
 import { aktivnostReceptaAkcija, privzetaKolicinaAkcija } from "../akcije";
 import { Urejevalnik, type PodatkiUrejanja, type Sklop } from "../urejevalnik";
 
@@ -21,11 +21,14 @@ export function PregledRecepta({
   imaPrivzeto,
   urejanje,
   zaloga,
+  pakiranja,
   children,
 }: {
   recept: Recept;
   zacetna: NarociloKolicine | null;
   imaPrivzeto: boolean;
+  /** Pakiranje surovin (velikost enega pakiranja in enota), po id-ju surovine. */
+  pakiranja?: Record<string, { pakiranje: number; enota: "g" | "kos" }>;
   urejanje: (PodatkiUrejanja & { recept: Recept }) | null;
   /** Kartice ciljne zaloge (samo admin). */
   zaloga?: React.ReactNode;
@@ -60,6 +63,29 @@ export function PregledRecepta({
     });
   const p = useMemo(() => preracunaj(r, narocilo), [r, narocilo]);
   const koraki = aktivniKoraki(r, p);
+  // postopek kot eno besedilo: vsi koraki, ki pri tej kolicini veljajo, skupaj
+  const postopek = koraki
+    .filter((k) => k.velja)
+    .map((k) =>
+      besediloKoraka(k.besedilo, r, p)
+        .map((d) => d.vsebina)
+        .join(""),
+    )
+    .join(" ");
+  // stevilo kosov izdelka (brez nalepk) za izracun kolicine na kos
+  const kosiIzdelka = p.embalaza.filter((e) => !e.nalepka).reduce((s, e) => s + e.kosi, 0);
+  const podatkiSestavine = (s: Preracun["sestavine"][number], i: number) => {
+    if (s.manjka || s.g <= 0) return null;
+    const deli: string[] = [];
+    if (kosiIzdelka > 0) {
+      const naKos = s.g / kosiIzdelka;
+      deli.push(`${B.recepti.naKos}: ${fmt(naKos, naKos < 10 ? 2 : naKos < 100 ? 1 : 0)} ${s.enota === "kos" ? B.splosno.kos : "g"}`);
+    }
+    const surId = r.sestavine[i]?.surovinaId;
+    const pak = surId ? pakiranja?.[surId] : undefined;
+    if (pak && pak.pakiranje > 0) deli.push(`${fmt(s.g / pak.pakiranje, 1)} × ${izpisKolicine(pak.pakiranje, pak.enota)}`);
+    return deli.length ? deli.join(" · ") : null;
+  };
   const stdSkupaj = r.stdCasPripravaMin + r.stdCasDeloMin + r.stdCasPospravljanjeMin;
 
   // Telefon in tablica: vedno viden na dnu zaslona; računalnik: ob naslovu.
@@ -173,7 +199,10 @@ export function PregledRecepta({
               )}
               <Vrstica onClick={urediVrstico("sestavine", i, s.ime)}>
                 <span className="flex min-h-11 items-center justify-between gap-4">
-                  <span className="min-w-0 break-words">{s.ime}</span>
+                  <span className="min-w-0">
+                    <span className="block break-words">{s.ime}</span>
+                    {podatkiSestavine(s, i) && <span className="block text-base text-gray-600">{podatkiSestavine(s, i)}</span>}
+                  </span>
                   <b className="shrink-0 text-2xl leading-none whitespace-nowrap tabular-nums">
                     {(r.sestavine[i]?.kolicinaG ?? 0) > 0 ? fmt(s.g) : <span className="mr-1 rounded bg-amber-100 px-2 py-0.5 text-base font-semibold text-amber-900">{B.splosno.nepopolno}</span>}
                     <span className="inline-block w-6 text-right text-lg font-normal">{s.enota === "kos" ? B.splosno.kos : "g"}</span>
@@ -226,49 +255,7 @@ export function PregledRecepta({
 
       </div>
       <Razdelek naslov={naslovi.koraki} naUredi={uredi("koraki")}>
-        <ol className="flex flex-col gap-4">
-          {koraki.map((k, i) => (
-            <li key={k.id ?? i} className={`flex gap-3 ${k.velja ? "" : "opacity-40"}`}>
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-100 text-lg font-bold">
-                {i + 1}
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <Vrstica onClick={urediVrstico("koraki", i, `${B.urejevalnik.korakSestavine} ${i + 1}`)}>
-                  <span className="block text-base font-semibold text-gray-600">
-                    {B.recepti.faze[k.faza]}
-                    {k.timerMin ? `, ${B.recepti.timer(k.timerMin)}` : ""}
-                  </span>
-                  <span className="block text-lg">
-                    {besediloKoraka(k.besedilo, r, p).map((d, j) =>
-                      d.tip === "vrednost" ? <b key={j}>{d.vsebina}</b> : <span key={j}>{d.vsebina}</span>,
-                    )}
-                  </span>
-                </Vrstica>
-                {!k.velja && <p className="italic">{B.recepti.preskocen}</p>}
-                {k.cakanjeDlje && i < koraki.length - 1 && (
-                  <p className="flex items-center gap-2 text-lg font-semibold text-gray-700">
-                    <Moon size={22} className="shrink-0" aria-hidden /> {B.korak.naslednjiDan}
-                  </p>
-                )}
-                {k.kkt.length > 0 && (
-                  <ul className="flex flex-col gap-1">
-                    {k.kkt.map((x, j) => (
-                      <li key={x} className="flex items-start gap-2 text-lg">
-                        <CheckCircle2 size={22} className="mt-0.5 shrink-0 text-green-800" /> {B.recepti.kkt}: {x}
-                        {k.kktMeje?.[j] ? ` (${opisMeje(k.kktMeje[j])})` : ""}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {k.videoUrl && (
-                  <a href={k.videoUrl} target="_blank" rel="noreferrer" className="flex min-h-10 items-center gap-2 text-lg text-green-900 underline">
-                    <PlayCircle size={24} /> {B.recepti.video}
-                  </a>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
+        <p className="text-lg leading-relaxed">{postopek}</p>
       </Razdelek>
       </div>
 

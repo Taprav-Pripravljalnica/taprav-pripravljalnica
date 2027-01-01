@@ -28,6 +28,13 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
   // shortcut: `cilji` računa vse recepte; če bo stran počasna, dodaj filter po receptu
   const izdelki = u.vloga === "admin" ? (await cilji(vJeziku)).filter((i) => i.receptId === r.id) : [];
 
+  // pakiranje surovin (npr. 1 kg) za prikaz pri sestavinah
+  const pakiranja = Object.fromEntries(
+    (await baza.seznamSurovin())
+      .filter((s) => s.pakiranje && s.pakiranje > 0)
+      .map((s) => [s.id, { pakiranje: s.pakiranje!, enota: s.enota }]),
+  );
+
   return (
     <section className="flex flex-col gap-4">
       <Link href="/recepti" className="flex min-h-14 items-center gap-1 self-start text-lg font-semibold text-green-900 lg:min-h-11">
@@ -40,6 +47,7 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
         recept={await vJeziku(r)}
         zacetna={zacetna}
         imaPrivzeto={!!privzeta}
+        pakiranja={pakiranja}
         zaloga={
           izdelki.length > 0 && (
             <ul className="flex flex-col gap-6">
