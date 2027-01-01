@@ -9,6 +9,16 @@ Odločitev Jake: obstoječa aplikacija (mapa `C:\Prep-manager`) ostane, poenosta
 3. [x] Recepti: prikaz po novem načrtu (1. 1. 2027): sestavine v gramih (kosi ostanejo v kosih), pri vsaki sestavini pakiranje surovine (npr. 1,5 × 1 kg) in količina na 1 kos izdelka, postopek kot eno golo besedilo (brez številk, faz, časovnikov, opozoril in videa; urejanje korakov ostane pod svinčnikom).
 4. [x] Naročanje surovin (1. 1. 2027): pri vsaki surovini je kljukica »Imamo« (samo za prikaz, nič se ne shrani); vnos količine »Imamo« ostane za delno zalogo. Odkljukane surovine (privzeto tiste, ki jih zaloga že pokrije) niso na seznamu za naročilo; kar ostane neodkljukano, je seznam za naročilo s celotno količino »Potrebno« (in pakiranjem). Kopiraj/Deli uporabita ta seznam.
 
+## Delo po receptu brez korakov (načrt, 1. 1. 2027)
+
+Odločitev Jake (1. 1. 2027): med delom recepta ni več korakov. Dela se po eni strani recepta, kot je prikazan v pregledu recepta (sestavine z grami in pakiranjem, postopek kot eno besedilo). Med delom so gumbi Premor, Odpis in Končaj (zgoraj še Prekliči izvedbo). Preverjanja (KKT), časovniki in čakanje se med delom ne uporabljajo več. Večdnevni recept: prekineš in naslednji dan začneš znova; čas se šteje le, ko delaš.
+
+1. [ ] **Delovni zaslon po receptu:** ko na pripravi pritisneš »Naprej« (ali nadaljuješ recept), se odpre ista stran kot recept (sestavine, embalaža, postopek kot eno besedilo), zgoraj štoparica in »Prekliči izvedbo«, spodaj Premor, Odpis in Končaj. Brez gumbov »Naprej« po korakih, brez KKT, časovnikov in »Na čakanje«. Priprava in zaslon za izplen ostaneta.
+2. [ ] **En čas dela:** čas teče od začetka dela do »Končaj« (ali »Prekliči«), premor ga ustavi. Ob »Končaj« ostane vprašanje o predolgem času in primerjava s standardnim časom recepta. Meritve po korakih in odstopanja »Ni OK« se med delom ne zbirajo več (koda in podatki ostanejo).
+3. [ ] **Večdnevni recept:** »Premor« pusti izvedbo odprto; naloga v planu dobi ▶ »Nadaljuj« in nadaljuje isto izvedbo (lahko jo nadaljuje kdo drug). Čas med dnem in naslednjim dnem se ne šteje. Oznaka »po tem koraku se nadaljuje naslednji dan« se ne uporablja več (podatki ostanejo).
+4. [ ] **Stare odprte izvedbe s koraki:** ob nadaljevanju tečejo po novem zaslonu; prejšnji koraki se ne prikazujejo več. Dokončane izvedbe in njihovi podatki se ne spremenijo.
+5. [ ] **Preverjanje:** testi, pregled kode in gradnja; ogled na telefonu, tablici in računalniku v slovenščini in angleščini; preizkus: začni recept, premor, nadaljuj, odpis, končaj, prekini, večdnevni recept.
+
 ---
 
 > Prejšnji načrt (gumb »Javi težavo«) je končan; ostane v zgodovini gita.

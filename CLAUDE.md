@@ -248,3 +248,4 @@ Starejše odločitve so pri posameznih korakih v `NAPREDEK-arhiv.md` in v dopoln
 | 1. 1. 2027 | Odzive uporabnikov (težave in zrušitve) `/pripravljalnica` bere iz projekta `pripravljalnica-kopija` (testna kopija), ne iz žive baze. |
 | 1. 1. 2027 | `/pripravljalnica` odprte težave rešuje po eno in vsako popravljeno v bazi kopije označi kot rešeno. |
 | 1. 1. 2027 | Prekinitev sredi dela: gumb »Prekliči izvedbo« je tudi na vrhu delovnega zaslona recepta (z vprašanjem »Res prekličeš to izvedbo?«). Naloga gre nazaj v plan kot odprta, čas se ne šteje. |
+| 1. 1. 2027 | Delo po receptu brez korakov: med delom je ista stran kot recept (sestavine, postopek kot eno besedilo), gumbi Premor, Odpis, Končaj in zgoraj Prekliči izvedbo. KKT preverjanja, časovniki in čakanje se med delom ne uporabljajo več. Večdnevni recept: premor in naslednji dan nadaljevanje iste izvedbe; čas se šteje le, ko delaš. Načrt v `PLAN.md`. |
