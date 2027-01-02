@@ -30,7 +30,7 @@ export function ObrazecNaloge({
   const B = useB();
   const router = useRouter();
   const [datum, setDatum] = useState(zacetniDatum);
-  const [vrsta, setVrsta] = useState<"recept" | "prosta" | "obhod">(recepti.length ? "recept" : "prosta");
+  const [vrsta, setVrsta] = useState<"recept" | "prosta">(recepti.length ? "recept" : "prosta");
   const [receptId, setReceptId] = useState(recepti.find((r) => r.id === zacetniRecept)?.id ?? recepti[0]?.id ?? "");
   const [besedilo, setBesedilo] = useState("");
   const [iskanje, setIskanje] = useState("");
@@ -59,7 +59,6 @@ export function ObrazecNaloge({
         besedilo: vrsta === "prosta" ? besedilo : "",
         narocilo: vrsta === "recept" ? narocilo : null,
         opomba,
-        vrsta: vrsta === "obhod" ? "obhod" : undefined,
       });
       if (!r.ok) return setNapaka(r.napaka);
       router.push(nazaj);
@@ -80,15 +79,12 @@ export function ObrazecNaloge({
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-xl font-bold">{B.plan.vrsta}</legend>
-        <div className="grid grid-cols-3 gap-1 rounded-xl border-2 border-gray-300 p-1">
+        <div className="grid grid-cols-2 gap-1 rounded-xl border-2 border-gray-300 p-1">
           <button type="button" className={izbira(vrsta === "recept")} onClick={() => setVrsta("recept")}>
             {B.plan.recept}
           </button>
           <button type="button" className={izbira(vrsta === "prosta")} onClick={() => setVrsta("prosta")}>
             {B.plan.prostaNaloga}
-          </button>
-          <button type="button" className={izbira(vrsta === "obhod")} onClick={() => setVrsta("obhod")}>
-            {B.zaloga.obhod}
           </button>
         </div>
       </fieldset>
@@ -117,7 +113,7 @@ export function ObrazecNaloge({
             <IzbiraKolicine recept={recept} narocilo={narocilo} onChange={setNarocilo} preracun={preracun} />
           )}
         </>
-      ) : vrsta === "obhod" ? null : (
+      ) : (
         <label className="flex flex-col gap-2">
           <span className="text-xl font-bold">{B.plan.besediloNapis}</span>
           <input

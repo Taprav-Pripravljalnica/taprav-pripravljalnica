@@ -17,7 +17,11 @@ Odločitev Jake (1. 1. 2027): med delom recepta ni več korakov. Dela se po eni 
 2. [x] **En čas dela** (1. 1. 2027): čas teče od začetka dela do »Končaj« (ali »Prekliči«), premor ga ustavi. Ob »Končaj« ostane vprašanje o predolgem času in primerjava s standardnim časom recepta. Meritve po korakih in odstopanja »Ni OK« se med delom ne zbirajo več (koda in podatki ostanejo).
 3. [x] **Večdnevni recept** (1. 1. 2027): »Premor« pusti izvedbo odprto; naloga v planu dobi ▶ »Nadaljuj« in nadaljuje isto izvedbo (lahko jo nadaljuje kdo drug). Čas med dnem in naslednjim dnem se ne šteje. Oznaka »po tem koraku se nadaljuje naslednji dan« se ne uporablja več (podatki in urejevalnik korakov ostanejo).
 4. [x] **Stare odprte izvedbe s koraki** (1. 1. 2027): ob nadaljevanju tečejo po novem zaslonu; prejšnji koraki se ne prikazujejo več. Dokončane izvedbe in njihovi podatki se ne spremenijo.
-5. [ ] **Preverjanje:** testi, lint, tsc in gradnja (webpack) uspeli; pregled v brskalniku (375, 768, 1280 px, sl in en) in preizkus na telefonu še nista bila narejena.
+5. [ ] **Preverjanje:** testi, lint, tsc in gradnja (webpack) uspeli; pregled v brskalniku (375, 768, 1280 px, sl in en) narejen 2. 1. 2027; preizkus na telefonu še ni.
+
+## Skriti ostanki (2. 1. 2027)
+
+Po ogledu v brskalniku (Jaka): na receptu ni več »Ciljna zaloga« in »Meritve«, na Pripravi ni KKT pred začetkom, pri novi nalogi ni »Obhod skladišč«; napis za neprijavljene ne omenja več prevzema. Strani, koda in podatki ostanejo. To velja pred opisi teh zaslonov v `SPEC.md`.
 
 ---
 

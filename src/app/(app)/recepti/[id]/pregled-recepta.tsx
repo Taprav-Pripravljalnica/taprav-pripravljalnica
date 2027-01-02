@@ -20,7 +20,6 @@ export function PregledRecepta({
   zacetna,
   imaPrivzeto,
   urejanje,
-  zaloga,
   pakiranja,
   children,
 }: {
@@ -30,8 +29,6 @@ export function PregledRecepta({
   /** Pakiranje surovin (velikost enega pakiranja in enota), po id-ju surovine. */
   pakiranja?: Record<string, { pakiranje: number; enota: "g" | "kos" }>;
   urejanje: (PodatkiUrejanja & { recept: Recept }) | null;
-  /** Kartice ciljne zaloge (samo admin). */
-  zaloga?: React.ReactNode;
   /** Pod vsebino recepta (povezave za admina). */
   children?: React.ReactNode;
 }) {
@@ -232,7 +229,6 @@ export function PregledRecepta({
         </Razdelek>
       )}
 
-      {zaloga && <Razdelek naslov={B.cilji.naslov}>{zaloga}</Razdelek>}
 
       {(urejanje || brezDvojnikov(r.pripomocki).length > 0) && (
         <Razdelek naslov={naslovi.pripomocki} naUredi={uredi("pripomocki")}>

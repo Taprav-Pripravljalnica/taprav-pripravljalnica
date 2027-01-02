@@ -65,7 +65,7 @@ export const sl = {
   },
 
   ogled: {
-    pasica: "Način ogleda. Za prevzem nalog in ostale zavihke se prijavi s PIN-om.",
+    pasica: "Način ogleda. Za delo in ostale zavihke se prijavi s PIN-om.",
   },
 
   plan: {

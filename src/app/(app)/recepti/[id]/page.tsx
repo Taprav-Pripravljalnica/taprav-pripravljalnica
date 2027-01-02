@@ -1,12 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Copy, History, Languages, Timer } from "lucide-react";
+import { ChevronLeft, Copy, History, Languages } from "lucide-react";
 import { vJeziku } from "@/lib/prevod-streznik";
 import { besedila } from "@/lib/jezik";
 import { podatki } from "@/lib/podatki";
 import { zahtevajPrijavo } from "@/lib/seja";
-import { cilji } from "@/lib/zaloga-streznik";
-import { KarticaCilja } from "@/app/(app)/admin/cilji/kartica";
 import { podatkiUrejanja } from "../podatki-urejanja";
 import { PregledRecepta } from "./pregled-recepta";
 
@@ -23,10 +21,6 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
   const baza = await podatki();
   const privzeta = await baza.privzetaKolicina(id);
   const zacetna = privzeta ?? (await baza.zadnjaIzvedbaRecepta(id))?.narocilo ?? null;
-
-  // ista ciljna zaloga kot na /admin/cilji; neaktiven recept ali recept brez embalaže je nima
-  // shortcut: `cilji` računa vse recepte; če bo stran počasna, dodaj filter po receptu
-  const izdelki = u.vloga === "admin" ? (await cilji(vJeziku)).filter((i) => i.receptId === r.id) : [];
 
   // pakiranje surovin (npr. 1 kg) za prikaz pri sestavinah
   const pakiranja = Object.fromEntries(
@@ -48,24 +42,12 @@ export default async function Recept({ params }: PageProps<"/recepti/[id]">) {
         zacetna={zacetna}
         imaPrivzeto={!!privzeta}
         pakiranja={pakiranja}
-        zaloga={
-          izdelki.length > 0 && (
-            <ul className="flex flex-col gap-6">
-              {izdelki.map((i) => (
-                <KarticaCilja key={`${i.kljuc}|${JSON.stringify(i.cilj)}`} izdelek={i} naReceptu />
-              ))}
-            </ul>
-          )
-        }
         urejanje={u.vloga === "admin" ? { recept: r, ...(await podatkiUrejanja(r.lastnikVlogaId)) } : null}
       >
         {u.vloga === "admin" && (
           <nav className="grid grid-cols-2 gap-2 border-t border-gray-300 pt-4 md:flex md:flex-wrap">
             <Link href={`/recepti/${r.id}/zgodovina`} className={povezava}>
               <History size={22} className="shrink-0" /> {B.urejevalnik.zgodovina}
-            </Link>
-            <Link href={`/recepti/${r.id}/meritve`} className={povezava}>
-              <Timer size={22} className="shrink-0" /> {B.meritve.naslov}
             </Link>
             <Link href={`/recepti/${r.id}/prevodi`} className={povezava}>
               <Languages size={22} className="shrink-0" /> {B.prevodi.gumb}

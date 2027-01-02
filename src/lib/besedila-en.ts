@@ -62,7 +62,7 @@ export const en: DelniPrevod = {
     prijavljen: (ime: string) => `Logged in: ${ime}`,
   },
 
-  ogled: { pasica: "View only. Log in with your PIN to take tasks and use the other tabs." },
+  ogled: { pasica: "View only. Log in with your PIN to work and use the other tabs." },
 
   plan: {
     kolicina: "Change quantity",

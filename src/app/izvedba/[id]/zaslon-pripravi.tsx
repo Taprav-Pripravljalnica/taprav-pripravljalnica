@@ -8,7 +8,6 @@ import { pakOd, vOklepaju } from "@/lib/pakiranje";
 import { embalazaKoraka, fmt, sestavineKoraka } from "@/lib/preracun";
 import type { Skupno } from "./izvedba-zaslon";
 import { Dialog, GlavniGumb, Glava, SeznamSestavin, SpodnjaVrstica } from "./deli";
-import { KktVrstica, stanjeKkt, type Kkt } from "./kkt";
 import { useBudenZaslon } from "./use-izvedba";
 
 // Zaslon 2: priprava. Štoparica že teče; vse je samo za branje, »Naprej« zapiše, kaj je bilo prikazano.
@@ -27,7 +26,6 @@ export function ZaslonPripravi(s: Skupno) {
   const embalazaBesedilo = embalaza
     .map((e) => `${fmt(e.kosi)}${vOklepaju(e.kosi, pakOd(recept.embalaza.find((x) => x.kljuc === e.kljuc) ?? {}), B.skatle)} × ${e.ime}`)
     .join(", ");
-  const kktPred: Kkt[] = recept.kktPredZacetkom.map((besedilo, kktSt) => ({ korakSt: null, kktSt, besedilo, meja: null }));
 
   function zacniDelo() {
     // Sledljivost: v izvedbo se zapiše, kaj je bilo prikazano ob začetku dela.
@@ -36,7 +34,6 @@ export function ZaslonPripravi(s: Skupno) {
       vrsta: "zacni_delo",
       kljukice: [
         ...preracun.sestavine.map((x) => `${x.ime} ${x.manjka ? B.splosno.niKolicine : `${fmt(x.g)} ${x.enota === "kos" ? B.splosno.kos : "g"}`}`),
-        ...kktPred.map((k) => `KKT: ${stanjeKkt(iz, k).zapis}`),
         ...(vsaEmbalaza.length
           ? [`${B.recepti.embalaza}: ${vsaEmbalaza.map((e) => `${fmt(e.kosi)} × ${e.ime}`).join(", ")}`]
           : []),
@@ -67,9 +64,6 @@ export function ZaslonPripravi(s: Skupno) {
                 <p className="text-lg">{embalazaBesedilo}</p>
               </section>
             )}
-            {kktPred.map((k) => (
-              <KktVrstica key={k.kktSt} iz={iz} kkt={k} />
-            ))}
           </div>
         </div>
         <SeSpodaj />
